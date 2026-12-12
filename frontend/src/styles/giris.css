@@ -1,0 +1,186 @@
+:root {
+  font-family: Inter, Arial, sans-serif;
+  color: #102338;
+  background: #fff;
+  font-synthesis: none;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+button, input { font: inherit; }
+
+.giris-sayfasi {
+  display: grid;
+  grid-template-areas: "tanitim giris";
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+/* Koyu renk katmani, koridorun uzerindeki metnin kontrastini korur. */
+.giris-tanitim {
+  grid-area: tanitim;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: clamp(28px, 3.35vw, 56px);
+  color: #fff;
+  background-color: #0a283a;
+  background-image:
+    linear-gradient(130deg, #0a283bef 16%, #0a283bc9 56%, #045d5ce8 100%),
+    url('../assets/images/asansor-koridoru.png');
+  background-size: cover;
+  background-position: center;
+}
+
+.tanitim-etiketi {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: #abc1d0;
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: .035em;
+}
+
+.tanitim-etiketi::before {
+  content: "";
+  flex: 0 0 32px;
+  height: 2px;
+  background: #19a295;
+}
+
+.tanitim-metni { align-self: center; padding-block: 40px; }
+.tanitim-metni h2 {
+  margin: 0 0 20px;
+  font-size: clamp(32px, 2.85vw, 48px);
+  line-height: 1.12;
+  letter-spacing: -.035em;
+}
+
+.tanitim-metni p {
+  max-width: 485px;
+  margin: 0;
+  color: #e2edf2;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.tanitim-ozellikleri {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 0;
+  padding: 32px 0 0;
+  border-top: 1px solid #ffffff25;
+  list-style: none;
+}
+
+.tanitim-ozellikleri li {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.tanitim-ozellikleri svg { width: 18px; height: 18px; color: #27beaf; }
+
+.giris-paneli {
+  grid-area: giris;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  padding: 40px clamp(24px, 5vw, 72px);
+}
+
+.giris-icerigi { align-self: center; width: min(100%, 420px); }
+.giris-logo { display: block; width: 144px; height: auto; margin-bottom: 32px; }
+.giris-icerigi h1 {
+  margin: 0 0 9px;
+  font-size: clamp(25px, 2vw, 32px);
+  line-height: 1.18;
+  letter-spacing: -.035em;
+}
+.giris-icerigi > p { margin: 0; color: #52647a; font-size: 14px; line-height: 1.5; }
+
+.giris-formu { display: grid; gap: 18px; margin-top: 30px; }
+.giris-alani > label { display: block; margin-bottom: 7px; font-size: 14px; font-weight: 500; }
+.giris-kontrol { position: relative; }
+.giris-kontrol > svg {
+  position: absolute;
+  top: 50%;
+  left: 15px;
+  width: 17px;
+  height: 17px;
+  color: #6a7d94;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.giris-kontrol > input {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 14px 9px 41px;
+  border: 1px solid #d9e2eb;
+  border-radius: 8px;
+  color: inherit;
+  background: #fff;
+  font-size: 14px;
+}
+
+.giris-kontrol > input::placeholder { color: #63758c; }
+.giris-kontrol > input[aria-invalid="true"] { border-color: #ae2d36; }
+.giris-parola-kontrolu > input { padding-right: 46px; }
+.giris-parola-dugmesi {
+  position: absolute;
+  inset: 0 2px 0 auto;
+  display: grid;
+  width: 42px;
+  place-items: center;
+  border: 0;
+  border-radius: 7px;
+  color: #60748c;
+  background: transparent;
+  cursor: pointer;
+}
+.giris-parola-dugmesi svg { width: 18px; height: 18px; }
+
+.giris-secenekleri { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; font-size: 14px; }
+.giris-secenekleri label { display: flex; align-items: center; gap: 8px; color: #52647a; cursor: pointer; }
+.giris-secenekleri input { width: 16px; height: 16px; margin: 0; accent-color: #06746d; }
+.giris-yardim { padding: 0; border: 0; color: #06746d; background: transparent; cursor: pointer; }
+.giris-yardim:hover { text-decoration: underline; }
+.giris-gonder {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #05746d;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.giris-gonder:hover { background: #045f5a; }
+.giris-gonder:disabled { cursor: wait; opacity: .75; }
+.oturum-dogrulama { max-width: 480px; margin: 64px auto; padding: 0 24px; }
+.oturum-dogrulama dt { margin-top: 12px; font-weight: 600; }
+.oturum-dogrulama dd { margin: 4px 0 0; }
+.giris-sayfasi :focus-visible { outline: 2px solid #087e76; outline-offset: 2px; }
+.giris-hata { margin: 6px 0 0; color: #a12831; font-size: 13px; line-height: 1.4; }
+.giris-bilgi { margin: 0; color: #075b56; font-size: 14px; line-height: 1.45; }
+.giris-bilgi:empty { height: 0; }
+.giris-telif { margin-top: 28px; color: #52647a; text-align: center; font-size: 12px; }
+
+/* Dar ekranda form once, tanitim alani altinda gosterilir. */
+@media (max-width: 720px) {
+  .giris-sayfasi { grid-template-areas: "giris" "tanitim"; grid-template-columns: minmax(0, 1fr); }
+  .giris-paneli { padding: 32px 24px 24px; }
+  .giris-logo { margin-bottom: 24px; }
+  .tanitim-metni { padding-block: 30px; }
+  .tanitim-ozellikleri { padding-top: 20px; gap: 10px; }
+  .tanitim-ozellikleri li { font-size: 12px; }
+  .giris-kontrol > input { font-size: 16px; }
+}

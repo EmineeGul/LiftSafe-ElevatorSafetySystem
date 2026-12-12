@@ -1,0 +1,33 @@
+package com.liftsafe.repository;
+
+import com.liftsafe.entity.Kullanici;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface KullaniciRepository extends JpaRepository<Kullanici, Long> {
+
+    // E-posta adresine gore harf farki gozetmeden kullaniciyi bulur.
+    Optional<Kullanici> findByEpostaIgnoreCase(String eposta);
+
+    // E-posta adresinin kayitli olup olmadigini harf farki gozetmeden kontrol eder.
+    boolean existsByEpostaIgnoreCase(String eposta);
+
+    // Sirket kimligine gore kullanicilari listeler.
+    List<Kullanici> findAllBySirket_Id(Long sirketId);
+
+    // Sirket kimligine gore aktif kullanicilari listeler.
+    List<Kullanici> findAllBySirket_IdAndAktifTrue(Long sirketId);
+
+    // Sirket kimligine gore pasif kullanicilari listeler.
+    List<Kullanici> findAllBySirket_IdAndAktifFalse(Long sirketId);
+
+    // Kullaniciyi yalnizca belirtilen sirkete aitse bulur.
+    Optional<Kullanici> findByIdAndSirket_Id(Long kullaniciId, Long sirketId);
+
+    // Giris icin kullaniciyi harf farki gozetmeden bulur ve rollerini yukler.
+    @EntityGraph(attributePaths = "roller")
+    Optional<Kullanici> findGirisIcinByEpostaIgnoreCase(String eposta);
+}

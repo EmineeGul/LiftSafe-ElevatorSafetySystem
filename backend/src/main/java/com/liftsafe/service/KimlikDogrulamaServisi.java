@@ -1,0 +1,113 @@
+package com.liftsafe.service;
+
+import com.liftsafe.dto.GirisIstegi;
+import com.liftsafe.dto.GirisYaniti;
+import com.liftsafe.dto.OturumBilgisi;
+import com.liftsafe.entity.Kullanici;
+import com.liftsafe.entity.Rol;
+import com.liftsafe.entity.Sirket;
+import com.liftsafe.exception.IsKuraliException;
+import com.liftsafe.exception.KayitBulunamadiException;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.JwsHeader;
+import org.springframework.security.oauth2.jwt.JwtClaimsSet;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+@Service
+@Transactional(readOnly = true)
+public class KimlikDogrulamaServisi {
+
+    public static final String TOKEN_YAYIMCISI = "LiftSafe";
+    private static final Set<String> DESTEKLENEN_ROLLER =
+            Set.of("SUPER_ADMIN", "SIRKET_ADMIN", "DENETCI", "TEKNISYEN");
+    private static final String GIRIS_HATASI = "E-posta veya şifre hatalı.";
+
+    private final KullaniciServisi kullaniciServisi;
+    private final PasswordEncoder parolaKodlayici;
+    private final JwtEncoder jwtKodlayici;
+    private final Duration tokenSuresi;
+    private final String karsilastirmaOzeti;
+
+    public KimlikDogrulamaServisi(KullaniciServisi kullaniciServisi, PasswordEncoder parolaKodlayici,
+                                JwtEncoder jwtKodlayici,
+                                @Value("${liftsafe.jwt.sure}") Duration tokenSuresi) {
+        if (tokenSuresi.isZero() || tokenSuresi.isNegative()) {
+            throw new IllegalArgumentException("JWT suresi pozitif olmalidir.");
+        }
+        this.kullaniciServisi = kullaniciServisi;
+        this.parolaKodlayici = parolaKodlayici;
+        this.jwtKodlayici = jwtKodlayici;
+        this.tokenSuresi = tokenSuresi;
+        this.karsilastirmaOzeti = parolaKodlayici.encode(UUID.randomUUID().toString());
+    }
+
+    // Hesap bulunmadiginda da BCrypt karsilastirmasi yapilir.
+    public GirisYaniti girisYap(GirisIstegi istek) {
+        if (istek == null || istek.eposta() == null || istek.eposta().isBlank()
+                || istek.eposta().length() > 254 || istek.parola() == null
+                || istek.parola().isBlank() || istek.parola().getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new BadCredentialsException(GIRIS_HATASI);
+        }
+
+        Kullanici kullanici;
+        try {
+            kullanici = kullaniciServisi.girisIcinBul(istek.eposta().strip());
+        } catch (KayitBulunamadiException | IsKuraliException hata) {
+            parolaKodlayici.matches(istek.parola(), karsilastirmaOzeti);
+            throw new BadCredentialsException(GIRIS_HATASI);
+        }
+        if (!parolaKodlayici.matches(istek.parola(), kullanici.getParola())) {
+            throw new BadCredentialsException(GIRIS_HATASI);
+        }
+
+        OturumBilgisi oturum = oturumBilgisiniOlustur(kullanici);
+        Instant simdi = Instant.now();
+        JwtClaimsSet talepler = JwtClaimsSet.builder()
+                .issuer(TOKEN_YAYIMCISI)
+                .subject(oturum.kullaniciId().toString())
+                .issuedAt(simdi)
+                .expiresAt(simdi.plus(tokenSuresi))
+                .build();
+        String token = jwtKodlayici.encode(
+                JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), talepler)
+        ).getTokenValue();
+        return new GirisYaniti(token, oturum);
+    }
+
+    // Rolleri ve sirketi her korumali istekte guncel kayittan al.
+    public OturumBilgisi oturumuDogrula(String konu) {
+        try {
+            Long kullaniciId = Long.valueOf(konu);
+            return oturumBilgisiniOlustur(kullaniciServisi.girisIcinIdIleBul(kullaniciId));
+        } catch (NumberFormatException | KayitBulunamadiException | IsKuraliException hata) {
+            throw new BadCredentialsException("Oturum geçersiz.");
+        }
+    }
+
+    private OturumBilgisi oturumBilgisiniOlustur(Kullanici kullanici) {
+        List<String> roller = kullanici.getRoller().stream().map(Rol::getAd)
+                .filter(DESTEKLENEN_ROLLER::contains).sorted().toList();
+        if (roller.isEmpty()) {
+            throw new BadCredentialsException(GIRIS_HATASI);
+        }
+
+        Sirket sirket = kullanici.getSirket();
+        OturumBilgisi.SirketBilgisi sirketBilgisi = sirket == null ? null
+                : new OturumBilgisi.SirketBilgisi(sirket.getId(), sirket.getAd());
+        return new OturumBilgisi(kullanici.getId(), kullanici.getAd(), kullanici.getSoyad(),
+                kullanici.getEposta(), roller, sirketBilgisi);
+    }
+}

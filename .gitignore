@@ -8,6 +8,8 @@ frontend/dist/
 frontend/dist-ssr/
 frontend/coverage/
 npm-debug.log*
+.env
+.env.*
 
 # IDE ve işletim sistemi dosyaları
 .idea/
