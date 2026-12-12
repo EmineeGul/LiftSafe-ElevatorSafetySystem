@@ -1,0 +1,20 @@
+# Java ve Maven çıktıları
+*.class
+backend/target/
+
+# Node.js ve Vite çıktıları
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/coverage/
+npm-debug.log*
+
+# IDE ve işletim sistemi dosyaları
+.idea/
+.vscode/
+.settings/
+.classpath
+.project
+*.iml
+.DS_Store
+Thumbs.db
