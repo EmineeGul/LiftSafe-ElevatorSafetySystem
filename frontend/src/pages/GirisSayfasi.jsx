@@ -2,6 +2,7 @@ import { useState } from 'react'
 import GirisFormu from '../components/giris/GirisFormu.jsx'
 import GirisTanitimAlani from '../components/giris/GirisTanitimAlani.jsx'
 import OturumDogrulamaSayfasi from './OturumDogrulamaSayfasi.jsx'
+import SirketAdminLayout from '../layouts/SirketAdminLayout.jsx'
 import liftSafeLogosu from '../assets/images/LiftSafe logo.png'
 import '../styles/giris.css'
 
@@ -10,7 +11,15 @@ export default function GirisSayfasi() {
   const [oturum, oturumAyarla] = useState(null)
 
   if (oturum) {
-    return <OturumDogrulamaSayfasi kullanici={oturum.kullanici} cikisYap={() => oturumAyarla(null)} />
+    const { kullanici } = oturum
+    const cikisYap = () => oturumAyarla(null)
+
+    // Paneli yalnızca API'nin şirket yöneticisi olarak doğruladığı kullanıcıya aç.
+    if (kullanici.roller.includes('SIRKET_ADMIN') && kullanici.sirket) {
+      return <SirketAdminLayout kullanici={kullanici} cikisYap={cikisYap} />
+    }
+
+    return <OturumDogrulamaSayfasi kullanici={kullanici} cikisYap={cikisYap} />
   }
 
   return (
