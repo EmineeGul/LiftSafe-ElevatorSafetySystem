@@ -1,31 +1,88 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Header from '../components/panel/Header.jsx'
 import Sidebar from '../components/panel/Sidebar.jsx'
 import DashboardSayfasi from '../pages/DashboardSayfasi.jsx'
 import AsansorYonetimiSayfasi from '../pages/AsansorYonetimiSayfasi.jsx'
-import { panelSayfalari } from '../routes/sirketAdminMenusu.js'
+import YeniAsansorEkleSayfasi from '../pages/YeniAsansorEkleSayfasi.jsx'
+import { asansorServisiOlustur } from '../services/AsansorServisi.js'
+import { panelSayfalari, yeniAsansorIslemi } from '../routes/sirketAdminMenusu.js'
 import '../styles/sirket-admin.css'
 
 const anaSayfa = 'ana-sayfa'
 
 // Panel gezinmesini ve mobil menünün açık/kapalı durumunu ortak yerleşim yönetir.
-export default function SirketAdminLayout({ kullanici, cikisYap }) {
+export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
   const [hedef, hedefAyarla] = useState({ sayfa: anaSayfa })
   const [menuAcik, menuAcikAyarla] = useState(false)
+  const api = useMemo(() => asansorServisiOlustur(token, cikisYap), [token, cikisYap])
+  const [istatistikler, istatistikleriAyarla] = useState(null)
+  const [istatistikHatasi, istatistikHatasiAyarla] = useState('')
+  const [yenileme, yenilemeAyarla] = useState(0)
+  const degisiklik = useRef(null)
+  const islemSuruyor = useRef(false)
+  const onayPenceresi = useRef(null)
+  const bekleyenIslem = useRef(null)
+  const [dosyaOnayi, dosyaOnayiAyarla] = useState(false)
   const kullaniciAdi = [kullanici.ad, kullanici.soyad].filter(Boolean).join(' ')
   const basHarfler = [kullanici.ad, kullanici.soyad].map((ad) => ad?.trim()[0]).join('').toLocaleUpperCase('tr-TR')
   const sayfaAdi = panelSayfalari.find(({ id }) => id === hedef.sayfa)?.ad
 
-  // Hızlı işlemler hedef ekranın adını taşır. Geçici ekran kayıt oluşturmaz.
+  const eklemeAcik = hedef.sayfa === 'asansorler' && hedef.islem === yeniAsansorIslemi
+
+  useEffect(() => {
+    const denetleyici = new AbortController()
+    api.istatistikler(denetleyici.signal).then((sonuc) => {
+      if (!denetleyici.signal.aborted) istatistikleriAyarla(sonuc)
+    }).catch((hata) => {
+      if (!denetleyici.signal.aborted) istatistikHatasiAyarla(hata.message)
+    })
+    return () => denetleyici.abort()
+  }, [api, hedef.sayfa, yenileme])
+
+  function istatistikleriYenile() {
+    istatistikHatasiAyarla('')
+    yenilemeAyarla((onceki) => onceki + 1)
+  }
+
+  function ayril(islem) {
+    if (islemSuruyor.current) return
+    if (eklemeAcik && degisiklik.current) {
+      bekleyenIslem.current = islem
+      dosyaOnayiAyarla(degisiklik.current === 'dosyalar')
+      onayPenceresi.current.showModal()
+    } else {
+      islem()
+    }
+  }
+
   function sayfaAc(sayfa, islem) {
-    hedefAyarla({ sayfa, islem })
+    ayril(() => {
+      hedefAyarla({ sayfa, islem })
+      menuAcikAyarla(false)
+    })
+  }
+
+  function listeyeDon(yeniKod, mesaj) {
+    hedefAyarla({ sayfa: 'asansorler', yeniKod, mesaj })
     menuAcikAyarla(false)
   }
 
   function panelIceriginiGoster() {
-    if (hedef.sayfa === anaSayfa) return <DashboardSayfasi sayfaAc={sayfaAc} />
+    if (hedef.sayfa === anaSayfa) {
+      return <DashboardSayfasi sayfaAc={sayfaAc} sayilar={istatistikler}
+        istatistikHatasi={istatistikHatasi} istatistikleriYenile={istatistikleriYenile} />
+    }
     if (hedef.sayfa === 'asansorler') {
-      return <AsansorYonetimiSayfasi sirketAdi={kullanici.sirket.ad} ilkIslem={hedef.islem} />
+      if (eklemeAcik) {
+        return <YeniAsansorEkleSayfasi api={api} degisiklik={degisiklik} islemSuruyor={islemSuruyor}
+          kayitOlustu={istatistikleriYenile}
+          tamamlandi={({ kod }) => listeyeDon(kod, `${kod} asansörü kaydedildi.`)}
+          listeyeDon={(kod) => ayril(() => listeyeDon(kod, kod ? `${kod} kaydedildi. Bekleyen dosya yüklemeleri iptal edildi.` : ''))} />
+      }
+      return <AsansorYonetimiSayfasi sirketAdi={kullanici.sirket.ad} api={api}
+        sayilar={istatistikler} istatistikHatasi={istatistikHatasi} istatistikleriYenile={istatistikleriYenile}
+        yeniKod={hedef.yeniKod} ilkMesaj={hedef.mesaj}
+        yeniAsansorAc={() => sayfaAc('asansorler', yeniAsansorIslemi)} />
     }
 
     return (
@@ -40,13 +97,28 @@ export default function SirketAdminLayout({ kullanici, cikisYap }) {
   return (
     <div className="sirket-panel" data-testid="sirket-admin-panel">
       <Sidebar aktifSayfa={hedef.sayfa} sayfaAc={sayfaAc} kullaniciAdi={kullaniciAdi}
-        basHarfler={basHarfler} cikisYap={cikisYap} menuAcik={menuAcik} />
+        basHarfler={basHarfler} cikisYap={() => ayril(cikisYap)} menuAcik={menuAcik} />
       <div className="panel-govde">
-        <Header sayfa={hedef.sayfa === anaSayfa ? 'Genel Bakış' : sayfaAdi} sayfaAc={sayfaAc}
+        <Header sayfa={eklemeAcik ? 'Yeni Asansör Ekle' : hedef.sayfa === anaSayfa ? 'Genel Bakış' : sayfaAdi}
+          ustSayfa={eklemeAcik ? { id: 'asansorler', ad: 'Asansör Yönetimi' } : undefined} sayfaAc={sayfaAc}
           sirketAdi={kullanici.sirket.ad} kullaniciAdi={kullaniciAdi} basHarfler={basHarfler}
-          cikisYap={cikisYap} menuAcik={menuAcik} menuDegistir={() => menuAcikAyarla((acik) => !acik)} />
+          cikisYap={() => ayril(cikisYap)} menuAcik={menuAcik} menuDegistir={() => menuAcikAyarla((acik) => !acik)} />
         <main className="panel-icerik">{panelIceriginiGoster()}</main>
       </div>
+      <dialog ref={onayPenceresi} className="panel-ayrinti" aria-labelledby="ekleme-onay-baslik"
+        data-testid="asansor-ayrilma-onayi" onClose={() => { bekleyenIslem.current = null }}>
+        <h2 id="ekleme-onay-baslik">Kaydedilmemiş değişiklikler</h2>
+        <p>{dosyaOnayi ? 'Asansör kaydı ve tamamlanan yüklemeler saklanır. Bekleyen dosya yüklemeleri iptal edilir.'
+          : 'Sayfadan ayrılırsanız formdaki kaydedilmemiş bilgiler ve dosyalar silinir.'}</p>
+        <form method="dialog" className="ekleme-onay-islemleri">
+          <button className="asansor-ikincil-dugme" autoFocus data-testid="asansor-formda-kal">Formda Kal</button>
+          <button type="button" className="panel-ana-dugme" data-testid="asansor-kaydetmeden-cik" onClick={() => {
+            const islem = bekleyenIslem.current
+            onayPenceresi.current.close()
+            islem?.()
+          }}>Kaydetmeden Çık</button>
+        </form>
+      </dialog>
     </div>
   )
 }

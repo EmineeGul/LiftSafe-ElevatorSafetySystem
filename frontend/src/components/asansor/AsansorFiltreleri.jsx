@@ -1,10 +1,11 @@
 import { uygunlukSecenekleri } from '../../utils/asansorKayitlari.js'
+import { baslangicDurumlari } from '../../utils/asansorFormAlanlari.js'
 
 const filtreTanimlari = [
-  { alan: 'tur', ad: 'Asansör Türü', secenekler: ['Elektrikli', 'Hidrolik'] },
+  { alan: 'tur', ad: 'Asansör Türü', secenekler: ['Elektrikli', 'Hidrolik', 'Diğer'] },
   { alan: 'konum', ad: 'İl / İlçe' },
   { alan: 'uygunluk', ad: 'Kullanım Uygunluğu', secenekler: uygunlukSecenekleri },
-  { alan: 'bakimDurumu', ad: 'Bakım Durumu', secenekler: ['Güncel', 'Yaklaşan', 'Gecikmiş'] },
+  { alan: 'bakimDurumu', ad: 'Bakım Durumu', secenekler: ['Güncel', 'Yaklaşan', 'Gecikmiş', baslangicDurumlari.bakimDurumu] },
   { alan: 'kayitDurumu', ad: 'Kayıt Durumu', secenekler: ['Aktif', 'Pasif'] },
 ]
 
@@ -24,7 +25,7 @@ export default function AsansorFiltreleri({ filtreler, konumlar, filtreDegistir,
         <label className="asansor-arama">
           <span aria-hidden="true">⌕</span>
           <input type="search" aria-label="Asansör kodu, bina adı veya adres ara"
-            placeholder="Asansör kodu, bina adı veya adres ile ara…" value={filtreler.arama}
+            placeholder="Asansör kodu, bina adı veya adres ile ara…" value={filtreler.arama} maxLength={250}
             onChange={(olay) => filtreDegistir('arama', olay.target.value)} data-testid="asansor-arama" />
         </label>
         {filtreTanimlari.map(({ alan, ad, secenekler = konumlar }) => (

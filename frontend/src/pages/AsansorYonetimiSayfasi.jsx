@@ -1,48 +1,72 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import AsansorIstatistikleri from '../components/asansor/AsansorIstatistikleri.jsx'
 import AsansorFiltreleri from '../components/asansor/AsansorFiltreleri.jsx'
 import AsansorTablosu from '../components/asansor/AsansorTablosu.jsx'
 import Sayfalama from '../components/asansor/Sayfalama.jsx'
-import { ornekAsansorleriGetir } from '../utils/asansorOrnekVerileri.js'
-import { asansorIstatistikleriniHesapla, asansorleriFiltrele, asansorleriSirala } from '../utils/asansorKayitlari.js'
 import '../styles/asansor-yonetimi.css'
 
-export default function AsansorYonetimiSayfasi({ sirketAdi, ilkIslem }) {
-  // Örnek kayıtlar ziyaret boyunca sabit kalır. Filtre, sıra ve sayfa seçimi ayrı tutulur.
-  const [kayitlar] = useState(ornekAsansorleriGetir)
-  const [filtreler, filtreleriAyarla] = useState({ arama: '' })
+export default function AsansorYonetimiSayfasi({ sirketAdi, api, sayilar, istatistikHatasi, istatistikleriYenile, yeniKod, ilkMesaj, yeniAsansorAc }) {
+  const [filtreler, filtreleriAyarla] = useState({ arama: yeniKod ?? '' })
   const [siralama, siralamaAyarla] = useState({ alan: 'kod', yon: 1 })
   const [sayfa, sayfaAyarla] = useState(1)
   const [sayfaBoyutu, sayfaBoyutuAyarla] = useState(10)
-  const eklemeMesaji = 'Yeni asansör kaydı oluşturma henüz kullanıma açık değil.'
-  const [mesaj, mesajAyarla] = useState(ilkIslem ? eklemeMesaji : '')
+  const [mesaj, mesajAyarla] = useState(ilkMesaj ?? '')
+  const [sonuc, sonucuAyarla] = useState(null)
+  const [hata, hatayiAyarla] = useState('')
+  const [yenileme, yenilemeAyarla] = useState(0)
 
-  const konumlar = [...new Set(kayitlar.map(({ konum }) => konum))].sort((ilk, ikinci) => ilk.localeCompare(ikinci, 'tr'))
-  const eslesenler = asansorleriSirala(asansorleriFiltrele(kayitlar, filtreler), siralama)
+  // Eski bir sorgunun yaniti yeni arama veya sayfa secimini ezmemelidir.
+  useEffect(() => {
+    const denetleyici = new AbortController()
+    const gecikme = setTimeout(() => {
+      api.listele({
+        ...filtreler, sayfa: sayfa - 1, boyut: sayfaBoyutu, sirala: siralama.alan, yon: siralama.yon === 1 ? 'asc' : 'desc',
+      }, denetleyici.signal).then((veri) => {
+        if (denetleyici.signal.aborted) return
+        if (sayfa > Math.max(veri.sayfaSayisi, 1)) sayfaAyarla(Math.max(veri.sayfaSayisi, 1))
+        else sonucuAyarla(veri)
+      }).catch((sorun) => {
+        if (!denetleyici.signal.aborted) hatayiAyarla(sorun.message)
+      })
+    }, 180)
+    return () => { clearTimeout(gecikme); denetleyici.abort() }
+  }, [api, filtreler, sayfa, sayfaBoyutu, siralama, yenileme])
 
-  // Önce filtrele ve sırala, ardından başlangıç indeksinden yalnızca bir sayfa al.
-  const baslangic = (sayfa - 1) * sayfaBoyutu
-  const sayfaSayisi = Math.ceil(eslesenler.length / sayfaBoyutu)
-  const gorunenKayitlar = eslesenler.slice(baslangic, baslangic + sayfaBoyutu)
+  const konumlar = sayilar?.konumlar.map(({ il, ilce }) => [il, ilce].filter(Boolean).join(' / ')) ?? []
+
+  function listeyiBekle() {
+    sonucuAyarla(null)
+    hatayiAyarla('')
+  }
 
   function filtreDegistir(alan, deger) {
+    listeyiBekle()
     filtreleriAyarla((onceki) => ({ ...onceki, [alan]: deger }))
     sayfaAyarla(1)
   }
 
   function filtreleriTemizle() {
+    listeyiBekle()
     filtreleriAyarla({ arama: '' })
     sayfaAyarla(1)
   }
 
   function sirala(alan) {
+    listeyiBekle()
     siralamaAyarla((onceki) => ({ alan, yon: onceki.alan === alan ? -onceki.yon : 1 }))
     sayfaAyarla(1)
   }
 
   function boyutDegistir(boyut) {
+    listeyiBekle()
     sayfaBoyutuAyarla(boyut)
     sayfaAyarla(1)
+  }
+
+  function sayfaDegistir(hedef) {
+    if (hedef === sayfa) return
+    listeyiBekle()
+    sayfaAyarla(hedef)
   }
 
   return (
@@ -56,22 +80,31 @@ export default function AsansorYonetimiSayfasi({ sirketAdi, ilkIslem }) {
           <button type="button" className="asansor-ikincil-dugme" data-testid="asansor-disa-aktar"
             onClick={() => mesajAyarla('Dışa aktarma henüz kullanıma açık değil.')}><span aria-hidden="true">↓</span> Dışa Aktar</button>
           <button type="button" className="panel-ana-dugme" data-testid="yeni-asansor-ekle"
-            onClick={() => mesajAyarla(eklemeMesaji)}><span aria-hidden="true">+</span> Yeni Asansör Ekle</button>
+            onClick={yeniAsansorAc}><span aria-hidden="true">+</span> Yeni Asansör Ekle</button>
         </div>
       </section>
-      <AsansorIstatistikleri sayilar={asansorIstatistikleriniHesapla(kayitlar)} />
+      {istatistikHatasi ? <p role="alert">{istatistikHatasi} <button type="button" className="panel-metin-dugme" onClick={istatistikleriYenile}>İstatistikleri Yeniden Getir</button></p>
+        : sayilar ? <AsansorIstatistikleri sayilar={sayilar} /> : <p role="status">İstatistikler yükleniyor…</p>}
       <AsansorFiltreleri filtreler={filtreler} konumlar={konumlar}
         filtreDegistir={filtreDegistir} temizle={filtreleriTemizle} />
       <section className="panel-kutu panel-tablo asansor-kayitlar" aria-labelledby="asansor-kayitlar-baslik">
         <div className="panel-bolum-baslik">
-          <h2 id="asansor-kayitlar-baslik">Asansör Kayıtları <span className="panel-rozet renk-slate">{eslesenler.length} kayıt</span></h2>
-          <small>Şirket kapsamı: {sirketAdi} · Örnek veriler</small>
+          <h2 id="asansor-kayitlar-baslik">Asansör Kayıtları {sonuc && <span className="panel-rozet renk-slate">{sonuc.toplam} kayıt</span>}</h2>
+          <small>Şirket kapsamı: {sirketAdi}</small>
         </div>
         <p className="asansor-islem-mesaji" role="status" data-testid="asansor-islem-mesaji">{mesaj}</p>
-        <AsansorTablosu kayitlar={gorunenKayitlar} siralama={siralama} sirala={sirala}
-          detayAc={({ kod }) => mesajAyarla(`${kod} asansörünün detay sayfası henüz kullanıma açık değil.`)} />
-        <Sayfalama sayfa={sayfa} sayfaSayisi={sayfaSayisi} sayfaBoyutu={sayfaBoyutu} toplam={eslesenler.length}
-          baslangic={baslangic} sayfaDegistir={sayfaAyarla} boyutDegistir={boyutDegistir} />
+        {hata ? <div className="asansor-bos-durum" role="alert" data-testid="asansor-liste-hatasi">
+          {hata} <button type="button" className="panel-metin-dugme" onClick={() => {
+            listeyiBekle()
+            yenilemeAyarla((onceki) => onceki + 1)
+          }}>Yeniden Dene</button>
+        </div> : !sonuc ? <div className="asansor-bos-durum" role="status" data-testid="asansor-liste-yukleniyor">Asansörler yükleniyor…</div> : <>
+          <AsansorTablosu kayitlar={sonuc.kayitlar} siralama={siralama} sirala={sirala}
+            bosMesaj={Object.values(filtreler).some((deger) => deger.trim())
+              ? 'Arama ve filtrelere uyan asansör bulunamadı.' : 'Şirketiniz için henüz asansör kaydı yok.'} />
+          <Sayfalama sayfa={sayfa} sayfaSayisi={sonuc.sayfaSayisi} sayfaBoyutu={sayfaBoyutu} toplam={sonuc.toplam}
+            baslangic={(sayfa - 1) * sayfaBoyutu} sayfaDegistir={sayfaDegistir} boyutDegistir={boyutDegistir} />
+        </>}
       </section>
     </div>
   )

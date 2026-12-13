@@ -1,0 +1,56 @@
+.asansor-ekleme { display: grid; gap: 16px; }
+.ekleme-yerlesim { display: grid; grid-template-columns: minmax(0, 2.25fr) minmax(260px, 1fr); gap: 16px; }
+.ekleme-sutun { display: grid; align-content: start; gap: 14px; min-width: 0; }
+.ekleme-alan-grubu { display: grid; gap: 14px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.ekleme-sunucu-hatasi { padding: 10px 14px; margin: 14px 0 0; border-radius: 6px; background: #fceef0; color: #a22f39; }
+.asansor-ekleme button:disabled { cursor: default; opacity: .6; }
+.ekleme-kart { padding: 16px; }
+.ekleme-kart-baslik { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.ekleme-kart-baslik h2 { margin: 0; font-size: 15px; }
+.ekleme-kart small, .ekleme-islemler small { color: var(--panel-soluk); }
+.ekleme-alanlar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ekleme-alanlar-uc { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ekleme-tam { grid-column: 1 / -1; }
+.ekleme-alan { display: grid; align-content: start; gap: 5px; min-width: 0; }
+.ekleme-alan label { font-size: 12px; font-weight: 650; }
+.ekleme-alan label span, .ekleme-kart .ekleme-hata { color: #a22f39; }
+.ekleme-alan :is(input, select, textarea) {
+  width: 100%; min-width: 0; min-height: 36px; padding: 8px 9px; font: inherit;
+  border: 1px solid var(--panel-kenar); border-radius: 6px; background: #fbfcfd; color: var(--panel-metin);
+}
+.ekleme-alan :is(input, select, textarea)[aria-invalid="true"] { border-color: #db4651; }
+.ekleme-alan :is(input, select, textarea):focus-visible,
+.ekleme-birakma:focus-within { outline: 2px solid var(--panel-turkuaz); outline-offset: 2px; }
+.ekleme-alan textarea { resize: vertical; }
+.ekleme-alan select:disabled { opacity: .68; }
+.ekleme-bilgi, .ekleme-ana-fotograf, .ekleme-bilgilendirme { background: #f5f8f9; }
+.ekleme-bilgi { margin: 0 0 12px; padding: 10px; border-radius: 6px; color: var(--panel-soluk); }
+.ekleme-bilgilendirme strong { color: var(--panel-turkuaz); }
+.ekleme-bilgilendirme p { margin: 7px 0 0; line-height: 1.5; color: var(--panel-soluk); }
+.ekleme-ana-fotograf { display: grid; min-height: 115px; place-content: center; text-align: center; gap: 5px; border-radius: 6px; margin-bottom: 10px; color: var(--panel-soluk); }
+.ekleme-ana-fotograf span, .ekleme-birakma label span { font-size: 23px; color: var(--panel-turkuaz); }
+.ekleme-ana-fotograf img { max-width: 100%; max-height: 170px; object-fit: contain; }
+.ekleme-belge-turu { margin-bottom: 10px; }
+.ekleme-birakma { position: relative; padding: 13px; border: 1px dashed #a5bcc3; border-radius: 6px; text-align: center; background: #f8fafb; }
+.ekleme-birakma-aktif { background: #e9f8f2; border-color: var(--panel-turkuaz); }
+.ekleme-birakma label { display: block; cursor: pointer; }
+.ekleme-birakma label span { display: block; }
+.ekleme-birakma label strong { color: var(--panel-turkuaz); }
+.ekleme-birakma small { display: block; margin-top: 5px; }
+.ekleme-birakma input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+.ekleme-dosyalar { list-style: none; margin: 10px 0 0; padding: 0; }
+.ekleme-dosyalar li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--panel-kenar); }
+.ekleme-dosyalar li div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ekleme-dosyalar li small { display: block; }
+.ekleme-dosyalar img { width: 36px; height: 36px; object-fit: cover; border-radius: 5px; }
+.ekleme-ana-secim { display: flex; align-items: center; gap: 3px; white-space: nowrap; }
+.ekleme-ozet { margin: 0; }
+.ekleme-ozet div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 7px 0; }
+.ekleme-ozet div + div { border-top: 1px solid var(--panel-kenar); }
+.ekleme-ozet dt { color: var(--panel-soluk); }
+.ekleme-ozet dd { margin: 0; text-align: right; overflow-wrap: anywhere; font-weight: 600; }
+.ekleme-islemler { margin-top: 14px; padding: 12px 16px; }
+.ekleme-islemler, .ekleme-islemler > div, .ekleme-onay-islemleri { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.ekleme-onay-islemleri { justify-content: flex-end; }
+@media (max-width: 1020px) { .ekleme-yerlesim { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .ekleme-alanlar, .ekleme-alanlar-uc { grid-template-columns: 1fr; } }

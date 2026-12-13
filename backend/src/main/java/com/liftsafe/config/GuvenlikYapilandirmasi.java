@@ -91,6 +91,7 @@ public class GuvenlikYapilandirmasi {
                         .requestMatchers(HttpMethod.POST, "/api/auth/giris").permitAll()
                         .requestMatchers("/api/super-admin/**").hasRole("SUPER_ADMIN")
                         .requestMatchers("/api/sirket-admin/**").hasRole("SIRKET_ADMIN")
+                        .requestMatchers("/api/asansorler", "/api/asansorler/**").hasRole("SIRKET_ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(kaynak -> kaynak.jwt(jwt -> jwt.jwtAuthenticationConverter(token -> {
                     OturumBilgisi oturum;
@@ -109,7 +110,7 @@ public class GuvenlikYapilandirmasi {
     @Bean
     UrlBasedCorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration cors = new CorsConfiguration();
-        cors.setAllowedOrigins(List.of("http://localhost:5175"));
+        cors.setAllowedOrigins(List.of("http://localhost:5175", "http://127.0.0.1:5175"));
         cors.setAllowedMethods(List.of("GET", "POST", "OPTIONS"));
         cors.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         UrlBasedCorsConfigurationSource kaynak = new UrlBasedCorsConfigurationSource();

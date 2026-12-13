@@ -8,7 +8,7 @@
   color: var(--panel-metin);
 }
 .asansor-ikincil-dugme:hover { background: #edf7f5; }
-.asansor-istatistikler { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.asansor-istatistikler { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
 .asansor-istatistikler .istatistik-genis { min-height: 112px; }
 
 .asansor-filtreler { padding: 11px 12px; }

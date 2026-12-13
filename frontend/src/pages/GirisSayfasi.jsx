@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import GirisFormu from '../components/giris/GirisFormu.jsx'
 import GirisTanitimAlani from '../components/giris/GirisTanitimAlani.jsx'
 import OturumDogrulamaSayfasi from './OturumDogrulamaSayfasi.jsx'
@@ -9,14 +9,14 @@ import '../styles/giris.css'
 export default function GirisSayfasi() {
   // Token ve kullanici bilgileri yalnizca React belleginde tutulur.
   const [oturum, oturumAyarla] = useState(null)
+  const cikisYap = useCallback(() => oturumAyarla(null), [])
 
   if (oturum) {
     const { kullanici } = oturum
-    const cikisYap = () => oturumAyarla(null)
 
     // Paneli yalnızca API'nin şirket yöneticisi olarak doğruladığı kullanıcıya aç.
     if (kullanici.roller.includes('SIRKET_ADMIN') && kullanici.sirket) {
-      return <SirketAdminLayout kullanici={kullanici} cikisYap={cikisYap} />
+      return <SirketAdminLayout kullanici={kullanici} token={oturum.token} cikisYap={cikisYap} />
     }
 
     return <OturumDogrulamaSayfasi kullanici={kullanici} cikisYap={cikisYap} />

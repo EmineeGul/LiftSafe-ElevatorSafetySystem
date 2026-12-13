@@ -1,5 +1,7 @@
 // Sıfır sonuçta kayıt aralığı yerine boş liste bilgisi gösterilir.
 export default function Sayfalama({ sayfa, sayfaSayisi, sayfaBoyutu, toplam, baslangic, sayfaDegistir, boyutDegistir }) {
+  const gorunenSayfalar = [...new Set([1, sayfa - 2, sayfa - 1, sayfa, sayfa + 1, sayfa + 2, sayfaSayisi])]
+    .filter((numara) => numara >= 1 && numara <= sayfaSayisi)
   return (
     <footer className="asansor-sayfalama" data-testid="asansor-sayfalama">
       <div className="asansor-sayfalama-bilgi">
@@ -14,9 +16,9 @@ export default function Sayfalama({ sayfa, sayfaSayisi, sayfaBoyutu, toplam, bas
       </div>
       <nav aria-label="Asansör kayıtları sayfaları">
         <button type="button" disabled={sayfa <= 1} onClick={() => sayfaDegistir(sayfa - 1)} data-testid="asansor-onceki-sayfa">Önceki</button>
-        {Array.from({ length: sayfaSayisi }, (_, sira) => (
-          <button key={sira} type="button" aria-label={`Sayfa ${sira + 1}`} aria-current={sayfa === sira + 1 ? 'page' : undefined}
-            onClick={() => sayfaDegistir(sira + 1)} data-testid={`asansor-sayfa-${sira + 1}`}>{sira + 1}</button>
+        {gorunenSayfalar.map((numara) => (
+          <button key={numara} type="button" aria-label={`Sayfa ${numara}`} aria-current={sayfa === numara ? 'page' : undefined}
+            onClick={() => sayfaDegistir(numara)} data-testid={`asansor-sayfa-${numara}`}>{numara}</button>
         ))}
         <button type="button" disabled={sayfa >= sayfaSayisi} onClick={() => sayfaDegistir(sayfa + 1)} data-testid="asansor-sonraki-sayfa">Sonraki</button>
       </nav>

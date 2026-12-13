@@ -15,7 +15,7 @@ const sutunlar = [
 const bakimRenkleri = { 'Gecikmiş': 'renk-kirmizi', 'Yaklaşan': 'renk-turuncu' }
 
 // Yalnızca görünür sayfanın satırlarını gösterir. Sıralama sayfanın tamamındaki kayıtları etkiler.
-export default function AsansorTablosu({ kayitlar, siralama, sirala, detayAc }) {
+export default function AsansorTablosu({ kayitlar, siralama, sirala, bosMesaj }) {
   return (
     <div className="tablo-kaydir" role="region" aria-label="Asansör kayıtları tablosu" tabIndex="0">
       <table data-testid="asansor-tablosu">
@@ -30,13 +30,12 @@ export default function AsansorTablosu({ kayitlar, siralama, sirala, detayAc }) 
         })}</tr></thead>
         <tbody>
           {kayitlar.map((kayit) => (
-            <tr key={kayit.kod} data-testid={`asansor-satir-${kayit.kod}`}>
-              <th scope="row"><button type="button" className="panel-metin-dugme asansor-kod"
-                aria-label={`${kayit.kod} detayını aç`} onClick={() => detayAc(kayit)}>{kayit.kod}</button></th>
-              <td><strong>{kayit.bina}</strong><small>{kayit.konum}</small></td>
+            <tr key={kayit.id} data-testid={`asansor-satir-${kayit.kod}`}>
+              <th scope="row"><span className="asansor-kod">{kayit.kod}</span><small>{kayit.kayitDurumu}</small></th>
+              <td><strong>{kayit.bina}</strong><small>{[kayit.il, kayit.ilce].filter(Boolean).join(' / ') || '—'}</small></td>
               <td>{kayit.marka}<small>{kayit.model}</small></td>
-              <td>{kayit.tur}</td>
-              <td>{kayit.kapasite} kg / {kayit.kisiSayisi} kişi</td>
+              <td>{kayit.tur ?? '—'}</td>
+              <td>{[kayit.kapasite != null && `${kayit.kapasite} kg`, kayit.kisiSayisi != null && `${kayit.kisiSayisi} kişi`].filter(Boolean).join(' / ') || '—'}</td>
               <td>{bakimTarihiBicimle(kayit.sonBakim)}</td>
               <td><span className={bakimRenkleri[kayit.bakimDurumu]} title={kayit.bakimDurumu}
                 aria-label={`${bakimTarihiBicimle(kayit.sonrakiBakim)} · ${kayit.bakimDurumu}`}>
@@ -46,7 +45,7 @@ export default function AsansorTablosu({ kayitlar, siralama, sirala, detayAc }) 
             </tr>
           ))}
           {!kayitlar.length && <tr><td colSpan={sutunlar.length} className="asansor-bos-durum" data-testid="asansor-bos-durum">
-            Arama ve filtrelere uyan asansör bulunamadı. Filtreleri temizleyip tekrar deneyebilirsiniz.
+            {bosMesaj}
           </td></tr>}
         </tbody>
       </table>

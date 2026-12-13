@@ -7,11 +7,12 @@ export default function UygunlukGrafigi({ durumlar, toplam }) {
 
   return (
     <section className="panel-kutu panel-grafik" data-testid="uygunluk-grafigi">
-      <div className="panel-bolum-baslik"><h2>Asansör Uygunluk Durumu</h2><small>Aktif asansörler</small></div>
+      <div className="panel-bolum-baslik"><h2>Asansör Uygunluk Durumu</h2><small>Şirket kayıtları</small></div>
       <div className="uygunluk-govde">
         <div className="uygunluk-halka">
           <svg viewBox="0 0 120 120" aria-label="Asansör uygunluk dağılımı">
-            {durumlar.map((durum) => {
+            {!toplam && <circle className="renk-slate" cx="60" cy="60" r="50" />}
+            {Boolean(toplam) && durumlar.filter(({ adet }) => adet > 0).map((durum) => {
               const pay = durum.adet / toplam * 100
               const baslangic = aci
               aci += pay
@@ -24,7 +25,7 @@ export default function UygunlukGrafigi({ durumlar, toplam }) {
               )
             })}
           </svg>
-          <div className="uygunluk-merkez" aria-hidden="true"><strong>{aktifDurum?.adet ?? toplam}</strong>
+          <div className="uygunluk-merkez" aria-hidden="true"><strong>{aktifDurum?.adet ?? toplam ?? '—'}</strong>
             <small>{aktifDurum?.ad ?? 'Toplam'}</small></div>
         </div>
         <ul className="uygunluk-aciklama">

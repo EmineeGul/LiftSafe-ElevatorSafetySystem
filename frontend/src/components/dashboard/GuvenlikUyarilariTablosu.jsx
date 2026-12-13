@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { tarihBicimle } from '../../utils/dashboardTarih.js'
 
-// Ayrıntı penceresi seçilen örnek kaydı gösterir ve tabloyu yerinde bırakır.
+// Veri kaynağı hazır olduğunda satır ayrıntısı aynı karttan açılır.
 export default function GuvenlikUyarilariTablosu({ kayitlar, tarih, tumunuAc }) {
   const pencere = useRef(null)
   const [secilen, secilenAyarla] = useState(null)
@@ -15,12 +15,12 @@ export default function GuvenlikUyarilariTablosu({ kayitlar, tarih, tumunuAc }) 
     <section className="panel-kutu panel-tablo" data-testid="guvenlik-uyarilari">
       <div className="panel-bolum-baslik">
         <h2><span className="uyari-simgesi" aria-hidden="true">◇</span> Öncelikli İşlemler ve Güvenlik Uyarıları</h2>
-        <button type="button" className="panel-metin-dugme" onClick={tumunuAc}>Tümünü Görüntüle</button>
+        <button type="button" className="panel-metin-dugme" disabled={!tumunuAc} onClick={tumunuAc}>Tümünü Görüntüle</button>
       </div>
       <div className="tablo-kaydir" tabIndex="0" role="region" aria-label="Güvenlik uyarıları tablosu">
         <table>
           <thead><tr>{['Asansör Kodu', 'Bina / Konum', 'Tespit Edilen Sorun', 'Öncelik', 'Tespit Tarihi', 'Durum', 'İşlemler'].map((ad) => <th key={ad} scope="col">{ad}</th>)}</tr></thead>
-          <tbody>{kayitlar.map((kayit) => (
+          <tbody>{!kayitlar.length && <tr><td colSpan={7}>Güvenlik uyarıları için veri kaynağı henüz hazır değil.</td></tr>}{kayitlar.map((kayit) => (
             <tr key={kayit.kod}>
               <th scope="row">{kayit.kod}</th><td>{kayit.bina}</td><td>{kayit.sorun}</td>
               <td><span className={`panel-rozet renk-${kayit.renk}`}>{kayit.oncelik}</span></td>

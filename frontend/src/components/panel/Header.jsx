@@ -1,5 +1,5 @@
 // Üst çubuk oturumdan gelen şirket ve profil bilgilerini gösterir.
-export default function Header({ sayfa, sayfaAc, sirketAdi, kullaniciAdi, basHarfler, cikisYap, menuAcik, menuDegistir }) {
+export default function Header({ sayfa, ustSayfa, sayfaAc, sirketAdi, kullaniciAdi, basHarfler, cikisYap, menuAcik, menuDegistir }) {
   return (
     <header className="panel-header" data-testid="panel-header">
       <div className="panel-konum">
@@ -8,6 +8,10 @@ export default function Header({ sayfa, sayfaAc, sirketAdi, kullaniciAdi, basHar
         <nav aria-label="Sayfa konumu">
           <button type="button" onClick={() => sayfaAc('ana-sayfa')}>Ana Sayfa</button>
           <span aria-hidden="true">/</span>
+          {ustSayfa && <>
+            <button type="button" onClick={() => sayfaAc(ustSayfa.id)}>{ustSayfa.ad}</button>
+            <span aria-hidden="true">/</span>
+          </>}
           <strong aria-current="page">{sayfa}</strong>
         </nav>
       </div>

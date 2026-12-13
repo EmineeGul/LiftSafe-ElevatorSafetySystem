@@ -1,4 +1,4 @@
-const apiAdresi = (import.meta.env.VITE_LIFTSAFE_API_URL || 'http://localhost:8085').replace(/\/+$/, '')
+export const apiAdresi = (import.meta.env.VITE_LIFTSAFE_API_URL || 'http://localhost:8085').replace(/\/+$/, '')
 
 // Kimlik bilgileri yalnizca istek govdesinde gonderilir.
 export async function girisYap(eposta, parola) {

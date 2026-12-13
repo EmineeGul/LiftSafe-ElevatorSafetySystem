@@ -1,3 +1,5 @@
+export const yeniAsansorIslemi = 'yeni'
+
 export const menuGruplari = [
   { ad: 'Genel', sayfalar: [{ id: 'ana-sayfa', ad: 'Ana Sayfa', simge: '⌂' }] },
   {
