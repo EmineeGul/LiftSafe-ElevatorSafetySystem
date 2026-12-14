@@ -1,0 +1,289 @@
+package com.liftsafe.unit.service;
+
+import com.liftsafe.dto.AsansorListeSorgusu;
+import com.liftsafe.dto.AsansorOlusturmaIstegi;
+import com.liftsafe.dto.OturumBilgisi;
+import com.liftsafe.entity.Asansor;
+import com.liftsafe.entity.Kullanici;
+import com.liftsafe.entity.Sirket;
+import com.liftsafe.exception.AsansorApiException;
+import com.liftsafe.repository.AsansorRepository;
+import com.liftsafe.service.AsansorServisi;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.Path;
+import jakarta.persistence.criteria.Root;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.ArgumentMatchers;
+import org.mockito.Captor;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.http.HttpStatus;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class AsansorServisiTest {
+
+    private static final long SIRKET_ID = 10L;
+    private static final long DIGER_SIRKET_ID = 20L;
+    private static final long KULLANICI_ID = 7L;
+    private static final long ASANSOR_ID = 30L;
+    private static final String KOD = "AS-001";
+    private static final Clock SAAT = Clock.fixed(Instant.parse("2026-06-15T12:00:00Z"), ZoneOffset.UTC);
+    private static final LocalDate BUGUN = LocalDate.now(SAAT);
+
+    @Mock
+    private AsansorRepository repository;
+
+    @Mock
+    private EntityManager entityManager;
+
+    @Mock
+    private Kullanici kullanici;
+
+    @Captor
+    private ArgumentCaptor<Specification<Asansor>> filtreYakalayici;
+
+    private AsansorServisi servis;
+    private Sirket sirket;
+    private OturumBilgisi oturum;
+
+    @BeforeEach
+    void servisiHazirla() {
+        // Sabit saatle tarih kuralları her çalıştırmada aynı sonucu verir.
+        servis = new AsansorServisi(repository, entityManager, SAAT);
+        sirket = new Sirket("Test Şirketi", "1234567890");
+        oturum = oturumOlustur(KULLANICI_ID, SIRKET_ID);
+    }
+
+    @Test
+    @DisplayName("Geçerli bilgilerle asansör kaydedilir ve kod normalize edilir")
+    void gecerliBilgilerleAsansorOlusturulmali() {
+        // Arrange
+        var istek = istekOlustur("  as-001  ", BUGUN.getYear(), 1);
+        olusturmaBagimliliklariniHazirla(oturum, sirket);
+        kaydetmeyiHazirla();
+        when(kullanici.getId()).thenReturn(KULLANICI_ID);
+
+        // Act
+        var sonuc = servis.olustur(oturum, istek);
+
+        // Assert
+        var kayitYakalayici = ArgumentCaptor.forClass(Asansor.class);
+        verify(repository).saveAndFlush(kayitYakalayici.capture());
+        assertAll(
+                () -> assertEquals(KOD, kayitYakalayici.getValue().bilgileri().kod()),
+                () -> assertEquals(istek.istekId(), sonuc.bilgiler().istekId()),
+                () -> assertEquals(istek.ad(), sonuc.asansor().ad()),
+                () -> assertEquals(istek.kapasite(), sonuc.asansor().kapasite()),
+                () -> assertEquals(KULLANICI_ID, sonuc.olusturanId()));
+    }
+
+    @Test
+    @DisplayName("Aynı şirket içinde aynı asansör kodu tekrar kullanılamaz")
+    void ayniSirketteTekrarEdenKodReddedilmeli() {
+        // Arrange
+        var istek = istekOlustur("  as-001  ", BUGUN.getYear(), 1);
+        olusturmaBagimliliklariniHazirla(oturum, sirket);
+        when(repository.kodVar(SIRKET_ID, KOD)).thenReturn(true);
+
+        // Act
+        var hata = assertThrows(AsansorApiException.class, () -> servis.olustur(oturum, istek));
+
+        // Assert
+        assertEquals(HttpStatus.CONFLICT, hata.getDurum());
+        assertEquals(Set.of("kod"), hata.getAlanlar().keySet());
+        verify(repository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    @DisplayName("Farklı şirketler aynı asansör kodunu kullanabilir")
+    void farkliSirketlerdeAyniKodKullanilabilmeli() {
+        // Arrange
+        var digerSirket = new Sirket("Diğer Şirket", "1234567891");
+        var digerOturum = oturumOlustur(8L, DIGER_SIRKET_ID);
+        var ilkIstek = istekOlustur(KOD, BUGUN.getYear(), 1);
+        var ikinciIstek = istekOlustur(KOD, BUGUN.getYear(), 1);
+        olusturmaBagimliliklariniHazirla(oturum, sirket);
+        olusturmaBagimliliklariniHazirla(digerOturum, digerSirket);
+        kaydetmeyiHazirla();
+
+        // Act
+        var ilkKayit = servis.olustur(oturum, ilkIstek);
+        var ikinciKayit = servis.olustur(digerOturum, ikinciIstek);
+
+        // Assert
+        // Aynı kodun iki ayrı şirket kapsamında sorgulandığını doğrula.
+        verify(repository).kodVar(SIRKET_ID, KOD);
+        verify(repository).kodVar(DIGER_SIRKET_ID, KOD);
+        verify(repository, times(2)).saveAndFlush(any(Asansor.class));
+        assertEquals(KOD, ilkKayit.asansor().kod());
+        assertEquals(KOD, ikinciKayit.asansor().kod());
+    }
+
+    @Test
+    @DisplayName("Başka şirkete ait asansörün detayına erişilemez")
+    void baskaSirketinAsansoruneErisilememeli() {
+        // Arrange
+        var digerSirket = new Sirket("Diğer Şirket", "1234567891");
+        var digerOturum = oturumOlustur(8L, DIGER_SIRKET_ID);
+        var kayit = new Asansor(digerSirket, kullanici, istekOlustur(KOD, BUGUN.getYear(), 1));
+        when(repository.findByIdAndSirket_Id(ASANSOR_ID, DIGER_SIRKET_ID)).thenReturn(Optional.of(kayit));
+        when(repository.findByIdAndSirket_Id(ASANSOR_ID, SIRKET_ID)).thenReturn(Optional.empty());
+
+        // Act
+        var sahipSonucu = servis.detay(digerOturum, ASANSOR_ID);
+        var hata = assertThrows(AsansorApiException.class, () -> servis.detay(oturum, ASANSOR_ID));
+
+        // Assert
+        assertEquals(KOD, sahipSonucu.asansor().kod());
+        assertEquals(HttpStatus.NOT_FOUND, hata.getDurum());
+        verify(repository).findByIdAndSirket_Id(ASANSOR_ID, SIRKET_ID);
+    }
+
+    @Test
+    @DisplayName("Asansör listesi oturumdaki şirkete göre filtrelenir ve sayfalanır")
+    void sirketeAitAsansorlerListelenmeli() {
+        // Arrange
+        var sorgu = new AsansorListeSorgusu(null, null, null, null, null, null,
+                null, null, 0, 1, null, null);
+        var sayfalama = PageRequest.of(0, 1, Sort.by("kod", "id"));
+        var kayit = new Asansor(sirket, kullanici, istekOlustur(KOD, BUGUN.getYear(), 1));
+        when(repository.findAll(ArgumentMatchers.<Specification<Asansor>>any(), eq(sayfalama)))
+                .thenReturn(new PageImpl<>(List.of(kayit), sayfalama, 2));
+
+        // Act
+        var sonuc = servis.listele(oturum, sorgu);
+
+        // Assert
+        assertEquals(1, sonuc.kayitlar().size());
+        assertEquals(KOD, sonuc.kayitlar().get(0).kod());
+        assertEquals(2L, sonuc.toplam());
+        assertEquals(2, sonuc.sayfaSayisi());
+        verify(repository).findAll(filtreYakalayici.capture(), eq(sayfalama));
+
+        // Servisin ilettiği filtredeki şirket koşulunu Criteria mock'larıyla incele.
+        Root<Asansor> kok = mock();
+        Path<Sirket> sirketYolu = mock();
+        Path<Long> kimlikYolu = mock();
+        CriteriaBuilder kosulOlusturucu = mock();
+        when(kok.<Sirket>get("sirket")).thenReturn(sirketYolu);
+        when(sirketYolu.<Long>get("id")).thenReturn(kimlikYolu);
+
+        filtreYakalayici.getValue().toPredicate(kok, null, kosulOlusturucu);
+
+        verify(kosulOlusturucu).equal(kimlikYolu, SIRKET_ID);
+    }
+
+    @Test
+    @DisplayName("Gelecekteki üretim yılı servis tarafından reddedilir")
+    void gelecektekiUretimYiliReddedilmeli() {
+        // Arrange
+        var istek = istekOlustur(KOD, BUGUN.getYear() + 1, 1);
+
+        // Act
+        var hata = assertThrows(AsansorApiException.class, () -> servis.olustur(oturum, istek));
+
+        // Assert
+        assertEquals(HttpStatus.BAD_REQUEST, hata.getDurum());
+        assertEquals(Set.of("uretimYili"), hata.getAlanlar().keySet());
+        verifyNoInteractions(entityManager, repository);
+    }
+
+    @Test
+    @DisplayName("Geçersiz montaj, bakım ve denetim sıraları birlikte bildirilir")
+    void gecersizTarihIliskileriReddedilmeli() {
+        // Arrange: İlişkili üç tarih de kendisinden önce gelmesi gereken tarihten erkendir.
+        var istek = istekOlustur(KOD, BUGUN.getYear(), -1);
+
+        // Act
+        var hata = assertThrows(AsansorApiException.class, () -> servis.olustur(oturum, istek));
+
+        // Assert
+        assertEquals(HttpStatus.BAD_REQUEST, hata.getDurum());
+        assertEquals(Set.of("hizmeteBaslama", "sonrakiBakim", "sonrakiDenetim"), hata.getAlanlar().keySet());
+        verifyNoInteractions(entityManager, repository);
+    }
+
+    @Test
+    @DisplayName("Yeni asansörün uygunluk durumu değerlendirilmedi olarak kaydedilir")
+    void yeniAsansorunUygunluguDegerlendirilmediOlmali() {
+        // Arrange
+        var istek = istekOlustur(KOD, BUGUN.getYear(), 1);
+        olusturmaBagimliliklariniHazirla(oturum, sirket);
+        kaydetmeyiHazirla();
+
+        // Act
+        var sonuc = servis.olustur(oturum, istek);
+
+        // Assert
+        var kayitYakalayici = ArgumentCaptor.forClass(Asansor.class);
+        verify(repository).saveAndFlush(kayitYakalayici.capture());
+        assertEquals(Asansor.Uygunluk.DEGERLENDIRILMEDI, kayitYakalayici.getValue().getUygunluk());
+        assertEquals("degerlendirilmedi", sonuc.asansor().uygunluk());
+    }
+
+    @Test
+    @DisplayName("Bulunmayan asansör için 404 hatası üretilir")
+    void bulunmayanAsansorHataUretmeli() {
+        // Arrange
+        when(repository.findByIdAndSirket_Id(ASANSOR_ID, SIRKET_ID)).thenReturn(Optional.empty());
+
+        // Act
+        var hata = assertThrows(AsansorApiException.class, () -> servis.detay(oturum, ASANSOR_ID));
+
+        // Assert
+        assertEquals(HttpStatus.NOT_FOUND, hata.getDurum());
+        assertEquals("İstenen kayıt bulunamadı.", hata.getMessage());
+    }
+
+    private void olusturmaBagimliliklariniHazirla(OturumBilgisi oturum, Sirket sirket) {
+        when(entityManager.find(Sirket.class, oturum.sirket().id(), LockModeType.PESSIMISTIC_WRITE))
+                .thenReturn(sirket);
+        when(entityManager.getReference(Kullanici.class, oturum.kullaniciId())).thenReturn(kullanici);
+    }
+
+    private void kaydetmeyiHazirla() {
+        // Repository, servisin oluşturduğu kaydı yanıta dönüştürülmek üzere geri verir.
+        when(repository.saveAndFlush(any(Asansor.class))).thenAnswer(cagri -> cagri.getArgument(0));
+    }
+
+    private static OturumBilgisi oturumOlustur(long kullaniciId, long sirketId) {
+        return new OturumBilgisi(kullaniciId, "Test", "Yönetici", "test@example.invalid",
+                List.of("SIRKET_ADMIN"), new OturumBilgisi.SirketBilgisi(sirketId, "Test Şirketi"));
+    }
+
+    private static AsansorOlusturmaIstegi istekOlustur(String kod, int uretimYili, int tarihFarki) {
+        LocalDate montaj = BUGUN.minusDays(90);
+        LocalDate sonBakim = BUGUN.minusDays(30);
+        LocalDate sonDenetim = BUGUN.minusDays(60);
+        return new AsansorOlusturmaIstegi(UUID.randomUUID(), kod, "Ana Asansör", "Test Marka", "Model A",
+                null, uretimYili, montaj, montaj.plusDays(tarihFarki), "Test Binası", "Konut",
+                "Ankara", "Çankaya", null, null, "Test Caddesi No 1", null, "Elektrikli",
+                "Yolcu Asansörü", 630, 8, 5, null, null, null, null, null,
+                sonBakim, null, sonBakim.plusDays(tarihFarki),
+                sonDenetim, sonDenetim.plusDays(tarihFarki), null, null);
+    }
+}

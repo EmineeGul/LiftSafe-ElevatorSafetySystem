@@ -36,11 +36,29 @@ if errorlevel 1 (
             }
         }
 
+        stage('Backend Unit Test') {
+            steps {
+                // Yeniden kullanılan çalışma alanındaki eski test raporlarını temizle.
+                dir('backend/target/surefire-reports') {
+                    deleteDir()
+                }
+                dir('backend') {
+                    // Maven hata kodu döndürürse sonraki aşamalar atlanır.
+                    bat(label: 'Maven ile birim testlerini çalıştır', script: 'call mvn -B test')
+                }
+            }
+            post {
+                always {
+                    // Testler başarısız olsa da Surefire sonuçlarını Jenkins'e aktar.
+                    junit 'backend/target/surefire-reports/TEST-*.xml'
+                }
+            }
+        }
+
         stage('Backend paketini oluştur') {
             steps {
                 dir('backend') {
-                    // CI bu aşamada yalnızca derler ve paketler.
-                    echo 'Backend testleri atlanıyor (-DskipTests).'
+                    // Birim testleri önceki aşamada çalıştı, paketlerken tekrar çalıştırma.
                     bat(label: 'Maven ile paketle', script: 'call mvn -B -DskipTests clean package')
                 }
             }
@@ -72,10 +90,10 @@ call npm ci --include=dev
 
     post {
         success {
-            echo 'LiftSafe CI başarılı. Backend paketi ve frontend üretim çıktısı oluşturuldu. Testler çalıştırılmadı.'
+            echo 'LiftSafe CI başarılı. Backend birim testleri geçti, backend paketi ve frontend üretim çıktısı oluşturuldu.'
         }
         failure {
-            echo 'LiftSafe CI başarısız. Hatanın ayrıntıları için başarısız aşamanın Jenkins konsol çıktısını inceleyin. Testler çalıştırılmadı.'
+            echo 'LiftSafe CI başarısız. Hatanın ayrıntıları için başarısız aşamanın Jenkins konsol çıktısını inceleyin.'
         }
     }
 }
