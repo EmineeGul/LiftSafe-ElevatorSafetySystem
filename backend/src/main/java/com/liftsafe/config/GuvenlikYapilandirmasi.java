@@ -111,7 +111,7 @@ public class GuvenlikYapilandirmasi {
     UrlBasedCorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration cors = new CorsConfiguration();
         cors.setAllowedOrigins(List.of("http://localhost:5175", "http://127.0.0.1:5175"));
-        cors.setAllowedMethods(List.of("GET", "POST", "OPTIONS"));
+        cors.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         cors.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         UrlBasedCorsConfigurationSource kaynak = new UrlBasedCorsConfigurationSource();
         kaynak.registerCorsConfiguration("/api/**", cors);

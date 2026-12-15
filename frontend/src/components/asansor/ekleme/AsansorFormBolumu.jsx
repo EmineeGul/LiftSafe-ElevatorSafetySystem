@@ -15,11 +15,11 @@ export default function AsansorFormBolumu({ bolum, degerler, hatalar, alanDegist
     <AsansorFormKarti id={grup} baslik={baslik} ek={grup === 'genelBilgiler' ? '* Zorunlu alan' : undefined}>
       {bilgi && <p className="ekleme-bilgi">{bilgi}</p>}
       <div className={`ekleme-alanlar ${sutun === 3 ? 'ekleme-alanlar-uc' : ''}`}>
-        {alanlar.map(({ id, ad, tur = 'text', secenekler, zorunlu, min = 0, adim = 1, ipucu, tam, bilgi: alanBilgisi }) => {
+        {alanlar.map(({ id, ad, tur = 'text', secenekler, zorunlu, min = 0, adim = 1, ipucu, tam, saltOkunur, bilgi: alanBilgisi }) => {
           const hata = hatalar[id]
           const secim = id === 'ilce' ? ilceSecenekleri[degerler.il] ?? [] : secenekler
           const props = {
-            id, name: id, value: degerler[id] ?? '', required: zorunlu,
+            id, name: id, readOnly: saltOkunur, value: degerler[id] ?? '', required: zorunlu,
             'data-testid': `${id}-${secim ? 'select' : 'input'}`,
             'aria-invalid': Boolean(hata),
             'aria-describedby': [hata && `${id}-hata`, alanBilgisi && `${id}-bilgi`].filter(Boolean).join(' ') || undefined,
@@ -32,7 +32,10 @@ export default function AsansorFormBolumu({ bolum, degerler, hatalar, alanDegist
               {secim ? (
                 <select {...props} disabled={id === 'ilce' && !degerler.il}>
                   <option value="">{id === 'ilce' && !degerler.il ? 'Önce il seçin' : 'Seçiniz'}</option>
-                  {secim.map((deger) => <option key={deger}>{deger}</option>)}
+                  {['il', 'ilce'].includes(id) && degerler[id] && !secim.includes(degerler[id]) &&
+                    <option>{degerler[id]}</option>}
+                  {secim.map(deger => typeof deger === 'string' ? <option key={deger}>{deger}</option>
+                    : <option key={deger.id} value={deger.id} disabled={deger.pasif}>{deger.ad}</option>)}
                 </select>
               ) : tur === 'textarea' ? <textarea {...props} rows={2} /> : (
                 <input {...props} type={tur} placeholder={ipucu}

@@ -3,6 +3,10 @@ package com.liftsafe.service;
 import com.liftsafe.dto.AsansorDosyaYaniti;
 import com.liftsafe.dto.OturumBilgisi;
 import com.liftsafe.entity.AsansorBelgesi;
+import com.liftsafe.entity.Asansor;
+import com.liftsafe.entity.AsansorIslemi;
+import com.liftsafe.entity.Kullanici;
+import jakarta.persistence.EntityManager;
 import com.liftsafe.entity.AsansorFotografi;
 import com.liftsafe.exception.AsansorApiException;
 import com.liftsafe.repository.AsansorBelgesiRepository;
@@ -30,8 +34,11 @@ public class AsansorDosyaServisi {
     private final AsansorFotografiRepository fotograflar;
     private final AsansorBelgesiRepository belgeler;
 
+    private final EntityManager entityManager;
+
     public AsansorDosyaServisi(AsansorRepository asansorler, AsansorFotografiRepository fotograflar,
-                              AsansorBelgesiRepository belgeler) {
+                              AsansorBelgesiRepository belgeler, EntityManager entityManager) {
+        this.entityManager = entityManager;
         this.asansorler = asansorler;
         this.fotograflar = fotograflar;
         this.belgeler = belgeler;
@@ -51,8 +58,11 @@ public class AsansorDosyaServisi {
 
         var icerik = dosyayiDogrula(dosya, true);
         if (ana && adet > 0) fotograflar.anaFotografiTemizle(asansorId, sirketId);
-        return fotograflar.save(new AsansorFotografi(asansor, yuklemeId, icerik.ad(), icerik.tur(),
+        var sonuc = fotograflar.save(new AsansorFotografi(asansor, yuklemeId, icerik.ad(), icerik.tur(),
                 icerik.baytlar(), ana || adet == 0)).yanit();
+        kaydet(oturum, asansor, "Fotoğraf eklendi", icerik.ad());
+        if (ana && adet > 0) kaydet(oturum, asansor, "Ana fotoğraf değiştirildi", icerik.ad());
+        return sonuc;
     }
 
     // Yukleme kimligi, cevabi alinmamis basarili bir istegin guvenle tekrar edilmesini saglar.
@@ -69,8 +79,53 @@ public class AsansorDosyaServisi {
         }
 
         var icerik = dosyayiDogrula(dosya, false);
-        return belgeler.save(new AsansorBelgesi(asansor, yuklemeId, icerik.ad(), icerik.tur(),
+        var sonuc = belgeler.save(new AsansorBelgesi(asansor, yuklemeId, icerik.ad(), icerik.tur(),
                 icerik.baytlar(), belgeTuru)).yanit();
+        kaydet(oturum, asansor, "Belge eklendi", icerik.ad());
+        return sonuc;
+    }
+
+    // İçerik ve geçmiş aynı veritabanı işleminde yazılır veya birlikte geri alınır.
+    private void kaydet(OturumBilgisi oturum, Asansor asansor, String tur, String ad) {
+        var kullanici = entityManager.getReference(Kullanici.class, oturum.kullaniciId());
+        entityManager.persist(new AsansorIslemi(asansor, kullanici, tur, ad));
+    }
+
+    @Transactional
+    public void anaYap(OturumBilgisi oturum, Long id, Long dosyaId) {
+        Long sirket = AsansorServisi.sirketKimligi(oturum);
+        var asansor = asansorler.yuklemeIcinKilitle(id, sirket).orElseThrow(AsansorServisi::bulunamadi);
+        var secilen = fotograflar.findByIdAndAsansor_IdAndAsansor_Sirket_Id(dosyaId, id, sirket)
+                .orElseThrow(AsansorServisi::bulunamadi);
+        if (secilen.isAna()) return;
+        fotograflar.anaFotografiTemizle(id, sirket);
+        secilen.anaYap();
+        kaydet(oturum, asansor, "Ana fotoğraf değiştirildi", secilen.getDosyaAdi());
+    }
+
+    @Transactional
+    public void sil(OturumBilgisi oturum, Long id, Long dosyaId, boolean fotograf) {
+        Long sirket = AsansorServisi.sirketKimligi(oturum);
+        var asansor = asansorler.yuklemeIcinKilitle(id, sirket).orElseThrow(AsansorServisi::bulunamadi);
+        if (!fotograf) {
+            var belge = belgeler.findByIdAndAsansor_IdAndAsansor_Sirket_Id(dosyaId, id, sirket)
+                    .orElseThrow(AsansorServisi::bulunamadi);
+            belgeler.delete(belge);
+            kaydet(oturum, asansor, "Belge silindi", belge.getDosyaAdi());
+            return;
+        }
+        var resim = fotograflar.findByIdAndAsansor_IdAndAsansor_Sirket_Id(dosyaId, id, sirket)
+                .orElseThrow(AsansorServisi::bulunamadi);
+        fotograflar.delete(resim);
+        kaydet(oturum, asansor, "Fotoğraf silindi", resim.getDosyaAdi());
+        if (resim.isAna()) {
+            // Benzersiz indeks için önce eski ana fotoğrafı sil, sonra en eski kalanı seç.
+            fotograflar.flush();
+            fotograflar.findFirstByAsansor_IdAndAsansor_Sirket_IdOrderByIdAsc(id, sirket).ifPresent(kalan -> {
+                kalan.anaYap();
+                kaydet(oturum, asansor, "Ana fotoğraf değiştirildi", kalan.getDosyaAdi());
+            });
+        }
     }
 
     // Metadata ve icerik sorgulari her zaman asansor kimligiyle birlikte sirketi de denetler.

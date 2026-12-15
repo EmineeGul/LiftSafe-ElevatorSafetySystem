@@ -1,0 +1,39 @@
+.duzenleme-kimlik {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  overflow-wrap: anywhere;
+}
+.duzenleme-kimlik .asansor-detay { background: #eef4f5; min-height: 54px; text-align: center; align-items: center; border-radius: 6px; }
+.duzenleme-kimlik .detay-resim img { height: 54px; }
+.duzenleme-kimlik strong { font-size: 16px; }
+.duzenleme-kimlik small { display: block; margin-top: 6px; color: var(--panel-soluk); }
+.asansor-duzenleme .ekleme-alan input:read-only { background: #edf2f4; color: var(--panel-soluk); }
+.asansor-duzenleme .ekleme-bilgi { line-height: 1.55; margin-block: 8px 14px; }
+.asansor-duzenleme .asansor-detay .panel-kutu { padding: 16px; }
+.asansor-duzenleme .asansor-detay h2 { font-size: 15px; }
+.asansor-duzenleme .detay-galeri { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.asansor-duzenleme .detay-galeri article {
+  grid-template-columns: 58px minmax(0, 1fr);
+  align-items: center;
+  background: #f7f9fa;
+  border-radius: 7px;
+  padding: 9px;
+  gap: 3px 10px;
+}
+.asansor-duzenleme .detay-galeri .detay-resim { grid-row: span 3; }
+.asansor-duzenleme .detay-galeri img { height: 54px; }
+.asansor-duzenleme .detay-tablo td { min-width: 74px; }
+.asansor-duzenleme .detay-tablo td:first-child { min-width: 110px; }
+.asansor-duzenleme .detay-tablo th { white-space: normal; }
+.asansor-duzenleme .detay-tablo td:last-child { min-width: 130px; }
+.asansor-duzenleme .detay-tablo .detay-arac { gap: 4px 10px; }
+.duzenleme-fark { padding-block: 8px; border-top: 1px solid var(--panel-kenar); line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
+.duzenleme-fark strong { display: block; }
+.duzenleme-fark span { color: var(--panel-soluk); }
+.duzenleme-fark b { color: var(--panel-turkuaz); }
+.duzenleme-uyari { background: #fff6e4; color: #814e13; padding: 10px; border-radius: 6px; line-height: 1.5; }
+.asansor-duzenleme .ekleme-islemler { margin-top: 0; }
+.asansor-duzenleme .ekleme-islemler small { flex: 1 1 270px; }

@@ -11,6 +11,32 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface AsansorRepository extends JpaRepository<Asansor, Long>, JpaSpecificationExecutor<Asansor> {
+    @Query("""
+            select new com.liftsafe.dto.AsansorGecmisYaniti$Satir(i.id, i.islemTarihi, i.islemTuru,
+                concat(i.kullanici.ad, ' ', i.kullanici.soyad), i.aciklama)
+            from AsansorIslemi i where i.asansor.id = :id and i.asansor.sirket.id = :sirketId
+                and (:tur = '' or i.islemTuru = :tur)
+                and i.islemTarihi >= :ilk and i.islemTarihi < :son
+            order by i.islemTarihi desc, i.id desc
+            """)
+    org.springframework.data.domain.Page<com.liftsafe.dto.AsansorGecmisYaniti.Satir> gecmis(
+            Long id, Long sirketId, String tur, java.time.OffsetDateTime ilk, java.time.OffsetDateTime son,
+            org.springframework.data.domain.Pageable sayfalama);
+
+    @Query("""
+            select new com.liftsafe.dto.TeknisyenSecenegi(k.id, concat(k.ad, ' ', k.soyad))
+            from Kullanici k join k.roller r
+            where k.sirket.id = :sirketId and k.aktif = true and r.ad = 'TEKNISYEN'
+            order by k.ad, k.soyad, k.id
+            """)
+    List<com.liftsafe.dto.TeknisyenSecenegi> teknisyenler(Long sirketId);
+
+    @Query(value = """
+            select exists (select 1 from asansorler
+                where sirket_id = :sirketId and id <> :id and lower(kod) = lower(:kod))
+            """, nativeQuery = true)
+    boolean baskaKayittaKodVar(Long sirketId, Long id, String kod);
+
     // Kimlik tek basina bir kayda erisim vermemelidir.
     Optional<Asansor> findByIdAndSirket_Id(Long id, Long sirketId);
     Optional<Asansor> findBySirket_IdAndIstekId(Long sirketId, UUID istekId);

@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.net.URI;
+import java.time.LocalDate;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
@@ -41,6 +42,17 @@ public class AsansorController {
     @GetMapping("/{id}")
     public AsansorDetayYaniti detay(@AuthenticationPrincipal OturumBilgisi oturum, @PathVariable Long id) {
         return asansorler.detay(oturum, id);
+    }
+
+    @PutMapping("/{id}")
+    public AsansorDetayYaniti guncelle(@AuthenticationPrincipal OturumBilgisi oturum,
+            @PathVariable Long id, @Valid @RequestBody AsansorGuncellemeIstegi istek) {
+        return asansorler.guncelle(oturum, id, istek);
+    }
+
+    @GetMapping("/teknisyenler")
+    public List<TeknisyenSecenegi> teknisyenler(@AuthenticationPrincipal OturumBilgisi oturum) {
+        return asansorler.teknisyenler(oturum);
     }
 
     @GetMapping("/istatistikler")
@@ -84,6 +96,32 @@ public class AsansorController {
     public ResponseEntity<byte[]> belge(@AuthenticationPrincipal OturumBilgisi oturum,
                                        @PathVariable Long id, @PathVariable Long dosyaId) {
         return dosyaYaniti(dosyalar.icerik(oturum, id, dosyaId, false), false);
+    }
+
+    @GetMapping("/{id}/islem-gecmisi")
+    public AsansorGecmisYaniti gecmis(@AuthenticationPrincipal OturumBilgisi oturum, @PathVariable Long id,
+            @RequestParam(defaultValue = "") String tur, @RequestParam(defaultValue = "0") int sayfa,
+            @RequestParam(defaultValue = "0001-01-01") LocalDate baslangic,
+            @RequestParam(defaultValue = "9999-12-31") LocalDate bitis) {
+        return asansorler.gecmis(oturum, id, tur, baslangic, bitis, sayfa);
+    }
+
+    @PutMapping("/{id}/fotograflar/{dosyaId}/ana")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void anaYap(@AuthenticationPrincipal OturumBilgisi oturum, @PathVariable Long id, @PathVariable Long dosyaId) {
+        dosyalar.anaYap(oturum, id, dosyaId);
+    }
+
+    @DeleteMapping("/{id}/fotograflar/{dosyaId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void fotografSil(@AuthenticationPrincipal OturumBilgisi oturum, @PathVariable Long id, @PathVariable Long dosyaId) {
+        dosyalar.sil(oturum, id, dosyaId, true);
+    }
+
+    @DeleteMapping("/{id}/belgeler/{dosyaId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void belgeSil(@AuthenticationPrincipal OturumBilgisi oturum, @PathVariable Long id, @PathVariable Long dosyaId) {
+        dosyalar.sil(oturum, id, dosyaId, false);
     }
 
     private ResponseEntity<byte[]> dosyaYaniti(AsansorDosyaServisi.DosyaIcerigi dosya, boolean fotograf) {

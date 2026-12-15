@@ -8,6 +8,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface AsansorFotografiRepository extends JpaRepository<AsansorFotografi, Long> {
+    Optional<AsansorFotografi> findFirstByAsansor_IdAndAsansor_Sirket_IdOrderByIdAsc(Long asansorId, Long sirketId);
+
     long countByAsansor_IdAndAsansor_Sirket_Id(Long asansorId, Long sirketId);
 
     Optional<AsansorFotografi> findByIdAndAsansor_IdAndAsansor_Sirket_Id(Long id, Long asansorId, Long sirketId);

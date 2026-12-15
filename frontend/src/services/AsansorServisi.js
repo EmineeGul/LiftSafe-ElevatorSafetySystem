@@ -39,6 +39,7 @@ export function asansorServisiOlustur(token, oturumuKapat) {
       throw new AsansorIstekHatasi(hata.mesaj || varsayilan[yanit.status] || 'Asansör işlemi tamamlanamadı.',
         yanit.status, hata.alanlar)
     }
+    if (yanit.status === 204) return
     return dosyaIcerigi ? yanit.blob() : yanit.json()
   }
 
@@ -57,9 +58,14 @@ export function asansorServisiOlustur(token, oturumuKapat) {
       const parametreler = new URLSearchParams(Object.entries(sorgu).filter(([, deger]) => deger !== '' && deger != null))
       return istek(`?${parametreler}`, { signal })
     },
+    guncelle: (id, body) => istek(`/${id}`, { method: 'PUT', body }),
+    teknisyenler: (signal) => istek('/teknisyenler', { signal }),
     detay: (id, signal) => istek(`/${id}`, { signal }),
     istatistikler: (signal) => istek('/istatistikler', { signal }),
     dosyaYukle,
+    anaYap: (id, dosyaId) => istek(`/${id}/fotograflar/${dosyaId}/ana`, { method: 'PUT' }),
+    sil: (id, grup, dosyaId) => istek(`/${id}/${grup}/${dosyaId}`, { method: 'DELETE' }),
+    gecmis: (id, filtre, signal) => istek(`/${id}/islem-gecmisi?${new URLSearchParams(filtre)}`, { signal }),
     dosyalariListele: (id, grup, signal) => istek(`/${id}/${grup}`, { signal }),
     dosyaIcerigi: (id, grup, dosyaId, signal) => istek(`/${id}/${grup}/${dosyaId}/icerik`, { dosyaIcerigi: true, signal }),
   }

@@ -57,6 +57,12 @@ public class AsansorHataYonetimi {
         return new HataYaniti("İstek biçimi geçersiz veya gerekli bir alan eksik.", Map.of());
     }
 
+    @ExceptionHandler(org.springframework.dao.OptimisticLockingFailureException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    HataYaniti surumCakismasi() {
+        return new HataYaniti("Kayıt başka bir işlemle değişti. Güncel kaydı yeniden açın.", Map.of());
+    }
+
     @ExceptionHandler(DataIntegrityViolationException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
     HataYaniti cakisma(DataIntegrityViolationException hata) {

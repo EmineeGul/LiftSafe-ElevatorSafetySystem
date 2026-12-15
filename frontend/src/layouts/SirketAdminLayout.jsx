@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import AsansorDuzenlemeSayfasi from '../pages/AsansorDuzenlemeSayfasi.jsx'
+import AsansorDetaySayfasi from '../pages/AsansorDetaySayfasi.jsx'
 import Header from '../components/panel/Header.jsx'
 import Sidebar from '../components/panel/Sidebar.jsx'
 import DashboardSayfasi from '../pages/DashboardSayfasi.jsx'
@@ -10,9 +12,31 @@ import '../styles/sirket-admin.css'
 
 const anaSayfa = 'ana-sayfa'
 
+function adresHedefi() {
+  const eslesme = /^#\/asansorler\/([^/]+)(\/duzenle)?$/.exec(window.location.hash)
+  return eslesme ? { sayfa: 'asansorler', detay: eslesme[1], duzenle: Boolean(eslesme[2]) } : { sayfa: anaSayfa }
+}
+
 // Panel gezinmesini ve mobil menünün açık/kapalı durumunu ortak yerleşim yönetir.
 export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
-  const [hedef, hedefAyarla] = useState({ sayfa: anaSayfa })
+  const [hedef, hedefAyarla] = useState(adresHedefi)
+  useEffect(() => {
+    function adresDegisti() {
+      const yeni = adresHedefi()
+      if (!yeni.detay && !hedef.detay) return
+      const adres = window.location.href
+      // Geri/ileri hareketinde kullanıcı onay verene kadar form adresini koru.
+      if (islemSuruyor.current || degisiklik.current) {
+        history.replaceState(null, '', hedef.duzenle ? '#/asansorler/' + hedef.detay + '/duzenle' : window.location.pathname)
+      }
+      ayril(() => {
+        history.replaceState(null, '', adres)
+        hedefAyarla(yeni.detay ? yeni : { sayfa: 'asansorler' })
+      })
+    }
+    window.addEventListener('hashchange', adresDegisti)
+    return () => window.removeEventListener('hashchange', adresDegisti)
+  })
   const [menuAcik, menuAcikAyarla] = useState(false)
   const api = useMemo(() => asansorServisiOlustur(token, cikisYap), [token, cikisYap])
   const [istatistikler, istatistikleriAyarla] = useState(null)
@@ -46,7 +70,7 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
 
   function ayril(islem) {
     if (islemSuruyor.current) return
-    if (eklemeAcik && degisiklik.current) {
+    if ((eklemeAcik || hedef.duzenle) && degisiklik.current) {
       bekleyenIslem.current = islem
       dosyaOnayiAyarla(degisiklik.current === 'dosyalar')
       onayPenceresi.current.showModal()
@@ -57,6 +81,7 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
 
   function sayfaAc(sayfa, islem) {
     ayril(() => {
+      if (hedef.detay) history.replaceState(null, '', window.location.pathname)
       hedefAyarla({ sayfa, islem })
       menuAcikAyarla(false)
     })
@@ -67,12 +92,24 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
     menuAcikAyarla(false)
   }
 
+  function detayaDon(mesaj) {
+    history.replaceState(null, '', '#/asansorler/' + hedef.detay)
+    hedefAyarla({ sayfa: 'asansorler', detay: hedef.detay, mesaj })
+    if (mesaj) istatistikleriYenile()
+    window.scrollTo(0, 0)
+  }
+
   function panelIceriginiGoster() {
     if (hedef.sayfa === anaSayfa) {
       return <DashboardSayfasi sayfaAc={sayfaAc} sayilar={istatistikler}
         istatistikHatasi={istatistikHatasi} istatistikleriYenile={istatistikleriYenile} />
     }
     if (hedef.sayfa === 'asansorler') {
+      if (hedef.duzenle) return <AsansorDuzenlemeSayfasi key={hedef.detay} api={api} id={hedef.detay}
+        degisiklik={degisiklik} islemSuruyor={islemSuruyor} tamamlandi={detayaDon}
+        vazgec={() => ayril(() => detayaDon())} />
+      if (hedef.detay) return <AsansorDetaySayfasi mesaj={hedef.mesaj} key={hedef.detay} id={hedef.detay} api={api}
+        geri={() => sayfaAc('asansorler')} />
       if (eklemeAcik) {
         return <YeniAsansorEkleSayfasi api={api} degisiklik={degisiklik} islemSuruyor={islemSuruyor}
           kayitOlustu={istatistikleriYenile}
@@ -99,8 +136,8 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
       <Sidebar aktifSayfa={hedef.sayfa} sayfaAc={sayfaAc} kullaniciAdi={kullaniciAdi}
         basHarfler={basHarfler} cikisYap={() => ayril(cikisYap)} menuAcik={menuAcik} />
       <div className="panel-govde">
-        <Header sayfa={eklemeAcik ? 'Yeni Asansör Ekle' : hedef.sayfa === anaSayfa ? 'Genel Bakış' : sayfaAdi}
-          ustSayfa={eklemeAcik ? { id: 'asansorler', ad: 'Asansör Yönetimi' } : undefined} sayfaAc={sayfaAc}
+        <Header sayfa={hedef.duzenle ? 'Asansör Bilgilerini Düzenle' : hedef.detay ? 'Asansör Detay' : eklemeAcik ? 'Yeni Asansör Ekle' : hedef.sayfa === anaSayfa ? 'Genel Bakış' : sayfaAdi}
+          ustSayfa={hedef.detay || eklemeAcik ? { id: 'asansorler', ad: 'Asansör Yönetimi' } : undefined} sayfaAc={sayfaAc}
           sirketAdi={kullanici.sirket.ad} kullaniciAdi={kullaniciAdi} basHarfler={basHarfler}
           cikisYap={() => ayril(cikisYap)} menuAcik={menuAcik} menuDegistir={() => menuAcikAyarla((acik) => !acik)} />
         <main className="panel-icerik">{panelIceriginiGoster()}</main>
@@ -108,7 +145,8 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
       <dialog ref={onayPenceresi} className="panel-ayrinti" aria-labelledby="ekleme-onay-baslik"
         data-testid="asansor-ayrilma-onayi" onClose={() => { bekleyenIslem.current = null }}>
         <h2 id="ekleme-onay-baslik">Kaydedilmemiş değişiklikler</h2>
-        <p>{dosyaOnayi ? 'Asansör kaydı ve tamamlanan yüklemeler saklanır. Bekleyen dosya yüklemeleri iptal edilir.'
+        <p>{hedef.duzenle ? 'Kaydedilmemiş form değişiklikleri kaybolacak. Tamamlanan fotoğraf ve belge işlemleri korunacak.'
+          : dosyaOnayi ? 'Asansör kaydı ve tamamlanan yüklemeler saklanır. Bekleyen dosya yüklemeleri iptal edilir.'
           : 'Sayfadan ayrılırsanız formdaki kaydedilmemiş bilgiler ve dosyalar silinir.'}</p>
         <form method="dialog" className="ekleme-onay-islemleri">
           <button className="asansor-ikincil-dugme" autoFocus data-testid="asansor-formda-kal">Formda Kal</button>

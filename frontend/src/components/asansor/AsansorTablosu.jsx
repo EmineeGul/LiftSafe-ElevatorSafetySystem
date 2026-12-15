@@ -30,8 +30,9 @@ export default function AsansorTablosu({ kayitlar, siralama, sirala, bosMesaj })
         })}</tr></thead>
         <tbody>
           {kayitlar.map((kayit) => (
-            <tr key={kayit.id} data-testid={`asansor-satir-${kayit.kod}`}>
-              <th scope="row"><span className="asansor-kod">{kayit.kod}</span><small>{kayit.kayitDurumu}</small></th>
+            <tr key={kayit.id} style={{ cursor: 'pointer' }}
+              onClick={(olay) => { if (!olay.target.closest('a')) window.location.hash = '/asansorler/' + kayit.id }} data-testid={`asansor-satir-${kayit.kod}`}>
+              <th scope="row"><a className="asansor-kod" data-testid={`detay-${kayit.id}`} href={`#/asansorler/${kayit.id}`}>{kayit.kod}</a><small>{kayit.kayitDurumu}</small></th>
               <td><strong>{kayit.bina}</strong><small>{[kayit.il, kayit.ilce].filter(Boolean).join(' / ') || '—'}</small></td>
               <td>{kayit.marka}<small>{kayit.model}</small></td>
               <td>{kayit.tur ?? '—'}</td>

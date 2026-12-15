@@ -10,8 +10,8 @@ const bosForm = {
   teknikNotlar: '',
 }
 
-export default function useAsansorFormu() {
-  const [form, formAyarla] = useState(bosForm)
+export default function useAsansorFormu(ilkForm = bosForm) {
+  const [form, formAyarla] = useState(ilkForm)
   const [gecersizGirdiler, gecersizGirdileriAyarla] = useState(new Set())
   const [gosterilenAlanlar, gosterilenAlanlariAyarla] = useState([])
   const [sunucuHatalari, sunucuHatalariniAyarla] = useState({})
@@ -58,7 +58,7 @@ export default function useAsansorFormu() {
   }
 
   return {
-    form, alanDegistir, dosyalariAyarla, degisiklikVar, dogrula, hatalar: gorunenHatalar, sunucuHatalariniAyarla,
+    form, gecersizGirdiler, alanDegistir, dosyalariAyarla, degisiklikVar, dogrula, hatalar: gorunenHatalar, sunucuHatalariniAyarla,
     anaFotografAyarla: (id) => formAyarla((onceki) => ({ ...onceki, anaFotograf: id })),
     notlariAyarla: (teknikNotlar) => {
       sunucuHatasiniTemizle('teknik-notlar')

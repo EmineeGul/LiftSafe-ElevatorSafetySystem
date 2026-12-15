@@ -20,6 +20,14 @@ public class Asansor {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Version
+    private long surum;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Kullanici guncelleyen;
+
+    private Long teknisyenId;
+
     // Her iki iliski de kimlik referansidir. Asansor islemi kullaniciya veya sirkete yayilmaz.
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "sirket_id")
@@ -157,6 +165,21 @@ public class Asansor {
         this.sirket = sirket;
         this.olusturan = olusturan;
         this.istekId = istek.istekId();
+        this.sonBakim = istek.sonBakim();
+        this.sonDenetim = istek.sonDenetim();
+        bilgileriAta(istek);
+    }
+
+    public void guncelle(AsansorOlusturmaIstegi bilgiler, Long teknisyenId, Kullanici kullanici) {
+        var eski = bilgileri();
+        bilgileriAta(bilgiler);
+        if (!eski.equals(bilgileri()) || !java.util.Objects.equals(this.teknisyenId, teknisyenId)) {
+            this.teknisyenId = teknisyenId;
+            this.guncelleyen = kullanici;
+        }
+    }
+
+    private void bilgileriAta(AsansorOlusturmaIstegi istek) {
         this.kod = istek.kod().strip().toUpperCase(java.util.Locale.ROOT);
         this.ad = bosDegeriTemizle(istek.ad());
         this.marka = bosDegeriTemizle(istek.marka());
@@ -183,10 +206,8 @@ public class Asansor {
         this.makineDairesi = bosDegeriTemizle(istek.makineDairesi());
         this.kapiTuru = bosDegeriTemizle(istek.kapiTuru());
         this.kontrolSistemi = bosDegeriTemizle(istek.kontrolSistemi());
-        this.sonBakim = istek.sonBakim();
         this.bakimPeriyodu = bosDegeriTemizle(istek.bakimPeriyodu());
         this.sonrakiBakim = istek.sonrakiBakim();
-        this.sonDenetim = istek.sonDenetim();
         this.sonrakiDenetim = istek.sonrakiDenetim();
         this.teknikPersonel = bosDegeriTemizle(istek.teknikPersonel());
         this.teknikNotlar = bosDegeriTemizle(istek.teknikNotlar());
@@ -205,6 +226,16 @@ public class Asansor {
     @PreUpdate
     void guncellemeZamaniniAta() {
         guncellemeTarihi = OffsetDateTime.now(ZoneOffset.UTC);
+    }
+
+    public long getSurum() { return surum; }
+    public Long getTeknisyenId() { return teknisyenId; }
+    public String getOlusturanAdi() { return adSoyad(olusturan); }
+    public String getGuncelleyenAdi() { return adSoyad(guncelleyen); }
+
+    private String adSoyad(Kullanici kullanici) {
+        if (kullanici == null || kullanici.getAd() == null) return null;
+        return kullanici.getAd() + " " + kullanici.getSoyad();
     }
 
     public Long getId() { return id; }

@@ -79,15 +79,19 @@ const apiAlanIstisnalari = {
   'kisi-kapasitesi': 'kisiSayisi',
 }
 
-const apiAlani = (id) => apiAlanIstisnalari[id] ?? id.replace(/-([a-z])/g, (_, harf) => harf.toUpperCase())
+export const apiAlani = (id) => apiAlanIstisnalari[id] ?? id.replace(/-([a-z])/g, (_, harf) => harf.toUpperCase())
 
 // Form gruplari ekranda kalir. API duz alanlar ve ayri multipart istekleri alir.
 export function asansorIstegiOlustur(form) {
+  return { ...formDegerleri(form), istekId: crypto.randomUUID() }
+}
+
+export function formDegerleri(form) {
   const alanlar = asansorBolumleri.flatMap(({ id, alanlar }) => alanlar.map(({ id: alan, tur }) => {
     const deger = form[id][alan]?.trim() || null
     return [apiAlani(alan), tur === 'number' && deger !== null ? Number(deger) : deger]
   }))
-  return { ...Object.fromEntries(alanlar), teknikNotlar: form.teknikNotlar.trim(), istekId: crypto.randomUUID() }
+  return { ...Object.fromEntries(alanlar), teknikNotlar: form.teknikNotlar.trim() }
 }
 
 export function apiHatalariniEsle(alanlar) {

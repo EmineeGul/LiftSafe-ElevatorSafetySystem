@@ -2,6 +2,7 @@ package com.liftsafe.service;
 
 import com.liftsafe.dto.*;
 import com.liftsafe.entity.Asansor;
+import com.liftsafe.entity.AsansorIslemi;
 import com.liftsafe.entity.Kullanici;
 import com.liftsafe.entity.Sirket;
 import com.liftsafe.exception.AsansorApiException;
@@ -19,6 +20,8 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.Locale;
+import java.util.List;
+import java.util.Objects;
 import java.util.Map;
 
 @Service
@@ -43,10 +46,7 @@ public class AsansorServisi {
         Sirket sirket = entityManager.find(Sirket.class, sirketId, LockModeType.PESSIMISTIC_WRITE);
         if (sirket == null || !sirket.isAktif()) throw new AsansorApiException(HttpStatus.FORBIDDEN, "Şirket erişimi yok.");
 
-        String kod = istek.kod().strip().toUpperCase(Locale.ROOT);
-        if (kod.length() > 60) {
-            throw new AsansorApiException(HttpStatus.BAD_REQUEST, "Asansör kodu çok uzun.", Map.of("kod", "En fazla 60 karakter girin."));
-        }
+        String kod = koduDogrula(istek.kod());
         Kullanici olusturan = entityManager.getReference(Kullanici.class, oturum.kullaniciId());
         Asansor yeniKayit = new Asansor(sirket, olusturan, istek);
         var mevcut = asansorler.findBySirket_IdAndIstekId(sirketId, istek.istekId());
@@ -62,7 +62,77 @@ public class AsansorServisi {
             throw new AsansorApiException(HttpStatus.CONFLICT, "Bu asansör kodu şirketinizde zaten kayıtlı.",
                     Map.of("kod", "Bu asansör kodu şirketinizde zaten kayıtlı."));
         }
-        return detayYaniti(asansorler.saveAndFlush(yeniKayit), bugun);
+        var kayit = asansorler.saveAndFlush(yeniKayit);
+        entityManager.persist(new AsansorIslemi(kayit, olusturan, "Asansör oluşturuldu", kod + " kaydedildi."));
+        return detayYaniti(kayit, bugun);
+    }
+
+    private String koduDogrula(String deger) {
+        String kod = deger.strip().toUpperCase(Locale.ROOT);
+        if (kod.length() > 60) {
+            throw new AsansorApiException(HttpStatus.BAD_REQUEST, "Asansör kodu çok uzun.", Map.of("kod", "En fazla 60 karakter girin."));
+        }
+        return kod;
+    }
+
+    public List<TeknisyenSecenegi> teknisyenler(OturumBilgisi oturum) {
+        return asansorler.teknisyenler(sirketKimligi(oturum));
+    }
+
+    @Transactional
+    public AsansorDetayYaniti guncelle(OturumBilgisi oturum, Long id, AsansorGuncellemeIstegi istek) {
+        Long sirketId = sirketKimligi(oturum);
+        var kayit = asansorler.findByIdAndSirket_Id(id, sirketId).orElseThrow(AsansorServisi::bulunamadi);
+        // Form açıldıktan sonra yapılan değişiklikleri ve yazma anındaki yarışları ayrı ayrı koru.
+        if (kayit.getSurum() != istek.surum()) {
+            throw new AsansorApiException(HttpStatus.CONFLICT, "Kayıt başka bir işlemle değişti. Güncel kaydı yeniden açın.");
+        }
+        String kod = koduDogrula(istek.kod());
+        if (asansorler.baskaKayittaKodVar(sirketId, id, kod)) {
+            String mesaj = "Bu asansör kodu şirketinizde zaten kayıtlı.";
+            throw new AsansorApiException(HttpStatus.CONFLICT, mesaj, Map.of("kod", mesaj));
+        }
+
+        var eski = kayit.bilgileri();
+        Long oncekiId = kayit.getTeknisyenId();
+        Long secim = istek.teknisyenId();
+        // Eski serbest metni kendiliğinden bir kullanıcı hesabına bağlama.
+        String ad = eski.teknikPersonel();
+        if (secim != null) {
+            ad = asansorler.teknisyenler(sirketId).stream().filter(t -> istek.teknisyenId().equals(t.id()))
+                    .findFirst().orElseThrow(() -> new AsansorApiException(HttpStatus.BAD_REQUEST,
+                            "Teknisyen seçimi geçersiz.", Map.of("teknikPersonel", "Şirketinizden aktif bir teknisyen seçin."))).ad();
+        } else if (istek.personeliKaldir()) {
+            ad = null;
+        } else {
+            secim = oncekiId;
+        }
+        var bilgiler = istek.birlestir(eski, ad);
+        LocalDate bugun = bugun();
+        tarihleriDogrula(bilgiler, bugun);
+        var kullanici = entityManager.getReference(Kullanici.class, oturum.kullaniciId());
+        kayit.guncelle(bilgiler, secim, kullanici);
+        String fark = AsansorDegisiklikleri.karsilastir(eski, kayit.bilgileri(), !Objects.equals(oncekiId, secim));
+        if (!fark.isEmpty()) {
+            asansorler.flush();
+            entityManager.persist(new AsansorIslemi(kayit, kullanici, "Asansör güncellendi", fark));
+        }
+        return detayYaniti(kayit, bugun);
+    }
+
+    // Bitiş günü dahil olacak şekilde İstanbul saatinde yarı açık aralık kullanılır.
+    public AsansorGecmisYaniti gecmis(OturumBilgisi oturum, Long id, String tur,
+                                      LocalDate baslangic, LocalDate bitis, int sayfa) {
+        Long sirketId = sirketKimligi(oturum);
+        asansorler.findByIdAndSirket_Id(id, sirketId).orElseThrow(AsansorServisi::bulunamadi);
+        if (sayfa < 0 || sayfa > Integer.MAX_VALUE / 10 || baslangic.isAfter(bitis)
+                || baslangic.getYear() < 1 || bitis.getYear() > 9999) {
+            throw new AsansorApiException(HttpStatus.BAD_REQUEST, "Tarih aralığını ve sayfa numarasını kontrol edin.");
+        }
+        var bolge = asansorSaati.getZone();
+        var sonuc = asansorler.gecmis(id, sirketId, tur, baslangic.atStartOfDay(bolge).toOffsetDateTime(),
+                bitis.plusDays(1).atStartOfDay(bolge).toOffsetDateTime(), PageRequest.of(sayfa, 10));
+        return new AsansorGecmisYaniti(sonuc.getContent(), sonuc.getTotalPages(), sonuc.getTotalElements());
     }
 
     // Filtre ve siralama PostgreSQL tarafinda uygulanir. Kayitlar sayfa boyutuyla sinirlidir.
@@ -128,7 +198,8 @@ public class AsansorServisi {
 
     private AsansorDetayYaniti detayYaniti(Asansor asansor, LocalDate bugun) {
         return new AsansorDetayYaniti(listeSatiri(asansor, bugun), asansor.bilgileri(), "Henüz Denetlenmedi",
-                asansor.getOlusturanId(), asansor.getOlusturmaTarihi(), asansor.getGuncellemeTarihi());
+                asansor.getOlusturanId(), asansor.getOlusturmaTarihi(), asansor.getGuncellemeTarihi(),
+                asansor.getSurum(), asansor.getTeknisyenId(), asansor.getOlusturanAdi(), asansor.getGuncelleyenAdi());
     }
 
     private AsansorListeSatiri listeSatiri(Asansor asansor, LocalDate bugun) {

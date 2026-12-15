@@ -17,6 +17,9 @@ public class AsansorFotografi extends AsansorDosyasi {
         this.ana = ana;
     }
 
+    public boolean isAna() { return ana; }
+    public void anaYap() { ana = true; }
+
     public AsansorDosyaYaniti yanit() {
         return new AsansorDosyaYaniti(id, dosyaAdi, icerikTuru, boyut, yuklemeTarihi, ana, null);
     }
