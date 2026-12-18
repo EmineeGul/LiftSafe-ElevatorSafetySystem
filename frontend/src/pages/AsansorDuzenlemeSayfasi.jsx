@@ -98,7 +98,8 @@ export default function AsansorDuzenlemeSayfasi(props) {
     </div>
     {!gecerli ? <p role="alert">Asansör bulunamadı.</p> : <VeriAlani kaynak={detay}>
       <VeriAlani kaynak={teknisyenler}>
-        <DuzenlemeFormu {...props} detay={detay.veri} teknisyenler={teknisyenler.veri} />
+        {detay.veri?.asansor.arsiv ? <p role="alert">Arşivlenmiş asansör salt okunurdur.</p>
+          : <DuzenlemeFormu {...props} detay={detay.veri} teknisyenler={teknisyenler.veri} />}
       </VeriAlani>
     </VeriAlani>}
   </div>

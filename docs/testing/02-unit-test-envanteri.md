@@ -136,3 +136,63 @@ Hedef sınıf [DosyaBicimi](../../backend/src/main/java/com/liftsafe/service/Dos
 | `uyumsuzUzantiReddedilmeli` | Parametreli | Dosya adı, içerik ve boyut denetimi | JPEG imzası tek başına farklı veya yasak bir uzantıya izin vermez | NFR-03 | PDD-021 |
 | `webpBoyutuVeKapsamiDogrulanmali` | Tek | Dosya adı, içerik ve boyut denetimi | WebP sadece fotoğraf olarak ve doğru RIFF uzunluğu ile kabul edilir | NFR-03 | PDD-021 |
 | `kesilmisDosyalarReddedilmeli` | Tek | Dosya adı, içerik ve boyut denetimi | Başlığı doğru görünen ancak son imzası eksik dosyalar reddedilir | NFR-03 | PDD-021 |
+
+## [PDD-028](../prompts/028-asansor-arsiv-yonetimi-unit-testleri.md) · Arşiv yönetimi
+
+31 metot, 22 parametreli metot, 86 çalıştırma. [Test raporu](../reports/028-asansor-arsiv-yonetimi-unit-testleri-raporu.md).
+
+### [AsansorArsivDosyaTest](../../backend/src/test/java/com/liftsafe/unit/service/AsansorArsivDosyaTest.java)
+
+| Metot | Tür | Beklenen davranış | Gereksinim |
+|---|---|---|---|
+| `arsivdeYazmaEngellenir` | Parametreli | Arşivde ekler değiştirilemez ve dosya depolarına yazılmaz | FR-12 |
+| `eklerOkunabilir` | Parametreli | Arşivdeki fotoğraf ve belgenin bilgileri ve içeriği şirket kapsamında okunur | FR-12 |
+
+### [AsansorArsivIstegiTest](../../backend/src/test/java/com/liftsafe/unit/service/AsansorArsivIstegiTest.java)
+
+| Metot | Tür | Beklenen davranış | Gereksinim |
+|---|---|---|---|
+| `aciklamaSiniri` | Parametreli | Arşiv açıklaması en çok bin karakter olabilir | FR-11 |
+| `bilinmeyenNedenReddedilir` | Tek | Tanınmayan arşiv nedeni JSON dönüşümünde reddedilir | FR-11 |
+| `alanHatasi` | Parametreli | Zorunlu alan ve filtre ihlalleri doğru alanda bildirilir | FR-11, FR-12, FR-13, FR-14 |
+| `silmeSinirlariGecerli` | Tek | Silme alanlarının üst sınırları geçerli bir istek oluşturur | FR-14 |
+
+### [AsansorArsivPolitikasiTest](../../backend/src/test/java/com/liftsafe/unit/service/AsansorArsivPolitikasiTest.java)
+
+| Metot | Tür | Beklenen davranış | Gereksinim |
+|---|---|---|---|
+| `gecersizSureReddedilir` | Parametreli | Yapılandırma alt ve üst sınırı dışında servis kurulamaz | FR-14 |
+| `yapilandirilanGunEklenir` | Parametreli | Arşiv süresi İstanbul saatini koruyarak yıl sınırından geçer | FR-14 |
+| `saklananTarihYeniAyaraUstundur` | Parametreli | Sınırın bir nanosaniye öncesi, tam anı ve sonrası saklanan tarihe göre değerlendirilir | FR-14 |
+| `arsivDisiSilinemez` | Parametreli | Aktif ve pasif asansör doğrudan silinemez | FR-14 |
+| `sureDolmadanSilinemez` | Tek | Süre dolmadan ilişkili kayıtlara bakılmadan silme engellenir | FR-14 |
+| `sureSonundaSilinemez` | Parametreli | Süre dolsa bile yükümlülük doğrulanamaz, ilişkili kayıt varsa ayrıca bildirilir | FR-14 |
+| `silmeDogrulamasi` | Parametreli | Kod, neden ve açık onay ayrı ayrı zorunludur | FR-14 |
+
+### [AsansorArsivServisiTest](../../backend/src/test/java/com/liftsafe/unit/service/AsansorArsivServisiTest.java)
+
+| Metot | Tür | Beklenen davranış | Gereksinim |
+|---|---|---|---|
+| `arsivlemeBilgileriKorur` | Parametreli | Yönetici kaydı önceki durum, gerekçe, ekler ve teknik bilgiler korunarak arşivler | FR-11 |
+| `geriYuklemeKimligiVeDurumuKorur` | Parametreli | Süre öncesi ve sonrası dönüş eski durumu getirir ve arşiv alanlarını temizler | FR-13 |
+| `digerAciklamaGerektirir` | Parametreli | Diğer nedeni anlamlı açıklama olmadan kaydedilemez | FR-11 |
+| `tekrarArsivlenemez` | Tek | İkinci arşivleme mevcut tarihi ve açıklamayı değiştiremez | FR-11 |
+| `arsivDisindanDonulemez` | Parametreli | Arşiv dışındaki kayıt geri yüklenemez | FR-13 |
+| `arsivdeDuzenlemeEngellenir` | Tek | Arşiv kaydında güncelleme kontrolü form işlenmeden önce devreye girer | FR-12 |
+| `eskiSurumReddedilir` | Parametreli | Sürüm çakışması değişiklik ve geçmiş yazımını engeller | FR-11, FR-12, FR-13, FR-14 |
+| `digerSirketKaydaErisemez` | Parametreli | Başka şirketin oturumunda kapsam dışı kayıt bulunamadı olarak döner | FR-11, FR-12, FR-13, FR-14 |
+| `olmayanKayitReddedilir` | Parametreli | Bulunmayan asansörde değişiklik yapılmaz | FR-11, FR-12, FR-13, FR-14 |
+| `yetkisizIslemReddedilir` | Parametreli | Teknisyen ve şirketi olmayan yönetici veri katmanına ulaşamaz | FR-11, FR-12, FR-13, FR-14 |
+| `depoHatasiIletilir` | Tek | Kilit sorgusunun hatası yutulmaz ve başarılı işlem kaydı yazılmaz | FR-11, FR-12, FR-13, FR-14 |
+| `kodSirketBazindaKorunur` | Parametreli | Arşiv kodu normalize edilerek kendi şirketinde korunur, diğer şirkette kullanılabilir | FR-11, FR-13 |
+
+### [AsansorArsivSorguTest](../../backend/src/test/java/com/liftsafe/unit/service/AsansorArsivSorguTest.java)
+
+| Metot | Tür | Beklenen davranış | Gereksinim |
+|---|---|---|---|
+| `arsivKosullariVeSayfaAktarilir` | Parametreli | Arşiv filtresi oturum şirketi, gün, neden, kaçışlı arama ve süreyi birleştirir | FR-11, FR-12, FR-14 |
+| `operasyonArsiviDislar` | Tek | Normal liste oturum şirketinde yalnızca arşiv tarihi boş kayıtları ister | FR-11, FR-12, FR-14 |
+| `bosArsivVarsayilanlari` | Tek | Boş arşiv varsayılan tarih sırası ve sıfır sayaçlarla döner | FR-12 |
+| `gecersizYilReddedilir` | Parametreli | Desteklenmeyen arşiv yılı sorgu çalıştırmadan reddedilir | FR-11, FR-12, FR-14 |
+| `arsivGecmisiOkunur` | Tek | Arşivlenmiş asansörün geçmişi aynı şirket ve İstanbul gün sınırlarıyla okunur | FR-12 |
+| `panelSayaclariAyriKalir` | Parametreli | Panel şirketin operasyon ve bakım sayaçlarını arşiv sayısından ayrı aktarır | FR-11 |

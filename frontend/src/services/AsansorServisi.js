@@ -53,6 +53,14 @@ export function asansorServisiOlustur(token, oturumuKapat) {
   }
 
   return {
+    arsivle: (id, body) => istek(`/${id}/arsivle`, { method: 'PATCH', body }),
+    geriYukle: (id, body) => istek(`/${id}/geri-yukle`, { method: 'PATCH', body }),
+    kaliciSil: (id, body) => istek(`/${id}`, { method: 'DELETE', body }),
+    silmeUygunlugu: id => istek(`/${id}/silme-uygunlugu`),
+    arsiv: (sorgu, signal) => {
+      const params = new URLSearchParams(Object.entries(sorgu).filter(([, v]) => v !== ''))
+      return istek(`/arsiv?${params}`, { signal })
+    },
     olustur: (body) => istek('', { method: 'POST', body }),
     listele: (sorgu, signal) => {
       const parametreler = new URLSearchParams(Object.entries(sorgu).filter(([, deger]) => deger !== '' && deger != null))

@@ -30,3 +30,20 @@
 | DR-02 | AsansorDosyaServisiTest |
 | DR-03 | AsansorDosyaServisiTest |
 | DR-04 | AsansorServisiTest |
+
+## FR-11–14 · [PDD-027](../prompts/027-asansor-arsivleme-geri-yukleme-ve-silme.md) · [Rapor](../reports/027-asansor-arsivleme-geri-yukleme-ve-silme-raporu.md)
+
+PDD-027 aşamasında mevcut 113 birim testi geçti. Arşiv birim testleri PDD-028 kapsamında eklendi. Geçici Java kontrolünde yapay entity ve Mockito bağımlılıklarıyla AKTIF ve PASIF dönüşleri, aynı kimlik, 365 gün, boş Diğer açıklaması, tekrar arşivleme, düzenleme engeli, oturumsuz ve kapsamda bulunmayan kayıt, arşiv dışı ve süre öncesi/sonrası silme reddi ile dört geçmiş yazma çağrısı doğrulandı.
+
+PostgreSQL için izole initdb çalıştırmasını Windows Uygulama Denetimi engelledi. V5 çalıştırılmadı. Tarayıcı, HTTP, gerçek şirketler arası izolasyon, dosya bütünlüğü, liste ve sayaçlar uçtan uca doğrulanmadı. Sonraki aşamada bu senaryolar, kod tekilliği, eşzamanlılık, tarih sınırı, yapılandırma değişikliği, filtreler ve transaction geri alma test edilmelidir.
+
+## [PDD-028](../prompts/028-asansor-arsiv-yonetimi-unit-testleri.md) · [Test raporu](../reports/028-asansor-arsiv-yonetimi-unit-testleri-raporu.md)
+
+| Gereksinim | Test sınıfları | Doğrulanan davranış |
+|---|---|---|
+| FR-11 | AsansorArsivServisiTest, AsansorArsivIstegiTest, AsansorArsivSorguTest | Kimlik, gerekçe, kod kontrolü, şirket koşulu, operasyon filtresi ve sayaç aktarımı |
+| FR-12 | AsansorArsivDosyaTest, AsansorArsivSorguTest, AsansorArsivServisiTest, AsansorArsivIstegiTest | Salt okunur detay ve ekler, geçmiş, filtreler, sayfa ve sıralama |
+| FR-13 | AsansorArsivServisiTest, AsansorArsivIstegiTest | Sürüm, aktif veya pasif duruma dönüş, teknik alan ve geçmiş koruması |
+| FR-14 | AsansorArsivPolitikasiTest, AsansorArsivServisiTest, AsansorArsivIstegiTest, AsansorArsivSorguTest | Süre sınırları, onay, şirket, ilişkili kayıt ve silme engeli |
+
+PostgreSQL üzerinde V5, FK, CHECK ve şirket bazlı UNIQUE kuralları, arşivli kodun tekrar kullanımı, gerçek sayfalama ve şirket izolasyonu sınanmalı. Arşivleme ve geri yükleme sonrası aktif, pasif, gecikmiş ve yaklaşan bakım sayaçları SQL sonuçlarıyla karşılaştırılmalı. Dosya baytlarının kalıcılığı, geçmişin veritabanında üretilen zamanı, transaction geri alma, gerçek sürüm çakışmaları ve satır kilitleri ayrıca doğrulanmalı. HTTP, DTO bağlama, yapılandırma dönüşümü ve Spring Security filtre zinciri entegrasyon testi gerektirir.

@@ -16,6 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.OffsetDateTime;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
@@ -31,10 +32,99 @@ public class AsansorServisi {
     private final EntityManager entityManager;
     private final Clock asansorSaati;
 
+    private final int saklamaGun;
+
     public AsansorServisi(AsansorRepository asansorler, EntityManager entityManager, Clock asansorSaati) {
+        this(asansorler, entityManager, asansorSaati, 365);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public AsansorServisi(AsansorRepository asansorler, EntityManager entityManager, Clock asansorSaati,
+            @org.springframework.beans.factory.annotation.Value("${liftsafe.asansor.arsiv.saklama-suresi-gun:365}") int gun) {
         this.asansorler = asansorler;
         this.entityManager = entityManager;
         this.asansorSaati = asansorSaati;
+        if (gun < 0 || gun > 3650000) throw new IllegalArgumentException("Geçersiz arşiv saklama süresi");
+        saklamaGun = gun;
+    }
+
+    static void yazilabilir(Asansor a) {
+        if (a.arsivde()) throw new AsansorApiException(HttpStatus.CONFLICT, "Arşivlenmiş asansör salt okunurdur.");
+    }
+
+    // Dosya işlemleriyle aynı satırı kilitle, eski ekrandan gelen istekleri sürümle reddet.
+    private Asansor kilitle(OturumBilgisi oturum, Long id, long surum) {
+        var a = asansorler.yuklemeIcinKilitle(id, sirketKimligi(oturum)).orElseThrow(AsansorServisi::bulunamadi);
+        if (a.getSurum() != surum) throw new AsansorApiException(HttpStatus.CONFLICT, "Kayıt değişti. Sayfayı yenileyin.");
+        return a;
+    }
+
+    @Transactional
+    public void arsivle(OturumBilgisi oturum, Long id, Arsiv.Istek istek) {
+        var a = kilitle(oturum, id, istek.surum());
+        yazilabilir(a);
+        String aciklama = istek.aciklama() == null ? "" : istek.aciklama().strip();
+        if (istek.neden() == Asansor.Neden.DIGER && aciklama.isBlank())
+            throw new AsansorApiException(HttpStatus.BAD_REQUEST, "Diğer için açıklama girin.");
+        var kim = entityManager.getReference(Kullanici.class, oturum.kullaniciId());
+        a.arsivle(kim, OffsetDateTime.now(asansorSaati), saklamaGun, istek.neden(), aciklama);
+        entityManager.persist(new AsansorIslemi(a, kim, "Asansör arşivlendi",
+                istek.neden().metin + (aciklama.isEmpty() ? "" : " — " + aciklama)));
+    }
+
+    @Transactional
+    public void geriYukle(OturumBilgisi oturum, Long id, Arsiv.GeriYukleme istek) {
+        var a = kilitle(oturum, id, istek.surum());
+        if (!a.arsivde()) throw new AsansorApiException(HttpStatus.CONFLICT, "Asansör arşivde değil.");
+        var kim = entityManager.getReference(Kullanici.class, oturum.kullaniciId());
+        a.geriYukle(kim);
+        entityManager.persist(new AsansorIslemi(a, kim, "Asansör geri yüklendi", "Önceki durum geri getirildi: " + a.getKayitDurumu()));
+    }
+
+    public Arsiv.Liste arsiv(OturumBilgisi oturum, Arsiv.Sorgu s) {
+        Long sirket = sirketKimligi(oturum);
+        var simdi = OffsetDateTime.now(asansorSaati);
+        if (s.tarih() != null && (s.tarih().getYear() < 1 || s.tarih().getYear() > 9999))
+            throw new AsansorApiException(HttpStatus.BAD_REQUEST, "Geçersiz tarih.");
+        var sort = Sort.by("asc".equals(s.yon()) ? Sort.Direction.ASC : Sort.Direction.DESC,
+                s.sirala() == null ? "arsivTarihi" : s.sirala()).and(Sort.by("id"));
+        var sonuc = asansorler.findAll(AsansorSorgulari.arsiv(sirket, s, simdi, asansorSaati.getZone()),
+                PageRequest.of(s.sayfa() == null ? 0 : s.sayfa(), s.boyut() == null ? 10 : s.boyut(), sort));
+        return new Arsiv.Liste(sonuc.stream().map(a -> listeSatiri(a, simdi.toLocalDate())).toList(),
+                sonuc.getTotalElements(), sonuc.getTotalPages(), asansorler.countBySirket_IdAndArsivTarihiIsNotNull(sirket),
+                asansorler.countBySirket_IdAndSilmeTarihiLessThanEqual(sirket, simdi));
+    }
+
+    private Arsiv.Uygunluk uygunluk(Asansor a, OffsetDateTime simdi) {
+        if (!a.arsivde()) return new Arsiv.Uygunluk(false, "Yalnızca arşivdeki kayıtlar değerlendirilebilir.");
+        if (simdi.isBefore(a.getSilmeTarihi())) return new Arsiv.Uygunluk(false, "Saklama süresi devam ediyor.");
+        // Yükümlülüklerin sona erdiğini kanıtlayan bir veri kaynağı henüz yok.
+        return new Arsiv.Uygunluk(false, "Yasal ve sözleşmesel saklama yükümlülükleri doğrulanamıyor.");
+    }
+
+    public Arsiv.Uygunluk silmeUygunlugu(OturumBilgisi oturum, Long id) {
+        var a = asansorler.findByIdAndSirket_Id(id, sirketKimligi(oturum)).orElseThrow(AsansorServisi::bulunamadi);
+        return uygunluk(a, OffsetDateTime.now(asansorSaati));
+    }
+
+    @Transactional
+    public void kaliciSil(OturumBilgisi oturum, Long id, Arsiv.Silme istek) {
+        var a = kilitle(oturum, id, istek.surum());
+        if (!istek.onay() || !a.bilgileri().kod().equals(istek.kod()) || istek.neden().isBlank())
+            throw new AsansorApiException(HttpStatus.BAD_REQUEST, "Kod, neden ve açık onay gereklidir.");
+        var karar = uygunluk(a, OffsetDateTime.now(asansorSaati));
+        if (a.arsivde() && !OffsetDateTime.now(asansorSaati).isBefore(a.getSilmeTarihi())
+                && asansorler.korunanKayitVar(id, sirketKimligi(oturum))) {
+            throw new AsansorApiException(HttpStatus.CONFLICT, karar.engel() + " İlişkili dosya veya işlem geçmişi korunuyor.");
+        }
+        throw new AsansorApiException(HttpStatus.CONFLICT, karar.engel());
+    }
+
+    private Arsiv.Bilgi arsivBilgisi(Asansor a) {
+        if (!a.arsivde()) return null;
+        var simdi = OffsetDateTime.now(asansorSaati);
+        return new Arsiv.Bilgi(a.getArsivTarihi(), a.getArsivNedeni().metin, a.getArsivAciklamasi(),
+                a.getArsivleyenAdi(), a.getSilmeTarihi(), !simdi.isBefore(a.getSilmeTarihi()), uygunluk(a, simdi));
     }
 
     // Sirket kilidi, ayni kapsamda es zamanli kod ve istek kimligi kontrollerini siralar.
@@ -83,6 +173,7 @@ public class AsansorServisi {
     public AsansorDetayYaniti guncelle(OturumBilgisi oturum, Long id, AsansorGuncellemeIstegi istek) {
         Long sirketId = sirketKimligi(oturum);
         var kayit = asansorler.findByIdAndSirket_Id(id, sirketId).orElseThrow(AsansorServisi::bulunamadi);
+        yazilabilir(kayit);
         // Form açıldıktan sonra yapılan değişiklikleri ve yazma anındaki yarışları ayrı ayrı koru.
         if (kayit.getSurum() != istek.surum()) {
             throw new AsansorApiException(HttpStatus.CONFLICT, "Kayıt başka bir işlemle değişti. Güncel kaydı yeniden açın.");
@@ -160,7 +251,8 @@ public class AsansorServisi {
         var sayaclar = asansorler.sayaclar(sirketId, bugun, bugun.plusDays(7));
         return new AsansorIstatistikYaniti(sayaclar.getToplam(), sayaclar.getUygun(), sayaclar.getKosullu(),
                 sayaclar.getUygunsuz(), sayaclar.getDegerlendirilmedi(), sayaclar.getGeciken(),
-                sayaclar.getYaklasan(), asansorler.konumlar(sirketId));
+                sayaclar.getYaklasan(), asansorler.konumlar(sirketId), sayaclar.getAktif(),
+                asansorler.countBySirket_IdAndArsivTarihiIsNotNull(sirketId), saklamaGun);
     }
 
     static Long sirketKimligi(OturumBilgisi oturum) {
@@ -204,11 +296,11 @@ public class AsansorServisi {
 
     private AsansorListeSatiri listeSatiri(Asansor asansor, LocalDate bugun) {
         var bilgi = asansor.bilgileri();
-        var durum = asansor.getKayitDurumu() == Asansor.KayitDurumu.AKTIF ? "Aktif" : "Pasif";
+        var durum = asansor.arsivde() ? "Arşivlenmiş" : asansor.getKayitDurumu() == Asansor.KayitDurumu.AKTIF ? "Aktif" : "Pasif";
         return new AsansorListeSatiri(asansor.getId(), bilgi.kod(), bilgi.ad(), bilgi.bina(), bilgi.il(), bilgi.ilce(),
                 bilgi.marka(), bilgi.model(), bilgi.tur(), bilgi.kapasite(), bilgi.kisiSayisi(),
                 bilgi.sonBakim(), bilgi.sonrakiBakim(), asansor.getUygunluk().name().toLowerCase(Locale.ROOT),
-                durum, bakimDurumu(bilgi.sonrakiBakim(), bugun));
+                durum, bakimDurumu(bilgi.sonrakiBakim(), bugun), asansor.getSurum(), arsivBilgisi(asansor));
     }
 
     private String bakimDurumu(LocalDate tarih, LocalDate bugun) {

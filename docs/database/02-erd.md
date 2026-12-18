@@ -2,6 +2,13 @@
 
 ```mermaid
 erDiagram
+    kullanicilar |o--o{ asansorler : arsivleyen_id
+    asansor_silme_denetimi {
+        bigint asansor_id PK
+        bigint sirket_id
+        bigint kullanici_id
+        timestamptz silindi
+    }
     sirketler |o--o{ kullanicilar : sirket_id
     kullanicilar ||--o{ kullanici_rolleri : kullanici_id
     roller ||--o{ kullanici_rolleri : rol_id

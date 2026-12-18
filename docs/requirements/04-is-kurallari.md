@@ -10,3 +10,7 @@
 | BR-06 | Yeni asansör değerlendirilmemiş başlamalı | PDD-015 · PDD-016 | Geliştirildi |
 
 Durumlar [matriste](05-izlenebilirlik-matrisi.md) açıklanır.
+
+## [PDD-027](../prompts/027-asansor-arsivleme-geri-yukleme-ve-silme.md) · FR-11–14
+
+Arşiv teknik uygunluktan bağımsızdır. Sadece oturum şirketinin yöneticisi işlem yapar. Diğer nedeni açıklama gerektirir. Arşiv anındaki süre sabit kalır. Sürenin dolması silme izni vermez. Geri yükleme yeni denetim oluşturmaz.

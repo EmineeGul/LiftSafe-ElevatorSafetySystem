@@ -13,7 +13,51 @@ import java.util.UUID;
 @Entity
 @Table(name = "asansorler")
 public class Asansor {
-    public enum KayitDurumu { AKTIF, PASIF }
+    public enum KayitDurumu { AKTIF, PASIF, ARSIVLENMIS }
+    public enum Neden {
+        SOZLESME("Bakım sözleşmesi sona erdi"), DEVIR("Bakım hizmeti başka firmaya geçti"),
+        GECICI("Müşteri hizmeti geçici olarak durdurdu"), HIZMET_DISI("Asansör hizmet dışı bırakıldı"), DIGER("Diğer");
+        public final String metin;
+        Neden(String metin) { this.metin = metin; }
+    }
+
+    @Enumerated(EnumType.STRING)
+    private KayitDurumu oncekiDurum;
+    private OffsetDateTime arsivTarihi;
+    private OffsetDateTime silmeTarihi;
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Kullanici arsivleyen;
+    @Enumerated(EnumType.STRING)
+    private Neden arsivNedeni;
+    @Column(length = 1000)
+    private String arsivAciklamasi;
+
+    public void arsivle(Kullanici kim, OffsetDateTime simdi, int gun, Neden neden, String aciklama) {
+        oncekiDurum = kayitDurumu;
+        kayitDurumu = KayitDurumu.ARSIVLENMIS;
+        arsivleyen = guncelleyen = kim;
+        arsivTarihi = simdi;
+        silmeTarihi = simdi.plusDays(gun);
+        arsivNedeni = neden;
+        arsivAciklamasi = aciklama;
+    }
+
+    public void geriYukle(Kullanici kim) {
+        guncelleyen = kim;
+        kayitDurumu = oncekiDurum;
+        oncekiDurum = null;
+        arsivleyen = null;
+        arsivTarihi = silmeTarihi = null;
+        arsivNedeni = null;
+        arsivAciklamasi = null;
+    }
+
+    public boolean arsivde() { return kayitDurumu == KayitDurumu.ARSIVLENMIS; }
+    public OffsetDateTime getArsivTarihi() { return arsivTarihi; }
+    public OffsetDateTime getSilmeTarihi() { return silmeTarihi; }
+    public String getArsivleyenAdi() { return adSoyad(arsivleyen); }
+    public Neden getArsivNedeni() { return arsivNedeni; }
+    public String getArsivAciklamasi() { return arsivAciklamasi; }
     public enum Uygunluk { UYGUN, KOSULLU, UYGUNSUZ, DEGERLENDIRILMEDI }
 
     @Id
@@ -146,7 +190,7 @@ public class Asansor {
     private String teknikNotlar;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 8)
+    @Column(nullable = false, length = 16)
     private KayitDurumu kayitDurumu = KayitDurumu.AKTIF;
 
     @Enumerated(EnumType.STRING)

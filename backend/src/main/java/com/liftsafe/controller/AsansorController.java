@@ -26,6 +26,37 @@ public class AsansorController {
         this.dosyalar = dosyalar;
     }
 
+    @GetMapping("/arsiv")
+    public Arsiv.Liste arsiv(@AuthenticationPrincipal OturumBilgisi oturum, @Valid @ModelAttribute Arsiv.Sorgu sorgu) {
+        return asansorler.arsiv(oturum, sorgu);
+    }
+
+    @GetMapping("/{id}/silme-uygunlugu")
+    public Arsiv.Uygunluk uygunluk(@AuthenticationPrincipal OturumBilgisi oturum, @PathVariable Long id) {
+        return asansorler.silmeUygunlugu(oturum, id);
+    }
+
+    @PatchMapping("/{id}/arsivle")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void arsivle(@AuthenticationPrincipal OturumBilgisi oturum, @PathVariable Long id,
+            @Valid @RequestBody Arsiv.Istek istek) {
+        asansorler.arsivle(oturum, id, istek);
+    }
+
+    @PatchMapping("/{id}/geri-yukle")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void geriYukle(@AuthenticationPrincipal OturumBilgisi oturum, @PathVariable Long id,
+            @Valid @RequestBody Arsiv.GeriYukleme istek) {
+        asansorler.geriYukle(oturum, id, istek);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void kaliciSil(@AuthenticationPrincipal OturumBilgisi oturum, @PathVariable Long id,
+            @Valid @RequestBody Arsiv.Silme istek) {
+        asansorler.kaliciSil(oturum, id, istek);
+    }
+
     @PostMapping
     public ResponseEntity<AsansorDetayYaniti> olustur(@AuthenticationPrincipal OturumBilgisi oturum,
                                                     @Valid @RequestBody AsansorOlusturmaIstegi istek) {

@@ -50,24 +50,37 @@ public interface AsansorRepository extends JpaRepository<Asansor, Long>, JpaSpec
 
     @Query("""
             select distinct new com.liftsafe.dto.AsansorIstatistikYaniti$Konum(a.il, a.ilce)
-            from Asansor a where a.sirket.id = :sirketId and a.il is not null
+            from Asansor a where a.sirket.id = :sirketId and a.arsivTarihi is null and a.il is not null
             order by a.il, a.ilce
             """)
     List<AsansorIstatistikYaniti.Konum> konumlar(Long sirketId);
 
     @Query(value = """
             select count(*) toplam,
+                count(*) filter (where kayit_durumu = 'AKTIF') aktif,
                 count(*) filter (where uygunluk = 'UYGUN') uygun,
                 count(*) filter (where uygunluk = 'KOSULLU') kosullu,
                 count(*) filter (where uygunluk = 'UYGUNSUZ') uygunsuz,
                 count(*) filter (where uygunluk = 'DEGERLENDIRILMEDI') degerlendirilmedi,
                 count(*) filter (where sonraki_bakim < :bugun) geciken,
                 count(*) filter (where sonraki_bakim between :bugun and :sinir) yaklasan
-            from asansorler where sirket_id = :sirketId
+            from asansorler where sirket_id = :sirketId and arsiv_tarihi is null
             """, nativeQuery = true)
     Sayaclar sayaclar(Long sirketId, LocalDate bugun, LocalDate sinir);
 
+    @Query(value = """
+            select exists (select 1 from asansorler a where a.id = :id and a.sirket_id = :sirketId and (
+                exists (select 1 from asansor_islem_gecmisi g where g.asansor_id = a.id)
+                or exists (select 1 from asansor_fotograflari f where f.asansor_id = a.id)
+                or exists (select 1 from asansor_belgeleri b where b.asansor_id = a.id)))
+            """, nativeQuery = true)
+    boolean korunanKayitVar(Long id, Long sirketId);
+
+    long countBySirket_IdAndArsivTarihiIsNotNull(Long sirketId);
+    long countBySirket_IdAndSilmeTarihiLessThanEqual(Long sirketId, java.time.OffsetDateTime simdi);
+
     interface Sayaclar {
+        long getAktif();
         long getToplam();
         long getUygun();
         long getKosullu();

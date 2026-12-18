@@ -25,3 +25,7 @@ Her raporu `PDD-001-rapor-01.md` biçiminde adlandırın. Aynı PDD kaydına ait
 - [PDD-019 – AGENTS.md ve Sunucu Süreç Yönetimi](PDD-019-rapor-01.md)
 - [PDD-020 – Asansör Bilgilerini Düzenleme Modülü](PDD-020-rapor-01.md)
 - [PDD-021 – Asansör Detay ve Düzenleme Modülleri Unit Testleri](PDD-021-rapor-01.md)
+
+[PDD-027](../prompts/027-asansor-arsivleme-geri-yukleme-ve-silme.md) · [Rapor](../reports/027-asansor-arsivleme-geri-yukleme-ve-silme-raporu.md)
+
+[PDD-028](../prompts/028-asansor-arsiv-yonetimi-unit-testleri.md) · [Test raporu](../reports/028-asansor-arsiv-yonetimi-unit-testleri-raporu.md)

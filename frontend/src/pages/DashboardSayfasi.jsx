@@ -43,7 +43,7 @@ export default function DashboardSayfasi({ sayfaAc, sayilar, istatistikHatasi, i
       {istatistikHatasi ? <p role="alert">{istatistikHatasi} <button type="button" className="panel-metin-dugme"
         onClick={istatistikleriYenile}>Yeniden Dene</button></p> : !sayilar && <p role="status">Asansör istatistikleri yükleniyor…</p>}
       <div className="dashboard-kartlar dashboard-asansor-kartlari">
-        <IstatistikKarti ad="Toplam Asansör" adet={toplam ?? '—'} simge="▥" renk="slate" aciklama="Sistemde kayıtlı toplam asansör sayısı" />
+        <IstatistikKarti ad="Toplam Asansör" adet={toplam ?? '—'} simge="▥" renk="slate" aciklama={sayilar ? `Arşiv hariç · ${sayilar.aktif} aktif · ${sayilar.arsivlenen} arşivde` : "Arşiv hariç"} />
         {uygunlukDurumlari.map((durum) => <IstatistikKarti key={durum.ad} {...durum} toplam={toplam} />)}
       </div>
       <div className="dashboard-kartlar">

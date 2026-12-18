@@ -1,6 +1,6 @@
 # Geçmiş yerel test sonuçları
 
-Kaynak — [PDD-022](../prompts/022-gelistirme-raporlari-ve-izlenebilirlik.md) içinde kullanıcının sağladığı geçmiş Codex raporu. Bu görevde test çalıştırılmadı.
+Kaynak — [PDD-022](../prompts/022-gelistirme-raporlari-ve-izlenebilirlik.md) içinde kullanıcının sağladığı geçmiş Codex raporu. Bu bölüm PDD-022 sırasında derlenen tarihsel sonuçları içerir.
 
 1. PDD-013 · Kimlik doğrulama 26/26 başarılı.
 2. PDD-016 · 9 yeni testle 35/35 başarılı.
@@ -16,4 +16,27 @@ Kaynak — [PDD-022](../prompts/022-gelistirme-raporlari-ve-izlenebilirlik.md) i
 | AsansorGuncellemeIstegiTest | 5 | 14 |
 | DosyaBicimiTest | 4 | 8 |
 
-Toplam 86 metot. Son Maven kaydı `Tests run: 113, Failures: 0, Errors: 0, Skipped: 0` · BUILD SUCCESS. %100 test başarısı %100 kod kapsamı anlamına gelmez. JaCoCo yüzdesi ve Jenkins sonucu doğrulanmadı.
+Toplam 86 metot. PDD-021 Maven kaydı `Tests run: 113, Failures: 0, Errors: 0, Skipped: 0` · BUILD SUCCESS. %100 test başarısı %100 kod kapsamı anlamına gelmez. JaCoCo yüzdesi ve Jenkins sonucu doğrulanmadı.
+
+## [PDD-028](../prompts/028-asansor-arsiv-yonetimi-unit-testleri.md) · [Test raporu](../reports/028-asansor-arsiv-yonetimi-unit-testleri-raporu.md)
+
+18 Aralık 2026 · Backend dizininde `mvn.cmd test` · BUILD SUCCESS
+
+`Tests run: 199, Failures: 0, Errors: 0, Skipped: 0`
+
+Önceki 7 sınıfta 113/113, yeni 5 sınıfta 86/86 başarılı. Yeni 31 metodun 22 tanesi parametreli, 9 tanesi tekil. Parametreli metotlar 77 kez çalıştı. Toplam 117 test metodu ve 199 başarılı çalıştırma var. Kod kapsamı ölçülmedi.
+
+| Sınıf | Metot | Parametreli metot | Önceki çalıştırma | Yeni çalıştırma | Toplam |
+|---|---:|---:|---:|---:|---:|
+| AsansorArsivDosyaTest | 2 | 2 | 0 | 7 | 7 |
+| AsansorArsivIstegiTest | 4 | 2 | 0 | 21 | 21 |
+| AsansorArsivPolitikasiTest | 7 | 6 | 0 | 16 | 16 |
+| AsansorArsivServisiTest | 12 | 9 | 0 | 33 | 33 |
+| AsansorArsivSorguTest | 6 | 3 | 0 | 9 | 9 |
+| AsansorDosyaServisiTest | 23 | 9 | 35 | 0 | 35 |
+| AsansorGuncellemeIstegiTest | 5 | 3 | 14 | 0 | 14 |
+| AsansorServisiTest | 28 | 1 | 30 | 0 | 30 |
+| DosyaBicimiTest | 4 | 1 | 8 | 0 | 8 |
+| GuvenlikYapilandirmasiTest | 7 | 0 | 7 | 0 | 7 |
+| KimlikDogrulamaServisiTest | 8 | 0 | 8 | 0 | 8 |
+| KullaniciServisiTest | 11 | 0 | 11 | 0 | 11 |

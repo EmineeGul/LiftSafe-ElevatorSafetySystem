@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import useFotografIcerigi from '../hooks/useFotografIcerigi.js'
+import { ArsivModal, ArsivUyarisi } from '../components/asansor/ArsivIslemleri.jsx'
 import AsansorBilgiKarti from '../components/asansor/detay/AsansorBilgiKarti.jsx'
 import { GuvenlikDenetimleri, UygunlukDegerlendirmesi } from '../components/asansor/detay/DegerlendirmeSekmeleri.jsx'
 import FotografBelgelerSekmesi from '../components/asansor/detay/FotografBelgelerSekmesi.jsx'
@@ -20,7 +21,7 @@ function DetaySekmeleri({ aktif, sec, bekliyor }) {
       data-testid={'sekme-' + kod} onClick={() => sec(kod)}>{ad}</button>)}</nav>
 }
 
-export default function AsansorDetaySayfasi({ id, api, geri, mesaj }) {
+export default function AsansorDetaySayfasi({ id, api, geri, mesaj, gun, yenile }) {
   const [aktif, sec] = useState('denetim')
   const [gelen, ziyaret] = useState({})
   const [onizleme, goster] = useState(null)
@@ -29,6 +30,10 @@ export default function AsansorDetaySayfasi({ id, api, geri, mesaj }) {
   const detay = useAsansorVerisi(api, id, gecerli && 'detay')
   const fotograflar = useAsansorVerisi(api, id, gecerli && 'fotograflar')
   const belgeler = useAsansorVerisi(api, id, gelen.dosya && 'belgeler')
+  const [modal, modalAc] = useState(false)
+  const [bildirim, bildir] = useState('')
+  const kayit = detay.veri?.asansor
+  const arsiv = kayit?.arsiv
   const ana = fotograflar.veri?.find(f => f.ana)
   const getir = useFotografIcerigi(api, id, fotograflar)
   const ac = (dosya, blob) => goster({ ...dosya, blob })
@@ -44,13 +49,25 @@ export default function AsansorDetaySayfasi({ id, api, geri, mesaj }) {
 
   return <div className="asansor-detay" data-testid="asansor-detay">
     <div className="detay-satir">
-      <div><h1>Asansör Detay</h1><button onClick={geri} data-testid="detay-geri">← Asansör Yönetimi</button></div>
-      {detay.veri && <button className="panel-ana-dugme" disabled={bekliyor} data-testid="asansor-duzenle"
+      <div><h1>Asansör Detay</h1><button onClick={arsiv ? () => { window.location.hash = '/asansorler/arsiv' } : geri} data-testid="detay-geri">
+        ← {arsiv ? 'Arşivlenmiş Asansörler' : 'Asansör Yönetimi'}</button></div>
+      {kayit && <button className="asansor-ikincil-dugme" disabled={bekliyor} data-testid="detay-arsiv"
+        onClick={() => modalAc(true)}>{arsiv ? 'Arşivden Geri Yükle' : 'Arşive Al'}</button>}
+      {kayit && !arsiv && <button className="panel-ana-dugme" disabled={bekliyor} data-testid="asansor-duzenle"
         onClick={() => { window.location.hash = '/asansorler/' + id + '/duzenle' }}>Bilgileri Düzenle</button>}
-      {aktif === 'denetim' && detay.veri && <button className="panel-ana-dugme" disabled data-testid="denetim-baslat">
+      {aktif === 'denetim' && !arsiv && detay.veri && <button className="panel-ana-dugme" disabled data-testid="denetim-baslat">
         Yeni Güvenlik Denetimi · Henüz kullanılamıyor</button>}
     </div>
-    {mesaj && <p role="status" data-testid="guncelleme-basarili">{mesaj}</p>}
+    {modal && <ArsivModal {...{ api, kayit, gun }} islem={arsiv ? 'geriYukle' : 'arsivle'}
+      kapat={() => modalAc(false)} tamam={bilgi => {
+        modalAc(false)
+        bildir(bilgi)
+        detay.yenile()
+        yenile()
+      }} />}
+    {arsiv && <ArsivUyarisi bilgi={arsiv} />}
+    {bildirim && <p role="status">{bildirim}</p>}
+    {!bildirim && mesaj && <p role="status" data-testid="guncelleme-basarili">{mesaj}</p>}
     {!gecerli ? <p role="alert">Asansör bulunamadı.</p> : <VeriAlani kaynak={detay}>
       {detay.veri && <>
         <AsansorBilgiKarti detay={detay.veri} fotograflar={fotograflar} ana={ana} resim={resim} />
@@ -60,7 +77,7 @@ export default function AsansorDetaySayfasi({ id, api, geri, mesaj }) {
         }} />
         {aktif === 'denetim' && <GuvenlikDenetimleri bilgiler={detay.veri.bilgiler} />}
         {aktif === 'uygunluk' && <UygunlukDegerlendirmesi durum={detay.veri.asansor.uygunluk} />}
-        {aktif === 'dosya' && <FotografBelgelerSekmesi {...{ api, id, fotograflar, belgeler, resim, ac, degisti, bekliyor, kilitle }} />}
+        {aktif === 'dosya' && <FotografBelgelerSekmesi saltOkunur={Boolean(arsiv)} {...{ api, id, fotograflar, belgeler, resim, ac, degisti, bekliyor, kilitle }} />}
         {gelen.gecmis && <div hidden={aktif !== 'gecmis'}><IslemGecmisiSekmesi api={api} id={id} /></div>}
         {onizleme && <Onizleme dosya={onizleme} kapat={() => goster(null)} />}
       </>}

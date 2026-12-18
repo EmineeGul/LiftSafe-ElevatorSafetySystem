@@ -105,10 +105,13 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
         istatistikHatasi={istatistikHatasi} istatistikleriYenile={istatistikleriYenile} />
     }
     if (hedef.sayfa === 'asansorler') {
+      if (hedef.detay === 'arsiv') return <AsansorYonetimiSayfasi key="arsiv" arsiv api={api}
+        sirketAdi={kullanici.sirket.ad} istatistikleriYenile={istatistikleriYenile}
+        geri={() => sayfaAc('asansorler')} />
       if (hedef.duzenle) return <AsansorDuzenlemeSayfasi key={hedef.detay} api={api} id={hedef.detay}
         degisiklik={degisiklik} islemSuruyor={islemSuruyor} tamamlandi={detayaDon}
         vazgec={() => ayril(() => detayaDon())} />
-      if (hedef.detay) return <AsansorDetaySayfasi mesaj={hedef.mesaj} key={hedef.detay} id={hedef.detay} api={api}
+      if (hedef.detay) return <AsansorDetaySayfasi gun={istatistikler?.saklamaGun} yenile={istatistikleriYenile} mesaj={hedef.mesaj} key={hedef.detay} id={hedef.detay} api={api}
         geri={() => sayfaAc('asansorler')} />
       if (eklemeAcik) {
         return <YeniAsansorEkleSayfasi api={api} degisiklik={degisiklik} islemSuruyor={islemSuruyor}
@@ -136,7 +139,7 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
       <Sidebar aktifSayfa={hedef.sayfa} sayfaAc={sayfaAc} kullaniciAdi={kullaniciAdi}
         basHarfler={basHarfler} cikisYap={() => ayril(cikisYap)} menuAcik={menuAcik} />
       <div className="panel-govde">
-        <Header sayfa={hedef.duzenle ? 'Asansör Bilgilerini Düzenle' : hedef.detay ? 'Asansör Detay' : eklemeAcik ? 'Yeni Asansör Ekle' : hedef.sayfa === anaSayfa ? 'Genel Bakış' : sayfaAdi}
+        <Header sayfa={hedef.detay === 'arsiv' ? 'Arşivlenmiş Asansörler' : hedef.duzenle ? 'Asansör Bilgilerini Düzenle' : hedef.detay ? 'Asansör Detay' : eklemeAcik ? 'Yeni Asansör Ekle' : hedef.sayfa === anaSayfa ? 'Genel Bakış' : sayfaAdi}
           ustSayfa={hedef.detay || eklemeAcik ? { id: 'asansorler', ad: 'Asansör Yönetimi' } : undefined} sayfaAc={sayfaAc}
           sirketAdi={kullanici.sirket.ad} kullaniciAdi={kullaniciAdi} basHarfler={basHarfler}
           cikisYap={() => ayril(cikisYap)} menuAcik={menuAcik} menuDegistir={() => menuAcikAyarla((acik) => !acik)} />

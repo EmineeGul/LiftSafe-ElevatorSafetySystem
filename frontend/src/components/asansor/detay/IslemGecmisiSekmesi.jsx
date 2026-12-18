@@ -2,7 +2,7 @@ import { useState } from 'react'
 import useAsansorVerisi from '../../../hooks/useAsansorVerisi.js'
 import { Tablo, tarih, VeriAlani } from './Ortak.jsx'
 
-const turler = ['Asansör oluşturuldu', 'Asansör güncellendi', 'Fotoğraf eklendi', 'Fotoğraf silindi', 'Ana fotoğraf değiştirildi', 'Belge eklendi', 'Belge silindi']
+const turler = ['Asansör arşivlendi', 'Asansör geri yüklendi', 'Asansör oluşturuldu', 'Asansör güncellendi', 'Fotoğraf eklendi', 'Fotoğraf silindi', 'Ana fotoğraf değiştirildi', 'Belge eklendi', 'Belge silindi']
 
 export default function IslemGecmisiSekmesi({ api, id }) {
   const [filtre, ayarla] = useState({ baslangic: '', bitis: '', tur: '', sayfa: 0 })

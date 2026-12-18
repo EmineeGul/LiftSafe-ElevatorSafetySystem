@@ -1,6 +1,6 @@
 # PostgreSQL veri modeli
 
-PDD-002, 015, 018 ve 020 · Flyway V1–V4 statik incelemesi. Canlı şema doğrulanmadı. Şirket kayıtları ortak tablolarda sirket_id ile ayrılır. Fotoğraf ve belgelerin icerik alanı PostgreSQL BYTEA kullanır. Boyut, octet_length ile karşılaştırılır. Asansör silinirse iki ek tablosunda ON DELETE CASCADE tanımlıdır. Geçmişin yabancı anahtarında bu seçenek yoktur.
+PDD-002, 015, 018 ve 020 ve 027 · Flyway V1–V5 statik incelemesi. Canlı şema doğrulanmadı. Şirket kayıtları ortak tablolarda sirket_id ile ayrılır. Fotoğraf ve belgelerin icerik alanı PostgreSQL BYTEA kullanır. Boyut, octet_length ile karşılaştırılır. V5 ile iki ek tablosunun asansör bağlantıları ON DELETE RESTRICT kullanır. Geçmişin yabancı anahtarında bu seçenek yoktur.
 
 Birincil ve benzersiz anahtarlar ile CHECK koşulları [veri sözlüğünde](03-veri-sozlugu.md) yer alır. Aşağıdakiler ayrıca tanımlanan indekslerdir.
 

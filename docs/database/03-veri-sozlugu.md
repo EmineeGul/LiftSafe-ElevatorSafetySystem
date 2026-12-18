@@ -1,6 +1,6 @@
 # Veri sözlüğü
 
-V4 sonrası tanımlar. NULL sütunu boş değere izin verilip verilmediğini gösterir. Birleşik kurallar katılan sütunlarda tekrar gösterilir. Çizgi açık bir tanım bulunmadığını belirtir.
+V5 sonrası tanımlar. NULL sütunu boş değere izin verilip verilmediğini gösterir. Birleşik kurallar katılan sütunlarda tekrar gösterilir. Çizgi açık bir tanım bulunmadığını belirtir.
 
 | Tablo | Sütun | Tip | NULL | Varsayılan / üretim | Kısıt | Amaç |
 |---|---|---|---|---|---|---|
@@ -62,7 +62,13 @@ V4 sonrası tanımlar. NULL sütunu boş değere izin verilip verilmediğini gö
 | `asansorler` | `sonraki_denetim` | DATE | Evet | — | `CHECK (sonraki_denetim >= son_denetim)` | Planlanan denetim tarihi |
 | `asansorler` | `teknik_personel` | VARCHAR(200) | Evet | — | — | Personel adı |
 | `asansorler` | `teknik_notlar` | VARCHAR(1000) | Evet | — | — | Teknik notlar |
-| `asansorler` | `kayit_durumu` | VARCHAR(8) | Hayır | 'AKTIF' | `CHECK (kayit_durumu IN ('AKTIF', 'PASIF'))` | Aktif veya pasif kayıt |
+| `asansorler` | `kayit_durumu` | VARCHAR(16) | Hayır | AKTIF | arsiv_tutarliligi | AKTIF, PASIF veya ARSIVLENMIS |
+| asansorler | onceki_durum | VARCHAR(8) | Evet | — | AKTIF / PASIF | Dönüş durumu |
+| asansorler | arsiv_tarihi | TIMESTAMPTZ | Evet | — | Arşivde zorunlu | Arşiv anı |
+| asansorler | arsivleyen_id | BIGINT | Evet | — | FK kullanicilar.id | İşlemi yapan |
+| asansorler | arsiv_nedeni | VARCHAR(32) | Evet | — | SOZLESME, DEVIR, GECICI, HIZMET_DISI, DIGER | Gerekçe |
+| asansorler | arsiv_aciklamasi | VARCHAR(1000) | Evet | — | DIGER için zorunlu | Açıklama |
+| asansorler | silme_tarihi | TIMESTAMPTZ | Evet | — | ≥ arsiv_tarihi | En erken değerlendirme anı |
 | `asansorler` | `uygunluk` | VARCHAR(24) | Hayır | 'DEGERLENDIRILMEDI' | `CHECK (uygunluk IN ('UYGUN', 'KOSULLU', 'UYGUNSUZ', 'DEGERLENDIRILMEDI'))` | Değerlendirme sonucu |
 | `asansorler` | `olusturma_tarihi` | TIMESTAMPTZ | Hayır | CURRENT_TIMESTAMP | — | Kayıt zamanı |
 | `asansorler` | `guncelleme_tarihi` | TIMESTAMPTZ | Hayır | CURRENT_TIMESTAMP | — | Son düzenleme zamanı |
@@ -70,7 +76,7 @@ V4 sonrası tanımlar. NULL sütunu boş değere izin verilip verilmediğini gö
 | `asansorler` | `guncelleyen_id` | BIGINT | Evet | — | `REFERENCES kullanicilar(id)` | Son düzenleyen |
 | `asansorler` | `teknisyen_id` | BIGINT | Evet | — | `REFERENCES kullanicilar(id)` | Atanan teknisyen |
 | `asansor_fotograflari` | `id` | BIGINT | Hayır | ALWAYS IDENTITY | `PRIMARY KEY` | Kayıt kimliği |
-| `asansor_fotograflari` | `asansor_id` | BIGINT | Hayır | — | `REFERENCES asansorler (id) ON DELETE CASCADE` · `UNIQUE (asansor_id, yukleme_id)` · `UNIQUE asansor_id WHERE ana` | İlgili asansör |
+| `asansor_fotograflari` | `asansor_id` | BIGINT | Hayır | — | `REFERENCES asansorler (id) ON DELETE RESTRICT` · `UNIQUE (asansor_id, yukleme_id)` · `UNIQUE asansor_id WHERE ana` | İlgili asansör |
 | `asansor_fotograflari` | `yukleme_id` | UUID | Hayır | — | `UNIQUE (asansor_id, yukleme_id)` | Tekrarlanan yüklemeyi tanıma |
 | `asansor_fotograflari` | `dosya_adi` | VARCHAR(255) | Hayır | — | — | Dosya etiketi |
 | `asansor_fotograflari` | `icerik_turu` | VARCHAR(32) | Hayır | — | `CHECK (icerik_turu IN ('image/jpeg', 'image/png', 'image/webp'))` | MIME türü |
@@ -79,7 +85,7 @@ V4 sonrası tanımlar. NULL sütunu boş değere izin verilip verilmediğini gö
 | `asansor_fotograflari` | `yukleme_tarihi` | TIMESTAMPTZ | Hayır | CURRENT_TIMESTAMP | — | Yükleme zamanı |
 | `asansor_fotograflari` | `ana` | BOOLEAN | Hayır | FALSE | `UNIQUE asansor_id WHERE ana` | Kapak fotoğrafı mı |
 | `asansor_belgeleri` | `id` | BIGINT | Hayır | ALWAYS IDENTITY | `PRIMARY KEY` | Kayıt kimliği |
-| `asansor_belgeleri` | `asansor_id` | BIGINT | Hayır | — | `REFERENCES asansorler (id) ON DELETE CASCADE` · `UNIQUE (asansor_id, yukleme_id)` | İlgili asansör |
+| `asansor_belgeleri` | `asansor_id` | BIGINT | Hayır | — | `REFERENCES asansorler (id) ON DELETE RESTRICT` · `UNIQUE (asansor_id, yukleme_id)` | İlgili asansör |
 | `asansor_belgeleri` | `yukleme_id` | UUID | Hayır | — | `UNIQUE (asansor_id, yukleme_id)` | Tekrarlanan yüklemeyi tanıma |
 | `asansor_belgeleri` | `dosya_adi` | VARCHAR(255) | Hayır | — | — | Dosya etiketi |
 | `asansor_belgeleri` | `icerik_turu` | VARCHAR(32) | Hayır | — | `CHECK (icerik_turu IN ('application/pdf', 'image/jpeg', 'image/png'))` | MIME türü |
@@ -93,3 +99,7 @@ V4 sonrası tanımlar. NULL sütunu boş değere izin verilip verilmediğini gö
 | `asansor_islem_gecmisi` | `islem_turu` | VARCHAR(64) | Hayır | — | `CHECK (btrim(islem_turu) <> '')` | Olay türü |
 | `asansor_islem_gecmisi` | `aciklama` | TEXT | Hayır | — | `CHECK (btrim(aciklama) <> '')` | İşlem özeti |
 | `asansor_islem_gecmisi` | `islem_tarihi` | TIMESTAMPTZ | Hayır | CURRENT_TIMESTAMP | — | İşlem zamanı |
+
+## V5 · asansor_silme_denetimi
+
+Zorunlu BIGINT alanları asansor_id (PK), sirket_id ve kullanici_id ile zorunlu silindi (TIMESTAMPTZ, varsayılan CURRENT_TIMESTAMP) alanından oluşur. FK içermez. Başarılı fiziksel silme henüz mümkün olmadığından kayıt üretilmez. Serbest metin veya dosya saklanmaz.

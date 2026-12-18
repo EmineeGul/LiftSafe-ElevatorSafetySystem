@@ -50,6 +50,7 @@ public class AsansorDosyaServisi {
                                           UUID yuklemeId, boolean ana, MultipartFile dosya) {
         Long sirketId = AsansorServisi.sirketKimligi(oturum);
         var asansor = asansorler.yuklemeIcinKilitle(asansorId, sirketId).orElseThrow(AsansorServisi::bulunamadi);
+        AsansorServisi.yazilabilir(asansor);
         var mevcut = fotograflar.findByYuklemeIdAndAsansor_IdAndAsansor_Sirket_Id(yuklemeId, asansorId, sirketId);
         if (mevcut.isPresent()) return mevcut.get().yanit();
 
@@ -71,6 +72,7 @@ public class AsansorDosyaServisi {
                                        UUID yuklemeId, String belgeTuru, MultipartFile dosya) {
         Long sirketId = AsansorServisi.sirketKimligi(oturum);
         var asansor = asansorler.yuklemeIcinKilitle(asansorId, sirketId).orElseThrow(AsansorServisi::bulunamadi);
+        AsansorServisi.yazilabilir(asansor);
         var mevcut = belgeler.findByYuklemeIdAndAsansor_IdAndAsansor_Sirket_Id(yuklemeId, asansorId, sirketId);
         if (mevcut.isPresent()) return mevcut.get().yanit();
         if (!BELGE_TURLERI.contains(belgeTuru)) throw new AsansorApiException(HttpStatus.BAD_REQUEST, "Geçerli bir belge türü seçin.");
@@ -95,6 +97,7 @@ public class AsansorDosyaServisi {
     public void anaYap(OturumBilgisi oturum, Long id, Long dosyaId) {
         Long sirket = AsansorServisi.sirketKimligi(oturum);
         var asansor = asansorler.yuklemeIcinKilitle(id, sirket).orElseThrow(AsansorServisi::bulunamadi);
+        AsansorServisi.yazilabilir(asansor);
         var secilen = fotograflar.findByIdAndAsansor_IdAndAsansor_Sirket_Id(dosyaId, id, sirket)
                 .orElseThrow(AsansorServisi::bulunamadi);
         if (secilen.isAna()) return;
@@ -107,6 +110,7 @@ public class AsansorDosyaServisi {
     public void sil(OturumBilgisi oturum, Long id, Long dosyaId, boolean fotograf) {
         Long sirket = AsansorServisi.sirketKimligi(oturum);
         var asansor = asansorler.yuklemeIcinKilitle(id, sirket).orElseThrow(AsansorServisi::bulunamadi);
+        AsansorServisi.yazilabilir(asansor);
         if (!fotograf) {
             var belge = belgeler.findByIdAndAsansor_IdAndAsansor_Sirket_Id(dosyaId, id, sirket)
                     .orElseThrow(AsansorServisi::bulunamadi);

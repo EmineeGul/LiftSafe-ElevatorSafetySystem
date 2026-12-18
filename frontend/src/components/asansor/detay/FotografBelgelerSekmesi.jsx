@@ -33,13 +33,13 @@ function TeknikBelgeler({ belgeler, goster, sil }) {
       <td><div className="detay-arac">
         <button data-testid={'belge-ac-' + b.id} onClick={() => goster(b)}>Görüntüle</button>
         <button data-testid={'belge-indir-' + b.id} onClick={() => goster(b, true)}>İndir</button>
-        <button className="detay-sil" data-testid={'belge-sil-' + b.id} onClick={() => sil('belgeler', b)}>Sil</button>
+        {sil && <button className="detay-sil" data-testid={'belge-sil-' + b.id} onClick={() => sil('belgeler', b)}>Sil</button>}
       </div></td>
     </tr>)}
   </Tablo>
 }
 
-export default function FotografBelgelerSekmesi({ api, id, fotograflar, belgeler, resim, ac, degisti, bekliyor, kilitle, bolum }) {
+export default function FotografBelgelerSekmesi({ api, id, fotograflar, belgeler, resim, ac, degisti, bekliyor, kilitle, saltOkunur, bolum }) {
   const [mesaj, bildir] = useState({})
   async function calistir(islem, basari, grup) {
     kilitle(true)
@@ -81,27 +81,27 @@ export default function FotografBelgelerSekmesi({ api, id, fotograflar, belgeler
     {mesaj.bilgi && <p role="status">{mesaj.bilgi}</p>}
     {bolum !== 'belgeler' && <section className="panel-kutu">
       <div className="detay-satir"><h2>Asansör Fotoğrafları</h2>
-        {fotograflar.veri && <Yukleme grup="fotograflar" adet={fotograflar.veri.length} yukle={yukle} />}
+        {!saltOkunur && fotograflar.veri && <Yukleme grup="fotograflar" adet={fotograflar.veri.length} yukle={yukle} />}
       </div>
       <VeriAlani kaynak={fotograflar}>
         {fotograflar.veri?.length ? <div className="detay-galeri">{fotograflar.veri.map(f =>
           <article key={f.id} data-ana={f.ana} data-testid={'fotograf-' + f.id}>
             {resim(f)}<strong>{f.dosyaAdi}</strong><small>{tarih(f.yuklemeTarihi)}</small>
             <div className="detay-satir">
-              {f.ana ? <span className="panel-rozet renk-yesil">Ana fotoğraf</span> :
+              {f.ana ? <span className="panel-rozet renk-yesil">Ana fotoğraf</span> : !saltOkunur &&
                 <button data-testid={'ana-yap-' + f.id} onClick={() => calistir(() => api.anaYap(id, f.id),
                   'Ana fotoğraf değiştirildi.', 'fotograflar')}>Ana yap</button>}
-              <button className="detay-sil" data-testid={'fotograf-sil-' + f.id} onClick={() => sil('fotograflar', f)}>Sil</button>
+              {!saltOkunur && <button className="detay-sil" data-testid={'fotograf-sil-' + f.id} onClick={() => sil('fotograflar', f)}>Sil</button>}
             </div>
           </article>)}</div> : <p className="detay-bos">Fotoğraf yüklenmemiş.</p>}
       </VeriAlani>
     </section>}
     {bolum !== 'fotograflar' && <section className="panel-kutu">
       <div className="detay-satir"><h2>Teknik Belgeler</h2>
-        {belgeler.veri && <Yukleme grup="belgeler" adet={belgeler.veri.length} yukle={yukle} />}
+        {!saltOkunur && belgeler.veri && <Yukleme grup="belgeler" adet={belgeler.veri.length} yukle={yukle} />}
       </div>
       <VeriAlani kaynak={belgeler}>
-        {belgeler.veri && <TeknikBelgeler belgeler={belgeler.veri} goster={goster} sil={sil} />}
+        {belgeler.veri && <TeknikBelgeler belgeler={belgeler.veri} goster={goster} sil={saltOkunur ? null : sil} />}
       </VeriAlani>
     </section>}
   </fieldset>

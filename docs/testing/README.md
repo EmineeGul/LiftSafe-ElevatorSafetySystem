@@ -9,3 +9,5 @@ Test senaryolarını ve doğrulanmış sonuçları burada saklayın. Beklenen so
 - [Geçmiş yerel test sonuçları](03-test-sonuclari.md)
 - [Gereksinim ve test ilişkileri](04-gereksinim-test-izlenebilirligi.md)
 - [Gelecek test aşamaları](05-gelecek-test-asamalari.md)
+
+[PDD-027](../prompts/027-asansor-arsivleme-geri-yukleme-ve-silme.md) · [Arşiv kontrolleri ve eksik testler](04-gereksinim-test-izlenebilirligi.md)

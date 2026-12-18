@@ -1,0 +1,20 @@
+.arsiv-sayilar { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:16px; margin-block:20px }
+.arsiv-filtre, .arsiv-modal footer { display:flex; gap:14px; flex-wrap:wrap; align-items:end }
+.arsiv-filtre { padding:18px; margin-bottom:20px }
+.arsiv-filtre label, .arsiv-modal label, .arsiv-modal form, .arsiv-eylem { display:grid; gap:8px; font-size:14px }
+.arsiv-filtre label { flex:1 1 165px; min-width:0 }
+.arsiv-filtre :is(input,select), .arsiv-modal :is(input:not([type=checkbox]),textarea,select) {
+  min-width:0; width:100%; border:1px solid #ccd7e5; background:white; border-radius:8px; padding:10px; font:inherit; color:#253953
+}
+.arsiv-modal { width:min(460px,94vw); border:0; border-radius:16px; padding:26px; color:#182d47; margin:auto }
+.arsiv-modal::backdrop { background:#0d223a88 }
+.arsiv-modal form { gap:18px; line-height:1.5; overflow-wrap:anywhere }
+.arsiv-modal :is(h2,p) { margin:0 }
+.arsiv-modal footer { justify-content:end; align-items:center }
+.arsiv-modal [role=alert] { color:#ac2020 }
+.arsiv-modal textarea { min-height:90px }
+.arsiv-eylem { min-width:180px; white-space:normal; justify-items:start }
+.arsiv-eylem :is(a,button), .asansor-kayitlar summary { cursor:pointer; color:#155ab4 }
+.arsiv-eylem button:disabled { color:#66758a; cursor:not-allowed }
+.arsiv-uyari { background:#fff6df; color:#754408; border-left:4px solid #d58a13; border-radius:10px; padding:18px; overflow-wrap:anywhere }
+.arsiv-uyari small { margin-left:10px }

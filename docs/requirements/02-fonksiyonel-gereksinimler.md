@@ -12,5 +12,9 @@
 | FR-08 | Arıza yönetimi | PDD-011 | Planlandı |
 | FR-09 | Güvenlik denetimleri | PDD-011 · PDD-018 | Planlandı |
 | FR-10 | Uygunluk değerlendirmesi | PDD-012 · PDD-018 | Planlandı |
+| FR-11 | Şirket yöneticisi gerekçe ile arşivler. Kod korunur ve operasyon sayaçları arşivi dışlar. | [PDD-027](../prompts/027-asansor-arsivleme-geri-yukleme-ve-silme.md) | Geliştirildi |
+| FR-12 | Arşivde arama, filtre, sıralama, sayfalama ve salt okunur dosya ve geçmiş erişimi | [PDD-027](../prompts/027-asansor-arsivleme-geri-yukleme-ve-silme.md) | Geliştirildi |
+| FR-13 | Aynı kimlikle önceki duruma dönüş, geçmiş kaydı ve güvenlik uyarısı | [PDD-027](../prompts/027-asansor-arsivleme-geri-yukleme-ve-silme.md) | Geliştirildi |
+| FR-14 | Sabit saklama tarihi, kod, gerekçe, onay, ilişki ve saklama kontrolleri | [PDD-027](../prompts/027-asansor-arsivleme-geri-yukleme-ve-silme.md) | Kısmen geliştirildi. Fiziksel silme engelli |
 
 Durumlar [matriste](05-izlenebilirlik-matrisi.md) açıklanır.

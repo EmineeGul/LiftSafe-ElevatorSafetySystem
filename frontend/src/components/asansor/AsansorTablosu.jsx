@@ -9,13 +9,13 @@ const sutunlar = [
   { ad: 'Kapasite' },
   { ad: 'Son Bakım', alan: 'sonBakim' },
   { ad: 'Sonraki Bakım', alan: 'sonrakiBakim' },
-  { ad: 'Kullanım Uygunluğu' },
+  { ad: 'Kullanım Uygunluğu' }, { ad: 'İşlemler' },
 ]
 
 const bakimRenkleri = { 'Gecikmiş': 'renk-kirmizi', 'Yaklaşan': 'renk-turuncu' }
 
 // Yalnızca görünür sayfanın satırlarını gösterir. Sıralama sayfanın tamamındaki kayıtları etkiler.
-export default function AsansorTablosu({ kayitlar, siralama, sirala, bosMesaj }) {
+export default function AsansorTablosu({ kayitlar, siralama, sirala, arsivle, bosMesaj }) {
   return (
     <div className="tablo-kaydir" role="region" aria-label="Asansör kayıtları tablosu" tabIndex="0">
       <table data-testid="asansor-tablosu">
@@ -31,7 +31,7 @@ export default function AsansorTablosu({ kayitlar, siralama, sirala, bosMesaj })
         <tbody>
           {kayitlar.map((kayit) => (
             <tr key={kayit.id} style={{ cursor: 'pointer' }}
-              onClick={(olay) => { if (!olay.target.closest('a')) window.location.hash = '/asansorler/' + kayit.id }} data-testid={`asansor-satir-${kayit.kod}`}>
+              onClick={(olay) => { if (!olay.target.closest('a,button,summary,details')) window.location.hash = '/asansorler/' + kayit.id }} data-testid={`asansor-satir-${kayit.kod}`}>
               <th scope="row"><a className="asansor-kod" data-testid={`detay-${kayit.id}`} href={`#/asansorler/${kayit.id}`}>{kayit.kod}</a><small>{kayit.kayitDurumu}</small></th>
               <td><strong>{kayit.bina}</strong><small>{[kayit.il, kayit.ilce].filter(Boolean).join(' / ') || '—'}</small></td>
               <td>{kayit.marka}<small>{kayit.model}</small></td>
@@ -43,6 +43,10 @@ export default function AsansorTablosu({ kayitlar, siralama, sirala, bosMesaj })
                 {bakimTarihiBicimle(kayit.sonrakiBakim)}
               </span></td>
               <td><UygunlukDurumuRozeti durum={kayit.uygunluk} /></td>
+              <td><details><summary>İşlemler</summary>
+                <button className="panel-metin-dugme" data-testid={'arsivle-' + kayit.id}
+                  onClick={() => arsivle(kayit)}>Arşive Al</button>
+              </details></td>
             </tr>
           ))}
           {!kayitlar.length && <tr><td colSpan={sutunlar.length} className="asansor-bos-durum" data-testid="asansor-bos-durum">

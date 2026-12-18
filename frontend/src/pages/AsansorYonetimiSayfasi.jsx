@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react'
+import { ArsivModal, ArsivFiltreleri, ArsivTablosu } from '../components/asansor/ArsivIslemleri.jsx'
+import IstatistikKarti from '../components/dashboard/IstatistikKarti.jsx'
 import AsansorIstatistikleri from '../components/asansor/AsansorIstatistikleri.jsx'
 import AsansorFiltreleri from '../components/asansor/AsansorFiltreleri.jsx'
 import AsansorTablosu from '../components/asansor/AsansorTablosu.jsx'
 import Sayfalama from '../components/asansor/Sayfalama.jsx'
 import '../styles/asansor-yonetimi.css'
 
-export default function AsansorYonetimiSayfasi({ sirketAdi, api, sayilar, istatistikHatasi, istatistikleriYenile, yeniKod, ilkMesaj, yeniAsansorAc }) {
+export default function AsansorYonetimiSayfasi({ arsiv, geri, sirketAdi, api, sayilar, istatistikHatasi, istatistikleriYenile, yeniKod, ilkMesaj, yeniAsansorAc }) {
+  const [modal, ac] = useState(null)
   const [filtreler, filtreleriAyarla] = useState({ arama: yeniKod ?? '' })
-  const [siralama, siralamaAyarla] = useState({ alan: 'kod', yon: 1 })
+  const [siralama, siralamaAyarla] = useState(arsiv ? { alan: 'arsivTarihi', yon: -1 } : { alan: 'kod', yon: 1 })
   const [sayfa, sayfaAyarla] = useState(1)
   const [sayfaBoyutu, sayfaBoyutuAyarla] = useState(10)
   const [mesaj, mesajAyarla] = useState(ilkMesaj ?? '')
@@ -19,7 +22,8 @@ export default function AsansorYonetimiSayfasi({ sirketAdi, api, sayilar, istati
   useEffect(() => {
     const denetleyici = new AbortController()
     const gecikme = setTimeout(() => {
-      api.listele({
+      const getir = arsiv ? api.arsiv : api.listele
+      getir({
         ...filtreler, sayfa: sayfa - 1, boyut: sayfaBoyutu, sirala: siralama.alan, yon: siralama.yon === 1 ? 'asc' : 'desc',
       }, denetleyici.signal).then((veri) => {
         if (denetleyici.signal.aborted) return
@@ -30,7 +34,7 @@ export default function AsansorYonetimiSayfasi({ sirketAdi, api, sayilar, istati
       })
     }, 180)
     return () => { clearTimeout(gecikme); denetleyici.abort() }
-  }, [api, filtreler, sayfa, sayfaBoyutu, siralama, yenileme])
+  }, [api, arsiv, filtreler, sayfa, sayfaBoyutu, siralama, yenileme])
 
   const konumlar = sayilar?.konumlar.map(({ il, ilce }) => [il, ilce].filter(Boolean).join(' / ')) ?? []
 
@@ -73,20 +77,39 @@ export default function AsansorYonetimiSayfasi({ sirketAdi, api, sayilar, istati
     <div className="asansor-yonetimi" data-testid="asansor-yonetimi">
       <section className="dashboard-ust">
         <div>
-          <h1>Asansör Yönetimi</h1>
-          <p>Şirketinize ait asansörleri, teknik bilgilerini, bakım süreçlerini ve güvenlik durumlarını tek bir ekrandan yönetin.</p>
+          <h1>{arsiv ? 'Arşivlenmiş Asansörler' : 'Asansör Yönetimi'}</h1>
+           {arsiv ? <p>Süresi dolan kayıtlar arşivde kalır. Otomatik silme yapılmaz.</p> : <p>Şirketinize ait asansörleri, teknik bilgilerini, bakım süreçlerini ve güvenlik durumlarını tek bir ekrandan yönetin.</p>}
         </div>
         <div className="asansor-ust-islemler">
+          {arsiv ? <button className="asansor-ikincil-dugme" onClick={geri}>← Asansör Yönetimi</button> : <>
+          <button className="asansor-ikincil-dugme" data-testid="arsiv-ac" onClick={() => { window.location.hash = '/asansorler/arsiv' }}>
+            Arşivlenmiş Asansörler {sayilar?.arsivlenen}</button>
           <button type="button" className="asansor-ikincil-dugme" data-testid="asansor-disa-aktar"
             onClick={() => mesajAyarla('Dışa aktarma henüz kullanıma açık değil.')}><span aria-hidden="true">↓</span> Dışa Aktar</button>
           <button type="button" className="panel-ana-dugme" data-testid="yeni-asansor-ekle"
-            onClick={yeniAsansorAc}><span aria-hidden="true">+</span> Yeni Asansör Ekle</button>
+            onClick={yeniAsansorAc}><span aria-hidden="true">+</span> Yeni Asansör Ekle</button></>}
         </div>
       </section>
+      {modal && <ArsivModal {...modal} api={api} gun={sayilar?.saklamaGun} kapat={() => ac(null)} tamam={bilgi => {
+        ac(null)
+        mesajAyarla(bilgi)
+        listeyiBekle()
+        yenilemeAyarla(v => v + 1)
+        istatistikleriYenile()
+      }} />}
+      {arsiv ? <>
+        {sonuc && <section className="arsiv-sayilar">
+          <IstatistikKarti ad="Arşivde" adet={sonuc.arsivlenen} renk="slate" simge="▥" />
+          <IstatistikKarti ad="Süresi devam eden" adet={sonuc.arsivlenen - sonuc.dolmus} renk="turuncu" simge="◷" />
+          <IstatistikKarti ad="Süresi dolmuş" adet={sonuc.dolmus} renk="yesil" simge="✓" />
+        </section>}
+        <ArsivFiltreleri filtreler={filtreler} filtreDegistir={filtreDegistir} temizle={filtreleriTemizle} />
+      </> : <>
       {istatistikHatasi ? <p role="alert">{istatistikHatasi} <button type="button" className="panel-metin-dugme" onClick={istatistikleriYenile}>İstatistikleri Yeniden Getir</button></p>
         : sayilar ? <AsansorIstatistikleri sayilar={sayilar} /> : <p role="status">İstatistikler yükleniyor…</p>}
       <AsansorFiltreleri filtreler={filtreler} konumlar={konumlar}
         filtreDegistir={filtreDegistir} temizle={filtreleriTemizle} />
+      </>}
       <section className="panel-kutu panel-tablo asansor-kayitlar" aria-labelledby="asansor-kayitlar-baslik">
         <div className="panel-bolum-baslik">
           <h2 id="asansor-kayitlar-baslik">Asansör Kayıtları {sonuc && <span className="panel-rozet renk-slate">{sonuc.toplam} kayıt</span>}</h2>
@@ -99,9 +122,10 @@ export default function AsansorYonetimiSayfasi({ sirketAdi, api, sayilar, istati
             yenilemeAyarla((onceki) => onceki + 1)
           }}>Yeniden Dene</button>
         </div> : !sonuc ? <div className="asansor-bos-durum" role="status" data-testid="asansor-liste-yukleniyor">Asansörler yükleniyor…</div> : <>
-          <AsansorTablosu kayitlar={sonuc.kayitlar} siralama={siralama} sirala={sirala}
+          {arsiv ? <ArsivTablosu kayitlar={sonuc.kayitlar} {...{ siralama, sirala, ac }} />
+            : <AsansorTablosu arsivle={kayit => ac({ kayit, islem: 'arsivle' })} kayitlar={sonuc.kayitlar} siralama={siralama} sirala={sirala}
             bosMesaj={Object.values(filtreler).some((deger) => deger.trim())
-              ? 'Arama ve filtrelere uyan asansör bulunamadı.' : 'Şirketiniz için henüz asansör kaydı yok.'} />
+              ? 'Arama ve filtrelere uyan asansör bulunamadı.' : 'Şirketiniz için henüz asansör kaydı yok.'} />}
           <Sayfalama sayfa={sayfa} sayfaSayisi={sonuc.sayfaSayisi} sayfaBoyutu={sayfaBoyutu} toplam={sonuc.toplam}
             baslangic={(sayfa - 1) * sayfaBoyutu} sayfaDegistir={sayfaDegistir} boyutDegistir={boyutDegistir} />
         </>}
