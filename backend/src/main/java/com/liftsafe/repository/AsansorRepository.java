@@ -11,6 +11,12 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface AsansorRepository extends JpaRepository<Asansor, Long>, JpaSpecificationExecutor<Asansor> {
+    @Query(value = """
+            select exists(select 1 from bakimlar where sirket_id=:sirket and asansor_id=:id
+                and bakim_durumu in ('PLANLANDI','DEVAM_EDIYOR'))
+            """, nativeQuery = true)
+    boolean acikBakimVar(Long sirket, Long id);
+
     @Query("""
             select new com.liftsafe.dto.AsansorGecmisYaniti$Satir(i.id, i.islemTarihi, i.islemTuru,
                 concat(i.kullanici.ad, ' ', i.kullanici.soyad), i.aciklama)

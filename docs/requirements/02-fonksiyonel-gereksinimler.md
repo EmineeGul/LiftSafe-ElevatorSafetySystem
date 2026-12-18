@@ -8,7 +8,8 @@
 | FR-04 | Detay ve filtreli işlem geçmişi | PDD-018 · PDD-021 | Geliştirildi |
 | FR-05 | Asansör düzenleme ve teknisyen atama | PDD-020 · PDD-021 | Geliştirildi |
 | FR-06 | Fotoğraf ve teknik belge yönetimi | PDD-015 · PDD-018 · PDD-020 · PDD-021 | Geliştirildi |
-| FR-07 | Bakım yönetimi | PDD-011 · PDD-018 | Planlandı |
+| FR-07 | Bakım yönetimi | PDD-011 · PDD-018 · PDD-029 | Kısmen geliştirildi. Listeleme hazır |
+| FR-15 | Bakım listesi, filtreler, yaklaşan işler, sayaçlar ve altı aylık grafik | PDD-029 | Geliştirildi |
 | FR-08 | Arıza yönetimi | PDD-011 | Planlandı |
 | FR-09 | Güvenlik denetimleri | PDD-011 · PDD-018 | Planlandı |
 | FR-10 | Uygunluk değerlendirmesi | PDD-012 · PDD-018 | Planlandı |

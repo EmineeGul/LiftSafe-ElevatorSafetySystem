@@ -47,3 +47,5 @@ PostgreSQL için izole initdb çalıştırmasını Windows Uygulama Denetimi eng
 | FR-14 | AsansorArsivPolitikasiTest, AsansorArsivServisiTest, AsansorArsivIstegiTest, AsansorArsivSorguTest | Süre sınırları, onay, şirket, ilişkili kayıt ve silme engeli |
 
 PostgreSQL üzerinde V5, FK, CHECK ve şirket bazlı UNIQUE kuralları, arşivli kodun tekrar kullanımı, gerçek sayfalama ve şirket izolasyonu sınanmalı. Arşivleme ve geri yükleme sonrası aktif, pasif, gecikmiş ve yaklaşan bakım sayaçları SQL sonuçlarıyla karşılaştırılmalı. Dosya baytlarının kalıcılığı, geçmişin veritabanında üretilen zamanı, transaction geri alma, gerçek sürüm çakışmaları ve satır kilitleri ayrıca doğrulanmalı. HTTP, DTO bağlama, yapılandırma dönüşümü ve Spring Security filtre zinciri entegrasyon testi gerektirir.
+
+PDD-029 · FR-15, NFR-07, BR-07 ve DR-05 için yeni birim testleri PDD-030 kapsamında planlandı. Mevcut AsansorArsivServisiTest başarılı arşivlemede açık bakım sorgusunun yapıldığını doğrular. Açık işin reddi için ayrı test henüz yok.

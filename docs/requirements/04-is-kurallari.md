@@ -7,6 +7,7 @@
 | BR-03 | Üretim yılı, tarih sırası, zorunlu ve sayısal alanlar doğrulanmalı | PDD-014 · PDD-015 · PDD-016 · PDD-020 · PDD-021 | Geliştirildi |
 | BR-04 | Eski sürüm reddedilmeli, değişiklik yoksa geçmiş yazılmamalı | PDD-020 · PDD-021 | Geliştirildi |
 | BR-05 | En çok 5 fotoğraf ve 25 belge, en fazla bir ana fotoğraf | PDD-015 · PDD-018 · PDD-021 | Geliştirildi |
+| BR-07 | Geçmiş plan gününde başlamamış iş gecikir. Açık bakım arşivlemeyi engeller. | PDD-029 | Geliştirildi |
 | BR-06 | Yeni asansör değerlendirilmemiş başlamalı | PDD-015 · PDD-016 | Geliştirildi |
 
 Durumlar [matriste](05-izlenebilirlik-matrisi.md) açıklanır.

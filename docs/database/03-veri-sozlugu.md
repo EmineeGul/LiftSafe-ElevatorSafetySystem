@@ -103,3 +103,22 @@ V5 sonrası tanımlar. NULL sütunu boş değere izin verilip verilmediğini gö
 ## V5 · asansor_silme_denetimi
 
 Zorunlu BIGINT alanları asansor_id (PK), sirket_id ve kullanici_id ile zorunlu silindi (TIMESTAMPTZ, varsayılan CURRENT_TIMESTAMP) alanından oluşur. FK içermez. Başarılı fiziksel silme henüz mümkün olmadığından kayıt üretilmez. Serbest metin veya dosya saklanmaz.
+
+## PDD-029 · V6 · DR-05
+
+Yıldız zorunlu alanı belirtir. Kimlikler bigint identity birincil anahtardır.
+
+| Tablo | Alanlar | Tür ve kural |
+|---|---|---|
+| bakimlar | id*, sirket_id*, asansor_id* | bigint, şirket ve aynı şirketteki asansör |
+| bakimlar | bakim_numarasi* | varchar(60), boş olamaz, şirketle benzersiz |
+| bakimlar | bakim_turu*, bakim_durumu*, oncelik* | varchar(32), varchar(20), varchar(10). Dört tür, dört temel durum, dört öncelik. GECIKTI saklanmaz |
+| bakimlar | planlanan_tarih*, baslama_tarihi, tamamlanma_tarihi, iptal_tarihi | date, bitiş ve iptal başlangıçtan önce olamaz |
+| bakimlar | sorumlu_personel_id, olusturan_kullanici_id*, guncelleyen_kullanici_id | bigint, aynı şirketteki kullanıcılar |
+| bakimlar | bakim_sonucu | varchar(40), yalnız tamamlandığında gerçekleşme tarihiyle birlikte zorunlu |
+| bakimlar | aciklama, iptal_nedeni | text |
+| bakimlar | olusturma_tarihi*, guncelleme_tarihi | timestamptz, oluşturma varsayılanı now() |
+| bakimlar | version* | bigint, başlangıç 0 |
+| bakim_islem_gecmisi | id*, sirket_id*, bakim_id*, kullanici_id* | bigint, şirketle birlikte bakım ve aktör FK |
+| bakim_islem_gecmisi | islem_turu*, onceki_durum, yeni_durum, aciklama | varchar(80), iki varchar(20), text |
+| bakim_islem_gecmisi | islem_tarihi* | timestamptz, varsayılan now(). Güncelleme, silme ve TRUNCATE tetikleyiciyle engellenir |

@@ -3,6 +3,8 @@ import AsansorDuzenlemeSayfasi from '../pages/AsansorDuzenlemeSayfasi.jsx'
 import AsansorDetaySayfasi from '../pages/AsansorDetaySayfasi.jsx'
 import Header from '../components/panel/Header.jsx'
 import Sidebar from '../components/panel/Sidebar.jsx'
+import BakimYonetimiSayfasi from '../pages/BakimYonetimiSayfasi.jsx'
+import { bakimServisi } from '../services/BakimServisi.js'
 import DashboardSayfasi from '../pages/DashboardSayfasi.jsx'
 import AsansorYonetimiSayfasi from '../pages/AsansorYonetimiSayfasi.jsx'
 import YeniAsansorEkleSayfasi from '../pages/YeniAsansorEkleSayfasi.jsx'
@@ -13,6 +15,7 @@ import '../styles/sirket-admin.css'
 const anaSayfa = 'ana-sayfa'
 
 function adresHedefi() {
+  if (window.location.hash === '#/bakimlar') return { sayfa: 'bakim' }
   const eslesme = /^#\/asansorler\/([^/]+)(\/duzenle)?$/.exec(window.location.hash)
   return eslesme ? { sayfa: 'asansorler', detay: eslesme[1], duzenle: Boolean(eslesme[2]) } : { sayfa: anaSayfa }
 }
@@ -23,7 +26,7 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
   useEffect(() => {
     function adresDegisti() {
       const yeni = adresHedefi()
-      if (!yeni.detay && !hedef.detay) return
+      if (!yeni.detay && !hedef.detay && yeni.sayfa !== 'bakim' && hedef.sayfa !== 'bakim') return
       const adres = window.location.href
       // Geri/ileri hareketinde kullanıcı onay verene kadar form adresini koru.
       if (islemSuruyor.current || degisiklik.current) {
@@ -31,13 +34,14 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
       }
       ayril(() => {
         history.replaceState(null, '', adres)
-        hedefAyarla(yeni.detay ? yeni : { sayfa: 'asansorler' })
+        hedefAyarla(yeni.detay || yeni.sayfa === 'bakim' || hedef.sayfa === 'bakim' ? yeni : { sayfa: 'asansorler' })
       })
     }
     window.addEventListener('hashchange', adresDegisti)
     return () => window.removeEventListener('hashchange', adresDegisti)
   })
   const [menuAcik, menuAcikAyarla] = useState(false)
+  const bakimApi = useMemo(() => bakimServisi(token), [token])
   const api = useMemo(() => asansorServisiOlustur(token, cikisYap), [token, cikisYap])
   const [istatistikler, istatistikleriAyarla] = useState(null)
   const [istatistikHatasi, istatistikHatasiAyarla] = useState('')
@@ -81,7 +85,8 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
 
   function sayfaAc(sayfa, islem) {
     ayril(() => {
-      if (hedef.detay) history.replaceState(null, '', window.location.pathname)
+      if (sayfa === 'bakim') history.replaceState(null, '', '#/bakimlar')
+      else if (hedef.detay || hedef.sayfa === 'bakim') history.replaceState(null, '', window.location.pathname)
       hedefAyarla({ sayfa, islem })
       menuAcikAyarla(false)
     })
@@ -100,8 +105,9 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
   }
 
   function panelIceriginiGoster() {
+    if (hedef.sayfa === 'bakim') return <BakimYonetimiSayfasi api={bakimApi} sirket={kullanici.sirket.ad} />
     if (hedef.sayfa === anaSayfa) {
-      return <DashboardSayfasi sayfaAc={sayfaAc} sayilar={istatistikler}
+      return <DashboardSayfasi bakimApi={bakimApi} sayfaAc={sayfaAc} sayilar={istatistikler}
         istatistikHatasi={istatistikHatasi} istatistikleriYenile={istatistikleriYenile} />
     }
     if (hedef.sayfa === 'asansorler') {

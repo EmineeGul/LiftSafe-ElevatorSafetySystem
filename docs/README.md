@@ -13,3 +13,5 @@ PDD arşivinin başlangıç noktası [prompt indeksidir](prompts/README.md). İl
 - [Testler](testing/README.md)
 - [Jenkins ve CI/CD](devops/README.md)
 - [Stitch tasarımları](designs/README.md) — kullanıcıdan bekleniyor.
+
+- [PDD-029 · Bakım yönetimi ve listeleme](modules/bakim-yonetimi/README.md)

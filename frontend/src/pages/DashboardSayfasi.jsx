@@ -1,3 +1,5 @@
+import { useBakimOzeti } from '../hooks/useBakimListeleme.js'
+import { turler } from '../components/bakim/BakimFiltreleri.jsx'
 import IstatistikKarti from '../components/dashboard/IstatistikKarti.jsx'
 import UygunlukGrafigi from '../components/dashboard/UygunlukGrafigi.jsx'
 import BakimDenetimGrafigi from '../components/dashboard/BakimDenetimGrafigi.jsx'
@@ -16,7 +18,9 @@ const operasyonKartlari = [
 ]
 
 // Kartlar ve halka grafiği şirketin aynı API toplamını kullanır.
-export default function DashboardSayfasi({ sayfaAc, sayilar, istatistikHatasi, istatistikleriYenile }) {
+export default function DashboardSayfasi({ bakimApi, sayfaAc, sayilar, istatistikHatasi, istatistikleriYenile }) {
+  const { ozet, yaklasan, aylar, hata, tekrar } = useBakimOzeti(bakimApi)
+  const bakim = { yaklasan: yaklasan?.length, geciken: ozet?.sayilar.GECIKTI }
   const tarih = new Date()
   const toplam = sayilar?.toplam
   const uygunlukDurumlari = uygunlukSecenekleri
@@ -40,6 +44,7 @@ export default function DashboardSayfasi({ sayfaAc, sayilar, istatistikHatasi, i
         </div>
       </section>
 
+      {hata && <p role="alert">{hata} <button onClick={tekrar}>Yeniden Dene</button></p>}
       {istatistikHatasi ? <p role="alert">{istatistikHatasi} <button type="button" className="panel-metin-dugme"
         onClick={istatistikleriYenile}>Yeniden Dene</button></p> : !sayilar && <p role="status">Asansör istatistikleri yükleniyor…</p>}
       <div className="dashboard-kartlar dashboard-asansor-kartlari">
@@ -48,16 +53,17 @@ export default function DashboardSayfasi({ sayfaAc, sayilar, istatistikHatasi, i
       </div>
       <div className="dashboard-kartlar">
         {operasyonKartlari.map(({ id, ...durum }) => <IstatistikKarti key={durum.ad} {...durum}
-          adet={id ? sayilar?.[id] ?? '—' : '—'} aciklama={id ? undefined : 'Veri kaynağı henüz hazır değil.'} />)}
+          adet={id ? bakim[id] ?? '—' : '—'} aciklama={id ? undefined : 'Veri kaynağı henüz hazır değil.'} />)}
       </div>
       <div className="dashboard-grafikler">
         <UygunlukGrafigi durumlar={uygunlukDurumlari} toplam={toplam} />
-        <BakimDenetimGrafigi />
+        <BakimDenetimGrafigi aylar={aylar} />
       </div>
       <HizliIslemler sayfaAc={sayfaAc} />
       <GuvenlikUyarilariTablosu kayitlar={[]} tarih={tarih} />
       <div className="dashboard-alt">
-        <YaklasanIslemlerTablosu kayitlar={[]} tarih={tarih} />
+        <YaklasanIslemlerTablosu mesaj={hata || (!yaklasan ? 'Bakımlar yükleniyor…' : 'Yaklaşan bakım yok.')}
+          kayitlar={(yaklasan || []).map(r => ({ ...r, islem: turler[r.tur] }))} />
         <SonSistemHareketleri hareketler={[]} />
       </div>
     </div>

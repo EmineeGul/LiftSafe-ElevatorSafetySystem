@@ -40,3 +40,7 @@ Toplam 86 metot. PDD-021 Maven kaydı `Tests run: 113, Failures: 0, Errors: 0, S
 | GuvenlikYapilandirmasiTest | 7 | 0 | 7 | 0 | 7 |
 | KimlikDogrulamaServisiTest | 8 | 0 | 8 | 0 | 8 |
 | KullaniciServisiTest | 11 | 0 | 11 | 0 | 11 |
+
+## PDD-029 · 2026-12-19
+
+Arşivleme mock doğrulaması güncellendikten sonra mvn.cmd test ve mvn.cmd package ayrı ayrı 199 test, 0 başarısızlık, 0 hata, 0 atlama ile tamamlandı. npm.cmd run build başarılı. Bakım testleri PDD-030 için planlandı. [Doğrulama kapsamı](../reports/029-bakim-yonetimi-ve-listeleme-modulu-raporu.md)

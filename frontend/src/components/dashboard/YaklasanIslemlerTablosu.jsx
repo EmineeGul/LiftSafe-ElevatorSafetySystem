@@ -1,7 +1,7 @@
-import { tarihBicimle } from '../../utils/dashboardTarih.js'
+import { tarih } from '../bakim/BakimTablosu.jsx'
 
-// Planlanan tarih ve kalan süre aynı gün farkından türetilir.
-export default function YaklasanIslemlerTablosu({ kayitlar, tarih, takvimAc }) {
+// Tarih ve gün farkı bakım servisinden gelir.
+export default function YaklasanIslemlerTablosu({ kayitlar, mesaj, takvimAc }) {
   return (
     <section className="panel-kutu panel-tablo" data-testid="yaklasan-islemler">
       <div className="panel-bolum-baslik">
@@ -11,9 +11,9 @@ export default function YaklasanIslemlerTablosu({ kayitlar, tarih, takvimAc }) {
       <div className="tablo-kaydir" tabIndex="0" role="region" aria-label="Planlanan bakım ve denetimler tablosu">
         <table>
           <thead><tr>{['Asansör Kodu', 'Bina Adı', 'İşlem Türü', 'Planlanan Tarih', 'Personel', 'Kalan Süre'].map((ad) => <th key={ad} scope="col">{ad}</th>)}</tr></thead>
-          <tbody>{!kayitlar.length && <tr><td colSpan={6}>Bakım ve denetim takvimi için veri kaynağı henüz hazır değil.</td></tr>}{kayitlar.map(({ kod, bina, islem, gun, personel }) => (
-            <tr key={kod}><th scope="row">{kod}</th><td>{bina}</td><td>{islem}</td>
-              <td>{tarihBicimle(tarih, gun)}</td><td>{personel}</td><td>{gun} gün</td></tr>
+          <tbody>{!kayitlar.length && <tr><td colSpan={6}>{mesaj}</td></tr>}{kayitlar.map(({ id, tarih: plan, kod, bina, islem, gun, personel }) => (
+            <tr key={id}><th scope="row">{kod}</th><td>{bina}</td><td>{islem}</td>
+              <td>{tarih(plan)}</td><td>{personel || '—'}</td><td>{gun ? gun + ' gün' : 'Bugün'}</td></tr>
           ))}</tbody>
         </table>
       </div>

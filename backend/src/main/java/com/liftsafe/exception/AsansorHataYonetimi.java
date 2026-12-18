@@ -15,7 +15,7 @@ import org.springframework.web.multipart.support.MissingServletRequestPartExcept
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-@RestControllerAdvice(assignableTypes = AsansorController.class)
+@RestControllerAdvice(assignableTypes = {AsansorController.class, com.liftsafe.controller.BakimController.class})
 public class AsansorHataYonetimi {
     public record HataYaniti(String mesaj, Map<String, String> alanlar) {}
 

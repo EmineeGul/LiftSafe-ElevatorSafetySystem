@@ -20,3 +20,7 @@ CREATE INDEX asansor_gecmis_kullanici_idx ON asansor_islem_gecmisi(kullanici_id)
 CREATE INDEX asansorler_guncelleyen_idx ON asansorler(guncelleyen_id);
 CREATE INDEX asansorler_teknisyen_idx ON asansorler(teknisyen_id);
 ```
+
+## PDD-029 · V6
+
+DR-05 bakım ve işlem geçmişini aynı şirketin asansörüne ve kullanıcılarına bağlar. Şirketle başlayan indeksler plan tarihi, durum, tür, asansör, personel ve geçmiş erişimini destekler. V6 açık planı asansör satırını kilitleyerek denetler. [Migration kaydı](04-flyway-migration-gecmisi.md)

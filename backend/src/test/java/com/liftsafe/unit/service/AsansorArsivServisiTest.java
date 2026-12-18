@@ -87,6 +87,7 @@ class AsansorArsivServisiTest extends ArsivTestVerisi {
         assertEquals(Neden.DEVIR, kayit.getArsivNedeni());
         assertEquals("Firma değişti", kayit.getArsivAciklamasi());
         korunanAlanlar(once);
+        verify(repo).acikBakimVar(oturum.sirket().id(), ID);
         tekGecmis("Asansör arşivlendi", "Bakım hizmeti başka firmaya geçti — Firma değişti");
     }
 

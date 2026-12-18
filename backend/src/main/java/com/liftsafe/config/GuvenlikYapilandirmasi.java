@@ -91,7 +91,7 @@ public class GuvenlikYapilandirmasi {
                         .requestMatchers(HttpMethod.POST, "/api/auth/giris").permitAll()
                         .requestMatchers("/api/super-admin/**").hasRole("SUPER_ADMIN")
                         .requestMatchers("/api/sirket-admin/**").hasRole("SIRKET_ADMIN")
-                        .requestMatchers("/api/asansorler", "/api/asansorler/**").hasRole("SIRKET_ADMIN")
+                        .requestMatchers("/api/bakimlar", "/api/bakimlar/**", "/api/asansorler", "/api/asansorler/**").hasRole("SIRKET_ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(kaynak -> kaynak.jwt(jwt -> jwt.jwtAuthenticationConverter(token -> {
                     OturumBilgisi oturum;

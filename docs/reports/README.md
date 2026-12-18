@@ -29,3 +29,5 @@ Her raporu `PDD-001-rapor-01.md` biçiminde adlandırın. Aynı PDD kaydına ait
 [PDD-027](../prompts/027-asansor-arsivleme-geri-yukleme-ve-silme.md) · [Rapor](../reports/027-asansor-arsivleme-geri-yukleme-ve-silme-raporu.md)
 
 [PDD-028](../prompts/028-asansor-arsiv-yonetimi-unit-testleri.md) · [Test raporu](../reports/028-asansor-arsiv-yonetimi-unit-testleri-raporu.md)
+
+[PDD-029](../prompts/029-bakim-yonetimi-ve-listeleme-modulu.md) · [Geliştirme raporu](029-bakim-yonetimi-ve-listeleme-modulu-raporu.md)

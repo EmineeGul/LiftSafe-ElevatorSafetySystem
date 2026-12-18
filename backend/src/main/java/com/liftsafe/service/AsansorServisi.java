@@ -67,6 +67,9 @@ public class AsansorServisi {
         if (istek.neden() == Asansor.Neden.DIGER && aciklama.isBlank())
             throw new AsansorApiException(HttpStatus.BAD_REQUEST, "Diğer için açıklama girin.");
         var kim = entityManager.getReference(Kullanici.class, oturum.kullaniciId());
+        if (asansorler.acikBakimVar(sirketKimligi(oturum), id))
+            throw new AsansorApiException(HttpStatus.CONFLICT,
+                    "Planlanmış veya devam eden bakımı bulunan asansör arşivlenemez.");
         a.arsivle(kim, OffsetDateTime.now(asansorSaati), saklamaGun, istek.neden(), aciklama);
         entityManager.persist(new AsansorIslemi(a, kim, "Asansör arşivlendi",
                 istek.neden().metin + (aciklama.isEmpty() ? "" : " — " + aciklama)));
