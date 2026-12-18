@@ -1,0 +1,18 @@
+# Varlık ilişkileri
+
+```mermaid
+erDiagram
+    sirketler |o--o{ kullanicilar : sirket_id
+    kullanicilar ||--o{ kullanici_rolleri : kullanici_id
+    roller ||--o{ kullanici_rolleri : rol_id
+    sirketler ||--o{ asansorler : sirket_id
+    kullanicilar ||--o{ asansorler : olusturan_id
+    kullanicilar |o--o{ asansorler : guncelleyen_id
+    kullanicilar |o--o{ asansorler : teknisyen_id
+    asansorler ||--o{ asansor_fotograflari : asansor_id
+    asansorler ||--o{ asansor_belgeleri : asansor_id
+    asansorler ||--o{ asansor_islem_gecmisi : asansor_id
+    kullanicilar ||--o{ asansor_islem_gecmisi : kullanici_id
+```
+
+Çizgi etiketleri yabancı anahtar sütunlarıdır. Daire isteğe bağlı ilişkiyi, çatallı uç çokluğu gösterir. Kullanıcı ve rol arasındaki çoktan çoğa ilişki kullanici_rolleri üzerinden kurulur.

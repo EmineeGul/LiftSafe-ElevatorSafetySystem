@@ -1,0 +1,34 @@
+# PDD indeksi
+
+Her prompta kronolojik sırayla benzersiz bir numara verin ve özgün metni özetlemeden, kısaltmadan veya yeniden yazmadan ayrı bir Markdown dosyasında saklayın. Örnek eşleştirme `PDD-001` → `001-proje-baslangici.md`. Revizyonları ayrı dosyalarda tutun.
+
+Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/README.md) aynı satırda bağlantı olarak listeleyin.
+
+| PDD numarası | Başlık | Tarih | İlgili modül | Prompt dosyası | İlgili rapor | Durum |
+| --- | --- | --- | --- | --- | --- | --- |
+| PDD-001 | Proje Başlangıcı ve Katmanlı Mimari | 12.12.2026 | Proje altyapısı | [Prompt](001-proje-baslangici-ve-katmanli-mimari.md) | [Rapor](../reports/PDD-001-rapor-01.md) | Geçmiş geliştirme |
+| PDD-002 | PostgreSQL ve Flyway Altyapısı | 12.12.2026 | Veritabanı | [Prompt](002-postgresql-ve-flyway-altyapisi.md) | [Rapor](../reports/PDD-002-rapor-01.md) | Geçmiş geliştirme |
+| PDD-003 | Entity Katmanının Oluşturulması | 12.12.2026 | Entity | [Prompt](003-entity-katmani.md) | [Rapor](../reports/PDD-003-rapor-01.md) | Geçmiş geliştirme |
+| PDD-004 | Repository Katmanının Oluşturulması | 12.12.2026 | Repository | [Prompt](004-repository-katmani.md) | [Rapor](../reports/PDD-004-rapor-01.md) | Geçmiş geliştirme |
+| PDD-005 | Service Katmanının Oluşturulması | 12.12.2026 | Service | [Prompt](005-service-katmani.md) | [Rapor](../reports/PDD-005-rapor-01.md) | Geçmiş geliştirme |
+| PDD-006 | Giriş Ekranı Frontend Geliştirmesi | Belirtilmemiş | Giriş ekranı | [Prompt](006-giris-ekrani-frontend.md) | [Rapor](../reports/PDD-006-rapor-01.md) | Geçmiş geliştirme |
+| PDD-007 | Backend ve Frontend Port Yapılandırması | Belirtilmemiş | Port yapılandırması | [Prompt](007-port-yapilandirmasi.md) | [Rapor](../reports/PDD-007-rapor-01.md) | Geçmiş geliştirme |
+| PDD-008 | Spring Security ve JWT Kimlik Doğrulama | Belirtilmemiş | Kimlik doğrulama | [Prompt](008-spring-security-jwt-kimlik-dogrulama.md) | [Rapor](../reports/PDD-008-rapor-01.md) | Geçmiş geliştirme |
+| PDD-009 | Test Şirketi, Kullanıcı ve Giriş Entegrasyonu | Belirtilmemiş | Giriş entegrasyonu | [Prompt](009-test-kullanicisi-ve-giris-entegrasyonu.md) | [Rapor](../reports/PDD-009-rapor-01.md) | Geçmiş geliştirme |
+| PDD-010 | Jenkins CI/CD Pipeline Altyapısı | Belirtilmemiş | Jenkins | [Prompt](010-jenkins-ci-cd-pipeline.md) | [Rapor](../reports/PDD-010-rapor-01.md) | Geçmiş geliştirme |
+| PDD-011 | Şirket Admin Dashboard Geliştirmesi | Belirtilmemiş | Şirket admin | [Prompt](011-sirket-admin-dashboard.md) | [Rapor](../reports/PDD-011-rapor-01.md) | Geçmiş geliştirme |
+| PDD-012 | Asansör Yönetimi Listeleme Ekranı | Belirtilmemiş | Asansör yönetimi | [Prompt](012-asansor-yonetimi-listeleme-ekrani.md) | [Rapor](../reports/PDD-012-rapor-01.md) | Geçmiş geliştirme |
+| PDD-013 | Kimlik Doğrulama Modülü Unit Testleri | Belirtilmemiş | Kimlik doğrulama | [Prompt](013-kimlik-dogrulama-unit-testleri.md) | [Rapor](../reports/PDD-013-rapor-01.md) | Geçmiş geliştirme |
+| PDD-014 | Yeni Asansör Ekleme Ekranı | Belirtilmemiş | Asansör yönetimi | [Prompt](014-yeni-asansor-ekleme-ekrani.md) | [Rapor](../reports/PDD-014-rapor-01.md) | Geçmiş geliştirme |
+| PDD-015 | Asansör Yönetimi Backend ve Veritabanı Entegrasyonu | Belirtilmemiş | Asansör yönetimi | [Prompt](015-asansor-backend-veritabani-entegrasyonu.md) | [Rapor](../reports/PDD-015-rapor-01.md) | Geçmiş geliştirme |
+| PDD-016 | Asansör Servisi Unit Testleri | Belirtilmemiş | Asansör yönetimi | [Prompt](016-asansor-servisi-unit-testleri.md) | [Rapor](../reports/PDD-016-rapor-01.md) | Geçmiş geliştirme |
+| PDD-017 | Jenkins Otomatik Unit Test Entegrasyonu | Belirtilmemiş | Jenkins | [Prompt](017-jenkins-otomatik-unit-test-entegrasyonu.md) | [Rapor](../reports/PDD-017-rapor-01.md) | Geçmiş geliştirme |
+| PDD-018 | Asansör Detay Modülü | Belirtilmemiş | Asansör yönetimi | [Prompt](018-asansor-detay-modulu.md) | [Rapor](../reports/PDD-018-rapor-01.md) | Geçmiş geliştirme |
+| PDD-019 | AGENTS.md ve Sunucu Süreç Yönetimi | Belirtilmemiş | Sunucu süreç yönetimi | [Prompt](019-agents-ve-sunucu-surec-yonetimi.md) | [Rapor](../reports/PDD-019-rapor-01.md) | Geçmiş geliştirme |
+| PDD-020 | Asansör Bilgilerini Düzenleme Modülü | Belirtilmemiş | Asansör yönetimi | [Prompt](020-asansor-bilgilerini-duzenleme-modulu.md) | [Rapor](../reports/PDD-020-rapor-01.md) | Geçmiş geliştirme |
+| PDD-021 | Asansör Detay ve Düzenleme Modülleri Unit Testleri | Belirtilmemiş | Asansör yönetimi | [Prompt](021-asansor-detay-ve-duzenleme-unit-testleri.md) | [Rapor](../reports/PDD-021-rapor-01.md) | Geçmiş geliştirme |
+| PDD-022 | Geliştirme Raporları ve İzlenebilirlik | Belirtilmemiş | İzlenebilirlik | [Prompt](022-gelistirme-raporlari-ve-izlenebilirlik.md) | [Belgeler](../reports/README.md) | Dokümantasyon tamamlandı |
+| PDD-023 | Katmanlı Mimari Dokümantasyonu | Belirtilmemiş | Mimari | [Prompt](023-katmanli-mimari-dokumantasyonu.md) | [Belgeler](../architecture/README.md) | Dokümantasyon tamamlandı |
+| PDD-024 | Gereksinimler, Veritabanı ve Modül Dokümantasyonu | Belirtilmemiş | Gereksinimler ve veri | [Prompt](024-gereksinimler-ve-veritabani-dokumantasyonu.md) | [Belgeler](../requirements/README.md) · [Veri](../database/README.md) · [Modüller](../modules/README.md) | Dokümantasyon tamamlandı |
+| PDD-025 | Test Dokümantasyonu | Belirtilmemiş | Test | [Prompt](025-test-dokumantasyonu.md) | [Belgeler](../testing/README.md) | Dokümantasyon tamamlandı |
+| PDD-026 | Jenkins ve CI/CD Dokümantasyonu | Belirtilmemiş | Jenkins | [Prompt](026-jenkins-ve-ci-cd-dokumantasyonu.md) | [Belgeler](../devops/README.md) | Dokümantasyon tamamlandı |

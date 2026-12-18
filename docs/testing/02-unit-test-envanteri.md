@@ -1,0 +1,138 @@
+# Unit Test envanteri
+
+AsansorServisiTest için iki PDD sınıf düzeyinde gösterilir. İlk dokuz testin tarihsel metot eşlemesi doğrulanmadı. Her satır bir Java test metodudur. Parametreli metotların her girdisi ayrı çalışabilir. Beklentiler kaynak koddan alınmıştır. [Raporlanan çalıştırmalar](03-test-sonuclari.md) ayrı gösterilir.
+
+## [GuvenlikYapilandirmasiTest](../../backend/src/test/java/com/liftsafe/config/GuvenlikYapilandirmasiTest.java)
+
+Hedef sınıf [GuvenlikYapilandirmasi](../../backend/src/main/java/com/liftsafe/config/GuvenlikYapilandirmasi.java) · JWT imza ve talep denetimi
+
+| Metot | Tür | Amaç | Beklenen davranış | Gereksinim | PDD |
+|---|---|---|---|---|---|
+| `gecerliJwtKabulEdilmeli` | Tek | BCrypt ve süreli, imzalı JWT doğrulaması | Geçerli HS256 tokenı kabul edilmeli ve kullanıcı kimliği korunmalıdır | NFR-01 | PDD-013 |
+| `bozukJwtReddedilmeli` | Tek | BCrypt ve süreli, imzalı JWT doğrulaması | Bozuk JWT reddedilmelidir | NFR-01 | PDD-013 |
+| `farkliAnahtarlaImzalanmisJwtReddedilmeli` | Tek | BCrypt ve süreli, imzalı JWT doğrulaması | Farklı anahtarla imzalanmış JWT reddedilmelidir | NFR-01 | PDD-013 |
+| `suresiDolmusJwtReddedilmeli` | Tek | BCrypt ve süreli, imzalı JWT doğrulaması | Süresi geçmiş imzalı JWT reddedilmelidir | NFR-01 | PDD-013 |
+| `farkliYayimcininJwtDegeriReddedilmeli` | Tek | BCrypt ve süreli, imzalı JWT doğrulaması | Farklı yayımlayıcıya ait imzalı JWT reddedilmelidir | NFR-01 | PDD-013 |
+| `sonaErmeTarihiOlmayanJwtReddedilmeli` | Tek | BCrypt ve süreli, imzalı JWT doğrulaması | Sona erme tarihi olmayan imzalı JWT reddedilmelidir | NFR-01 | PDD-013 |
+| `kimlikAlaniOlmayanJwtReddedilmeli` | Tek | BCrypt ve süreli, imzalı JWT doğrulaması | Kullanıcı kimliği olmayan imzalı JWT reddedilmelidir | NFR-01 | PDD-013 |
+
+## [KimlikDogrulamaServisiTest](../../backend/src/test/java/com/liftsafe/unit/service/KimlikDogrulamaServisiTest.java)
+
+Hedef sınıf [KimlikDogrulamaServisi](../../backend/src/main/java/com/liftsafe/service/KimlikDogrulamaServisi.java) · Giriş ve oturum doğrulama
+
+| Metot | Tür | Amaç | Beklenen davranış | Gereksinim | PDD |
+|---|---|---|---|---|---|
+| `dogruBilgilerleGirisOturumVeJwtDonmeli` | Tek | E-posta ve parola ile giriş, oturum bilgisi | Doğru bilgilerle giriş kullanıcı, şirket ve rolleri döndürmeli ve JWT üretmelidir | FR-01 | PDD-013 |
+| `yanlisParolaIleGirisReddedilmeli` | Tek | E-posta ve parola ile giriş, oturum bilgisi | Yanlış parola ile giriş reddedilmeli ve JWT üretilmemelidir | FR-01 | PDD-013 |
+| `kayitsizKullaniciGenelHataIleReddedilmeli` | Tek | E-posta ve parola ile giriş, oturum bilgisi | Kayıtsız hesap genel giriş hatasıyla reddedilmeli ve yapay özetle karşılaştırılmalıdır | FR-01 | PDD-013 |
+| `uygunOlmayanHesapGenelHataIleReddedilmeli` | Tek | Hesap ve bağlı şirket aktif olmalı, şirket yöneticisinin şirketi bulunmalı | Girişe uygun olmayan hesap genel giriş hatasıyla reddedilmelidir | BR-01 | PDD-013 |
+| `uzunParolaHesapSorgulanmadanReddedilmeli` | Tek | E-posta ve parola ile giriş, oturum bilgisi | UTF-8 olarak 72 baytı aşan parola hesap aramasından önce reddedilmelidir | FR-01 | PDD-013 |
+| `desteklenenRoluOlmayanKullaniciReddedilmeli` | Tek | Rol ve şirket kapsamı dışındaki erişimi engelleme | Desteklenen rolü olmayan kullanıcı için JWT üretilmemelidir | NFR-02 | PDD-013 |
+| `oturumGuncelRollerdenOlusturulmali` | Tek | E-posta ve parola ile giriş, oturum bilgisi | Oturum doğrulanırken güncel kullanıcı rolleri kimlikle yüklenmelidir | FR-01 | PDD-013 |
+| `gecersizOturumKimligiSorgulanmamali` | Tek | E-posta ve parola ile giriş, oturum bilgisi | Sayısal olmayan JWT konusu kullanıcı sorgusu yapılmadan reddedilmelidir | FR-01 | PDD-013 |
+
+## [KullaniciServisiTest](../../backend/src/test/java/com/liftsafe/unit/service/KullaniciServisiTest.java)
+
+Hedef sınıf [KullaniciServisi](../../backend/src/main/java/com/liftsafe/service/KullaniciServisi.java) · Hesap uygunluğu ve üyelik
+
+| Metot | Tür | Amaç | Beklenen davranış | Gereksinim | PDD |
+|---|---|---|---|---|---|
+| `aktifSirketKullanicisiEpostaIleBulunmali` | Tek | E-posta ve parola ile giriş, oturum bilgisi | Aktif şirkete bağlı aktif kullanıcı giriş için bulunabilmelidir | FR-01 | PDD-013 |
+| `kayitsizEpostaBulunamamali` | Tek | E-posta ve parola ile giriş, oturum bilgisi | Kayıtlı olmayan e-posta için kayıt bulunamamalıdır | FR-01 | PDD-013 |
+| `aktifHesapAktifOlarakDonmeli` | Tek | Hesap ve bağlı şirket aktif olmalı, şirket yöneticisinin şirketi bulunmalı | Aktif hesap aktif olarak dönmelidir | BR-01 | PDD-013 |
+| `pasifHesapGirisYapamamali` | Tek | Hesap ve bağlı şirket aktif olmalı, şirket yöneticisinin şirketi bulunmalı | Pasif kullanıcı korumalı istek için yeniden doğrulanamamalıdır | BR-01 | PDD-013 |
+| `atanmisRolBulunmali` | Tek | Rol ve şirket kapsamı dışındaki erişimi engelleme | Atanmış rol tam adıyla bulunmalıdır | NFR-02 | PDD-013 |
+| `atanmamisRolBulunmamali` | Tek | Rol ve şirket kapsamı dışındaki erişimi engelleme | Atanmamış rol kabul edilmemelidir | NFR-02 | PDD-013 |
+| `dogruSirketUyeligindeOlumluDonmeli` | Tek | Rol ve şirket kapsamı dışındaki erişimi engelleme | Kullanıcının kendi şirketine üyeliği doğrulanmalıdır | NFR-02 | PDD-013 |
+| `farkliSirketeUyelikReddedilmeli` | Tek | Rol ve şirket kapsamı dışındaki erişimi engelleme | Farklı şirkete üyelik kabul edilmemelidir | NFR-02 | PDD-013 |
+| `pasifSirketeBagliKullaniciGirisYapamamali` | Tek | Hesap ve bağlı şirket aktif olmalı, şirket yöneticisinin şirketi bulunmalı | Pasif şirkete bağlı kullanıcı giriş yapamamalıdır | BR-01 | PDD-013 |
+| `sirketsizSuperAdminGirisYapabilmeli` | Tek | Hesap ve bağlı şirket aktif olmalı, şirket yöneticisinin şirketi bulunmalı | Şirketsiz SUPER_ADMIN girişe uygun olmalıdır | BR-01 | PDD-013 |
+| `sirketsizSirketAdminGirisYapamamali` | Tek | Hesap ve bağlı şirket aktif olmalı, şirket yöneticisinin şirketi bulunmalı | Şirketi olmayan şirket yöneticisi giriş yapamamalıdır | BR-01 | PDD-013 |
+
+## [AsansorServisiTest](../../backend/src/test/java/com/liftsafe/unit/service/AsansorServisiTest.java)
+
+Hedef sınıf [AsansorServisi](../../backend/src/main/java/com/liftsafe/service/AsansorServisi.java) · Kayıt ve düzenleme
+
+| Metot | Tür | Amaç | Beklenen davranış | Gereksinim | PDD |
+|---|---|---|---|---|---|
+| `gecerliBilgilerleAsansorOlusturulmali` | Tek | Asansör ekleme, filtreleme ve sayfalama | Geçerli bilgilerle asansör kaydedilir ve kod normalize edilir | FR-03 | PDD-016 / PDD-021 |
+| `ayniSirketteTekrarEdenKodReddedilmeli` | Tek | Kod aynı şirket içinde harf büyüklüğünden bağımsız benzersiz olmalı | Aynı şirket içinde aynı asansör kodu tekrar kullanılamaz | BR-02 | PDD-016 / PDD-021 |
+| `farkliSirketlerdeAyniKodKullanilabilmeli` | Tek | Kod aynı şirket içinde harf büyüklüğünden bağımsız benzersiz olmalı | Farklı şirketler aynı asansör kodunu kullanabilir | BR-02 | PDD-016 / PDD-021 |
+| `baskaSirketinAsansoruneErisilememeli` | Tek | Rol ve şirket kapsamı dışındaki erişimi engelleme | Başka şirkete ait asansörün detayına erişilemez | NFR-02 | PDD-016 / PDD-021 |
+| `sirketeAitAsansorlerListelenmeli` | Tek | Asansör ekleme, filtreleme ve sayfalama | Asansör listesi oturumdaki şirkete göre filtrelenir ve sayfalanır | FR-03 | PDD-016 / PDD-021 |
+| `gelecektekiUretimYiliReddedilmeli` | Tek | Üretim yılı, tarih sırası, zorunlu ve sayısal alanlar doğrulanmalı | Gelecekteki üretim yılı servis tarafından reddedilir | BR-03 | PDD-016 / PDD-021 |
+| `gecersizTarihIliskileriReddedilmeli` | Tek | Üretim yılı, tarih sırası, zorunlu ve sayısal alanlar doğrulanmalı | Geçersiz montaj, bakım ve denetim sıraları birlikte bildirilir | BR-03 | PDD-016 / PDD-021 |
+| `yeniAsansorunUygunluguDegerlendirilmediOlmali` | Tek | Yeni asansör değerlendirilmemiş başlamalı | Yeni asansörün uygunluk durumu değerlendirilmedi olarak kaydedilir | BR-06 | PDD-016 / PDD-021 |
+| `bulunmayanAsansorHataUretmeli` | Tek | Detay ve filtreli işlem geçmişi | Bulunmayan asansör için 404 hatası üretilir | FR-04 | PDD-016 / PDD-021 |
+| `detayKayitBilgileriniKorumali` | Tek | Detay ve filtreli işlem geçmişi | Detay, ekler ve isteğe bağlı bilgiler olmadan da genel, konum ve teknik bilgileri döndürür | FR-04 | PDD-016 / PDD-021 |
+| `gecmisFiltreleriVeSayfalamaAktarilmali` | Tek | Detay ve filtreli işlem geçmişi | Geçmiş filtresi İstanbul saatinde bitiş gününü içerir ve ikinci sayfayı aktarır | FR-04 | PDD-016 / PDD-021 |
+| `yabanciGecmisOkunamamali` | Tek | Rol ve şirket kapsamı dışındaki erişimi engelleme | Şirket kapsamı doğrulanamazsa işlem geçmişine ulaşılmaz | NFR-02 | PDD-016 / PDD-021 |
+| `gecersizGecmisFiltresiReddedilmeli` | Parametreli | Detay ve filtreli işlem geçmişi | Ters tarih aralığı ve geçersiz sayfa geçmiş sorgusundan önce reddedilir | FR-04 | PDD-016 / PDD-021 |
+| `guncellemeKayitButunlugunuKorumali` | Tek | Asansör düzenleme ve teknisyen atama | Kendi koduyla güncelleme aynı kaydı değiştirir ve yalnızca düzenlenebilir alanları aktarır | FR-05 | PDD-016 / PDD-021 |
+| `normalizeKodSirketKapsamindaDenetlenmeli` | Tek | Kod aynı şirket içinde harf büyüklüğünden bağımsız benzersiz olmalı | Kod karşılaştırması mevcut kimliği dışlar ve yalnızca oturum şirketindeki çakışmayı reddeder | BR-02 | PDD-016 / PDD-021 |
+| `baskaSirkettekiKodKabulEdilmeli` | Tek | Kod aynı şirket içinde harf büyüklüğünden bağımsız benzersiz olmalı | Başka şirkette kullanılan kod oturum şirketinde boşsa normalize edilerek kaydedilir | BR-02 | PDD-016 / PDD-021 |
+| `degisiklikYoksaIslemYazilmamali` | Tek | Eski sürüm reddedilmeli, değişiklik yoksa geçmiş yazılmamalı | Değişmeyen normalize değerler son güncelleyeni ve geçmişi değiştirmez | BR-04 | PDD-016 / PDD-021 |
+| `opsiyonelBilgilerTemizlenebilmeli` | Tek | Asansör düzenleme ve teknisyen atama | Boşluk ve null ile isteğe bağlı alanlar ve açık istekle teknisyen ataması temizlenir | FR-05 | PDD-016 / PDD-021 |
+| `eskiPersonelAdiKorunmali` | Tek | Asansör düzenleme ve teknisyen atama | Yeni seçim yoksa eski serbest metin personel adı korunur | FR-05 | PDD-016 / PDD-021 |
+| `teknisyenSecimiKimlikleYapilmali` | Tek | Asansör düzenleme ve teknisyen atama | Teknisyen adı oturum şirketinin uygun personel listesinden alınır | FR-05 | PDD-016 / PDD-021 |
+| `uygunOlmayanPersonelReddedilmeli` | Tek | Asansör düzenleme ve teknisyen atama | Şirketin aktif teknisyen listesinde bulunmayan kimlik atanamaz | FR-05 | PDD-016 / PDD-021 |
+| `guncellemedeGerceklesmisTarihlerEsasAlinmali` | Tek | Üretim yılı, tarih sırası, zorunlu ve sayısal alanlar doğrulanmalı | Planlar veritabanındaki gerçekleşmiş tarihlerle karşılaştırılır ve alan hataları birlikte döner | BR-03 | PDD-016 / PDD-021 |
+| `kapsamDisiKayitGuncellenememeli` | Tek | Rol ve şirket kapsamı dışındaki erişimi engelleme | Bulunmayan ve şirket dışında kalan asansörler güncellemede aynı 404 yanıtını üretir | NFR-02 | PDD-016 / PDD-021 |
+| `yetkisizIslemlerDepoyaUlasmamali` | Tek | Rol ve şirket kapsamı dışındaki erişimi engelleme | Yönetici olmayan kullanıcı güncelleme, geçmiş ve teknisyen sorgusu yapamaz | NFR-02 | PDD-016 / PDD-021 |
+| `eskiSurumReddedilmeli` | Tek | Eski sürüm reddedilmeli, değişiklik yoksa geçmiş yazılmamalı | Form sürümü eski ise veri değişmeden 409 döner | BR-04 | PDD-016 / PDD-021 |
+| `yazmaCakismasindaGecmisYazilmamali` | Tek | Eski sürüm reddedilmeli, değişiklik yoksa geçmiş yazılmamalı | Yazma sırasında sürüm çakışması olursa başarılı güncelleme geçmişi oluşturulmaz | BR-04 | PDD-016 / PDD-021 |
+| `yazmaSonrasiBilgilerDonmeli` | Tek | İşlem aktörü, zamanı ve kayıt sürümünü saklama | Yanıt, yazma sonrası kayıt zamanını ve yeni sürümü içerir | DR-04 | PDD-016 / PDD-021 |
+| `ayniAdliTeknisyenDegisikligiKaydedilmeli` | Tek | İşlem aktörü, zamanı ve kayıt sürümünü saklama | Aynı isimli farklı teknisyene geçiş de kişisel kimlik yazmadan geçmişe girer | DR-04 | PDD-016 / PDD-021 |
+
+## [AsansorDosyaServisiTest](../../backend/src/test/java/com/liftsafe/unit/service/AsansorDosyaServisiTest.java)
+
+Hedef sınıf [AsansorDosyaServisi](../../backend/src/main/java/com/liftsafe/service/AsansorDosyaServisi.java) · Eklerin yaşam döngüsü
+
+| Metot | Tür | Amaç | Beklenen davranış | Gereksinim | PDD |
+|---|---|---|---|---|---|
+| `fotografYuklemeKurali` | Parametreli | En çok 5 fotoğraf ve 25 belge, en fazla bir ana fotoğraf | İlk fotoğraf ana olur, sonraki yüklemede yalnızca açık seçim ana fotoğrafı değiştirir | BR-05 | PDD-021 |
+| `fotografSiniriDahilOlmali` | Tek | En çok 5 fotoğraf ve 25 belge, en fazla bir ana fotoğraf | Beşinci fotoğraf tam 5 MiB olduğunda kabul edilir | BR-05 | PDD-021 |
+| `belgeYuklenmeli` | Parametreli | Dosya içeriği ve uzunluğunu birlikte saklama | Teknik belge içeriği, türü ve dosya bilgileri korunur | DR-03 | PDD-021 |
+| `ayniAdEskiIcerigiDegistirmemeli` | Tek | Fotoğraf ve teknik belge yönetimi | Aynı adlı belgeler ayrı yükleme kimlikleriyle ayrı nesneler olarak kaydedilir | FR-06 | PDD-021 |
+| `tekrarYuklemedeMevcutKayitDonmeli` | Parametreli | Asansör ve ekleri istek veya yükleme kimliğiyle tekilleştirme | Aynı yükleme kimliğinin tekrarı dosyayı ve geçmişi çoğaltmaz | DR-02 | PDD-021 |
+| `adetSiniriAsilmamali` | Parametreli | En çok 5 fotoğraf ve 25 belge, en fazla bir ana fotoğraf | Adet sınırı dolduğunda dosya okunmadan yükleme reddedilir | BR-05 | PDD-021 |
+| `belgeTuruDogrulanmali` | Tek | Dosya adı, içerik ve boyut denetimi | Tanımsız belge türü kaydedilmez | NFR-03 | PDD-021 |
+| `bosVeyaSahteIcerikReddedilmeli` | Parametreli | Dosya adı, içerik ve boyut denetimi | Boş dosya ve geçersiz içeriğe sahip güvenilir görünen MIME reddedilir | NFR-03 | PDD-021 |
+| `boyutAsimindaIcerikOkunmamali` | Parametreli | Dosya adı, içerik ve boyut denetimi | Boyut sınırını bir bayt aşan dosyanın içeriği belleğe alınmaz | NFR-03 | PDD-021 |
+| `okumaHatasiYonetilmeli` | Tek | Dosya adı, içerik ve boyut denetimi | Multipart okuma hatası 400 döndürür ve mevcut ana fotoğrafı değiştirmez | NFR-03 | PDD-021 |
+| `kayitHatasindaGecmisOlusmamali` | Tek | Fotoğraf ve teknik belge yönetimi | Depolama hatası çağırana iletilir ve yükleme geçmişi yazılmaz | FR-06 | PDD-021 |
+| `anaFotografDegistirilmeli` | Tek | En çok 5 fotoğraf ve 25 belge, en fazla bir ana fotoğraf | Ana seçiminde önce aynı şirket ve asansördeki eski seçim temizlenir | BR-05 | PDD-021 |
+| `anaSecimiTekrarlanabilmeli` | Tek | En çok 5 fotoğraf ve 25 belge, en fazla bir ana fotoğraf | Zaten ana olan fotoğrafı tekrar seçmek geçmiş oluşturmaz | BR-05 | PDD-021 |
+| `silinenAnaFotografinYerineIlkKalanSecilmeli` | Tek | En çok 5 fotoğraf ve 25 belge, en fazla bir ana fotoğraf | Ana fotoğraf silinince silme uygulanır ve en eski kalan fotoğraf ana yapılır | BR-05 | PDD-021 |
+| `yeniAnaGerekmeyenSilme` | Parametreli | En çok 5 fotoğraf ve 25 belge, en fazla bir ana fotoğraf | Son fotoğraf veya ikincil fotoğraf silinince yeni ana seçim kaydı yazılmaz | BR-05 | PDD-021 |
+| `belgeSilinmeli` | Tek | Fotoğraf ve teknik belge yönetimi | Belge silme yalnızca bulunan belgeyi ve ilgili geçmişi etkiler | FR-06 | PDD-021 |
+| `silmeHatasindaGecmisYazilmamali` | Parametreli | Fotoğraf ve teknik belge yönetimi | Repository silme hatası verirse başarılı işlem kaydı yazılmaz | FR-06 | PDD-021 |
+| `dosyaListeleriKapsamliOlmali` | Tek | Fotoğraf ve teknik belge yönetimi | Dosya listeleri şirket kontrolünden sonra metadata döndürür ve boş olabilir | FR-06 | PDD-021 |
+| `iceriklerEksiksizDonmeli` | Tek | Dosya içeriği ve uzunluğunu birlikte saklama | Fotoğraf ve belge içerikleri kendi dosya adları ve MIME bilgileriyle döner | DR-03 | PDD-021 |
+| `baskaSirketinDosyalariDegistirilememeli` | Tek | Rol ve şirket kapsamı dışındaki erişimi engelleme | Şirket kapsamındaki asansör bulunamazsa metadata ve yazma işlemleri dosya deposuna ulaşmaz | NFR-02 | PDD-021 |
+| `yabanciIcerikOkunamamali` | Parametreli | Rol ve şirket kapsamı dışındaki erişimi engelleme | İçerik okurken dosya, asansör ve oturum şirketi birlikte eşleşmelidir | NFR-02 | PDD-021 |
+| `eslesmeyenDosyaDegistirilememeli` | Tek | Rol ve şirket kapsamı dışındaki erişimi engelleme | Asansör erişilebilir olsa da başka asansörün veya eksik dosyanın kimliğiyle işlem yapılamaz | NFR-02 | PDD-021 |
+| `yetkisizRolReddedilmeli` | Tek | Rol ve şirket kapsamı dışındaki erişimi engelleme | Şirket yöneticisi olmayan kullanıcı dosya sorgularına erişemez | NFR-02 | PDD-021 |
+
+## [AsansorGuncellemeIstegiTest](../../backend/src/test/java/com/liftsafe/unit/service/AsansorGuncellemeIstegiTest.java)
+
+Hedef sınıf [AsansorGuncellemeIstegi](../../backend/src/main/java/com/liftsafe/dto/AsansorGuncellemeIstegi.java) · Düzenleme girdisi
+
+| Metot | Tür | Amaç | Beklenen davranış | Gereksinim | PDD |
+|---|---|---|---|---|---|
+| `zorunluAlanDoluOlmali` | Parametreli | Üretim yılı, tarih sırası, zorunlu ve sayısal alanlar doğrulanmalı | Zorunlu alan null, boş veya yalnızca boşluk olamaz | BR-03 | PDD-021 |
+| `pozitifTamSayiGerekli` | Parametreli | Üretim yılı, tarih sırası, zorunlu ve sayısal alanlar doğrulanmalı | Tam sayılı değerler pozitif olmalı ve Integer sınırını aşmamalı | BR-03 | PDD-021 |
+| `ondalikSiniriKorunmali` | Parametreli | Üretim yılı, tarih sırası, zorunlu ve sayısal alanlar doğrulanmalı | Ondalık teknik alanlarda sıfır geçerli, negatif ve aşırı hassas değerler geçersizdir | BR-03 | PDD-021 |
+| `teknikNotSiniriKorunmali` | Tek | Üretim yılı, tarih sırası, zorunlu ve sayısal alanlar doğrulanmalı | Teknik notlar en fazla 1000 karakter olabilir | BR-03 | PDD-021 |
+| `surumEksikVeyaNegatifOlamaz` | Tek | Eski sürüm reddedilmeli, değişiklik yoksa geçmiş yazılmamalı | Sürüm zorunludur ve ilk sürüm sıfır olabilir | BR-04 | PDD-021 |
+
+## [DosyaBicimiTest](../../backend/src/test/java/com/liftsafe/service/DosyaBicimiTest.java)
+
+Hedef sınıf [DosyaBicimi](../../backend/src/main/java/com/liftsafe/service/DosyaBicimi.java) · Dosya biçimi
+
+| Metot | Tür | Amaç | Beklenen davranış | Gereksinim | PDD |
+|---|---|---|---|---|---|
+| `guvenliEtiketOlusturulmali` | Tek | Dosya adı, içerik ve boyut denetimi | Dizinler, kontrol karakterleri ve alternatif akış ayırıcıları dosya adından temizlenir | NFR-03 | PDD-021 |
+| `uyumsuzUzantiReddedilmeli` | Parametreli | Dosya adı, içerik ve boyut denetimi | JPEG imzası tek başına farklı veya yasak bir uzantıya izin vermez | NFR-03 | PDD-021 |
+| `webpBoyutuVeKapsamiDogrulanmali` | Tek | Dosya adı, içerik ve boyut denetimi | WebP sadece fotoğraf olarak ve doğru RIFF uzunluğu ile kabul edilir | NFR-03 | PDD-021 |
+| `kesilmisDosyalarReddedilmeli` | Tek | Dosya adı, içerik ve boyut denetimi | Başlığı doğru görünen ancak son imzası eksik dosyalar reddedilir | NFR-03 | PDD-021 |

@@ -1,0 +1,16 @@
+# Fonksiyonel gereksinimler
+
+| Kimlik | Gereksinim | Kaynak | Durum |
+|---|---|---|---|
+| FR-01 | E-posta ve parola ile giriş, oturum bilgisi | PDD-006 · PDD-008 · PDD-009 · PDD-013 | Geliştirildi |
+| FR-02 | Şirket paneli ve istatistikler | PDD-011 · PDD-015 | Kısmen geliştirildi |
+| FR-03 | Asansör ekleme, filtreleme ve sayfalama | PDD-012 · PDD-014 · PDD-015 · PDD-016 | Geliştirildi |
+| FR-04 | Detay ve filtreli işlem geçmişi | PDD-018 · PDD-021 | Geliştirildi |
+| FR-05 | Asansör düzenleme ve teknisyen atama | PDD-020 · PDD-021 | Geliştirildi |
+| FR-06 | Fotoğraf ve teknik belge yönetimi | PDD-015 · PDD-018 · PDD-020 · PDD-021 | Geliştirildi |
+| FR-07 | Bakım yönetimi | PDD-011 · PDD-018 | Planlandı |
+| FR-08 | Arıza yönetimi | PDD-011 | Planlandı |
+| FR-09 | Güvenlik denetimleri | PDD-011 · PDD-018 | Planlandı |
+| FR-10 | Uygunluk değerlendirmesi | PDD-012 · PDD-018 | Planlandı |
+
+Durumlar [matriste](05-izlenebilirlik-matrisi.md) açıklanır.

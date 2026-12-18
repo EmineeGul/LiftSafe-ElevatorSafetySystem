@@ -1,0 +1,12 @@
+# İş kuralları
+
+| Kimlik | Gereksinim | Kaynak | Durum |
+|---|---|---|---|
+| BR-01 | Hesap ve bağlı şirket aktif olmalı, şirket yöneticisinin şirketi bulunmalı | PDD-005 · PDD-008 · PDD-013 | Geliştirildi |
+| BR-02 | Kod aynı şirket içinde harf büyüklüğünden bağımsız benzersiz olmalı | PDD-015 · PDD-016 · PDD-020 · PDD-021 | Geliştirildi |
+| BR-03 | Üretim yılı, tarih sırası, zorunlu ve sayısal alanlar doğrulanmalı | PDD-014 · PDD-015 · PDD-016 · PDD-020 · PDD-021 | Geliştirildi |
+| BR-04 | Eski sürüm reddedilmeli, değişiklik yoksa geçmiş yazılmamalı | PDD-020 · PDD-021 | Geliştirildi |
+| BR-05 | En çok 5 fotoğraf ve 25 belge, en fazla bir ana fotoğraf | PDD-015 · PDD-018 · PDD-021 | Geliştirildi |
+| BR-06 | Yeni asansör değerlendirilmemiş başlamalı | PDD-015 · PDD-016 | Geliştirildi |
+
+Durumlar [matriste](05-izlenebilirlik-matrisi.md) açıklanır.

@@ -1,0 +1,34 @@
+# İzlenebilirlik matrisi
+
+Geliştirildi, kaynakta uygulama bulunduğunu gösterir. Kısmen geliştirildi, paneldeki tüm verilerin canlı kaynağı veya süreç kurallarının uygulanması doğrulanamadığında kullanılır. Planlı modüllerde PDD referansları yalnızca bağlamdır. DR satırları [veri sözlüğüne](../database/03-veri-sozlugu.md) dayanır.
+
+| Kimlik | Kapsam | [PDD indeksi](../prompts/README.md) | Durum |
+|---|---|---|---|
+| FR-01 | E-posta ve parola ile giriş, oturum bilgisi | PDD-006 · PDD-008 · PDD-009 · PDD-013 | Geliştirildi |
+| FR-02 | Şirket paneli ve istatistikler | PDD-011 · PDD-015 | Kısmen geliştirildi |
+| FR-03 | Asansör ekleme, filtreleme ve sayfalama | PDD-012 · PDD-014 · PDD-015 · PDD-016 | Geliştirildi |
+| FR-04 | Detay ve filtreli işlem geçmişi | PDD-018 · PDD-021 | Geliştirildi |
+| FR-05 | Asansör düzenleme ve teknisyen atama | PDD-020 · PDD-021 | Geliştirildi |
+| FR-06 | Fotoğraf ve teknik belge yönetimi | PDD-015 · PDD-018 · PDD-020 · PDD-021 | Geliştirildi |
+| FR-07 | Bakım yönetimi | PDD-011 · PDD-018 | Planlandı |
+| FR-08 | Arıza yönetimi | PDD-011 | Planlandı |
+| FR-09 | Güvenlik denetimleri | PDD-011 · PDD-018 | Planlandı |
+| FR-10 | Uygunluk değerlendirmesi | PDD-012 · PDD-018 | Planlandı |
+| NFR-01 | BCrypt ve süreli, imzalı JWT doğrulaması | PDD-008 · PDD-013 | Geliştirildi |
+| NFR-02 | Rol ve şirket kapsamı dışındaki erişimi engelleme | PDD-008 · PDD-015 · PDD-018 · PDD-021 | Geliştirildi |
+| NFR-03 | Dosya adı, içerik ve boyut denetimi | PDD-015 · PDD-018 · PDD-021 | Geliştirildi |
+| NFR-04 | Paketlemeden önce otomatik birim testi | PDD-010 · PDD-017 | Geliştirildi |
+| NFR-05 | Eşzamanlı işlemlerde gerçek geri alma garantisi | PDD-020 · PDD-021 | Doğrulanmadı |
+| NFR-06 | Sunucuların sahiplik ve kapanış denetimi | PDD-007 · PDD-019 | Kısmen geliştirildi |
+| BR-01 | Hesap ve bağlı şirket aktif olmalı, şirket yöneticisinin şirketi bulunmalı | PDD-005 · PDD-008 · PDD-013 | Geliştirildi |
+| BR-02 | Kod aynı şirket içinde harf büyüklüğünden bağımsız benzersiz olmalı | PDD-015 · PDD-016 · PDD-020 · PDD-021 | Geliştirildi |
+| BR-03 | Üretim yılı, tarih sırası, zorunlu ve sayısal alanlar doğrulanmalı | PDD-014 · PDD-015 · PDD-016 · PDD-020 · PDD-021 | Geliştirildi |
+| BR-04 | Eski sürüm reddedilmeli, değişiklik yoksa geçmiş yazılmamalı | PDD-020 · PDD-021 | Geliştirildi |
+| BR-05 | En çok 5 fotoğraf ve 25 belge, en fazla bir ana fotoğraf | PDD-015 · PDD-018 · PDD-021 | Geliştirildi |
+| BR-06 | Yeni asansör değerlendirilmemiş başlamalı | PDD-015 · PDD-016 | Geliştirildi |
+| DR-01 | Kullanıcı, şirket ve rol bağlantılarını saklama | PDD-002 · PDD-003 · PDD-004 | Geliştirildi |
+| DR-02 | Asansör ve ekleri istek veya yükleme kimliğiyle tekilleştirme | PDD-015 · PDD-021 | Geliştirildi |
+| DR-03 | Dosya içeriği ve uzunluğunu birlikte saklama | PDD-015 · PDD-018 · PDD-021 | Geliştirildi |
+| DR-04 | İşlem aktörü, zamanı ve kayıt sürümünü saklama | PDD-018 · PDD-020 · PDD-021 | Geliştirildi |
+
+[Test eşlemeleri](../testing/04-gereksinim-test-izlenebilirligi.md)

@@ -1,0 +1,95 @@
+# Veri sözlüğü
+
+V4 sonrası tanımlar. NULL sütunu boş değere izin verilip verilmediğini gösterir. Birleşik kurallar katılan sütunlarda tekrar gösterilir. Çizgi açık bir tanım bulunmadığını belirtir.
+
+| Tablo | Sütun | Tip | NULL | Varsayılan / üretim | Kısıt | Amaç |
+|---|---|---|---|---|---|---|
+| `sirketler` | `id` | BIGINT | Hayır | ALWAYS IDENTITY | `PRIMARY KEY` | Kayıt kimliği |
+| `sirketler` | `ad` | VARCHAR(255) | Hayır | — | — | Görünen ad |
+| `sirketler` | `vergi_no` | VARCHAR(20) | Hayır | — | `UNIQUE` | Vergi kimliği |
+| `sirketler` | `eposta` | VARCHAR(254) | Evet | — | — | İletişim adresi |
+| `sirketler` | `telefon` | VARCHAR(32) | Evet | — | — | Telefon |
+| `sirketler` | `adres` | TEXT | Evet | — | — | Adres |
+| `sirketler` | `aktif` | BOOLEAN | Hayır | TRUE | — | Kullanıma açık mı |
+| `sirketler` | `olusturma_tarihi` | TIMESTAMPTZ | Hayır | CURRENT_TIMESTAMP | — | Kayıt zamanı |
+| `kullanicilar` | `id` | BIGINT | Hayır | ALWAYS IDENTITY | `PRIMARY KEY` | Kayıt kimliği |
+| `kullanicilar` | `sirket_id` | BIGINT | Evet | — | `REFERENCES sirketler (id)` | Bağlı şirket |
+| `kullanicilar` | `ad` | VARCHAR(100) | Hayır | — | — | Görünen ad |
+| `kullanicilar` | `soyad` | VARCHAR(100) | Hayır | — | — | Soyad |
+| `kullanicilar` | `eposta` | VARCHAR(254) | Hayır | — | `UNIQUE lower(eposta)` | İletişim adresi |
+| `kullanicilar` | `parola` | TEXT | Hayır | — | — | BCrypt özeti |
+| `kullanicilar` | `aktif` | BOOLEAN | Hayır | TRUE | — | Kullanıma açık mı |
+| `kullanicilar` | `parola_degistirilmeli` | BOOLEAN | Hayır | TRUE | — | Parola yenileme zorunluluğu |
+| `kullanicilar` | `olusturma_tarihi` | TIMESTAMPTZ | Hayır | CURRENT_TIMESTAMP | — | Kayıt zamanı |
+| `roller` | `id` | BIGINT | Hayır | ALWAYS IDENTITY | `PRIMARY KEY` | Kayıt kimliği |
+| `roller` | `ad` | VARCHAR(50) | Hayır | — | `UNIQUE` | Görünen ad |
+| `kullanici_rolleri` | `kullanici_id` | BIGINT | Hayır | — | `REFERENCES kullanicilar (id)` · `PRIMARY KEY (kullanici_id, rol_id)` | İlgili kullanıcı |
+| `kullanici_rolleri` | `rol_id` | BIGINT | Hayır | — | `REFERENCES roller (id)` · `PRIMARY KEY (kullanici_id, rol_id)` | Atanan yetki grubu |
+| `asansorler` | `id` | BIGINT | Hayır | ALWAYS IDENTITY | `PRIMARY KEY` | Kayıt kimliği |
+| `asansorler` | `sirket_id` | BIGINT | Hayır | — | `REFERENCES sirketler (id)` · `UNIQUE (sirket_id, istek_id)` · `UNIQUE sirket_id, lower(kod)` | Bağlı şirket |
+| `asansorler` | `olusturan_id` | BIGINT | Hayır | — | `REFERENCES kullanicilar (id)` | Kaydı açan kullanıcı |
+| `asansorler` | `istek_id` | UUID | Hayır | — | `UNIQUE (sirket_id, istek_id)` | Yinelenen kayıt isteğini tanıma |
+| `asansorler` | `kod` | VARCHAR(60) | Hayır | — | `CHECK (btrim(kod) <> '')` · `UNIQUE sirket_id, lower(kod)` | Şirket içi tanımlayıcı |
+| `asansorler` | `ad` | VARCHAR(160) | Hayır | — | `CHECK (btrim(ad) <> '')` | Görünen ad |
+| `asansorler` | `marka` | VARCHAR(120) | Hayır | — | `CHECK (btrim(marka) <> '')` | Marka |
+| `asansorler` | `model` | VARCHAR(120) | Hayır | — | `CHECK (btrim(model) <> '')` | Model |
+| `asansorler` | `seri_numarasi` | VARCHAR(120) | Evet | — | — | Üretici seri numarası |
+| `asansorler` | `uretim_yili` | INTEGER | Evet | — | `CHECK (uretim_yili > 0)` | Üretim yılı |
+| `asansorler` | `montaj_tarihi` | DATE | Evet | — | `CHECK (hizmete_baslama >= montaj_tarihi)` | Montaj tarihi |
+| `asansorler` | `hizmete_baslama` | DATE | Evet | — | `CHECK (hizmete_baslama >= montaj_tarihi)` | Devreye alma tarihi |
+| `asansorler` | `bina` | VARCHAR(200) | Hayır | — | `CHECK (btrim(bina) <> '')` | Bina adı |
+| `asansorler` | `bina_turu` | VARCHAR(50) | Evet | — | `CHECK (bina_turu IN ('Konut', 'İş Merkezi', 'Alışveriş Merkezi', 'Hastane', 'Otel', 'Kamu Binası', 'Eğitim Kurumu', 'Diğer'))` | Yapı sınıfı |
+| `asansorler` | `il` | VARCHAR(100) | Evet | — | `CHECK (ilce IS NULL OR il IS NOT NULL)` | Bulunduğu il |
+| `asansorler` | `ilce` | VARCHAR(100) | Evet | — | `CHECK (ilce IS NULL OR il IS NOT NULL)` | Bulunduğu ilçe |
+| `asansorler` | `mahalle` | VARCHAR(120) | Evet | — | — | Mahalle |
+| `asansorler` | `blok_numarasi` | VARCHAR(80) | Evet | — | — | Bina bloğu |
+| `asansorler` | `adres` | VARCHAR(1000) | Hayır | — | `CHECK (btrim(adres) <> '')` | Adres |
+| `asansorler` | `bina_ici_konum` | VARCHAR(250) | Evet | — | — | Bina içindeki yer |
+| `asansorler` | `tur` | VARCHAR(30) | Evet | — | `CHECK (tur IN ('Elektrikli', 'Hidrolik', 'Diğer'))` | Tahrik türü |
+| `asansorler` | `kullanim_turu` | VARCHAR(50) | Evet | — | `CHECK (kullanim_turu IN ('Yolcu Asansörü', 'Yük Asansörü', 'Yolcu ve Yük Asansörü', 'Sedye Asansörü', 'Servis Asansörü', 'Diğer'))` | Taşıma amacı |
+| `asansorler` | `kapasite` | INTEGER | Evet | — | `CHECK (kapasite > 0)` | Taşıma kapasitesi |
+| `asansorler` | `kisi_sayisi` | INTEGER | Evet | — | `CHECK (kisi_sayisi > 0)` | Azami kişi sayısı |
+| `asansorler` | `durak_sayisi` | INTEGER | Evet | — | `CHECK (durak_sayisi > 0)` | Durak adedi |
+| `asansorler` | `seyir_mesafesi` | NUMERIC(16, 6) | Evet | — | `CHECK (seyir_mesafesi >= 0)` | Seyir mesafesi |
+| `asansorler` | `nominal_hiz` | NUMERIC(16, 6) | Evet | — | `CHECK (nominal_hiz >= 0)` | Nominal hız |
+| `asansorler` | `makine_dairesi` | VARCHAR(30) | Evet | — | `CHECK (makine_dairesi IN ('Makine Daireli', 'Makine Dairesiz'))` | Makine dairesi |
+| `asansorler` | `kapi_turu` | VARCHAR(30) | Evet | — | `CHECK (kapi_turu IN ('Otomatik', 'Yarı Otomatik', 'Manuel'))` | Kapı mekanizması |
+| `asansorler` | `kontrol_sistemi` | VARCHAR(200) | Evet | — | — | Kontrol sistemi |
+| `asansorler` | `son_bakim` | DATE | Evet | — | `CHECK (sonraki_bakim >= son_bakim)` | Son bakım tarihi |
+| `asansorler` | `bakim_periyodu` | VARCHAR(30) | Evet | — | `CHECK (bakim_periyodu IN ('Aylık', 'İki Aylık', 'Üç Aylık', 'Altı Aylık', 'Yıllık'))` | Bakım sıklığı |
+| `asansorler` | `sonraki_bakim` | DATE | Evet | — | `CHECK (sonraki_bakim >= son_bakim)` | Planlanan bakım tarihi |
+| `asansorler` | `son_denetim` | DATE | Evet | — | `CHECK (sonraki_denetim >= son_denetim)` | Son denetim tarihi |
+| `asansorler` | `sonraki_denetim` | DATE | Evet | — | `CHECK (sonraki_denetim >= son_denetim)` | Planlanan denetim tarihi |
+| `asansorler` | `teknik_personel` | VARCHAR(200) | Evet | — | — | Personel adı |
+| `asansorler` | `teknik_notlar` | VARCHAR(1000) | Evet | — | — | Teknik notlar |
+| `asansorler` | `kayit_durumu` | VARCHAR(8) | Hayır | 'AKTIF' | `CHECK (kayit_durumu IN ('AKTIF', 'PASIF'))` | Aktif veya pasif kayıt |
+| `asansorler` | `uygunluk` | VARCHAR(24) | Hayır | 'DEGERLENDIRILMEDI' | `CHECK (uygunluk IN ('UYGUN', 'KOSULLU', 'UYGUNSUZ', 'DEGERLENDIRILMEDI'))` | Değerlendirme sonucu |
+| `asansorler` | `olusturma_tarihi` | TIMESTAMPTZ | Hayır | CURRENT_TIMESTAMP | — | Kayıt zamanı |
+| `asansorler` | `guncelleme_tarihi` | TIMESTAMPTZ | Hayır | CURRENT_TIMESTAMP | — | Son düzenleme zamanı |
+| `asansorler` | `surum` | BIGINT | Hayır | 0 | `CHECK (surum >= 0)` | Eşzamanlı yazma kontrolü |
+| `asansorler` | `guncelleyen_id` | BIGINT | Evet | — | `REFERENCES kullanicilar(id)` | Son düzenleyen |
+| `asansorler` | `teknisyen_id` | BIGINT | Evet | — | `REFERENCES kullanicilar(id)` | Atanan teknisyen |
+| `asansor_fotograflari` | `id` | BIGINT | Hayır | ALWAYS IDENTITY | `PRIMARY KEY` | Kayıt kimliği |
+| `asansor_fotograflari` | `asansor_id` | BIGINT | Hayır | — | `REFERENCES asansorler (id) ON DELETE CASCADE` · `UNIQUE (asansor_id, yukleme_id)` · `UNIQUE asansor_id WHERE ana` | İlgili asansör |
+| `asansor_fotograflari` | `yukleme_id` | UUID | Hayır | — | `UNIQUE (asansor_id, yukleme_id)` | Tekrarlanan yüklemeyi tanıma |
+| `asansor_fotograflari` | `dosya_adi` | VARCHAR(255) | Hayır | — | — | Dosya etiketi |
+| `asansor_fotograflari` | `icerik_turu` | VARCHAR(32) | Hayır | — | `CHECK (icerik_turu IN ('image/jpeg', 'image/png', 'image/webp'))` | MIME türü |
+| `asansor_fotograflari` | `boyut` | INTEGER | Hayır | — | `CHECK (boyut BETWEEN 1 AND 5242880)` | Bayt uzunluğu |
+| `asansor_fotograflari` | `icerik` | BYTEA | Hayır | — | `CHECK (octet_length(icerik) = boyut)` | Ham dosya baytları |
+| `asansor_fotograflari` | `yukleme_tarihi` | TIMESTAMPTZ | Hayır | CURRENT_TIMESTAMP | — | Yükleme zamanı |
+| `asansor_fotograflari` | `ana` | BOOLEAN | Hayır | FALSE | `UNIQUE asansor_id WHERE ana` | Kapak fotoğrafı mı |
+| `asansor_belgeleri` | `id` | BIGINT | Hayır | ALWAYS IDENTITY | `PRIMARY KEY` | Kayıt kimliği |
+| `asansor_belgeleri` | `asansor_id` | BIGINT | Hayır | — | `REFERENCES asansorler (id) ON DELETE CASCADE` · `UNIQUE (asansor_id, yukleme_id)` | İlgili asansör |
+| `asansor_belgeleri` | `yukleme_id` | UUID | Hayır | — | `UNIQUE (asansor_id, yukleme_id)` | Tekrarlanan yüklemeyi tanıma |
+| `asansor_belgeleri` | `dosya_adi` | VARCHAR(255) | Hayır | — | — | Dosya etiketi |
+| `asansor_belgeleri` | `icerik_turu` | VARCHAR(32) | Hayır | — | `CHECK (icerik_turu IN ('application/pdf', 'image/jpeg', 'image/png'))` | MIME türü |
+| `asansor_belgeleri` | `boyut` | INTEGER | Hayır | — | `CHECK (boyut BETWEEN 1 AND 10485760)` | Bayt uzunluğu |
+| `asansor_belgeleri` | `icerik` | BYTEA | Hayır | — | `CHECK (octet_length(icerik) = boyut)` | Ham dosya baytları |
+| `asansor_belgeleri` | `yukleme_tarihi` | TIMESTAMPTZ | Hayır | CURRENT_TIMESTAMP | — | Yükleme zamanı |
+| `asansor_belgeleri` | `belge_turu` | VARCHAR(50) | Hayır | — | `CHECK (belge_turu IN ('Asansör Tescil Belgesi', 'CE Uygunluk Belgesi', 'Teknik Doküman', 'Bakım Raporu', 'Periyodik Kontrol Raporu', 'Diğer'))` | Belge kategorisi |
+| `asansor_islem_gecmisi` | `id` | BIGINT | Hayır | BY DEFAULT IDENTITY | `PRIMARY KEY` | Kayıt kimliği |
+| `asansor_islem_gecmisi` | `asansor_id` | BIGINT | Hayır | — | `REFERENCES asansorler(id)` | İlgili asansör |
+| `asansor_islem_gecmisi` | `kullanici_id` | BIGINT | Hayır | — | `REFERENCES kullanicilar(id)` | İlgili kullanıcı |
+| `asansor_islem_gecmisi` | `islem_turu` | VARCHAR(64) | Hayır | — | `CHECK (btrim(islem_turu) <> '')` | Olay türü |
+| `asansor_islem_gecmisi` | `aciklama` | TEXT | Hayır | — | `CHECK (btrim(aciklama) <> '')` | İşlem özeti |
+| `asansor_islem_gecmisi` | `islem_tarihi` | TIMESTAMPTZ | Hayır | CURRENT_TIMESTAMP | — | İşlem zamanı |

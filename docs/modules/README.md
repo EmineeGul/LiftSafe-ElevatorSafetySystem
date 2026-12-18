@@ -1,0 +1,9 @@
+# Modüller
+
+Her modülün belgelerini `docs/modules/` altında kendine ait bir klasörde saklayın. Klasör adlarında `kimlik-dogrulama` ve `bakim-yonetimi` örneklerindeki gibi küçük harf ve kısa çizgi kullanın.
+
+## Belgeler
+
+- [Asansör yönetimi](asansor-yonetimi/README.md)
+- [Kimlik doğrulama](kimlik-dogrulama/README.md)
+- [Şirket yönetici paneli](sirket-admin/README.md)
