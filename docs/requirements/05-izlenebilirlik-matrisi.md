@@ -4,10 +4,10 @@ Geliştirildi, kaynakta uygulama bulunduğunu gösterir. Kısmen geliştirildi, 
 
 | Kimlik | Kapsam | [PDD indeksi](../prompts/README.md) | Durum |
 |---|---|---|---|
-| FR-16 | Yönetici aktif asansöre teknisyen, zaman, şablon ve referans belgeleriyle bakım planlayabilir. | [PDD-031](../prompts/031-yeni-bakim-planlama-modulu.md) | Geliştirildi |
-| NFR-08 | Şirket kapsamı, tekrar gönderim ve eşzamanlı kayıt denetimi sunucuda uygulanır. | [PDD-031](../prompts/031-yeni-bakim-planlama-modulu.md) | Geliştirildi |
-| BR-08 | Açık görevler aynı asansör veya teknisyen için aynı gün kesişemez. Bitişik saatlere izin verilir. | [PDD-031](../prompts/031-yeni-bakim-planlama-modulu.md) | Geliştirildi |
-| DR-06 | Şablon kopyası, plan, şirket kapsamlı belgeler ve geçmiş tek işlemde saklanır. | [PDD-031](../prompts/031-yeni-bakim-planlama-modulu.md) | Geliştirildi |
+| FR-16 | Yönetici aktif asansöre teknisyen, zaman, şablon ve referans belgeleriyle bakım planlayabilir. | [PDD-031](../prompts/031-yeni-bakim-planlama-modulu.md) · [PDD-032](../reports/032-yeni-bakim-planlama-unit-testleri-raporu.md) | Geliştirildi |
+| NFR-08 | Şirket kapsamı, tekrar gönderim ve eşzamanlı kayıt denetimi sunucuda uygulanır. | [PDD-031](../prompts/031-yeni-bakim-planlama-modulu.md) · [PDD-032](../reports/032-yeni-bakim-planlama-unit-testleri-raporu.md) | Geliştirildi |
+| BR-08 | Açık görevler aynı asansör veya teknisyen için aynı gün kesişemez. Bitişik saatlere izin verilir. | [PDD-031](../prompts/031-yeni-bakim-planlama-modulu.md) · [PDD-032](../reports/032-yeni-bakim-planlama-unit-testleri-raporu.md) | Geliştirildi |
+| DR-06 | Şablon kopyası, plan, şirket kapsamlı belgeler ve geçmiş tek işlemde saklanır. | [PDD-031](../prompts/031-yeni-bakim-planlama-modulu.md) · [PDD-032](../reports/032-yeni-bakim-planlama-unit-testleri-raporu.md) | Geliştirildi |
 | FR-01 | E-posta ve parola ile giriş, oturum bilgisi | PDD-006 · PDD-008 · PDD-009 · PDD-013 | Geliştirildi |
 | FR-02 | Şirket paneli ve istatistikler | PDD-011 · PDD-015 | Kısmen geliştirildi |
 | FR-03 | Asansör ekleme, filtreleme ve sayfalama | PDD-012 · PDD-014 · PDD-015 · PDD-016 | Geliştirildi |

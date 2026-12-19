@@ -52,4 +52,4 @@ PostgreSQL üzerinde V5, FK, CHECK ve şirket bazlı UNIQUE kuralları, arşivli
 
 ## [PDD-031](../prompts/031-yeni-bakim-planlama-modulu.md) · [Geliştirme raporu](../reports/031-yeni-bakim-planlama-modulu-raporu.md)
 
-FR-16 plan oluşturma, NFR-08 şirket ve yarış denetimleri, BR-08 zaman aralıkları ve DR-06 veri bütünlüğü için geliştirme doğrulaması raporda yer alır. Yeni birim testleri PDD-032 için planlandı.
+FR-16 plan oluşturma, NFR-08 şirket ve yarış denetimleri, BR-08 zaman aralıkları ve DR-06 veri bütünlüğü için geliştirme doğrulaması raporda yer alır. [PDD-032](../reports/032-yeni-bakim-planlama-unit-testleri-raporu.md) kapsamında BakimPlanlamaServisiTest, FR-16 plan ve belgeleri, NFR-08 şirket kapsamı ve tekrarı, BR-08 çakışmaları ve DR-06 kayıt parametrelerini doğrular.

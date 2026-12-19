@@ -35,3 +35,5 @@ Her raporu `PDD-001-rapor-01.md` biçiminde adlandırın. Aynı PDD kaydına ait
 [PDD-030](../prompts/030-bakim-yonetimi-ve-listeleme-unit-testleri.md) · [Test raporu](030-bakim-yonetimi-ve-listeleme-unit-testleri-raporu.md)
 
 [PDD-031](../prompts/031-yeni-bakim-planlama-modulu.md) · [Geliştirme raporu](031-yeni-bakim-planlama-modulu-raporu.md)
+
+[PDD-032](../prompts/032-yeni-bakim-planlama-unit-testleri.md) · [Test raporu](032-yeni-bakim-planlama-unit-testleri-raporu.md)

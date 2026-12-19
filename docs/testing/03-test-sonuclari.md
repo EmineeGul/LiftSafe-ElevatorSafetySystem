@@ -60,3 +60,7 @@ Arşivleme mock doğrulaması güncellendikten sonra mvn.cmd test ve mvn.cmd pac
 ## [PDD-031](../reports/031-yeni-bakim-planlama-modulu-raporu.md) · 19 Aralık 2026
 
 mvn.cmd test ile mevcut 217 çalıştırma başarılı, failures 0, errors 0, skipped 0. Backend paketi ve React üretim derlemesi başarılı. İzole Flyway, gerçek HTTP/JWT, eşzamanlı kayıt ve Chrome doğrulamaları birim test sayısına dahil değildir.
+
+## [PDD-032](../reports/032-yeni-bakim-planlama-unit-testleri-raporu.md)
+
+19 Aralık 2026 · Backend dizininde `mvn.cmd test` ile **BUILD SUCCESS**. Surefire XML toplamı 217 mevcut ve 24 yeni çalıştırma ile 241/241 başarılı. Failures 0, errors 0, skipped 0. Yeni 12 metodun 4’ü parametreli.

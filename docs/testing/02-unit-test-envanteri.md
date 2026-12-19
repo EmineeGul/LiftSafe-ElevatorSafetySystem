@@ -212,3 +212,20 @@ Hedef sınıf [DosyaBicimi](../../backend/src/main/java/com/liftsafe/service/Dos
 | BakimRepositoryTest | yilGecisindeIlkAyiBulur | 1 | FR-15 · 17 Ocak 2026 için başlangıç 1 Ağustos 2025 |
 | BakimRepositoryTest | gecmisSecenekleriniAyirir | 1 | FR-15, NFR-07 · İki şirket kapsamlı sorgudan gelen etiketli seçeneklerin ayrı listelerde korunması |
 | AsansorArsivServisiTest | acikBakimArsiviEngeller | 1 | BR-07 · Şirket ve asansör bazında açık bakım varsa 409, değişmeyen durum ve tarihler, geçmiş yazımı yok |
+
+## [PDD-032](../reports/032-yeni-bakim-planlama-unit-testleri-raporu.md) · [BakimPlanlamaServisiTest](../../backend/src/test/java/com/liftsafe/unit/service/BakimPlanlamaServisiTest.java)
+
+| Sınıf | Metot | Çalıştırma | Gereksinim ve doğrulanan davranış |
+|---|---|---:|---|
+| BakimPlanlamaServisiTest | duzelticiBakimPlanlar | 1 | FR-16,DR-06 · Numara, ilişkiler, 75 dakika, plan durumu, şablon ve geçmiş |
+| BakimPlanlamaServisiTest | sirketKimligiGerekir | 1 | NFR-08 · Null kimlikle 403 |
+| BakimPlanlamaServisiTest | erisilemeyenKaynagiReddeder | 2 | NFR-08 · Asansör veya teknisyen yok |
+| BakimPlanlamaServisiTest | zamaniDogrular | 5 | BR-08 · Geçmiş ve geçersiz aralık |
+| BakimPlanlamaServisiTest | cakismayiReddeder | 5 | BR-08 · Kısmi, tam ve saatsiz çakışma |
+| BakimPlanlamaServisiTest | bitisikGorevleriAyirir | 1 | BR-08 · Bitişik görev ve teknisyen programı |
+| BakimPlanlamaServisiTest | tekrarYazmaz | 1 | NFR-08 · Tek kayıt ve geçmiş |
+| BakimPlanlamaServisiTest | sablonGerekir | 1 | DR-06 · Eşleşmeyen şablon |
+| BakimPlanlamaServisiTest | belgeyiBaglar | 1 | FR-16 · Referans raporu ve bir dakikalık süre |
+| BakimPlanlamaServisiTest | gecersizBelgeyiReddeder | 1 | DR-06 · 415 ve geçmiş yok |
+| BakimPlanlamaServisiTest | belgeSinirlariniUygular | 4 | FR-16 · Adet, kategori, tekil ve toplam boyut |
+| BakimPlanlamaServisiTest | ilkAcikGoreviSorgular | 1 | FR-16 · Şirket ve asansör kapsamlı minimum tarih sorgusu |

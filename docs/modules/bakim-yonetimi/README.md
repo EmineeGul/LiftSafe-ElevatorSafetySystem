@@ -33,3 +33,5 @@ Liste parametreleri `arama, asansor, tur, durum, personel, oncelik, baslangic, b
 Bakım Yönetimi ve Dashboard üzerinden #/bakimlar/yeni açılır. Aynı şirketin aktif asansörünü ve aktif teknisyenini seçin. İstanbul saatinde aynı gün içinde bir aralık girin. Müsaitlik yalnızca açık görevlerden hesaplanır. Saati bilinmeyen eski açık görev tüm günü engeller. Başlık 160, özel talimat 1000 karakterle sınırlıdır. İsteğe bağlı en çok beş PDF, JPEG veya PNG dosyası eklenebilir. Dosya başına ve toplam sınır 10 MiB. Kayıt sonrası liste bakım numarasını arar.
 
 Altı başlangıç şablonu uygulama örneğidir. Resmî standart veya uygunluk belgesi değildir. Saha kullanımından önce yetkili teknik uzman doğrulaması gerekir. Plan sırasında sonuç girilmez.
+
+[Planlama birim testleri ve doğrulama sınırları](../../reports/032-yeni-bakim-planlama-unit-testleri-raporu.md)

@@ -19,3 +19,5 @@ PDD arşivinin başlangıç noktası [prompt indeksidir](prompts/README.md). İl
 - [PDD-030 · Bakım birim testleri](reports/030-bakim-yonetimi-ve-listeleme-unit-testleri-raporu.md)
 
 - [PDD-031 · Yeni Bakım Planlama](reports/031-yeni-bakim-planlama-modulu-raporu.md)
+
+- [PDD-032 · Bakım planlama birim testleri](reports/032-yeni-bakim-planlama-unit-testleri-raporu.md)
