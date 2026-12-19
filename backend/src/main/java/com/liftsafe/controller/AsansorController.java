@@ -155,7 +155,7 @@ public class AsansorController {
         dosyalar.sil(oturum, id, dosyaId, false);
     }
 
-    private ResponseEntity<byte[]> dosyaYaniti(AsansorDosyaServisi.DosyaIcerigi dosya, boolean fotograf) {
+    static ResponseEntity<byte[]> dosyaYaniti(AsansorDosyaServisi.DosyaIcerigi dosya, boolean fotograf) {
         var gosterim = (fotograf ? ContentDisposition.inline() : ContentDisposition.attachment())
                 .filename(dosya.ad(), StandardCharsets.UTF_8).build();
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())

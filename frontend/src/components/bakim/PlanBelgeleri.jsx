@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Hata } from './PlanSecimleri.jsx'
 
-const turler = { OncekiRapor:'Önceki Bakım Raporu', TeknikTalimat:'Teknik Talimat', ArizaFotografi:'Arıza Fotoğrafı',
+export const turler = { OncekiRapor:'Önceki Bakım Raporu', TeknikTalimat:'Teknik Talimat', ArizaFotografi:'Arıza Fotoğrafı',
   GuvenlikBulgusu:'Güvenlik Bulgusu Belgesi', Diger:'Diğer' }
 const mime = { jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png', pdf:'application/pdf' }
 const sinir = 10*1024*1024

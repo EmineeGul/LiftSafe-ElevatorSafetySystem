@@ -1,8 +1,8 @@
 import Sayfalama from '../asansor/Sayfalama.jsx'
 import { turler, oncelikler } from './BakimFiltreleri.jsx'
 
-const durum = { PLANLANDI:'Planlandı', DEVAM_EDIYOR:'Devam Ediyor', TAMAMLANDI:'Tamamlandı', GECIKTI:'Gecikti', IPTAL_EDILDI:'İptal Edildi' }
-const sonuc = { SORUN_TESPIT_EDILMEDI:'Sorun Tespit Edilmedi', DUZELTICI_ISLEM_GEREKLI:'Düzeltici İşlem Gerekli', KRITIK_BULGU_TESPIT_EDILDI:'Kritik Bulgu Tespit Edildi' }
+export const durum = { PLANLANDI:'Planlandı', DEVAM_EDIYOR:'Devam Ediyor', TAMAMLANDI:'Tamamlandı', GECIKTI:'Gecikti', IPTAL_EDILDI:'İptal Edildi' }
+export const sonuc = { SORUN_TESPIT_EDILMEDI:'Sorun Tespit Edilmedi', DUZELTICI_ISLEM_GEREKLI:'Düzeltici İşlem Gerekli', KRITIK_BULGU_TESPIT_EDILDI:'Kritik Bulgu Tespit Edildi' }
 const atama = 'Personel Ata / Değiştir'
 const islemler = {
   PLANLANDI: ['Düzenle', atama, 'Bakımı Başlat', 'Yeniden Planla', 'Bakımı İptal Et'],
@@ -25,8 +25,9 @@ function BakimIslemMenusu({ kayit }) {
     }}>⋮</button>
     <div id={id} popover="auto" className="bm-menu">
       <strong>{kayit.numara}</strong>
-      {['Detayı Görüntüle', ...islemler[kayit.durum]].map(ad => <button key={ad} disabled>{ad}</button>)}
-      <small>Bu işlemler henüz kullanıma açık değil.</small>
+      <a href={`#/bakimlar/${kayit.id}`}>Detayı Görüntüle</a>
+      {islemler[kayit.durum].map(ad => <button key={ad} disabled>{ad}</button>)}
+      <small>Diğer işlemler henüz kullanıma açık değil.</small>
     </div>
   </>
 }
@@ -35,7 +36,7 @@ function Satir({ r }) {
   const gec = r.gun < 0 && ['GECIKTI','DEVAM_EDIYOR'].includes(r.durum)
   const yakin = r.durum === 'PLANLANDI' && r.gun < 7
   return <tr>
-    <td><strong title="Bakım detayı henüz kullanıma açık değil.">{r.numara}</strong></td>
+    <td><strong>{r.numara}</strong></td>
     <td><b>{r.kod}</b><small>{r.bina}{r.arsiv && ' · Arşivlenmiş'}</small></td>
     <td>{turler[r.tur]}</td>
     <td className={gec ? 'GECIKTI' : yakin ? 'YUKSEK' : ''}>{tarih(r.tarih)}

@@ -10,10 +10,11 @@ export function bakimServisi(token) {
     })
     if (cevap.status === 401) throw Error('Oturumunuz sona erdi. Yeniden giriş yapın.')
     if (cevap.status === 403) throw Error('Bakım kayıtlarını görüntüleme yetkiniz yok.')
+    if (cevap.status === 404 && /^\/\d+$/.test(yol)) throw Error('Bakım kaydı bulunamadı.')
     if (!cevap.ok) {
       const hata = await cevap.json().catch(() => null)
       throw Object.assign(Error(hata?.mesaj || 'İşlem tamamlanamadı.'), { alanlar: hata?.alanlar, durum: cevap.status })
     }
-    return cevap.json()
+    return yol.endsWith('/icerik') ? cevap.blob() : cevap.json()
   }
 }

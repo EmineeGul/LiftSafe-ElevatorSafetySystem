@@ -1,6 +1,7 @@
 package com.liftsafe.repository;
 
 import com.liftsafe.dto.Bakim.*;
+import com.liftsafe.service.AsansorDosyaServisi.DosyaIcerigi;
 import org.springframework.jdbc.core.DataClassRowMapper;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -34,6 +35,95 @@ public class BakimRepository {
         p.put("sirket", sirket);
         p.put("bugun", bugun);
         return p;
+    }
+
+    public Optional<Detay> detay(long sirket, LocalDate bugun, long id) {
+        var p = kapsam(sirket, bugun);
+        p.put("id", id);
+        return db.query(KAYNAK + """
+            select x.id, x.numara, b.bakim_basligi baslik, x.tur, x.oncelik, x.durum, x.sonuc, x.tarih,
+                b.planlanan_baslangic_saati baslangic, b.tahmini_bitis_saati bitis, b.tahmini_sure_dakika dakika,
+                b.baslama_tarihi baslama, x.gerceklesme tamamlanma, x.asansor_id, x.kod,
+                (select f.id from asansor_fotograflari f where f.asansor_id=x.asansor_id and f.ana) fotograf,
+                x.bina, a.il, a.ilce, x.personel,
+                case when x.durum in ('GECIKTI','DEVAM_EDIYOR') then greatest(0,-x.gun) else 0 end gecikme_gun,
+                b.iptal_tarihi, b.iptal_nedeni, g.*, a.marka, a.model, a.tur asansor_turu, a.kapasite,
+                b.ozel_talimatlar talimat,
+                belgeler.*, u.ad || ' ' || u.soyad planlayan, b.olusturma_tarihi,
+                b.sablon_kopyasi->>'ad' sablon_adi, cast(b.sablon_kopyasi->>'surum' as integer) sablon_surumu,
+                cast(b.sablon_kopyasi->'kategoriler' as text) kategoriler
+            from kaynak x
+            join bakimlar b on b.id=x.id and b.sirket_id=:sirket
+            left join kullanicilar u on u.id=b.olusturan_kullanici_id and u.sirket_id=b.sirket_id
+            cross join lateral (
+                select count(*) belge_sayisi, cast(coalesce(jsonb_agg(jsonb_build_object(
+                    'id',d.id,'dosyaAdi',d.ad,'kategori',d.kategori,'icerikTuru',d.mime,
+                    'boyut',octet_length(d.icerik)) order by d.id), '[]'::jsonb) as text) referans_belgeleri
+                from bakim_belgeleri d where d.sirket_id=b.sirket_id and d.bakim_id=b.id
+            ) belgeler
+            join asansorler a on a.id=x.asansor_id and a.sirket_id=:sirket
+            cross join lateral (
+                select max(islem_tarihi) filter (where islem_turu='BAKIM_PLANLANDI') plan_islemi,
+                    max(islem_tarihi) filter (where yeni_durum='DEVAM_EDIYOR') baslama_islemi,
+                    max(islem_tarihi) filter (where yeni_durum='TAMAMLANDI') bitis_islemi
+                from bakim_islem_gecmisi where sirket_id=:sirket and bakim_id=x.id
+            ) g
+            where x.id=:id
+            """, p, new DataClassRowMapper<>(Detay.class)).stream().findFirst();
+    }
+
+    public Optional<Gecmis> gecmis(long sirket, long id, GecmisSorgu q, int sayfa, int boyut) {
+        var p = new HashMap<String,Object>();
+        p.put("sirket", sirket);
+        p.put("id", id);
+        if (!Boolean.TRUE.equals(db.queryForObject(
+                "select exists(select 1 from bakimlar where sirket_id=:sirket and id=:id)", p, Boolean.class)))
+            return Optional.empty();
+        String kaynak = """
+             from bakim_islem_gecmisi g join kullanicilar k on k.id=g.kullanici_id and k.sirket_id=g.sirket_id
+             where g.sirket_id=:sirket and g.bakim_id=:id
+            """;
+        var kisiler = db.query("select distinct k.id,k.ad || ' ' || k.soyad ad " + kaynak + " order by 2,1",
+                p, new DataClassRowMapper<>(Secenek.class));
+        var turler = db.queryForList("select distinct g.islem_turu " + kaynak + " order by 1", p, String.class);
+        var bolge = java.time.ZoneId.of("Europe/Istanbul");
+        if (q.baslangic()!=null) {
+            kaynak += " and g.islem_tarihi>=:ilk";
+            p.put("ilk", q.baslangic().atStartOfDay(bolge).toOffsetDateTime());
+        }
+        if (q.bitis()!=null) {
+            kaynak += " and g.islem_tarihi<:son";
+            p.put("son", q.bitis().plusDays(1).atStartOfDay(bolge).toOffsetDateTime());
+        }
+        if (q.kullanici()!=null) {
+            kaynak += " and g.kullanici_id=:kisi";
+            p.put("kisi", q.kullanici());
+        }
+        if (q.tur()!=null && !q.tur().isBlank()) {
+            kaynak += " and g.islem_turu=:tur";
+            p.put("tur", q.tur());
+        }
+        long toplam = db.queryForObject("select count(*) " + kaynak, p, Long.class);
+        long adet = (toplam + boyut - 1) / boyut;
+        sayfa = (int)Math.min(sayfa, Math.max(1, adet));
+        p.put("boyut", boyut);
+        p.put("ofset", (sayfa - 1L) * boyut);
+        var satirlar = db.query("""
+            select g.id,g.islem_tarihi tarih,k.ad || ' ' || k.soyad kullanici,g.islem_turu tur,
+                   g.aciklama,g.onceki_durum onceki,g.yeni_durum yeni
+            """ + kaynak + " order by g.islem_tarihi desc,g.id desc limit :boyut offset :ofset",
+            p, new DataClassRowMapper<>(Islem.class));
+        return Optional.of(new Gecmis(satirlar, kisiler, turler, toplam, adet, sayfa, boyut));
+    }
+
+    public Optional<DosyaIcerigi> belge(long sirket, long id, long belgeId) {
+        return db.query("""
+            select d.ad,d.mime,d.icerik from bakim_belgeleri d
+            join bakimlar b on b.id=d.bakim_id and b.sirket_id=d.sirket_id
+            where b.sirket_id=:sirket and b.id=:id and d.id=:belge
+            """, Map.of("sirket",sirket,"id",id,"belge",belgeId),
+            (r,n) -> new DosyaIcerigi(r.getString("ad"),r.getString("mime"),r.getBytes("icerik")))
+            .stream().findFirst();
     }
 
     public Liste liste(long sirket, LocalDate bugun, Sorgu q, int sayfa, int boyut) {

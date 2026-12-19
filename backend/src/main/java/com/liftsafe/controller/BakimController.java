@@ -3,6 +3,7 @@ package com.liftsafe.controller;
 import com.liftsafe.dto.Bakim.*;
 import com.liftsafe.dto.OturumBilgisi;
 import com.liftsafe.service.BakimServisi;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -17,6 +18,23 @@ public class BakimController {
     @GetMapping
     public Liste liste(@AuthenticationPrincipal OturumBilgisi o, @ModelAttribute Sorgu sorgu) {
         return servis.liste(o,sorgu);
+    }
+
+    @GetMapping("/{id}")
+    public Detay detay(@AuthenticationPrincipal OturumBilgisi o, @PathVariable("id") long id) {
+        return servis.detay(o, id);
+    }
+
+    @GetMapping("/{id}/islem-gecmisi")
+    public Gecmis gecmis(@AuthenticationPrincipal OturumBilgisi o, @PathVariable("id") long id,
+                         @ModelAttribute GecmisSorgu sorgu) {
+        return servis.gecmis(o,id,sorgu);
+    }
+
+    @GetMapping("/{id}/belgeler/{belgeId}/icerik")
+    public ResponseEntity<byte[]> belge(@AuthenticationPrincipal OturumBilgisi o,
+            @PathVariable("id") long id, @PathVariable("belgeId") long belgeId) {
+        return AsansorController.dosyaYaniti(servis.belge(o, id, belgeId), false);
     }
 
     @GetMapping("/istatistikler")

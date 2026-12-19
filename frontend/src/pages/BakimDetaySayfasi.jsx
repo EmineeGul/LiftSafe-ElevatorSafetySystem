@@ -1,0 +1,100 @@
+import IslemGecmisi from '../components/bakim/IslemGecmisi.jsx'
+import { TeknikBulgular, BakimBelgeleri, BakimRaporu } from '../components/bakim/BakimKayitlari.jsx'
+import BakimSekmeleri from '../components/bakim/BakimSekmeleri.jsx'
+import { Fotograf } from '../components/bakim/PlanOzetleri.jsx'
+import { durum, sonuc, tarih } from '../components/bakim/BakimTablosu.jsx'
+import { turler, oncelikler } from '../components/bakim/BakimFiltreleri.jsx'
+import { useMemo, useState } from 'react'
+import '../styles/bakim-yonetimi.css'
+
+const sekmeler = ['Genel Bakış', 'Kontrol Listesi', 'Teknik Bulgular', 'Fotoğraflar ve Belgeler', 'Bakım Raporu', 'İşlem Geçmişi']
+function Kimlik({ b, api }) {
+  const a = useMemo(() => ({ id:b.asansorId, ad:b.kod, fotograf:b.fotograf }), [b])
+  return <section className="panel-kutu bm-kimlik" aria-label="Bakım kimliği">
+    <div className="bm-asansor">
+      <Fotograf a={a} api={api} />
+      <div><b>{b.numara}</b><h2>{b.baslik || turler[b.tur]}</h2>
+        <a href={`#/asansorler/${b.asansorId}`}>{b.kod} · {b.bina}</a>
+        <small>{[b.ilce,b.il].filter(Boolean).join(' / ')}</small>
+      </div>
+    </div>
+    <div><p>Sorumlu personel</p>{b.personel || '—'}
+      <small>{turler[b.tur]}</small></div>
+    <div><p>Planlanan tarih</p>{tarih(b.tarih)}
+      <small>{[b.baslangic,b.bitis].map(s => s?.slice(0,5) || '—').join(' – ')}
+        {b.dakika != null && ` · ${b.dakika} dk`}</small></div>
+    <div className="bm-etiketler">
+      <div>Durum <span className={'bm-rozet '+b.durum}>{durum[b.durum]}</span></div>
+      <div>Öncelik <span className={'bm-rozet '+b.oncelik}>{oncelikler[b.oncelik]}</span></div>
+      <div>Sonuç {b.sonuc ? <span className={'bm-rozet '+b.sonuc}>{sonuc[b.sonuc]}</span> : '—'}</div>
+    </div>
+  </section>
+}
+
+function Surec({ b }) {
+  const adimlar = [
+    ['Planlama', b.planIslemi, null, Boolean(b.tarih)],
+    ['Bakım başlangıcı', b.baslamaIslemi, b.baslama],
+    ['Teknik kontroller'],
+    ['Tamamlama', b.bitisIslemi, b.tamamlanma],
+  ]
+  return <ol className="panel-kutu bm-surec" aria-label="Bakım süreci">
+    {adimlar.map(([ad, an, gun, plan]) => {
+      const tamam = Boolean(an || gun || plan)
+      return <li key={ad} className={tamam ? 'bm-bitti' : undefined}>
+        {tamam && '✓ '}{ad}
+        <small>{an ? new Date(an).toLocaleString('tr-TR', { dateStyle:'short', timeStyle:'short', timeZone:'Europe/Istanbul' })
+          : gun ? tarih(gun) : plan ? 'Plan kaydı mevcut' : 'Kayıt yok'}</small>
+      </li>
+    })}
+  </ol>
+}
+
+const islemler = {
+  PLANLANDI: ['Başlat','Düzenle','Yeniden Planla','Personel Değiştir','İptal Et'],
+  DEVAM_EDIYOR: ['Bakım İşlemine Devam Et','Kontrol Listesi','Teknik Bulgular'],
+  TAMAMLANDI: ['Bakım Raporu','PDF İndir','Asansör Detayı'],
+  GECIKTI: ['Başlat','Yeniden Planla','Personel Değiştir'],
+  IPTAL_EDILDI: ['İşlem Geçmişi'],
+}
+
+function DetayIslemleri({ b, sec }) {
+  return <div className="bd-islemler">
+    {islemler[b.durum]?.map(ad => {
+      if (ad === 'Asansör Detayı') return <a key={ad} href={`#/asansorler/${b.asansorId}`}>{ad}</a>
+      if (sekmeler.includes(ad)) return <button key={ad} onClick={() => sec(ad)}>{ad}</button>
+      return <button key={ad} disabled title="Bu işlem henüz kullanıma açık değil.">{ad}</button>
+    })}
+    {b.durum !== 'IPTAL_EDILDI' && <small>Pasif işlemler henüz kullanıma açık değil.</small>}
+  </div>
+}
+
+export default function BakimDetaySayfasi({ model, asansorApi, bakimApi, geri, yonetici }) {
+  const b = model.veri?.[0]
+  const [aktif, sec] = useState(sekmeler[0])
+  return <div className="bm">
+    <div className="bm-baslik">
+      <div><h1>Bakım Detay</h1></div>
+      <button type="button" onClick={geri}>← Bakım Listesine Dön</button>
+    </div>
+    {model.hata ? <div role="alert">{model.hata} {model.tekrar && <button onClick={model.tekrar}>Yeniden Dene</button>}</div>
+      : !b ? <p role="status">Bakım bilgileri yükleniyor…</p>
+      : <>
+        {yonetici && <DetayIslemleri b={b} sec={sec} />}
+        <Kimlik b={b} api={asansorApi} />
+        {b.gecikmeGun > 0 && <p className="GECIKTI">{b.gecikmeGun} gün gecikti</p>}
+        {b.durum === 'IPTAL_EDILDI' && <p>İptal tarihi · {tarih(b.iptalTarihi)}　 İptal gerekçesi · {b.iptalNedeni || 'Kaydedilmedi'}</p>}
+        <Surec b={b} />
+      </>}
+    <nav className="bm-sekmeler" aria-label="Bakım detayları">
+      {sekmeler.map(ad => <button type="button" key={ad} aria-pressed={aktif === ad}
+        onClick={() => sec(ad)}>{ad}</button>)}
+    </nav>
+    {b && (aktif === sekmeler[0] || aktif === sekmeler[1]) &&
+      <BakimSekmeleri b={b} kontrol={aktif === sekmeler[1]} />}
+    {b && aktif === sekmeler[2] && <TeknikBulgular />}
+    {b && aktif === sekmeler[3] && <BakimBelgeleri b={b} api={bakimApi} />}
+    {b && aktif === sekmeler[4] && <BakimRaporu durum={b.durum} />}
+    {b && aktif === sekmeler[5] && <IslemGecmisi id={b.id} api={bakimApi} />}
+  </div>
+}

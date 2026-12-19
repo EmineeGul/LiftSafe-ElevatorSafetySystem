@@ -37,3 +37,17 @@ Her raporu `PDD-001-rapor-01.md` biçiminde adlandırın. Aynı PDD kaydına ait
 [PDD-031](../prompts/031-yeni-bakim-planlama-modulu.md) · [Geliştirme raporu](031-yeni-bakim-planlama-modulu-raporu.md)
 
 [PDD-032](../prompts/032-yeni-bakim-planlama-unit-testleri.md) · [Test raporu](032-yeni-bakim-planlama-unit-testleri-raporu.md)
+
+[PDD-033-A](../prompts/033-A-bakim-detay-ekran-iskeleti.md) · [Bakım Detay Ekranı İskeleti](033-A-bakim-detay-ekran-iskeleti-raporu.md)
+
+[PDD-033-B/C](../prompts/033-BC-bakim-detay-api-ve-kimlik-karti.md) · [Bakım Detay API ve Kimlik Kartı](033-BC-bakim-detay-api-ve-kimlik-karti-raporu.md)
+
+[PDD-033-D/E](../prompts/033-DE-genel-bakis-ve-kontrol-listesi.md) · [Genel Bakış ve Kontrol Listesi](033-DE-genel-bakis-ve-kontrol-listesi-raporu.md)
+
+[PDD-033-F/G/H](../prompts/033-FGH-teknik-bulgular-belgeler-ve-bakim-raporu.md) · [Teknik Bulgular, Belgeler ve Bakım Raporu](033-FGH-teknik-bulgular-belgeler-ve-bakim-raporu-raporu.md)
+
+[PDD-033-I/J/K](../prompts/033-IJK-bakim-detay-modulu-kapanisi.md) · [Bakım Detay Modülü Kapanışı](033-IJK-bakim-detay-modulu-kapanisi-raporu.md)
+
+[PDD-033 · Bakım Detay genel raporu](033-bakim-detay-modulu-raporu.md)
+
+[PDD-034](../prompts/034-bakim-detay-unit-testleri.md) · [Bakım Detay birim testleri](034-bakim-detay-unit-testleri-raporu.md)

@@ -30,8 +30,16 @@ Liste parametreleri `arama, asansor, tur, durum, personel, oncelik, baslangic, b
 
 ## [Yeni Bakım Planla](../../reports/031-yeni-bakim-planlama-modulu-raporu.md)
 
-Bakım Yönetimi ve Dashboard üzerinden #/bakimlar/yeni açılır. Aynı şirketin aktif asansörünü ve aktif teknisyenini seçin. İstanbul saatinde aynı gün içinde bir aralık girin. Müsaitlik yalnızca açık görevlerden hesaplanır. Saati bilinmeyen eski açık görev tüm günü engeller. Başlık 160, özel talimat 1000 karakterle sınırlıdır. İsteğe bağlı en çok beş PDF, JPEG veya PNG dosyası eklenebilir. Dosya başına ve toplam sınır 10 MiB. Kayıt sonrası liste bakım numarasını arar.
+Bakım Yönetimi ve Dashboard üzerinden #/bakimlar/yeni açılır. Aynı şirketin aktif asansörünü ve aktif teknisyenini seçin. İstanbul saatinde aynı gün içinde bir aralık girin. Müsaitlik yalnızca açık görevlerden hesaplanır. Saati bilinmeyen eski açık görev tüm günü engeller. Başlık 160, özel talimat 1000 karakterle sınırlıdır. İsteğe bağlı en çok beş PDF, JPEG veya PNG dosyası eklenebilir. Dosya başına ve toplam sınır 10 MiB. Kayıt sonrası yeni bakımın detay ekranı açılır.
 
 Altı başlangıç şablonu uygulama örneğidir. Resmî standart veya uygunluk belgesi değildir. Saha kullanımından önce yetkili teknik uzman doğrulaması gerekir. Plan sırasında sonuç girilmez.
 
 [Planlama birim testleri ve doğrulama sınırları](../../reports/032-yeni-bakim-planlama-unit-testleri-raporu.md)
+
+## [Bakım Detay · PDD-033](../../reports/033-bakim-detay-modulu-raporu.md)
+
+Şirket yöneticisi listeden Detayı Görüntüle ile `#/bakimlar/:id` ekranına ulaşır. Altı sekme salt okunurdur. Kontrol listesi planın kayıtlı kopyasıdır. Plan oluşturucusu ve plan zamanı belge yükleme bilgisi değildir. Teknik bulgu girişi, madde değerlendirmesi ve rapor üretimi kapsam dışındadır.
+
+- `GET /api/bakimlar/{id}` bakım bilgilerini ve referans belge üst verilerini döndürür.
+- `GET /api/bakimlar/{id}/belgeler/{belgeId}/icerik` dosyayı şirket ve bakım kapsamında getirir.
+- `GET /api/bakimlar/{id}/islem-gecmisi` İstanbul gününe göre iki tarih dahil olmak üzere `baslangic`, `bitis`, `kullanici`, `tur`, `sayfa` ve `boyut` parametrelerini destekler. Sayfalar 1'den başlar. Boyut 10, 25 veya 50 olabilir.

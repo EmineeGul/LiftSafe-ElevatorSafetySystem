@@ -9,7 +9,7 @@ function Bilgiler({ alanlar }) {
   return <dl>{Object.entries(alanlar).map(([ad,deger])=><div key={ad}><dt>{ad}</dt><dd>{deger || '—'}</dd></div>)}</dl>
 }
 
-function Fotograf({ a, api }) {
+export function Fotograf({ a, api }) {
   const [adres,ata] = useState('')
   useEffect(()=>{
     if (!a.fotograf) return

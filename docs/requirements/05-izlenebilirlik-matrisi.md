@@ -5,6 +5,7 @@ Geliştirildi, kaynakta uygulama bulunduğunu gösterir. Kısmen geliştirildi, 
 | Kimlik | Kapsam | [PDD indeksi](../prompts/README.md) | Durum |
 |---|---|---|---|
 | FR-16 | Yönetici aktif asansöre teknisyen, zaman, şablon ve referans belgeleriyle bakım planlayabilir. | [PDD-031](../prompts/031-yeni-bakim-planlama-modulu.md) · [PDD-032](../reports/032-yeni-bakim-planlama-unit-testleri-raporu.md) | Geliştirildi |
+| FR-17 | Şirket kapsamında salt okunur bakım detayı, plan kopyası, belge erişimi ve filtreli işlem geçmişi. | [PDD-033](../reports/033-bakim-detay-modulu-raporu.md) · [İzole doğrulama](../reports/033-IJK-bakim-detay-modulu-kapanisi-raporu.md) | Geliştirildi |
 | NFR-08 | Şirket kapsamı, tekrar gönderim ve eşzamanlı kayıt denetimi sunucuda uygulanır. | [PDD-031](../prompts/031-yeni-bakim-planlama-modulu.md) · [PDD-032](../reports/032-yeni-bakim-planlama-unit-testleri-raporu.md) | Geliştirildi |
 | BR-08 | Açık görevler aynı asansör veya teknisyen için aynı gün kesişemez. Bitişik saatlere izin verilir. | [PDD-031](../prompts/031-yeni-bakim-planlama-modulu.md) · [PDD-032](../reports/032-yeni-bakim-planlama-unit-testleri-raporu.md) | Geliştirildi |
 | DR-06 | Şablon kopyası, plan, şirket kapsamlı belgeler ve geçmiş tek işlemde saklanır. | [PDD-031](../prompts/031-yeni-bakim-planlama-modulu.md) · [PDD-032](../reports/032-yeni-bakim-planlama-unit-testleri-raporu.md) | Geliştirildi |

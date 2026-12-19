@@ -21,3 +21,10 @@ PDD arşivinin başlangıç noktası [prompt indeksidir](prompts/README.md). İl
 - [PDD-031 · Yeni Bakım Planlama](reports/031-yeni-bakim-planlama-modulu-raporu.md)
 
 - [PDD-032 · Bakım planlama birim testleri](reports/032-yeni-bakim-planlama-unit-testleri-raporu.md)
+- [PDD-033-A · Bakım Detay Ekranı İskeleti](reports/033-A-bakim-detay-ekran-iskeleti-raporu.md)
+- [PDD-033-B/C · Bakım Detay API ve Kimlik Kartı](reports/033-BC-bakim-detay-api-ve-kimlik-karti-raporu.md)
+- [PDD-033-D/E · Genel Bakış ve Kontrol Listesi](reports/033-DE-genel-bakis-ve-kontrol-listesi-raporu.md)
+- [PDD-033-F/G/H · Teknik Bulgular, Belgeler ve Bakım Raporu](reports/033-FGH-teknik-bulgular-belgeler-ve-bakim-raporu-raporu.md)
+- [PDD-033-I/J/K · Bakım Detay Modülü Kapanışı](reports/033-IJK-bakim-detay-modulu-kapanisi-raporu.md)
+- [PDD-033 · Bakım Detay genel raporu](reports/033-bakim-detay-modulu-raporu.md)
+- [PDD-034 · Bakım Detay birim testleri](reports/034-bakim-detay-unit-testleri-raporu.md)

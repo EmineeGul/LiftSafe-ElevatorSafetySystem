@@ -61,6 +61,21 @@
 .bm td small { color:inherit }
 .bm-menu { position:fixed; inset:auto; margin:0; border:1px solid #e2e8f0; border-radius:10px; padding:14px; box-shadow:0 6px 24px #08283d22; max-height:85vh }
 .bm-menu button { display:block; color:#64748b; margin-block:9px }
+.bm-menu a { display:block; margin-top:12px; color:var(--panel-turkuaz) }
+.bm-kimlik,.bm-surec { display:flex; flex-wrap:wrap; gap:20px; padding:20px; margin:0; font-size:14px }
+.bm-kimlik>div,.bm-surec li { flex:1 1 145px; overflow-wrap:anywhere }
+.bm-kimlik p { margin-bottom:6px; font-size:12px }
+.bm-surec { color:var(--panel-soluk); list-style-position:inside }
+.bm-surec li { padding-block:6px; border-bottom:3px solid var(--panel-kenar) }
+.bm-surec .bm-bitti { border-color:var(--panel-turkuaz); color:var(--panel-turkuaz) }
+.bm-kimlik { align-items:center }
+.bm-kimlik .bm-asansor { display:flex; align-items:center; gap:14px; flex-basis:290px; min-width:0 }
+.bm-asansor :is(img,i) { width:76px; height:76px; object-fit:cover; border-radius:8px; background:var(--panel-kenar); display:grid; place-items:center; flex-shrink:0 }
+.bm-asansor h2 { margin:5px 0 }
+.bm-asansor a,.bm-asansor b { color:var(--panel-turkuaz) }
+.bm-kimlik .bm-etiketler { flex-basis:235px; font-size:12px }
+.bm-etiketler div { display:flex; justify-content:space-between; gap:6px; align-items:center; margin-block:4px }
+.bm-etiketler .bm-rozet { white-space:normal }
 @media(max-width:1230px) {
   .bm-alanlar { grid-template-columns:repeat(3,1fr) }
   .bm-alanlar input { grid-column:1/-1 }

@@ -33,6 +33,28 @@ public class BakimServisi {
         return repo.liste(sirket,LocalDate.now(saat),q,sayfa,boyut);
     }
 
+    public Detay detay(OturumBilgisi o, long id) {
+        return repo.detay(AsansorServisi.sirketKimligi(o), LocalDate.now(saat), id)
+                .orElseThrow(() -> new AsansorApiException(HttpStatus.NOT_FOUND, "Bakım kaydı bulunamadı."));
+    }
+
+    public Gecmis gecmis(OturumBilgisi o, long id, GecmisSorgu q) {
+        long sirket = AsansorServisi.sirketKimligi(o);
+        int sayfa = q.sayfa()==null ? 1 : q.sayfa();
+        int boyut = q.boyut()==null ? 10 : q.boyut();
+        if (sayfa<1 || !List.of(10,25,50).contains(boyut) || q.kullanici()!=null && q.kullanici()<1
+                || q.tur()!=null && q.tur().length()>80
+                || q.bitis()!=null && (q.bitis().getYear()>9999 || q.baslangic()!=null && q.baslangic().isAfter(q.bitis())))
+            throw new AsansorApiException(HttpStatus.BAD_REQUEST,"İşlem geçmişi filtrelerini kontrol edin.");
+        return repo.gecmis(sirket,id,q,sayfa,boyut)
+                .orElseThrow(() -> new AsansorApiException(HttpStatus.NOT_FOUND,"Bakım kaydı bulunamadı."));
+    }
+
+    public AsansorDosyaServisi.DosyaIcerigi belge(OturumBilgisi o, long id, long belgeId) {
+        return repo.belge(AsansorServisi.sirketKimligi(o), id, belgeId)
+                .orElseThrow(() -> new AsansorApiException(HttpStatus.NOT_FOUND, "Bakım belgesi bulunamadı."));
+    }
+
     public Ozet ozet(OturumBilgisi o) {
         return repo.ozet(AsansorServisi.sirketKimligi(o),LocalDate.now(saat));
     }

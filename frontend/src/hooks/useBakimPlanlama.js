@@ -113,7 +113,7 @@ export default function useBakimPlanlama({ api, tamam, degisiklik, islemSuruyor 
       belgeler.forEach(b=>govde.append('belgeler',b.dosya))
       const sonuc = await api('',new AbortController().signal,govde)
       degisiklik.current = null
-      tamam(sonuc.numara)
+      tamam(sonuc.id)
     } catch (e) {
       bildir(e.name==='TimeoutError' || e instanceof TypeError ? Error('Sunucu yanıtı alınamadı. Formu değiştirmeden tekrar deneyin.') : e)
       if (e.durum===409) kontrol.tekrar()

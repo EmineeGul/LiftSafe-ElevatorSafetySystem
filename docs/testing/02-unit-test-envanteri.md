@@ -229,3 +229,16 @@ Hedef sınıf [DosyaBicimi](../../backend/src/main/java/com/liftsafe/service/Dos
 | BakimPlanlamaServisiTest | gecersizBelgeyiReddeder | 1 | DR-06 · 415 ve geçmiş yok |
 | BakimPlanlamaServisiTest | belgeSinirlariniUygular | 4 | FR-16 · Adet, kategori, tekil ve toplam boyut |
 | BakimPlanlamaServisiTest | ilkAcikGoreviSorgular | 1 | FR-16 · Şirket ve asansör kapsamlı minimum tarih sorgusu |
+
+## [PDD-034](../reports/034-bakim-detay-unit-testleri-raporu.md) · FR-17
+
+| Sınıf | Metot | Çalıştırma | Kapsam |
+|---|---|---:|---|
+| BakimServisiTest | detayBelgeVeGecmisiYetkisizOkutmaz | 3 | Oturum, şirket ve rol |
+| BakimServisiTest | sirketKapsamindaBulunmayanDetayVeBelgeyiGizler | 1 | Kapsam ve 404 |
+| BakimServisiTest | bosGecmisiBulunamayanBakimdanAyirir | 1 | Boş sonuç, 404 ve sayfa varsayılanları |
+| BakimServisiTest | gecersizGecmisFiltresiniSorgudanOnceReddeder | 6 | Geçersiz filtreler ve sayfalama |
+| BakimRepositoryTest | detayPlanKopyasiniVeKayitliSurecVerileriniSecer | 1 | Detay eşleyicisi, kopya ve süreç sorgusu |
+| BakimRepositoryTest | belgeyiYalnizAyniSirketVeBakimIleEsler | 1 | Şirket, bakım ve belge koşulları |
+| BakimRepositoryTest | bakimKapsamDisindaysaGecmisSecenekleriniBileOkumaz | 1 | Kapsam dışı geçmiş |
+| BakimRepositoryTest | gecmisIstanbulGununuVeFiltreleriSayimlaBirlikteUygular | 1 | Gün sınırları, filtreler ve son sayfa |

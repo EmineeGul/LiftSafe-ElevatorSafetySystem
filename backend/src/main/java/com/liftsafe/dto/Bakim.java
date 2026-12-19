@@ -1,6 +1,9 @@
 package com.liftsafe.dto;
 
+import com.fasterxml.jackson.annotation.JsonRawValue;
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -17,9 +20,24 @@ public final class Bakim {
     public record Satir(long id, String numara, String kod, String bina, boolean arsiv, String personel,
                         Tur tur, Durum durum, Oncelik oncelik, Sonuc sonuc, LocalDate tarih,
                         LocalDate gerceklesme, int gun) {}
+    public record GecmisSorgu(LocalDate baslangic, LocalDate bitis, Long kullanici, String tur,
+                             Integer sayfa, Integer boyut) {}
+    public record Islem(long id, OffsetDateTime tarih, String kullanici, String tur,
+                        String aciklama, String onceki, String yeni) {}
+    public record Gecmis(List<Islem> kayitlar, List<Secenek> kullanicilar, List<String> turler,
+                         long toplam, long sayfaSayisi, int sayfa, int sayfaBoyutu) {}
     public record Liste(List<Satir> kayitlar, long toplam, long sayfaSayisi, int sayfa, int sayfaBoyutu) {}
     public record Ay(LocalDate ay, long planlanan, long tamamlanan, long geciken) {}
     public record Secenek(long id, String ad) {}
     public record Secenekler(List<Secenek> asansor, List<Secenek> personel, LocalDate bugun) {}
     public record Ozet(Map<String,Long> sayilar, long gecikenAsansor) {}
+    public record Detay(long id, String numara, String baslik, Tur tur, Oncelik oncelik, Durum durum,
+                        Sonuc sonuc, LocalDate tarih, LocalTime baslangic, LocalTime bitis, Integer dakika,
+                        LocalDate baslama, LocalDate tamamlanma, long asansorId, String kod, Long fotograf,
+                        String bina, String il, String ilce, String personel, int gecikmeGun,
+                        LocalDate iptalTarihi, String iptalNedeni, OffsetDateTime planIslemi,
+                        OffsetDateTime baslamaIslemi, OffsetDateTime bitisIslemi,
+                        String marka, String model, String asansorTuru, Integer kapasite, String talimat,
+                        long belgeSayisi, String sablonAdi, Integer sablonSurumu, @JsonRawValue String kategoriler,
+                        @JsonRawValue String referansBelgeleri, String planlayan, OffsetDateTime olusturmaTarihi) {}
 }
