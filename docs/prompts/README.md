@@ -35,3 +35,5 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-027 | Asansör Arşivleme, Geri Yükleme ve Silme Yönetimi | 2026-12-18 | Asansör | [Prompt](027-asansor-arsivleme-geri-yukleme-ve-silme.md) | [Rapor](../reports/027-asansor-arsivleme-geri-yukleme-ve-silme-raporu.md) | Geliştirme |
 | PDD-028 | Asansör Arşiv Yönetimi Unit Testleri | 2026-12-18 | Test | [Prompt](028-asansor-arsiv-yonetimi-unit-testleri.md) | [Rapor](../reports/028-asansor-arsiv-yonetimi-unit-testleri-raporu.md) | Birim testleri |
 | PDD-029 | Bakım Yönetimi ve Listeleme | 2026-12-19 | Geliştirme | [Prompt](029-bakim-yonetimi-ve-listeleme-modulu.md) | [Rapor](../reports/029-bakim-yonetimi-ve-listeleme-modulu-raporu.md) | Bakım yönetimi |
+| PDD-030 | Bakım Yönetimi ve Listeleme Unit Testleri | 2026-12-19 | Test | [Prompt](030-bakim-yonetimi-ve-listeleme-unit-testleri.md) | [Rapor](../reports/030-bakim-yonetimi-ve-listeleme-unit-testleri-raporu.md) | Birim testleri |
+| PDD-031 | Yeni Bakım Planlama | 2026-12-19 | Geliştirme | [Prompt](031-yeni-bakim-planlama-modulu.md) | [Rapor](../reports/031-yeni-bakim-planlama-modulu-raporu.md) | Bakım yönetimi |

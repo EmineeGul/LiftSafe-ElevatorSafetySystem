@@ -91,6 +91,25 @@ class AsansorArsivServisiTest extends ArsivTestVerisi {
         tekGecmis("Asansör arşivlendi", "Bakım hizmeti başka firmaya geçti — Firma değişti");
     }
 
+    @Test
+    @DisplayName("Açık bakım varsa asansör değişmeden kalır ve arşiv geçmişi yazılmaz")
+    void acikBakimArsiviEngeller() {
+        yazmaHazirla();
+        var once = kayit.getKayitDurumu();
+        // Geciken planlar da sorgudan aynı açık bakım işaretiyle gelir.
+        when(repo.acikBakimVar(SIRKET, ID)).thenReturn(true);
+
+        var hata = assertThrows(AsansorApiException.class, () -> servis.arsivle(oturum, ID, ISTEK));
+
+        assertEquals(HttpStatus.CONFLICT, hata.getDurum());
+        assertThat(hata.getMessage()).contains("bakımı");
+        assertEquals(once, kayit.getKayitDurumu());
+        assertNull(kayit.getArsivTarihi());
+        assertNull(kayit.getSilmeTarihi());
+        verify(repo).acikBakimVar(SIRKET, ID);
+        verify(em, never()).persist(any());
+    }
+
     @ParameterizedTest
     @CsvSource({"AKTIF,0", "PASIF,0", "AKTIF,366", "PASIF,366"})
     @DisplayName("Süre öncesi ve sonrası dönüş eski durumu getirir ve arşiv alanlarını temizler")

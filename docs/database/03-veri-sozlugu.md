@@ -122,3 +122,14 @@ Yıldız zorunlu alanı belirtir. Kimlikler bigint identity birincil anahtardır
 | bakim_islem_gecmisi | id*, sirket_id*, bakim_id*, kullanici_id* | bigint, şirketle birlikte bakım ve aktör FK |
 | bakim_islem_gecmisi | islem_turu*, onceki_durum, yeni_durum, aciklama | varchar(80), iki varchar(20), text |
 | bakim_islem_gecmisi | islem_tarihi* | timestamptz, varsayılan now(). Güncelleme, silme ve TRUNCATE tetikleyiciyle engellenir |
+
+## DR-06 · [PDD-031](../prompts/031-yeni-bakim-planlama-modulu.md) · [Geliştirme raporu](../reports/031-yeni-bakim-planlama-modulu-raporu.md)
+
+| Tablo | Alan ve kural |
+|---|---|
+| bakim_sablonlari | id bigint kimlik, ad varchar(120) ve surum pozitif integer birlikte tekil, tur varchar(32), isteğe bağlı asansor_turu varchar(30), kategoriler boş olmayan JSONB dizi, ortak boolean varsayılan false |
+| bakimlar | istek_id UUID şirket içinde tekil, bakim_basligi varchar(160), planlanan_baslangic_saati ve tahmini_bitis_saati time, tahmini_sure_dakika pozitif integer, ozel_talimatlar varchar(1000), sablon_id bigint FK, sablon_kopyasi JSONB nesne |
+| bakim_belgeleri | id bigint kimlik, sirket_id ve bakim_id birlikte bakimlar FK, kategori varchar(40), ad varchar(255), mime varchar(32), icerik bytea 1–10485760 bayt |
+| bakim_islem_gecmisi | Mevcut tabloya BAKIM_PLANLANDI eklenir. Önceki durum null, yeni durum PLANLANDI. |
+
+V6 kayıtlarının yeni alanları boş kalır. Yeni satırlarda tetikleyici istek kimliğini, CHECK tam planı ve dakika farkını zorunlu kılar. Sıra bakim_numara_sirasi, indeksler bakim_acik_gun ve bakim_referans.

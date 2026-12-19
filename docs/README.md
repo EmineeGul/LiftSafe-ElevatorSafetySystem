@@ -15,3 +15,7 @@ PDD arşivinin başlangıç noktası [prompt indeksidir](prompts/README.md). İl
 - [Stitch tasarımları](designs/README.md) — kullanıcıdan bekleniyor.
 
 - [PDD-029 · Bakım yönetimi ve listeleme](modules/bakim-yonetimi/README.md)
+
+- [PDD-030 · Bakım birim testleri](reports/030-bakim-yonetimi-ve-listeleme-unit-testleri-raporu.md)
+
+- [PDD-031 · Yeni Bakım Planlama](reports/031-yeni-bakim-planlama-modulu-raporu.md)

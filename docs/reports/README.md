@@ -31,3 +31,7 @@ Her raporu `PDD-001-rapor-01.md` biçiminde adlandırın. Aynı PDD kaydına ait
 [PDD-028](../prompts/028-asansor-arsiv-yonetimi-unit-testleri.md) · [Test raporu](../reports/028-asansor-arsiv-yonetimi-unit-testleri-raporu.md)
 
 [PDD-029](../prompts/029-bakim-yonetimi-ve-listeleme-modulu.md) · [Geliştirme raporu](029-bakim-yonetimi-ve-listeleme-modulu-raporu.md)
+
+[PDD-030](../prompts/030-bakim-yonetimi-ve-listeleme-unit-testleri.md) · [Test raporu](030-bakim-yonetimi-ve-listeleme-unit-testleri-raporu.md)
+
+[PDD-031](../prompts/031-yeni-bakim-planlama-modulu.md) · [Geliştirme raporu](031-yeni-bakim-planlama-modulu-raporu.md)

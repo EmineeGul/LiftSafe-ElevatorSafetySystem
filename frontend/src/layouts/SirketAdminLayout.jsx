@@ -4,6 +4,7 @@ import AsansorDetaySayfasi from '../pages/AsansorDetaySayfasi.jsx'
 import Header from '../components/panel/Header.jsx'
 import Sidebar from '../components/panel/Sidebar.jsx'
 import BakimYonetimiSayfasi from '../pages/BakimYonetimiSayfasi.jsx'
+import YeniBakimPlanlamaSayfasi from '../pages/YeniBakimPlanlamaSayfasi.jsx'
 import { bakimServisi } from '../services/BakimServisi.js'
 import DashboardSayfasi from '../pages/DashboardSayfasi.jsx'
 import AsansorYonetimiSayfasi from '../pages/AsansorYonetimiSayfasi.jsx'
@@ -15,6 +16,7 @@ import '../styles/sirket-admin.css'
 const anaSayfa = 'ana-sayfa'
 
 function adresHedefi() {
+  if (window.location.hash === '#/bakimlar/yeni') return { sayfa: 'bakim', plan: true }
   if (window.location.hash === '#/bakimlar') return { sayfa: 'bakim' }
   const eslesme = /^#\/asansorler\/([^/]+)(\/duzenle)?$/.exec(window.location.hash)
   return eslesme ? { sayfa: 'asansorler', detay: eslesme[1], duzenle: Boolean(eslesme[2]) } : { sayfa: anaSayfa }
@@ -30,7 +32,7 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
       const adres = window.location.href
       // Geri/ileri hareketinde kullanıcı onay verene kadar form adresini koru.
       if (islemSuruyor.current || degisiklik.current) {
-        history.replaceState(null, '', hedef.duzenle ? '#/asansorler/' + hedef.detay + '/duzenle' : window.location.pathname)
+        history.replaceState(null, '', hedef.plan ? '#/bakimlar/yeni' : hedef.duzenle ? '#/asansorler/' + hedef.detay + '/duzenle' : window.location.pathname)
       }
       ayril(() => {
         history.replaceState(null, '', adres)
@@ -74,7 +76,7 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
 
   function ayril(islem) {
     if (islemSuruyor.current) return
-    if ((eklemeAcik || hedef.duzenle) && degisiklik.current) {
+    if ((hedef.plan || eklemeAcik || hedef.duzenle) && degisiklik.current) {
       bekleyenIslem.current = islem
       dosyaOnayiAyarla(degisiklik.current === 'dosyalar')
       onayPenceresi.current.showModal()
@@ -105,7 +107,13 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
   }
 
   function panelIceriginiGoster() {
-    if (hedef.sayfa === 'bakim') return <BakimYonetimiSayfasi api={bakimApi} sirket={kullanici.sirket.ad} />
+    if (hedef.plan) return <YeniBakimPlanlamaSayfasi api={bakimApi} asansorApi={api}
+      degisiklik={degisiklik} islemSuruyor={islemSuruyor} geri={() => sayfaAc('bakim')}
+      tamam={numara => {
+        history.replaceState(null, '', '#/bakimlar')
+        hedefAyarla({ sayfa: 'bakim', numara })
+      }} />
+    if (hedef.sayfa === 'bakim') return <BakimYonetimiSayfasi numara={hedef.numara} api={bakimApi} sirket={kullanici.sirket.ad} />
     if (hedef.sayfa === anaSayfa) {
       return <DashboardSayfasi bakimApi={bakimApi} sayfaAc={sayfaAc} sayilar={istatistikler}
         istatistikHatasi={istatistikHatasi} istatistikleriYenile={istatistikleriYenile} />
@@ -117,7 +125,7 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
       if (hedef.duzenle) return <AsansorDuzenlemeSayfasi key={hedef.detay} api={api} id={hedef.detay}
         degisiklik={degisiklik} islemSuruyor={islemSuruyor} tamamlandi={detayaDon}
         vazgec={() => ayril(() => detayaDon())} />
-      if (hedef.detay) return <AsansorDetaySayfasi gun={istatistikler?.saklamaGun} yenile={istatistikleriYenile} mesaj={hedef.mesaj} key={hedef.detay} id={hedef.detay} api={api}
+      if (hedef.detay) return <AsansorDetaySayfasi bakimApi={bakimApi} gun={istatistikler?.saklamaGun} yenile={istatistikleriYenile} mesaj={hedef.mesaj} key={hedef.detay} id={hedef.detay} api={api}
         geri={() => sayfaAc('asansorler')} />
       if (eklemeAcik) {
         return <YeniAsansorEkleSayfasi api={api} degisiklik={degisiklik} islemSuruyor={islemSuruyor}
@@ -145,8 +153,8 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
       <Sidebar aktifSayfa={hedef.sayfa} sayfaAc={sayfaAc} kullaniciAdi={kullaniciAdi}
         basHarfler={basHarfler} cikisYap={() => ayril(cikisYap)} menuAcik={menuAcik} />
       <div className="panel-govde">
-        <Header sayfa={hedef.detay === 'arsiv' ? 'Arşivlenmiş Asansörler' : hedef.duzenle ? 'Asansör Bilgilerini Düzenle' : hedef.detay ? 'Asansör Detay' : eklemeAcik ? 'Yeni Asansör Ekle' : hedef.sayfa === anaSayfa ? 'Genel Bakış' : sayfaAdi}
-          ustSayfa={hedef.detay || eklemeAcik ? { id: 'asansorler', ad: 'Asansör Yönetimi' } : undefined} sayfaAc={sayfaAc}
+        <Header sayfa={hedef.plan ? 'Yeni Bakım Planla' : hedef.detay === 'arsiv' ? 'Arşivlenmiş Asansörler' : hedef.duzenle ? 'Asansör Bilgilerini Düzenle' : hedef.detay ? 'Asansör Detay' : eklemeAcik ? 'Yeni Asansör Ekle' : hedef.sayfa === anaSayfa ? 'Genel Bakış' : sayfaAdi}
+          ustSayfa={hedef.plan ? { id: 'bakim', ad: 'Bakım Yönetimi' } : hedef.detay || eklemeAcik ? { id: 'asansorler', ad: 'Asansör Yönetimi' } : undefined} sayfaAc={sayfaAc}
           sirketAdi={kullanici.sirket.ad} kullaniciAdi={kullaniciAdi} basHarfler={basHarfler}
           cikisYap={() => ayril(cikisYap)} menuAcik={menuAcik} menuDegistir={() => menuAcikAyarla((acik) => !acik)} />
         <main className="panel-icerik">{panelIceriginiGoster()}</main>

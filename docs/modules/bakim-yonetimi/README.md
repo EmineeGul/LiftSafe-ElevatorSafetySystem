@@ -26,4 +26,10 @@ Liste parametreleri `arama, asansor, tur, durum, personel, oncelik, baslangic, b
 - bakimlar şirket, asansör, sorumlu ve işlem aktörlerine bağlıdır. bakim_islem_gecmisi bakım ve aktörü şirketle birlikte doğrular. [Veri sözlüğü](../../database/03-veri-sozlugu.md)
 - Yeni plan yalnız aktif asansöre açılabilir. Pasif asansörde mevcut işin sürmesine izin verilir. Açık iş arşivlemeyi engeller. Kalıcı silme engeli korunur. Bakım sonucu uygunluk onayı değildir. Listeleme asansör tarihlerini değiştirmez.
 
-PDD-030 için gün sınırları, durum ayrımı, arşiv engeli, şirket izolasyonu, tamamlanma ve iptal tarihleri, sayfalama ve hatalı girdiler test edilmelidir. Planlama, detay, atama, düzenleme, gerçekleştirme, kontrol listesi, iptal, takvim, rapor ve dışa aktarma kapsam dışındadır.
+[PDD-030](../../reports/030-bakim-yonetimi-ve-listeleme-unit-testleri-raporu.md) şirket kapsamını, gün aktarımını, filtreleri, sayfalama ve özet hesaplarını ve açık bakım engelini sınadı. SQL durum ve tarih kuralları entegrasyon aşamasında. Detay, yeniden atama, düzenleme, gerçekleştirme, kontrol listesi doldurma, iptal, takvim, rapor ve dışa aktarma kapsam dışındadır.
+
+## [Yeni Bakım Planla](../../reports/031-yeni-bakim-planlama-modulu-raporu.md)
+
+Bakım Yönetimi ve Dashboard üzerinden #/bakimlar/yeni açılır. Aynı şirketin aktif asansörünü ve aktif teknisyenini seçin. İstanbul saatinde aynı gün içinde bir aralık girin. Müsaitlik yalnızca açık görevlerden hesaplanır. Saati bilinmeyen eski açık görev tüm günü engeller. Başlık 160, özel talimat 1000 karakterle sınırlıdır. İsteğe bağlı en çok beş PDF, JPEG veya PNG dosyası eklenebilir. Dosya başına ve toplam sınır 10 MiB. Kayıt sonrası liste bakım numarasını arar.
+
+Altı başlangıç şablonu uygulama örneğidir. Resmî standart veya uygunluk belgesi değildir. Saha kullanımından önce yetkili teknik uzman doğrulaması gerekir. Plan sırasında sonuç girilmez.

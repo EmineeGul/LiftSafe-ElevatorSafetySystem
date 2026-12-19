@@ -44,3 +44,19 @@ Toplam 86 metot. PDD-021 Maven kaydı `Tests run: 113, Failures: 0, Errors: 0, S
 ## PDD-029 · 2026-12-19
 
 Arşivleme mock doğrulaması güncellendikten sonra mvn.cmd test ve mvn.cmd package ayrı ayrı 199 test, 0 başarısızlık, 0 hata, 0 atlama ile tamamlandı. npm.cmd run build başarılı. Bakım testleri PDD-030 için planlandı. [Doğrulama kapsamı](../reports/029-bakim-yonetimi-ve-listeleme-modulu-raporu.md)
+
+[PDD-030](../prompts/030-bakim-yonetimi-ve-listeleme-unit-testleri.md) · [Test raporu](../reports/030-bakim-yonetimi-ve-listeleme-unit-testleri-raporu.md)
+
+19 Aralık 2026 tarihinde backend dizininde `mvn.cmd test` sonucu **BUILD SUCCESS**. Surefire 3.5.6 toplam 217 çalıştırma, 217 başarılı, 0 failures, 0 errors, 0 skipped bildirdi. Yeni 11 metodun 2’si parametreli (3 + 6 girdi), 9’u tekil. Önceki XML raporlarındaki 199 sınıf ve test adı çiftinin tamamı son raporlarda bulundu. Kod kapsamı ölçülmedi.
+
+| Test sınıfı | Önceki | Yeni | Toplam |
+|---|---:|---:|---:|
+| BakimServisiTest | 0 | 11 | 11 |
+| BakimRepositoryTest | 0 | 6 | 6 |
+| AsansorArsivServisiTest | 33 | 1 | 34 |
+| Diğer 11 sınıf | 166 | 0 | 166 |
+| **Toplam** | **199** | **18** | **217** |
+
+## [PDD-031](../reports/031-yeni-bakim-planlama-modulu-raporu.md) · 19 Aralık 2026
+
+mvn.cmd test ile mevcut 217 çalıştırma başarılı, failures 0, errors 0, skipped 0. Backend paketi ve React üretim derlemesi başarılı. İzole Flyway, gerçek HTTP/JWT, eşzamanlı kayıt ve Chrome doğrulamaları birim test sayısına dahil değildir.

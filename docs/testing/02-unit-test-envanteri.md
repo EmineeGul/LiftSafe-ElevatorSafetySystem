@@ -196,3 +196,19 @@ Hedef sınıf [DosyaBicimi](../../backend/src/main/java/com/liftsafe/service/Dos
 | `gecersizYilReddedilir` | Parametreli | Desteklenmeyen arşiv yılı sorgu çalıştırmadan reddedilir | FR-11, FR-12, FR-14 |
 | `arsivGecmisiOkunur` | Tek | Arşivlenmiş asansörün geçmişi aynı şirket ve İstanbul gün sınırlarıyla okunur | FR-12 |
 | `panelSayaclariAyriKalir` | Parametreli | Panel şirketin operasyon ve bakım sayaçlarını arşiv sayısından ayrı aktarır | FR-11 |
+
+## Bakım yönetimi · [PDD-030](../prompts/030-bakim-yonetimi-ve-listeleme-unit-testleri.md) · [Test raporu](../reports/030-bakim-yonetimi-ve-listeleme-unit-testleri-raporu.md)
+
+| Sınıf | Metot | Çalıştırma | Gereksinim ve doğrulanan davranış |
+|---|---|---:|---|
+| BakimServisiTest | oturumKapsaminiKorur | 1 | NFR-07, BR-07 · Beş çağrıda oturum şirketi ve İstanbul gece yarısı, varsayılan sayfa 1 ve boyut 10 |
+| BakimServisiTest | birlesikFiltreleriKabulEder | 1 | FR-15, NFR-07 · Başka oturumda filtre kimliklerinden bağımsız kapsam, eşit tarihler, 200 karakter, boyut 50 |
+| BakimServisiTest | yetkisizErisimiReddeder | 3 | NFR-07 · Oturum, şirket veya rol yoksa 403 ve sıfır sorgu |
+| BakimServisiTest | hataliFiltreyiReddeder | 6 | FR-15, NFR-07 · Ters aralık, 201 karakter, iki sıfır kimlik, sıfır sayfa veya boyut 20 için sorgusuz 400 |
+| BakimRepositoryTest | filtreleriVeSayfalariHesaplar | 1 | FR-15, NFR-07 · Arama kırpma, bağlı filtreler, tarih sırası, ortak sayım koşulu, 51 kayıtta 25’lik üçüncü sayfa |
+| BakimRepositoryTest | bosListeyiOlusturur | 1 | FR-15 · Boş arama, varsayılan sıra, ilk ofset ve sıfır sayfa |
+| BakimRepositoryTest | durumlariToplar | 1 | FR-15 · Beş grubun toplamı, beş gecikme ve üç farklı asansör ayrımı |
+| BakimRepositoryTest | bosOzetiTamamlar | 1 | FR-15 · Grup yokken tüm sayaçların sıfırlanması |
+| BakimRepositoryTest | yilGecisindeIlkAyiBulur | 1 | FR-15 · 17 Ocak 2026 için başlangıç 1 Ağustos 2025 |
+| BakimRepositoryTest | gecmisSecenekleriniAyirir | 1 | FR-15, NFR-07 · İki şirket kapsamlı sorgudan gelen etiketli seçeneklerin ayrı listelerde korunması |
+| AsansorArsivServisiTest | acikBakimArsiviEngeller | 1 | BR-07 · Şirket ve asansör bazında açık bakım varsa 409, değişmeyen durum ve tarihler, geçmiş yazımı yok |

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 // Sorgu değiştiğinde önceki isteği durdur ve geç gelen yanıtı yok say.
-function useVeri(api, yollar) {
+export function useVeri(api, yollar) {
   const [sonuc, yaz] = useState({})
   const [surum, yenile] = useState(0)
   useEffect(() => {
@@ -25,9 +25,9 @@ export function useBakimOzeti(api, filtre = false) {
 
 const ilk = { sayfa: 1, boyut: 10, sira: 'numara', yon: 'DESC' }
 
-export function useBakimListeleme(api, hazir) {
-  const [q, ayarla] = useState(ilk)
-  const [arama, ara] = useState('')
+export function useBakimListeleme(api, hazir, numara = '') {
+  const [q, ayarla] = useState({ ...ilk, arama: numara })
+  const [arama, ara] = useState(numara)
   useEffect(() => {
     if (arama === (q.arama ?? '')) return
     const id = setTimeout(() => ayarla(eski => ({ ...eski, arama, sayfa: 1 })), 350)

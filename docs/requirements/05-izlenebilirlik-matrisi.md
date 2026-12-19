@@ -4,14 +4,18 @@ Geliştirildi, kaynakta uygulama bulunduğunu gösterir. Kısmen geliştirildi, 
 
 | Kimlik | Kapsam | [PDD indeksi](../prompts/README.md) | Durum |
 |---|---|---|---|
+| FR-16 | Yönetici aktif asansöre teknisyen, zaman, şablon ve referans belgeleriyle bakım planlayabilir. | [PDD-031](../prompts/031-yeni-bakim-planlama-modulu.md) | Geliştirildi |
+| NFR-08 | Şirket kapsamı, tekrar gönderim ve eşzamanlı kayıt denetimi sunucuda uygulanır. | [PDD-031](../prompts/031-yeni-bakim-planlama-modulu.md) | Geliştirildi |
+| BR-08 | Açık görevler aynı asansör veya teknisyen için aynı gün kesişemez. Bitişik saatlere izin verilir. | [PDD-031](../prompts/031-yeni-bakim-planlama-modulu.md) | Geliştirildi |
+| DR-06 | Şablon kopyası, plan, şirket kapsamlı belgeler ve geçmiş tek işlemde saklanır. | [PDD-031](../prompts/031-yeni-bakim-planlama-modulu.md) | Geliştirildi |
 | FR-01 | E-posta ve parola ile giriş, oturum bilgisi | PDD-006 · PDD-008 · PDD-009 · PDD-013 | Geliştirildi |
 | FR-02 | Şirket paneli ve istatistikler | PDD-011 · PDD-015 | Kısmen geliştirildi |
 | FR-03 | Asansör ekleme, filtreleme ve sayfalama | PDD-012 · PDD-014 · PDD-015 · PDD-016 | Geliştirildi |
 | FR-04 | Detay ve filtreli işlem geçmişi | PDD-018 · PDD-021 | Geliştirildi |
 | FR-05 | Asansör düzenleme ve teknisyen atama | PDD-020 · PDD-021 | Geliştirildi |
 | FR-06 | Fotoğraf ve teknik belge yönetimi | PDD-015 · PDD-018 · PDD-020 · PDD-021 | Geliştirildi |
-| FR-07 | Bakım yönetimi | PDD-011 · PDD-018 · PDD-029 | Kısmen geliştirildi. Listeleme hazır |
-| FR-15 | Bakım listesi, filtreler, yaklaşan işler, sayaçlar ve altı aylık grafik | PDD-029 | Geliştirildi |
+| FR-07 | Bakım yönetimi | PDD-011 · PDD-018 · PDD-029 · [PDD-030](../reports/030-bakim-yonetimi-ve-listeleme-unit-testleri-raporu.md) | Kısmen geliştirildi. Listeleme hazır |
+| FR-15 | Bakım listesi, filtreler, yaklaşan işler, sayaçlar ve altı aylık grafik | PDD-029 · [PDD-030](../reports/030-bakim-yonetimi-ve-listeleme-unit-testleri-raporu.md) | Geliştirildi |
 | FR-08 | Arıza yönetimi | PDD-011 | Planlandı |
 | FR-09 | Güvenlik denetimleri | PDD-011 · PDD-018 | Planlandı |
 | FR-10 | Uygunluk değerlendirmesi | PDD-012 · PDD-018 | Planlandı |
@@ -24,14 +28,14 @@ Geliştirildi, kaynakta uygulama bulunduğunu gösterir. Kısmen geliştirildi, 
 | NFR-03 | Dosya adı, içerik ve boyut denetimi | PDD-015 · PDD-018 · PDD-021 | Geliştirildi |
 | NFR-04 | Paketlemeden önce otomatik birim testi | PDD-010 · PDD-017 | Geliştirildi |
 | NFR-05 | Eşzamanlı işlemlerde gerçek geri alma garantisi | PDD-020 · PDD-021 | Doğrulanmadı |
-| NFR-07 | Bakım sorgularında şirket izolasyonu, izinli sıralama ve sunucu sayfalaması | PDD-029 | Geliştirildi |
+| NFR-07 | Bakım sorgularında şirket izolasyonu, izinli sıralama ve sunucu sayfalaması | PDD-029 · [PDD-030](../reports/030-bakim-yonetimi-ve-listeleme-unit-testleri-raporu.md) | Geliştirildi |
 | NFR-06 | Sunucuların sahiplik ve kapanış denetimi | PDD-007 · PDD-019 | Kısmen geliştirildi |
 | BR-01 | Hesap ve bağlı şirket aktif olmalı, şirket yöneticisinin şirketi bulunmalı | PDD-005 · PDD-008 · PDD-013 | Geliştirildi |
 | BR-02 | Kod aynı şirket içinde harf büyüklüğünden bağımsız benzersiz olmalı | PDD-015 · PDD-016 · PDD-020 · PDD-021 | Geliştirildi |
 | BR-03 | Üretim yılı, tarih sırası, zorunlu ve sayısal alanlar doğrulanmalı | PDD-014 · PDD-015 · PDD-016 · PDD-020 · PDD-021 | Geliştirildi |
 | BR-04 | Eski sürüm reddedilmeli, değişiklik yoksa geçmiş yazılmamalı | PDD-020 · PDD-021 | Geliştirildi |
 | BR-05 | En çok 5 fotoğraf ve 25 belge, en fazla bir ana fotoğraf | PDD-015 · PDD-018 · PDD-021 | Geliştirildi |
-| BR-07 | Geçmiş plan gününde başlamamış iş gecikir. Açık bakım arşivlemeyi engeller. | PDD-029 | Geliştirildi |
+| BR-07 | Geçmiş plan gününde başlamamış iş gecikir. Açık bakım arşivlemeyi engeller. | PDD-029 · [PDD-030](../reports/030-bakim-yonetimi-ve-listeleme-unit-testleri-raporu.md) | Geliştirildi |
 | BR-06 | Yeni asansör değerlendirilmemiş başlamalı | PDD-015 · PDD-016 | Geliştirildi |
 | DR-01 | Kullanıcı, şirket ve rol bağlantılarını saklama | PDD-002 · PDD-003 · PDD-004 | Geliştirildi |
 | DR-02 | Asansör ve ekleri istek veya yükleme kimliğiyle tekilleştirme | PDD-015 · PDD-021 | Geliştirildi |

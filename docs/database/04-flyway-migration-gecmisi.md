@@ -8,7 +8,8 @@
 | [V4__asansor_duzenleme.sql](../../backend/src/main/resources/db/migration/V4__asansor_duzenleme.sql) | Asansöre surum, guncelleyen_id ve teknisyen_id alanları ile ilişki indeksleri. |
 | [V5__asansor_arsivi.sql](../../backend/src/main/resources/db/migration/V5__asansor_arsivi.sql) | PDD-027 · Arşiv bütünlüğü, kullanıcı FK, şirket/tarih ve kullanıcı indeksleri, eklerde RESTRICT ve bağımsız denetim tablosu. |
 | [V6__bakim_yonetimi_tablolari.sql](../../backend/src/main/resources/db/migration/V6__bakim_yonetimi_tablolari.sql) | PDD-029 · Bakımlar, işlem geçmişi, şirket anahtarları, indeksler ve koruma tetikleyicileri. |
+| [V7__yeni_bakim_planlama_altyapisi.sql](../../backend/src/main/resources/db/migration/V7__yeni_bakim_planlama_altyapisi.sql) | PDD-031 · Saat, süre, istek kimliği, şablonlar, kopya, numara sırası ve bakım belgeleri. |
 
 V1–V6 SQL dosyaları izole PostgreSQL 17.9 üzerinde doğrudan çalıştırıldı.
 
-Uygulama zamanları ve canlı Flyway geçmişi doğrulanmadı.
+PDD-031 sırasında izole PostgreSQL 17.9 üzerinde Flyway ile boş şemaya V1–V7 ve yapay kayıt içeren ayrı V6 şemasına V7 başarıyla uygulandı. Canlı veritabanında işlem yapılmadı.

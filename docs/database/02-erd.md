@@ -2,6 +2,8 @@
 
 ```mermaid
 erDiagram
+    bakim_sablonlari |o--o{ bakimlar : sablon_id
+    bakimlar ||--o{ bakim_belgeleri : sirket_id_bakim_id
     sirketler ||--o{ bakimlar : sirket_id
     asansorler ||--o{ bakimlar : asansor_id
     kullanicilar |o--o{ bakimlar : sorumlu_personel_id

@@ -259,7 +259,7 @@ public class AsansorServisi {
     }
 
     static Long sirketKimligi(OturumBilgisi oturum) {
-        if (oturum == null || oturum.sirket() == null || !oturum.roller().contains("SIRKET_ADMIN")) {
+        if (oturum == null || oturum.sirket() == null || oturum.sirket().id() == null || !oturum.roller().contains("SIRKET_ADMIN")) {
             throw new AsansorApiException(HttpStatus.FORBIDDEN, "Bu işlem için şirket yöneticisi yetkisi gerekir.");
         }
         return oturum.sirket().id();

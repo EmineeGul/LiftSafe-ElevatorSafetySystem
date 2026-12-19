@@ -19,17 +19,18 @@ function YaklasanBakimlar({ kayitlar }) {
   </section>
 }
 
-export default function BakimYonetimiSayfasi({ api, sirket }) {
+export default function BakimYonetimiSayfasi({ api, sirket, numara }) {
   const { ozet, aylar, yaklasan, secenekler, hata, tekrar } = useBakimOzeti(api,true)
-  const model = useBakimListeleme(api, !!ozet)
+  const model = useBakimListeleme(api, !!ozet, numara)
   // Kartlar, sekmeler ve seçim kutusu tek bir durum filtresini yönetir.
   const sec = durum => model.degistir({ durum })
   const aktif = model.q.durum || ''
   return <div className="bm" data-testid="bakim-yonetimi-sayfasi">
+    {numara && <div className="panel-kutu" role="status">Bakım planı başarıyla oluşturuldu. <b>{numara}</b></div>}
     <div className="bm-baslik">
       <div><h1>Bakım Yönetimi</h1><p>Asansörlerin bakım planlarını, teknik personel görevlerini, tamamlanan bakım kayıtlarını ve geciken bakım işlemlerini tek bir ekrandan yönetin.</p></div>
       <button disabled title={pasif}>⇩　Dışa Aktar</button><button disabled title={pasif}>▣　Takvimi Görüntüle</button>
-      <button disabled title={pasif} data-testid="bakim-yeni-planla-button">＋　Yeni Bakım Planla</button>
+      <button onClick={() => { window.location.hash = '/bakimlar/yeni' }} data-testid="bakim-yeni-planla-button">＋　Yeni Bakım Planla</button>
     </div>
     {hata ? <p role="alert">{hata} <button onClick={tekrar}>Yeniden Dene</button></p> : !ozet ? <p role="status">Bakımlar yükleniyor…</p> : <>
       <div className="bm-kartlar">{kartlar.map(([k,ad],i) => <button key={k} className="panel-kutu" onClick={() => sec(k)} aria-pressed={aktif===k}>

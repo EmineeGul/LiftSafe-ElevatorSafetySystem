@@ -48,4 +48,8 @@ PostgreSQL için izole initdb çalıştırmasını Windows Uygulama Denetimi eng
 
 PostgreSQL üzerinde V5, FK, CHECK ve şirket bazlı UNIQUE kuralları, arşivli kodun tekrar kullanımı, gerçek sayfalama ve şirket izolasyonu sınanmalı. Arşivleme ve geri yükleme sonrası aktif, pasif, gecikmiş ve yaklaşan bakım sayaçları SQL sonuçlarıyla karşılaştırılmalı. Dosya baytlarının kalıcılığı, geçmişin veritabanında üretilen zamanı, transaction geri alma, gerçek sürüm çakışmaları ve satır kilitleri ayrıca doğrulanmalı. HTTP, DTO bağlama, yapılandırma dönüşümü ve Spring Security filtre zinciri entegrasyon testi gerektirir.
 
-PDD-029 · FR-15, NFR-07, BR-07 ve DR-05 için yeni birim testleri PDD-030 kapsamında planlandı. Mevcut AsansorArsivServisiTest başarılı arşivlemede açık bakım sorgusunun yapıldığını doğrular. Açık işin reddi için ayrı test henüz yok.
+[PDD-030](../reports/030-bakim-yonetimi-ve-listeleme-unit-testleri-raporu.md) · PDD-029 için FR-07 ve FR-15 liste, özet ve grafik başlangıcı BakimRepositoryTest ile, NFR-07 şirket kapsamı ve filtreler BakimServisiTest ve BakimRepositoryTest ile, BR-07 gün aktarımı ve açık bakım engeli BakimServisiTest ve AsansorArsivServisiTest ile sınandı. SQL durum hesapları ve DR-05 entegrasyon aşamasında.
+
+## [PDD-031](../prompts/031-yeni-bakim-planlama-modulu.md) · [Geliştirme raporu](../reports/031-yeni-bakim-planlama-modulu-raporu.md)
+
+FR-16 plan oluşturma, NFR-08 şirket ve yarış denetimleri, BR-08 zaman aralıkları ve DR-06 veri bütünlüğü için geliştirme doğrulaması raporda yer alır. Yeni birim testleri PDD-032 için planlandı.

@@ -1,3 +1,4 @@
+import { useVeri } from '../hooks/useBakimListeleme.js'
 import { useState } from 'react'
 import useFotografIcerigi from '../hooks/useFotografIcerigi.js'
 import { ArsivModal, ArsivUyarisi } from '../components/asansor/ArsivIslemleri.jsx'
@@ -21,7 +22,7 @@ function DetaySekmeleri({ aktif, sec, bekliyor }) {
       data-testid={'sekme-' + kod} onClick={() => sec(kod)}>{ad}</button>)}</nav>
 }
 
-export default function AsansorDetaySayfasi({ id, api, geri, mesaj, gun, yenile }) {
+export default function AsansorDetaySayfasi({ id, api, bakimApi, geri, mesaj, gun, yenile }) {
   const [aktif, sec] = useState('denetim')
   const [gelen, ziyaret] = useState({})
   const [onizleme, goster] = useState(null)
@@ -34,6 +35,7 @@ export default function AsansorDetaySayfasi({ id, api, geri, mesaj, gun, yenile 
   const [bildirim, bildir] = useState('')
   const kayit = detay.veri?.asansor
   const arsiv = kayit?.arsiv
+  const gorev = useVeri(bakimApi, kayit && '/planlama/asansorler/' + id + '/ilk-gorev')
   const ana = fotograflar.veri?.find(f => f.ana)
   const getir = useFotografIcerigi(api, id, fotograflar)
   const ac = (dosya, blob) => goster({ ...dosya, blob })
@@ -70,6 +72,7 @@ export default function AsansorDetaySayfasi({ id, api, geri, mesaj, gun, yenile 
     {!bildirim && mesaj && <p role="status" data-testid="guncelleme-basarili">{mesaj}</p>}
     {!gecerli ? <p role="alert">Asansör bulunamadı.</p> : <VeriAlani kaynak={detay}>
       {detay.veri && <>
+        <p>En erken açık bakım görevi · {gorev.hata || (gorev.veri ? gorev.veri[0].tarih?.split('-').reverse().join('.') || 'Yok' : 'Yükleniyor…')}</p>
         <AsansorBilgiKarti detay={detay.veri} fotograflar={fotograflar} ana={ana} resim={resim} />
         <DetaySekmeleri aktif={aktif} bekliyor={bekliyor} sec={kod => {
           sec(kod)

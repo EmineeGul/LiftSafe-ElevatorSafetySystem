@@ -57,3 +57,7 @@ Süre dolunca otomatik silme yapılmaz. Yasal ve sözleşmesel yükümlülükler
 ## [PDD-028](../../prompts/028-asansor-arsiv-yonetimi-unit-testleri.md) · [Birim test raporu](../../reports/028-asansor-arsiv-yonetimi-unit-testleri-raporu.md)
 
 FR-11–14 için 31 metot ve 86 yeni çalıştırma başarılı. [Test eşlemesi](../../testing/04-gereksinim-test-izlenebilirligi.md) servis ve DTO doğrulamalarını açıklar. Gerçek sorgu, eşzamanlılık ve HTTP yetkilendirmesi entegrasyon aşamasındadır.
+
+[PDD-030](../../reports/030-bakim-yonetimi-ve-listeleme-unit-testleri-raporu.md) kapsamında açık bakım bildirildiğinde arşivlemenin 409 ile reddedildiği, durumun değişmediği ve geçmiş yazılmadığı doğrulandı.
+
+[PDD-031](../../reports/031-yeni-bakim-planlama-modulu-raporu.md) asansör detayında en erken açık bakım görevini şirket ve asansör bazında gösterir. Bu değer PLANLANDI ve DEVAM_EDIYOR kayıtlarının en küçük plan tarihidir. Gecikmiş görev de görünür. Periyodik sonraki_bakim, son bakım, denetim ve uygunluk değişmez. Yeni plan yalnız aktif asansöre atanır. Açık iş arşivi engeller.

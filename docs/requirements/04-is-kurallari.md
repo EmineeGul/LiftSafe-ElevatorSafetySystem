@@ -15,3 +15,7 @@ Durumlar [matriste](05-izlenebilirlik-matrisi.md) açıklanır.
 ## [PDD-027](../prompts/027-asansor-arsivleme-geri-yukleme-ve-silme.md) · FR-11–14
 
 Arşiv teknik uygunluktan bağımsızdır. Sadece oturum şirketinin yöneticisi işlem yapar. Diğer nedeni açıklama gerektirir. Arşiv anındaki süre sabit kalır. Sürenin dolması silme izni vermez. Geri yükleme yeni denetim oluşturmaz.
+
+## BR-08 · [PDD-031](../prompts/031-yeni-bakim-planlama-modulu.md) · [Geliştirme raporu](../reports/031-yeni-bakim-planlama-modulu-raporu.md)
+
+Yeni görev için aktif asansör, aktif TEKNISYEN, aynı şirket ve uyumlu ortak şablon gerekir. İstanbul saatinde geçmişe veya ertesi güne taşan plan kabul edilmez. Açık işin başlangıcı yeni bitişten erken ve bitişi yeni başlangıçtan geçse çakışır. V6 saatsiz açık görevinde gün kapalı sayılır. Periyodik yükümlülük ve açık görev tarihi ayrı gösterilir.
