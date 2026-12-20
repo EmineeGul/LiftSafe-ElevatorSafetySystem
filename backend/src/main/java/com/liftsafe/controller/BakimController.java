@@ -22,7 +22,17 @@ public class BakimController {
 
     @GetMapping("/{id}")
     public Detay detay(@AuthenticationPrincipal OturumBilgisi o, @PathVariable("id") long id) {
-        return servis.detay(o, id);
+        return o.roller().contains("SIRKET_ADMIN") ? servis.detay(o, id) : servis.gorevDetayi(o, id);
+    }
+
+    @GetMapping("/gorevlerim")
+    public List<Gorev> gorevlerim(@AuthenticationPrincipal OturumBilgisi o) {
+        return servis.gorevlerim(o);
+    }
+
+    @PostMapping("/{id}/baslat")
+    public Detay baslat(@AuthenticationPrincipal OturumBilgisi o, @PathVariable("id") long id) {
+        return servis.baslat(o, id);
     }
 
     @GetMapping("/{id}/islem-gecmisi")

@@ -1,0 +1,42 @@
+.sirket-panel.bg-teknisyen { display:block }
+.bg-teknisyen nav.bg-surec { margin-bottom:16px }
+.bg-teknisyen a { color:var(--panel-turkuaz) }
+.bg-ekran { gap:14px }
+.bg-ekran .bm-kimlik { padding:14px; font-size:13px }
+.bg-ekran .bm-asansor :is(img,i) { width:54px; height:54px }
+.bg-ekran .bm-baslik a,.bg-islem button,.bg-sonuc label {
+  padding:9px 12px; border:1px solid var(--panel-kenar); background:white;
+  border-radius:7px; text-decoration:none; color:var(--panel-lacivert); font-weight:600
+}
+.bg-ekran .bm-baslik a:hover { color:var(--panel-turkuaz) }
+.bg-surec,.bg-islem,.bg-sonuc { display:flex; flex-wrap:wrap; align-items:center; gap:10px }
+.bg-surec,.bg-kart,.bg-istatistik { padding:16px }
+.bg-surec { justify-content:space-between; font-weight:600 }
+.bg-surec p { margin-bottom:5px; font-weight:400 }
+.bg-ekran h2 { font-size:15px }
+.bg-istatistik,.bg-alan,.bg-sutun { display:grid; gap:12px; min-width:0 }
+.bg-istatistik { grid-template-columns:repeat(6,1fr) }
+.bg-istatistik > div { background:#f6f8fa; border-radius:7px; padding:10px }
+.bg-istatistik strong { display:block; margin-top:5px; font-size:18px }
+.bg-istatistik > :nth-child(4) { background:#ecfdf5; color:#08766f }
+.bg-istatistik > :nth-child(5) { background:#fff1f2; color:#be123c }
+.bg-istatistik label,.bg-istatistik .bg-cubuk { grid-column:1/-1 }
+.bg-istatistik span { float:right }
+.bg-istatistik .bg-cubuk { padding:0; height:7px; background:var(--panel-kenar) }
+.bg-alan { grid-template-columns:20fr 55fr 25fr; align-items:start; overflow-wrap:anywhere }
+.bg-kart h2 { padding-bottom:12px; border-bottom:1px solid var(--panel-kenar); margin-bottom:14px }
+.bg-sutun:first-of-type > .bg-kart:first-child { min-height:235px }
+.bg-kart textarea { width:100%; border:1px solid var(--panel-kenar); border-radius:6px; resize:none }
+.bg-sonuc label { flex:1 1 120px; display:flex; align-items:center; gap:5px; color:var(--panel-soluk) }
+.bg-islem { position:sticky; bottom:0; z-index:2; padding:12px 16px; background:white; box-shadow:0 -4px 14px #0b283b0a }
+.bg-islem strong { margin-right:auto }
+.bg-islem button { opacity:.55 }
+.bg-islem button:last-child { color:white; background:var(--panel-turkuaz) }
+@media (max-width:1050px) {
+  .bg-alan { grid-template-columns:100% }
+  .bg-istatistik { grid-template-columns:repeat(3,1fr) }
+}
+@media (max-width:520px) {
+  .bg-istatistik { grid-template-columns:repeat(2,1fr) }
+  .bg-islem strong { display:none }
+}

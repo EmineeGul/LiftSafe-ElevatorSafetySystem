@@ -31,7 +31,8 @@ public final class Bakim {
     public record Secenek(long id, String ad) {}
     public record Secenekler(List<Secenek> asansor, List<Secenek> personel, LocalDate bugun) {}
     public record Ozet(Map<String,Long> sayilar, long gecikenAsansor) {}
-    public record Detay(long id, String numara, String baslik, Tur tur, Oncelik oncelik, Durum durum,
+    public record Gorev(long id, String numara, String baslik, LocalDate tarih) {}
+    public record Detay(long id, Long sorumluPersonelId, String numara, String baslik, Tur tur, Oncelik oncelik, Durum durum,
                         Sonuc sonuc, LocalDate tarih, LocalTime baslangic, LocalTime bitis, Integer dakika,
                         LocalDate baslama, LocalDate tamamlanma, long asansorId, String kod, Long fotograf,
                         String bina, String il, String ilce, String personel, int gecikmeGun,

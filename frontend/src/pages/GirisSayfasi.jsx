@@ -14,8 +14,7 @@ export default function GirisSayfasi() {
   if (oturum) {
     const { kullanici } = oturum
 
-    // Paneli yalnızca API'nin şirket yöneticisi olarak doğruladığı kullanıcıya aç.
-    if (kullanici.roller.includes('SIRKET_ADMIN') && kullanici.sirket) {
+    if (kullanici.sirket && kullanici.roller.some(r => ['SIRKET_ADMIN','TEKNISYEN'].includes(r))) {
       return <SirketAdminLayout kullanici={kullanici} token={oturum.token} cikisYap={cikisYap} />
     }
 

@@ -133,3 +133,16 @@ Yıldız zorunlu alanı belirtir. Kimlikler bigint identity birincil anahtardır
 | bakim_islem_gecmisi | Mevcut tabloya BAKIM_PLANLANDI eklenir. Önceki durum null, yeni durum PLANLANDI. |
 
 V6 kayıtlarının yeni alanları boş kalır. Yeni satırlarda tetikleyici istek kimliğini, CHECK tam planı ve dakika farkını zorunlu kılar. Sıra bakim_numara_sirasi, indeksler bakim_acik_gun ve bakim_referans.
+
+## Bakım gerçekleştirme (V8)
+
+Dört tabloda da id birincil anahtar, sirket_id ve bakim_id kapsam, kullanici_id ve islem_tarihi son kayıt bilgisi, version ise iyimser kilit sayacıdır.
+
+| Tablo | Alanlar ve kurallar |
+|---|---|
+| bakim_degerlendirmeleri | kategori_no ve madde_no sablon_kopyasi içinde 1 ile başlayan sabit sıralardır. Bakım başına çift benzersizdir. sonuc başlangıçta DEGERLENDIRILMEDI, diğer değerler UYGUN, UYGUN_DEGIL ve UYGULANAMAZ. aciklama isteğe bağlıdır. İlk kayıt planlayıcı ve plan zamanını taşır. |
+| bakim_bulgulari | madde_id değerlendirmeyi gösterir. baslik, aciklama ve oncelik zorunludur. |
+| bakim_kanitlari | madde_id, ad, mime ve icerik zorunludur. JPEG, PNG veya PDF için sınır 10 MiB. |
+| bakim_taslaklari | Bakım başına en fazla bir satır. genel_aciklama, yapilan_islemler, oneriler ve geçici sonuc tutulur. |
+
+Başlatmada bakimlar.baslama_tarihi İstanbul gününü, bakim_islem_gecmisi.islem_tarihi gerçek başlangıç anını saklar. Eski kopyasız planlara madde üretilmez.

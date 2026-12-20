@@ -38,6 +38,43 @@ public class BakimServisi {
                 .orElseThrow(() -> new AsansorApiException(HttpStatus.NOT_FOUND, "Bakım kaydı bulunamadı."));
     }
 
+    private long teknisyenSirketi(OturumBilgisi o) {
+        if (o == null || o.sirket() == null || o.sirket().id() == null || o.kullaniciId() == null
+                || !o.roller().contains("TEKNISYEN"))
+            throw new AsansorApiException(HttpStatus.FORBIDDEN, "Teknisyen yetkisi gerekir.");
+        return o.sirket().id();
+    }
+
+    public List<Gorev> gorevlerim(OturumBilgisi o) {
+        return repo.gorevlerim(teknisyenSirketi(o), o.kullaniciId());
+    }
+
+    private Durum gorev(long sirket, long kim, long id, boolean kilitle) {
+        return repo.gorevDurumu(sirket,kim,id,kilitle)
+                .orElseThrow(() -> new AsansorApiException(HttpStatus.NOT_FOUND, "Bakım görevi bulunamadı."));
+    }
+
+    public Detay gorevDetayi(OturumBilgisi o, long id) {
+        long sirket = teknisyenSirketi(o);
+        Durum durum = gorev(sirket,o.kullaniciId(),id,false);
+        if (durum != Durum.PLANLANDI && durum != Durum.DEVAM_EDIYOR)
+            throw new AsansorApiException(HttpStatus.NOT_FOUND, "Açık bakım görevi bulunamadı.");
+        return repo.detay(sirket,LocalDate.now(saat),id).orElseThrow();
+    }
+
+    @Transactional(isolation=Isolation.READ_COMMITTED)
+    public Detay baslat(OturumBilgisi o, long id) {
+        long sirket = teknisyenSirketi(o);
+        long kim = o.kullaniciId();
+        Durum durum = gorev(sirket,kim,id,true);
+        if (durum == Durum.PLANLANDI) {
+            repo.baslat(sirket,kim,id,OffsetDateTime.now(saat));
+        } else if (durum != Durum.DEVAM_EDIYOR) {
+            throw new AsansorApiException(HttpStatus.CONFLICT, "Bu bakım başlatılamaz.");
+        }
+        return repo.detay(sirket,LocalDate.now(saat),id).orElseThrow();
+    }
+
     public Gecmis gecmis(OturumBilgisi o, long id, GecmisSorgu q) {
         long sirket = AsansorServisi.sirketKimligi(o);
         int sayfa = q.sayfa()==null ? 1 : q.sayfa();

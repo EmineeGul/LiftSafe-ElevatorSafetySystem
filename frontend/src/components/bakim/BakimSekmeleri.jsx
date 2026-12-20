@@ -23,7 +23,7 @@ function Sablon({ b }) {
   </div>
 }
 
-function GenelBakis({ b, toplam, degerlendirilen }) {
+function GenelBakis({ yonetici, b, toplam, degerlendirilen }) {
   return <>
     <Sayilar alanlar={{ 'Toplam kontrol maddesi':toplam, 'Değerlendirilen madde':degerlendirilen,
       'Teknik bulgu':null, 'Eklenen belge':b.belgeSayisi }} />
@@ -38,7 +38,7 @@ function GenelBakis({ b, toplam, degerlendirilen }) {
       <Kart ad="Asansör Teknik Bilgileri" alanlar={{
         Marka:b.marka, Model:b.model, Tür:b.asansorTuru, Kapasite:b.kapasite != null && b.kapasite+' kg'
       }}>
-        <a href={`#/asansorler/${b.asansorId}`}>{b.kod} · Asansör detayına git →</a>
+        {yonetici && <a href={`#/asansorler/${b.asansorId}`}>{b.kod} · Asansör detayına git →</a>}
       </Kart>
     </div>
     <Kart ad="Bakım Kapsamı ve Kontrol Listesi">
@@ -78,11 +78,11 @@ function Kategori({ kategori, sira }) {
   </details>
 }
 
-export default function BakimSekmeleri({ b, kontrol }) {
+export default function BakimSekmeleri({ b, kontrol, yonetici }) {
   // PDD-031 kopyasında maddeler yalnızca metindir. Bakım sonucu madde değerlendirmesi değildir.
   const toplam = b.kategoriler?.length ? b.kategoriler.reduce((n,k) => n + k.maddeler.length, 0) : null
   const degerlendirilen = toplam == null ? null : 0
-  if (!kontrol) return <GenelBakis b={b} toplam={toplam} degerlendirilen={degerlendirilen} />
+  if (!kontrol) return <GenelBakis yonetici={yonetici} b={b} toplam={toplam} degerlendirilen={degerlendirilen} />
   return <>
     <Kart ad="Kontrol Listesi">
       <Sablon b={b} />

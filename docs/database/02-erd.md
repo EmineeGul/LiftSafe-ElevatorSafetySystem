@@ -32,3 +32,20 @@ erDiagram
 ```
 
 Çizgi etiketleri yabancı anahtar sütunlarıdır. Daire isteğe bağlı ilişkiyi, çatallı uç çokluğu gösterir. Kullanıcı ve rol arasındaki çoktan çoğa ilişki kullanici_rolleri üzerinden kurulur.
+
+## Bakım gerçekleştirme (V8)
+
+```mermaid
+erDiagram
+    bakimlar ||--o{ bakim_degerlendirmeleri : maddeler
+    bakimlar ||--o| bakim_taslaklari : taslak
+    bakim_degerlendirmeleri ||--o{ bakim_bulgulari : bulgular
+    bakim_degerlendirmeleri ||--o{ bakim_kanitlari : kanitlar
+    kullanicilar ||--o{ bakim_degerlendirmeleri : kaydeden
+    kullanicilar ||--o{ bakim_bulgulari : kaydeden
+    kullanicilar ||--o{ bakim_kanitlari : kaydeden
+    kullanicilar ||--o{ bakim_taslaklari : kaydeden
+    bakimlar ||--o{ bakim_islem_gecmisi : islemler
+```
+
+Tüm yeni ilişkiler şirket kimliğini içerir. Madde bağlantıları ayrıca bakım kimliğini doğrular.

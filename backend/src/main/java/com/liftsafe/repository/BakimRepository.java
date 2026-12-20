@@ -37,11 +37,50 @@ public class BakimRepository {
         return p;
     }
 
+    private static final String ATAMA = """
+        from bakimlar b
+        join asansorler a on a.id=b.asansor_id and a.sirket_id=b.sirket_id
+        join kullanicilar k on k.id=b.sorumlu_personel_id and k.sirket_id=b.sirket_id
+        join sirketler s on s.id=k.sirket_id
+        join kullanici_rolleri kr on kr.kullanici_id=k.id
+        join roller r on r.id=kr.rol_id
+        where b.sirket_id=:sirket and k.id=:kim and k.aktif and s.aktif and r.ad='TEKNISYEN'
+          and a.arsiv_tarihi is null
+        """;
+
+    public List<Gorev> gorevlerim(long sirket, long kim) {
+        return db.query("select b.id,b.bakim_numarasi numara,b.bakim_basligi baslik,b.planlanan_tarih tarih " + ATAMA
+                + " and b.bakim_durumu in ('PLANLANDI','DEVAM_EDIYOR') order by tarih,b.id",
+                Map.of("sirket",sirket,"kim",kim), new DataClassRowMapper<>(Gorev.class));
+    }
+
+    public Optional<Durum> gorevDurumu(long sirket, long kim, long id, boolean kilitle) {
+        String sql = "select b.bakim_durumu " + ATAMA + " and b.id=:id"
+                + (kilitle ? " for update of b,a for share of k,s,kr,r" : "");
+        return db.queryForList(sql, Map.of("sirket",sirket,"kim",kim,"id",id), String.class)
+                .stream().findFirst().map(Durum::valueOf);
+    }
+
+    public void baslat(long sirket, long kim, long id, java.time.OffsetDateTime an) {
+        var p = Map.of("sirket",sirket,"kim",kim,"id",id,"an",an,"gun",an.toLocalDate());
+        int adet = db.update("""
+            with baslayan as (
+                update bakimlar set bakim_durumu='DEVAM_EDIYOR', baslama_tarihi=:gun,
+                    guncelleyen_kullanici_id=:kim,guncelleme_tarihi=:an,version=version+1
+                where sirket_id=:sirket and id=:id and sorumlu_personel_id=:kim and bakim_durumu='PLANLANDI'
+                returning sirket_id,id
+            )
+            insert into bakim_islem_gecmisi(sirket_id,bakim_id,kullanici_id,islem_turu,onceki_durum,yeni_durum,islem_tarihi)
+            select sirket_id,id,:kim,'BAKIM_BASLATILDI','PLANLANDI','DEVAM_EDIYOR',:an from baslayan
+            """,p);
+        if (adet != 1) throw new IllegalStateException("Bakım başlatılamadı.");
+    }
+
     public Optional<Detay> detay(long sirket, LocalDate bugun, long id) {
         var p = kapsam(sirket, bugun);
         p.put("id", id);
         return db.query(KAYNAK + """
-            select x.id, x.numara, b.bakim_basligi baslik, x.tur, x.oncelik, x.durum, x.sonuc, x.tarih,
+            select x.id, x.sorumlu_personel_id, x.numara, b.bakim_basligi baslik, x.tur, x.oncelik, x.durum, x.sonuc, x.tarih,
                 b.planlanan_baslangic_saati baslangic, b.tahmini_bitis_saati bitis, b.tahmini_sure_dakika dakika,
                 b.baslama_tarihi baslama, x.gerceklesme tamamlanma, x.asansor_id, x.kod,
                 (select f.id from asansor_fotograflari f where f.asansor_id=x.asansor_id and f.ana) fotograf,
@@ -64,7 +103,7 @@ public class BakimRepository {
             join asansorler a on a.id=x.asansor_id and a.sirket_id=:sirket
             cross join lateral (
                 select max(islem_tarihi) filter (where islem_turu='BAKIM_PLANLANDI') plan_islemi,
-                    max(islem_tarihi) filter (where yeni_durum='DEVAM_EDIYOR') baslama_islemi,
+                    min(islem_tarihi) filter (where yeni_durum='DEVAM_EDIYOR') baslama_islemi,
                     max(islem_tarihi) filter (where yeni_durum='TAMAMLANDI') bitis_islemi
                 from bakim_islem_gecmisi where sirket_id=:sirket and bakim_id=x.id
             ) g

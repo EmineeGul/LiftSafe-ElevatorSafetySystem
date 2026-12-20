@@ -13,3 +13,7 @@
 V1–V6 SQL dosyaları izole PostgreSQL 17.9 üzerinde doğrudan çalıştırıldı.
 
 PDD-031 sırasında izole PostgreSQL 17.9 üzerinde Flyway ile boş şemaya V1–V7 ve yapay kayıt içeren ayrı V6 şemasına V7 başarıyla uygulandı. Canlı veritabanında işlem yapılmadı.
+
+## V8__bakim_gerceklestirme.sql
+
+[PDD-035-B/C](../reports/035-BC-veritabani-ve-bakim-baslatma-raporu.md) kapsamında dört tablo ve plan kopyasını koruyan tetikleyiciler eklendi. V1–V8 doğrudan izole PostgreSQL 17 üzerinde doğrulandı.

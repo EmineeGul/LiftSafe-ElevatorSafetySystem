@@ -51,3 +51,7 @@ Her raporu `PDD-001-rapor-01.md` biçiminde adlandırın. Aynı PDD kaydına ait
 [PDD-033 · Bakım Detay genel raporu](033-bakim-detay-modulu-raporu.md)
 
 [PDD-034](../prompts/034-bakim-detay-unit-testleri.md) · [Bakım Detay birim testleri](034-bakim-detay-unit-testleri-raporu.md)
+
+[PDD-035-A](../prompts/035-A-bakim-gerceklestirme-ekran-iskeleti.md) · [Bakım Gerçekleştirme Ekranı İskeleti](035-A-bakim-gerceklestirme-ekran-iskeleti-raporu.md) · PDD-035 açık
+
+[PDD-035-B/C](../prompts/035-BC-veritabani-ve-bakim-baslatma.md) · [Veritabanı Altyapısı ve Bakım Başlatma](035-BC-veritabani-ve-bakim-baslatma-raporu.md) · PDD-035 açık

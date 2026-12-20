@@ -8,13 +8,13 @@ import { useMemo, useState } from 'react'
 import '../styles/bakim-yonetimi.css'
 
 const sekmeler = ['Genel Bakış', 'Kontrol Listesi', 'Teknik Bulgular', 'Fotoğraflar ve Belgeler', 'Bakım Raporu', 'İşlem Geçmişi']
-function Kimlik({ b, api }) {
+export function Kimlik({ b, api }) {
   const a = useMemo(() => ({ id:b.asansorId, ad:b.kod, fotograf:b.fotograf }), [b])
   return <section className="panel-kutu bm-kimlik" aria-label="Bakım kimliği">
     <div className="bm-asansor">
-      <Fotograf a={a} api={api} />
+      {api && <Fotograf a={a} api={api} />}
       <div><b>{b.numara}</b><h2>{b.baslik || turler[b.tur]}</h2>
-        <a href={`#/asansorler/${b.asansorId}`}>{b.kod} · {b.bina}</a>
+        <a href={api ? `#/asansorler/${b.asansorId}` : undefined}>{b.kod} · {b.bina}</a>
         <small>{[b.ilce,b.il].filter(Boolean).join(' / ')}</small>
       </div>
     </div>
@@ -58,18 +58,42 @@ const islemler = {
   IPTAL_EDILDI: ['İşlem Geçmişi'],
 }
 
-function DetayIslemleri({ b, sec }) {
+function DetayIslemleri({ b, sec, yonetici, atanmis, bakimApi, yenile }) {
+  const [bekle, beklet] = useState(false)
+  const [hata, bildir] = useState('')
+  const hedef = '#/bakimlar/' + b.id + '/gerceklestir'
+  async function baslat() {
+    beklet(true)
+    bildir('')
+    const adres = window.location.hash
+    try {
+      await bakimApi('/' + b.id + '/baslat', new AbortController().signal, {})
+      if (window.location.hash === adres) {
+        yenile()
+        window.location.hash = hedef
+      }
+    } catch (e) {
+      bildir(e.message)
+    } finally {
+      beklet(false)
+    }
+  }
   return <div className="bd-islemler">
     {islemler[b.durum]?.map(ad => {
+      if (atanmis && ad === 'Başlat')
+        return <button key={ad} disabled={bekle} onClick={baslat}>{bekle ? 'Başlatılıyor…' : ad}</button>
+      if (atanmis && ad === 'Bakım İşlemine Devam Et') return <a key={ad} href={hedef}>{ad}</a>
+      if (!yonetici) return null
       if (ad === 'Asansör Detayı') return <a key={ad} href={`#/asansorler/${b.asansorId}`}>{ad}</a>
       if (sekmeler.includes(ad)) return <button key={ad} onClick={() => sec(ad)}>{ad}</button>
       return <button key={ad} disabled title="Bu işlem henüz kullanıma açık değil.">{ad}</button>
     })}
-    {b.durum !== 'IPTAL_EDILDI' && <small>Pasif işlemler henüz kullanıma açık değil.</small>}
+    {hata && <span role="alert">{hata}</span>}
+    {yonetici && b.durum !== 'IPTAL_EDILDI' && <small>Pasif işlemler henüz kullanıma açık değil.</small>}
   </div>
 }
 
-export default function BakimDetaySayfasi({ model, asansorApi, bakimApi, geri, yonetici }) {
+export default function BakimDetaySayfasi({ model, asansorApi, bakimApi, geri, yonetici, atanmis }) {
   const b = model.veri?.[0]
   const [aktif, sec] = useState(sekmeler[0])
   return <div className="bm">
@@ -80,18 +104,18 @@ export default function BakimDetaySayfasi({ model, asansorApi, bakimApi, geri, y
     {model.hata ? <div role="alert">{model.hata} {model.tekrar && <button onClick={model.tekrar}>Yeniden Dene</button>}</div>
       : !b ? <p role="status">Bakım bilgileri yükleniyor…</p>
       : <>
-        {yonetici && <DetayIslemleri b={b} sec={sec} />}
+        <DetayIslemleri b={b} sec={sec} yonetici={yonetici} atanmis={atanmis} bakimApi={bakimApi} yenile={model.tekrar} />
         <Kimlik b={b} api={asansorApi} />
         {b.gecikmeGun > 0 && <p className="GECIKTI">{b.gecikmeGun} gün gecikti</p>}
         {b.durum === 'IPTAL_EDILDI' && <p>İptal tarihi · {tarih(b.iptalTarihi)}　 İptal gerekçesi · {b.iptalNedeni || 'Kaydedilmedi'}</p>}
         <Surec b={b} />
       </>}
     <nav className="bm-sekmeler" aria-label="Bakım detayları">
-      {sekmeler.map(ad => <button type="button" key={ad} aria-pressed={aktif === ad}
+      {(yonetici ? sekmeler : sekmeler.slice(0,2)).map(ad => <button type="button" key={ad} aria-pressed={aktif === ad}
         onClick={() => sec(ad)}>{ad}</button>)}
     </nav>
     {b && (aktif === sekmeler[0] || aktif === sekmeler[1]) &&
-      <BakimSekmeleri b={b} kontrol={aktif === sekmeler[1]} />}
+      <BakimSekmeleri yonetici={yonetici} b={b} kontrol={aktif === sekmeler[1]} />}
     {b && aktif === sekmeler[2] && <TeknikBulgular />}
     {b && aktif === sekmeler[3] && <BakimBelgeleri b={b} api={bakimApi} />}
     {b && aktif === sekmeler[4] && <BakimRaporu durum={b.durum} />}
