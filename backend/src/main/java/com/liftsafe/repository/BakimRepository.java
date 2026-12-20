@@ -15,6 +15,44 @@ public class BakimRepository {
 
     public BakimRepository(NamedParameterJdbcTemplate db) { this.db = db; }
 
+    public void bulguGecmisi(long sirket, long id, long kim, java.time.OffsetDateTime an, String aciklama) {
+        db.getJdbcTemplate().update("""
+            insert into bakim_islem_gecmisi(sirket_id,bakim_id,kullanici_id,islem_turu,islem_tarihi,aciklama)
+            values (?,?,?,'TEKNIK_BULGU_OLUSTURULDU',?,?)
+            """, sirket, id, kim, an, aciklama);
+    }
+
+    public List<KontrolMaddesi> maddeler(long sirket, long id, Long maddeId) {
+        String sql = """
+            select d.id,d.kategori_no,d.madde_no,k.kategori->>'ad' kategori,
+                   coalesce(m.madde->>'ad',m.madde #>> '{}') madde,
+                   coalesce(m.madde->'zorunlu' = 'false'::jsonb, false) uygulanamaz_izni,
+                   d.sonuc,d.aciklama,d.version
+            from bakim_degerlendirmeleri d
+            join bakimlar b on b.sirket_id=d.sirket_id and b.id=d.bakim_id
+            cross join lateral (select b.sablon_kopyasi->'kategoriler'->(d.kategori_no-1) kategori) k
+            cross join lateral (select k.kategori->'maddeler'->(d.madde_no-1) madde) m
+            where d.sirket_id=:sirket and d.bakim_id=:id and jsonb_typeof(m.madde) in ('string','object')
+            """;
+        var p = new HashMap<String,Object>();
+        p.put("sirket", sirket);
+        p.put("id", id);
+        if (maddeId != null) {
+            sql += " and d.id=:madde";
+            p.put("madde", maddeId);
+        }
+        return db.query(sql + " order by d.kategori_no,d.madde_no", p, new DataClassRowMapper<>(KontrolMaddesi.class));
+    }
+
+    public boolean degerlendir(long sirket, long id, long maddeId, long kim, java.time.OffsetDateTime an,
+                               KontrolSonucu sonuc, String aciklama, long version) {
+        return db.getJdbcTemplate().update("""
+            update bakim_degerlendirmeleri
+            set sonuc=?, aciklama=?, kullanici_id=?, islem_tarihi=?, version=version+1
+            where sirket_id=? and bakim_id=? and id=? and version=?
+            """, sonuc.name(), aciklama, kim, an, sirket, id, maddeId, version) == 1;
+    }
+
     // Liste, sayaçlar ve yaklaşan işler aynı gün sınırını kullanır.
     private static final String KAYNAK = """
         with kaynak as (

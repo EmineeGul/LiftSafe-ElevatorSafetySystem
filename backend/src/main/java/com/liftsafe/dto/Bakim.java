@@ -9,6 +9,11 @@ import java.util.Map;
 
 public final class Bakim {
     private Bakim() {}
+    public enum KontrolSonucu { DEGERLENDIRILMEDI, UYGUN, UYGUN_DEGIL, UYGULANAMAZ }
+    public record Degerlendirme(String sonuc, String aciklama, Long version) {}
+    public record KontrolMaddesi(long id, int kategoriNo, int maddeNo, String kategori,
+                                 String madde, boolean uygulanamazIzni, String sonuc,
+                                 String aciklama, long version) {}
     public enum Tur { PERIYODIK, ONLEYICI, DUZELTICI, ARIZA_SONRASI }
     public enum Durum { PLANLANDI, DEVAM_EDIYOR, TAMAMLANDI, GECIKTI, IPTAL_EDILDI }
     public enum Oncelik { DUSUK, NORMAL, YUKSEK, KRITIK }

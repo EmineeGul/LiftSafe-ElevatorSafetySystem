@@ -2,25 +2,36 @@ import { useEffect, useRef, useState } from 'react'
 import { Onizleme } from '../asansor/detay/DosyaGorunumu.jsx'
 import { Kart, Sayilar } from './BakimSekmeleri.jsx'
 import { turler } from './PlanBelgeleri.jsx'
+import { useVeri } from '../../hooks/useBakimListeleme.js'
+import { seviyeler, BulguOzeti, KritikUyari } from './BulguFormu.jsx'
 
 const sutunlar = ['Bulgu No / Başlık', 'İlişkili Kontrol Maddesi', 'Teknik Kategori', 'Önem Seviyesi',
-  'Tespit Tarihi', 'Sorumlu Personel', 'Düzeltici İşlem Durumu', 'İşlemler']
+  'Tespit Tarihi', 'Kaydeden', 'Durum', 'Açıklama ve öneri']
 
-export function TeknikBulgular() {
+export function TeknikBulgular({ id, api }) {
+  const model = useVeri(api, '/' + id + '/bulgular')
+  const liste = model.veri?.[0]
   return <>
-    <Sayilar alanlar={{ 'Toplam Bulgu':null, 'Açık Bulgu':null, 'Kritik Bulgu':null, 'Çözümlenen Bulgu':null }} />
-    <Kart ad="Teknik Bulgular">
+    <BulguOzeti model={model} Sayilar={Sayilar} />
+    {liste && <Kart ad="Teknik Bulgular">
       <div className="bm-kaydir" tabIndex={0}>
         <table aria-label="Teknik bulgular">
           <thead><tr>{sutunlar.map(ad => <th scope="col" key={ad}>{ad}</th>)}</tr></thead>
-          <tbody />
+          <tbody>{liste.map(b => <tr key={b.numara}>
+            <td><strong>{b.numara}</strong> · {b.baslik}</td><td>{b.madde}</td><td>{b.kategori}</td>
+            <td>{seviyeler[b.oncelik]}</td><td>{new Date(b.tarih).toLocaleString('tr-TR')}</td>
+            <td>{b.kaydeden || '#' + b.kullaniciId}</td><td>{b.durum === 'ACIK' ? 'Açık' : b.durum}</td>
+            <td><details><summary>İncele</summary><p>{b.aciklama}</p>
+              <p>Önerilen işlem · {b.oneri || 'Belirtilmedi'}</p>
+              {b.oncelik === 'KRITIK' && <KritikUyari />}</details></td>
+          </tr>)}</tbody>
         </table>
       </div>
-      <div className="bd-bos">
+      {!liste.length && <div className="bd-bos">
         <strong>Bu bakım kapsamında henüz teknik bulgu kaydedilmemiştir.</strong>
         <p>Bulgu kaydı olmaması, kontrollerin tamamlandığı veya sorun bulunmadığı anlamına gelmez.</p>
-      </div>
-    </Kart>
+      </div>}
+    </Kart>}
   </>
 }
 

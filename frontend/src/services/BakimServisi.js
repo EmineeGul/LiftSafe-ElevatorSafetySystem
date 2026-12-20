@@ -1,9 +1,9 @@
 import { apiAdresi } from './KimlikDogrulamaServisi.js'
 
 export function bakimServisi(token) {
-  return async (yol, signal, veri) => {
+  return async (yol, signal, veri, method = veri ? 'POST' : 'GET') => {
     const cevap = await fetch(apiAdresi + '/api/bakimlar' + yol, {
-      method: veri ? 'POST' : 'GET',
+      method,
       headers: { Authorization: 'Bearer ' + token, ...(veri && !(veri instanceof FormData) ? { 'Content-Type': 'application/json' } : {}) },
       body: veri instanceof FormData ? veri : JSON.stringify(veri),
       signal: AbortSignal.any([signal, AbortSignal.timeout(25000)]),

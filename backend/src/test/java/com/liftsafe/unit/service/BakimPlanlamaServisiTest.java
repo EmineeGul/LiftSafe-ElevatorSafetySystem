@@ -2,6 +2,7 @@ package com.liftsafe.unit.service;
 
 import com.liftsafe.dto.Bakim.*;
 import com.liftsafe.dto.BakimPlani.*;
+import com.liftsafe.dto.BakimPlani.Gorev;
 import com.liftsafe.dto.OturumBilgisi;
 import com.liftsafe.exception.AsansorApiException;
 import com.liftsafe.repository.BakimPlanlamaRepository;

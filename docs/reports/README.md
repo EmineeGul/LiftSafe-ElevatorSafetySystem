@@ -55,3 +55,9 @@ Her raporu `PDD-001-rapor-01.md` biçiminde adlandırın. Aynı PDD kaydına ait
 [PDD-035-A](../prompts/035-A-bakim-gerceklestirme-ekran-iskeleti.md) · [Bakım Gerçekleştirme Ekranı İskeleti](035-A-bakim-gerceklestirme-ekran-iskeleti-raporu.md) · PDD-035 açık
 
 [PDD-035-B/C](../prompts/035-BC-veritabani-ve-bakim-baslatma.md) · [Veritabanı Altyapısı ve Bakım Başlatma](035-BC-veritabani-ve-bakim-baslatma-raporu.md) · PDD-035 açık
+
+[PDD-035-D](../prompts/035-D-kontrol-degerlendirme-api.md) · [Kontrol Maddesi Değerlendirme API](035-D-kontrol-degerlendirme-api-raporu.md) · PDD-035 açık
+
+[PDD-035-E](../prompts/035-E-kontrol-listesi-entegrasyonu.md) · [Hata Kontrolü ve Kontrol Listesi Entegrasyonu](035-E-kontrol-listesi-entegrasyonu-raporu.md) · PDD-035 açık
+
+[PDD-035-F](../prompts/035-F-teknik-bulgu-olusturma.md) · [Teknik Bulgu Oluşturma](035-F-teknik-bulgu-olusturma-raporu.md) · PDD-035 açık

@@ -5,6 +5,20 @@ import jakarta.persistence.*;
 @Entity
 @Table(name = "bakim_bulgulari")
 public class BakimBulgu extends BakimKaydi {
+    protected BakimBulgu() {}
+
+    public BakimBulgu(long sirket, long bakim, long madde, long kim, java.time.OffsetDateTime an,
+                      String baslik, String aciklama, String oncelik) {
+        this.sirketId = sirket;
+        this.bakimId = bakim;
+        this.maddeId = madde;
+        this.kullaniciId = kim;
+        this.islemTarihi = an;
+        this.baslik = baslik;
+        this.aciklama = aciklama;
+        this.oncelik = oncelik;
+    }
+
     protected Long maddeId;
     protected String baslik;
     @Column(columnDefinition = "text")

@@ -39,7 +39,8 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
       const adres = window.location.href
       // Geri/ileri hareketinde kullanıcı onay verene kadar form adresini koru.
       if (islemSuruyor.current || degisiklik.current) {
-        history.replaceState(null, '', hedef.plan ? '#/bakimlar/yeni' : hedef.duzenle ? '#/asansorler/' + hedef.detay + '/duzenle' : window.location.pathname)
+        history.replaceState(null, '', hedef.gerceklestir ? '#/bakimlar/' + hedef.bakimId + '/gerceklestir'
+          : hedef.plan ? '#/bakimlar/yeni' : hedef.duzenle ? '#/asansorler/' + hedef.detay + '/duzenle' : window.location.pathname)
       }
       ayril(() => {
         history.replaceState(null, '', adres)
@@ -91,6 +92,8 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
 
   function ayril(islem) {
     if (islemSuruyor.current) return
+    if (hedef.gerceklestir && degisiklik.current &&
+        !window.confirm('Kaydedilmemiş kontrol değişiklikleri silinecek. Ayrılmak istiyor musunuz?')) return
     if ((hedef.plan || eklemeAcik || hedef.duzenle) && degisiklik.current) {
       bekleyenIslem.current = islem
       dosyaOnayiAyarla(degisiklik.current === 'dosyalar')
@@ -125,7 +128,8 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
     if (hedef.gerceklestir) {
       if (detay.veri && (!atanmis || detay.veri[0].durum !== 'DEVAM_EDIYOR'))
         return <p role="alert">Bu bakım işlemine devam edemezsiniz. <a href="#/bakimlar">Bakıma dön</a></p>
-      return <BakimGerceklestirmeSayfasi id={hedef.bakimId} model={detay} api={yonetici ? api : null} />
+      return <BakimGerceklestirmeSayfasi key={hedef.bakimId} id={hedef.bakimId} model={detay}
+        bakimApi={bakimApi} degisiklik={degisiklik} islemSuruyor={islemSuruyor} api={yonetici ? api : null} />
     }
     if (hedef.bakimId) return <BakimDetaySayfasi key={hedef.bakimId}
       model={detayYolu ? detay : { hata:'Bakım kaydı bulunamadı.' }}
@@ -188,7 +192,7 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
         <a href="#/bakimlar">Bakım Görevlerim</a>
         {hedef.bakimId && (hedef.gerceklestir ? 'Bakım Gerçekleştirme' : 'Bakım Detay')}
         <span>{kullaniciAdi}</span>
-        <button className="panel-ana-dugme" onClick={cikisYap}>Çıkış yap</button>
+        <button className="panel-ana-dugme" onClick={() => ayril(cikisYap)}>Çıkış yap</button>
       </nav>
       {panelIceriginiGoster()}
     </main>

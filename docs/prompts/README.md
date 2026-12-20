@@ -47,3 +47,6 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-034 | Bakım Detay Unit Testleri | 2026-12-19 | Test | [Prompt](034-bakim-detay-unit-testleri.md) | [Rapor](../reports/034-bakim-detay-unit-testleri-raporu.md) | Birim testleri |
 | PDD-035-A | Bakım Gerçekleştirme Ekranı İskeleti | 2026-12-20 | Geliştirme | [Prompt](035-A-bakim-gerceklestirme-ekran-iskeleti.md) | [Rapor](../reports/035-A-bakim-gerceklestirme-ekran-iskeleti-raporu.md) | PDD-035 açık |
 | PDD-035-B/C | Veritabanı Altyapısı ve Bakım Başlatma | 2026-12-20 | Geliştirme | [Prompt](035-BC-veritabani-ve-bakim-baslatma.md) | [Rapor](../reports/035-BC-veritabani-ve-bakim-baslatma-raporu.md) | PDD-035 açık |
+| PDD-035-D | Kontrol Maddesi Değerlendirme API | 2026-12-20 | Geliştirme | [Prompt](035-D-kontrol-degerlendirme-api.md) | [Rapor](../reports/035-D-kontrol-degerlendirme-api-raporu.md) | PDD-035 açık |
+| PDD-035-E | Hata Kontrolü ve Kontrol Listesi Entegrasyonu | 2026-12-20 | Geliştirme | [Prompt](035-E-kontrol-listesi-entegrasyonu.md) | [Rapor](../reports/035-E-kontrol-listesi-entegrasyonu-raporu.md) | PDD-035 açık |
+| PDD-035-F | Teknik Bulgu Oluşturma | 2026-12-20 | Geliştirme | [Prompt](035-F-teknik-bulgu-olusturma.md) | [Rapor](../reports/035-F-teknik-bulgu-olusturma-raporu.md) | PDD-035 açık |

@@ -111,12 +111,12 @@ export default function BakimDetaySayfasi({ model, asansorApi, bakimApi, geri, y
         <Surec b={b} />
       </>}
     <nav className="bm-sekmeler" aria-label="Bakım detayları">
-      {(yonetici ? sekmeler : sekmeler.slice(0,2)).map(ad => <button type="button" key={ad} aria-pressed={aktif === ad}
+      {(yonetici ? sekmeler : sekmeler.slice(0,3)).map(ad => <button type="button" key={ad} aria-pressed={aktif === ad}
         onClick={() => sec(ad)}>{ad}</button>)}
     </nav>
     {b && (aktif === sekmeler[0] || aktif === sekmeler[1]) &&
       <BakimSekmeleri yonetici={yonetici} b={b} kontrol={aktif === sekmeler[1]} />}
-    {b && aktif === sekmeler[2] && <TeknikBulgular />}
+    {b && aktif === sekmeler[2] && <TeknikBulgular id={b.id} api={bakimApi} />}
     {b && aktif === sekmeler[3] && <BakimBelgeleri b={b} api={bakimApi} />}
     {b && aktif === sekmeler[4] && <BakimRaporu durum={b.durum} />}
     {b && aktif === sekmeler[5] && <IslemGecmisi id={b.id} api={bakimApi} />}

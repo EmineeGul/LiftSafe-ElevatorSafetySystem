@@ -23,6 +23,24 @@
 .bg-istatistik label,.bg-istatistik .bg-cubuk { grid-column:1/-1 }
 .bg-istatistik span { float:right }
 .bg-istatistik .bg-cubuk { padding:0; height:7px; background:var(--panel-kenar) }
+.bg-cubuk > div { height:100%; border-radius:7px; background:var(--panel-turkuaz) }
+.bg-sec { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%;
+  text-align:left; padding:10px; margin-bottom:5px; border:1px solid var(--panel-kenar);
+  border-radius:7px; color:var(--panel-lacivert); background:white }
+.bg-sec[aria-pressed=true],.bg-form .bg-sonuc label:has(:checked) {
+  background:#ecfdf5; border-color:var(--panel-turkuaz); color:#08766f }
+.bg-sec small { flex-shrink:0 }
+.bg-form { display:grid; gap:12px; border:0; min-width:0; margin:18px 0 10px; padding:0 }
+.bg-form legend { font-weight:600; padding-bottom:10px }
+.bg-form span { float:right }
+.bg-form textarea { padding:10px; margin-top:6px; font:inherit }
+.bg-form input { accent-color:var(--panel-turkuaz) }
+.bg-bulgu :is(input,select) { display:block; width:100%; padding:10px; margin-top:6px;
+  border:1px solid var(--panel-kenar); border-radius:6px; background:white; font:inherit }
+.bg-kart p.bg-surec { margin-bottom:8px }
+.bg-form :disabled,.bg-form label:has(input:disabled) { opacity:.65 }
+.bg-ekran [role=alert] { color:#be123c }
+.bg-kart [role=status] { color:#08766f }
 .bg-alan { grid-template-columns:20fr 55fr 25fr; align-items:start; overflow-wrap:anywhere }
 .bg-kart h2 { padding-bottom:12px; border-bottom:1px solid var(--panel-kenar); margin-bottom:14px }
 .bg-sutun:first-of-type > .bg-kart:first-child { min-height:235px }

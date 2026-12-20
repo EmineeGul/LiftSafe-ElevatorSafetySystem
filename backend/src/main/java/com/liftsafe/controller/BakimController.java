@@ -15,6 +15,17 @@ public class BakimController {
 
     public BakimController(BakimServisi servis) { this.servis = servis; }
 
+    @GetMapping("/{id}/kontrol-maddeleri")
+    public List<KontrolMaddesi> maddeler(@AuthenticationPrincipal OturumBilgisi o, @PathVariable("id") long id) {
+        return servis.maddeler(o, id);
+    }
+
+    @PutMapping("/{id}/kontrol-maddeleri/{maddeId}")
+    public KontrolMaddesi degerlendir(@AuthenticationPrincipal OturumBilgisi o, @PathVariable("id") long id,
+            @PathVariable("maddeId") long maddeId, @RequestBody Degerlendirme istek) {
+        return servis.degerlendir(o, id, maddeId, istek);
+    }
+
     @GetMapping
     public Liste liste(@AuthenticationPrincipal OturumBilgisi o, @ModelAttribute Sorgu sorgu) {
         return servis.liste(o,sorgu);

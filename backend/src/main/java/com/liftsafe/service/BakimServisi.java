@@ -16,6 +16,45 @@ public class BakimServisi {
     private final BakimRepository repo;
     private final Clock saat;
 
+    public List<KontrolMaddesi> maddeler(OturumBilgisi o, long id) {
+        long sirket = teknisyenSirketi(o);
+        Durum durum = gorev(sirket, o.kullaniciId(), id, false);
+        if (durum != Durum.PLANLANDI && durum != Durum.DEVAM_EDIYOR)
+            throw new AsansorApiException(HttpStatus.NOT_FOUND, "Açık bakım görevi bulunamadı.");
+        return repo.maddeler(sirket, id, null);
+    }
+
+    @Transactional(isolation=Isolation.READ_COMMITTED)
+    public KontrolMaddesi degerlendir(OturumBilgisi o, long id, long maddeId, Degerlendirme istek) {
+        long sirket = teknisyenSirketi(o);
+        long kim = o.kullaniciId();
+        if (gorev(sirket, kim, id, true) != Durum.DEVAM_EDIYOR)
+            throw new AsansorApiException(HttpStatus.CONFLICT, "Yalnızca devam eden bakım düzenlenebilir.");
+        var madde = repo.maddeler(sirket, id, maddeId).stream().findFirst()
+                .orElseThrow(() -> new AsansorApiException(HttpStatus.NOT_FOUND, "Kontrol maddesi bulunamadı."));
+        if (istek.version() == null || istek.version() < 0 || istek.sonuc() == null)
+            throw new AsansorApiException(HttpStatus.BAD_REQUEST, "Sonuç ve geçerli sürüm zorunludur.");
+        KontrolSonucu sonuc;
+        try {
+            sonuc = KontrolSonucu.valueOf(istek.sonuc());
+        } catch (IllegalArgumentException e) {
+            throw new AsansorApiException(HttpStatus.BAD_REQUEST, "Geçersiz kontrol sonucu.");
+        }
+        String metin = istek.aciklama();
+        if (metin != null && metin.codePointCount(0, metin.length()) > 1000)
+            throw new AsansorApiException(HttpStatus.BAD_REQUEST, "Açıklama en fazla 1000 karakter olabilir.");
+        if (metin == null || metin.isBlank()) {
+            if (sonuc == KontrolSonucu.UYGUN_DEGIL || sonuc == KontrolSonucu.UYGULANAMAZ)
+                throw new AsansorApiException(HttpStatus.BAD_REQUEST, "Sorun açıklaması veya uygulanamama gerekçesi zorunludur.");
+            metin = null;
+        }
+        if (sonuc == KontrolSonucu.UYGULANAMAZ && !madde.uygulanamazIzni())
+            throw new AsansorApiException(HttpStatus.BAD_REQUEST, "Bu madde için uygulanamaz izni yok.");
+        if (!repo.degerlendir(sirket, id, maddeId, kim, OffsetDateTime.now(saat), sonuc, metin, istek.version()))
+            throw new AsansorApiException(HttpStatus.CONFLICT, "Madde güncellendi. Listeyi yenileyin.");
+        return repo.maddeler(sirket, id, maddeId).get(0);
+    }
+
     public BakimServisi(BakimRepository repo, Clock saat) {
         this.repo = repo;
         this.saat = saat;
@@ -38,7 +77,7 @@ public class BakimServisi {
                 .orElseThrow(() -> new AsansorApiException(HttpStatus.NOT_FOUND, "Bakım kaydı bulunamadı."));
     }
 
-    private long teknisyenSirketi(OturumBilgisi o) {
+    long teknisyenSirketi(OturumBilgisi o) {
         if (o == null || o.sirket() == null || o.sirket().id() == null || o.kullaniciId() == null
                 || !o.roller().contains("TEKNISYEN"))
             throw new AsansorApiException(HttpStatus.FORBIDDEN, "Teknisyen yetkisi gerekir.");
@@ -49,7 +88,7 @@ public class BakimServisi {
         return repo.gorevlerim(teknisyenSirketi(o), o.kullaniciId());
     }
 
-    private Durum gorev(long sirket, long kim, long id, boolean kilitle) {
+    Durum gorev(long sirket, long kim, long id, boolean kilitle) {
         return repo.gorevDurumu(sirket,kim,id,kilitle)
                 .orElseThrow(() -> new AsansorApiException(HttpStatus.NOT_FOUND, "Bakım görevi bulunamadı."));
     }

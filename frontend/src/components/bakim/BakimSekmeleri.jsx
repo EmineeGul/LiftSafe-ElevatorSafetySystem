@@ -48,7 +48,7 @@ function GenelBakis({ yonetici, b, toplam, degerlendirilen }) {
     </Kart>
     <div className="bd-bilgiler">
       <Kart ad="Özel Bakım Talimatları"><p className="bd-talimat">{b.talimat || 'Özel talimat kaydedilmemiş.'}</p></Kart>
-      <Kart ad="İlişkili Teknik Kayıtlar"><p>Teknik bulgular ve ilişkili kayıtlar henüz bu ekranda sunulmuyor.</p></Kart>
+      <Kart ad="İlişkili Teknik Kayıtlar"><p>Kayıtları Teknik Bulgular sekmesinde inceleyebilirsiniz.</p></Kart>
     </div>
   </>
 }

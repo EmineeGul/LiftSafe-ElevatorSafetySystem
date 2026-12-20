@@ -4,7 +4,7 @@ import { useVeri } from '../../hooks/useBakimListeleme.js'
 import { Kart } from './BakimSekmeleri.jsx'
 import { durum } from './BakimTablosu.jsx'
 
-const islemAdi = tur => tur === 'BAKIM_PLANLANDI' ? 'Bakım Planlandı' : tur
+const islemAdi = tur => ({ BAKIM_PLANLANDI:'Bakım Planlandı', TEKNIK_BULGU_OLUSTURULDU:'Teknik Bulgu Oluşturuldu' })[tur] || tur
 const deger = kod => durum[kod] || kod || '—'
 const ilk = { sayfa:1, boyut:10 }
 
