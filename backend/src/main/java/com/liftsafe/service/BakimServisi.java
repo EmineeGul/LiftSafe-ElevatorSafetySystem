@@ -17,11 +17,13 @@ public class BakimServisi {
     private final Clock saat;
 
     public List<KontrolMaddesi> maddeler(OturumBilgisi o, long id) {
-        long sirket = teknisyenSirketi(o);
-        Durum durum = gorev(sirket, o.kullaniciId(), id, false);
-        if (durum != Durum.PLANLANDI && durum != Durum.DEVAM_EDIYOR)
-            throw new AsansorApiException(HttpStatus.NOT_FOUND, "Açık bakım görevi bulunamadı.");
-        return repo.maddeler(sirket, id, null);
+        return repo.maddeler(okumaSirketi(o,id), id, null);
+    }
+
+    private long okumaSirketi(OturumBilgisi o, long id) {
+        if (o != null && o.roller().contains("SIRKET_ADMIN")) return AsansorServisi.sirketKimligi(o);
+        gorevDetayi(o,id);
+        return o.sirket().id();
     }
 
     @Transactional(isolation=Isolation.READ_COMMITTED)
@@ -96,7 +98,7 @@ public class BakimServisi {
     public Detay gorevDetayi(OturumBilgisi o, long id) {
         long sirket = teknisyenSirketi(o);
         Durum durum = gorev(sirket,o.kullaniciId(),id,false);
-        if (durum != Durum.PLANLANDI && durum != Durum.DEVAM_EDIYOR)
+        if (durum != Durum.PLANLANDI && durum != Durum.DEVAM_EDIYOR && durum != Durum.TAMAMLANDI)
             throw new AsansorApiException(HttpStatus.NOT_FOUND, "Açık bakım görevi bulunamadı.");
         return repo.detay(sirket,LocalDate.now(saat),id).orElseThrow();
     }
@@ -115,7 +117,14 @@ public class BakimServisi {
     }
 
     public Gecmis gecmis(OturumBilgisi o, long id, GecmisSorgu q) {
-        long sirket = AsansorServisi.sirketKimligi(o);
+        return gecmisGetir(AsansorServisi.sirketKimligi(o),id,q);
+    }
+
+    public Gecmis gorevGecmisi(OturumBilgisi o, long id, GecmisSorgu q) {
+        return gecmisGetir(okumaSirketi(o,id),id,q);
+    }
+
+    private Gecmis gecmisGetir(long sirket, long id, GecmisSorgu q) {
         int sayfa = q.sayfa()==null ? 1 : q.sayfa();
         int boyut = q.boyut()==null ? 10 : q.boyut();
         if (sayfa<1 || !List.of(10,25,50).contains(boyut) || q.kullanici()!=null && q.kullanici()<1
@@ -124,6 +133,11 @@ public class BakimServisi {
             throw new AsansorApiException(HttpStatus.BAD_REQUEST,"İşlem geçmişi filtrelerini kontrol edin.");
         return repo.gecmis(sirket,id,q,sayfa,boyut)
                 .orElseThrow(() -> new AsansorApiException(HttpStatus.NOT_FOUND,"Bakım kaydı bulunamadı."));
+    }
+
+    public AsansorDosyaServisi.DosyaIcerigi gorevBelgesi(OturumBilgisi o, long id, long belgeId) {
+        return repo.belge(okumaSirketi(o,id),id,belgeId)
+                .orElseThrow(() -> new AsansorApiException(HttpStatus.NOT_FOUND,"Bakım belgesi bulunamadı."));
     }
 
     public AsansorDosyaServisi.DosyaIcerigi belge(OturumBilgisi o, long id, long belgeId) {

@@ -1,3 +1,4 @@
+import { useVeri } from '../hooks/useBakimListeleme.js'
 import IslemGecmisi from '../components/bakim/IslemGecmisi.jsx'
 import { TeknikBulgular, BakimBelgeleri, BakimRaporu } from '../components/bakim/BakimKayitlari.jsx'
 import BakimSekmeleri from '../components/bakim/BakimSekmeleri.jsx'
@@ -35,7 +36,7 @@ function Surec({ b }) {
   const adimlar = [
     ['Planlama', b.planIslemi, null, Boolean(b.tarih)],
     ['Bakım başlangıcı', b.baslamaIslemi, b.baslama],
-    ['Teknik kontroller'],
+    ['Teknik kontroller', b.kontrolAni],
     ['Tamamlama', b.bitisIslemi, b.tamamlanma],
   ]
   return <ol className="panel-kutu bm-surec" aria-label="Bakım süreci">
@@ -85,6 +86,7 @@ function DetayIslemleri({ b, sec, yonetici, atanmis, bakimApi, yenile }) {
       if (atanmis && ad === 'Bakım İşlemine Devam Et') return <a key={ad} href={hedef}>{ad}</a>
       if (!yonetici) return null
       if (ad === 'Asansör Detayı') return <a key={ad} href={`#/asansorler/${b.asansorId}`}>{ad}</a>
+      if (ad === 'Bakım Raporu') return <button key={ad} disabled>{ad}</button>
       if (sekmeler.includes(ad)) return <button key={ad} onClick={() => sec(ad)}>{ad}</button>
       return <button key={ad} disabled title="Bu işlem henüz kullanıma açık değil.">{ad}</button>
     })}
@@ -94,7 +96,12 @@ function DetayIslemleri({ b, sec, yonetici, atanmis, bakimApi, yenile }) {
 }
 
 export default function BakimDetaySayfasi({ model, asansorApi, bakimApi, geri, yonetici, atanmis }) {
-  const b = model.veri?.[0]
+  const kayit = model.veri?.[0]
+  const teknik = useVeri(bakimApi,kayit && '/'+kayit.id+'/kontrol-maddeleri|/'+kayit.id+'/bulgular')
+  const maddeler = teknik.veri?.[0]
+  const kontrolAni = maddeler?.reduce((an,m) => m.kayitTarihi && (!an || Date.parse(m.kayitTarihi)>Date.parse(an))
+    ? m.kayitTarihi : an,null)
+  const b = kayit && { ...kayit, kontrolAni, maddeler, bulguSayisi:teknik.veri?.[1].length }
   const [aktif, sec] = useState(sekmeler[0])
   return <div className="bm">
     <div className="bm-baslik">
@@ -109,12 +116,14 @@ export default function BakimDetaySayfasi({ model, asansorApi, bakimApi, geri, y
         {b.gecikmeGun > 0 && <p className="GECIKTI">{b.gecikmeGun} gün gecikti</p>}
         {b.durum === 'IPTAL_EDILDI' && <p>İptal tarihi · {tarih(b.iptalTarihi)}　 İptal gerekçesi · {b.iptalNedeni || 'Kaydedilmedi'}</p>}
         <Surec b={b} />
+        {b.baslamaIslemi && b.bitisIslemi && <p>Bakım süresi · {Math.floor((Date.parse(b.bitisIslemi)-Date.parse(b.baslamaIslemi))/1000)} saniye</p>}
+        {teknik.hata && <p role="alert">{teknik.hata} <button onClick={teknik.tekrar}>Tekrar dene</button></p>}
       </>}
     <nav className="bm-sekmeler" aria-label="Bakım detayları">
-      {(yonetici ? sekmeler : sekmeler.slice(0,3)).map(ad => <button type="button" key={ad} aria-pressed={aktif === ad}
+      {(yonetici ? sekmeler : sekmeler.filter(ad => ad !== sekmeler[4])).map(ad => <button type="button" key={ad} aria-pressed={aktif === ad}
         onClick={() => sec(ad)}>{ad}</button>)}
     </nav>
-    {b && (aktif === sekmeler[0] || aktif === sekmeler[1]) &&
+    {b && maddeler && (aktif === sekmeler[0] || aktif === sekmeler[1]) &&
       <BakimSekmeleri yonetici={yonetici} b={b} kontrol={aktif === sekmeler[1]} />}
     {b && aktif === sekmeler[2] && <TeknikBulgular id={b.id} api={bakimApi} />}
     {b && aktif === sekmeler[3] && <BakimBelgeleri b={b} api={bakimApi} />}

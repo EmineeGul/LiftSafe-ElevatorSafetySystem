@@ -49,13 +49,13 @@ public class BakimController {
     @GetMapping("/{id}/islem-gecmisi")
     public Gecmis gecmis(@AuthenticationPrincipal OturumBilgisi o, @PathVariable("id") long id,
                          @ModelAttribute GecmisSorgu sorgu) {
-        return servis.gecmis(o,id,sorgu);
+        return o.roller().contains("SIRKET_ADMIN") ? servis.gecmis(o,id,sorgu) : servis.gorevGecmisi(o,id,sorgu);
     }
 
     @GetMapping("/{id}/belgeler/{belgeId}/icerik")
     public ResponseEntity<byte[]> belge(@AuthenticationPrincipal OturumBilgisi o,
             @PathVariable("id") long id, @PathVariable("belgeId") long belgeId) {
-        return AsansorController.dosyaYaniti(servis.belge(o, id, belgeId), false);
+        return AsansorController.dosyaYaniti(o.roller().contains("SIRKET_ADMIN") ? servis.belge(o,id,belgeId) : servis.gorevBelgesi(o,id,belgeId), false);
     }
 
     @GetMapping("/istatistikler")

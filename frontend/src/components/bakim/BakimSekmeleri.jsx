@@ -26,7 +26,7 @@ function Sablon({ b }) {
 function GenelBakis({ yonetici, b, toplam, degerlendirilen }) {
   return <>
     <Sayilar alanlar={{ 'Toplam kontrol maddesi':toplam, 'Değerlendirilen madde':degerlendirilen,
-      'Teknik bulgu':null, 'Eklenen belge':b.belgeSayisi }} />
+      'Teknik bulgu':b.bulguSayisi, 'Teknik kanıt':b.maddeler.reduce((n,m) => n+m.fotograf+m.belge,0), 'Referans belgesi':b.belgeSayisi }} />
     <div className="bd-bilgiler">
       <Kart ad="Bakım Bilgileri" alanlar={{
         'Bakım türü':turler[b.tur], 'Durum':durum[b.durum], 'Öncelik':oncelikler[b.oncelik],
@@ -60,18 +60,22 @@ function Ilerleme({ adet, toplam, ad }) {
     {adet} / {toplam} madde · %{oran}</span>
 }
 
-function Kategori({ kategori, sira }) {
-  const { ad, maddeler } = kategori
+const durumlar = { UYGUN:'Sorun yok', UYGUN_DEGIL:'Sorun tespit edildi', UYGULANAMAZ:'Uygulanamaz',
+  DEGERLENDIRILMEDI:'Henüz değerlendirilmedi' }
+const biten = liste => liste.filter(m => m.sonuc !== 'DEGERLENDIRILMEDI').length
+
+function Kategori({ kategori, sira, maddeler }) {
+  const { ad } = kategori
   return <details className="panel-kutu bd-kategori" open={sira === 1}>
-    <summary>{sira}. {ad} <Ilerleme ad={ad} adet={0} toplam={maddeler.length} /></summary>
+    <summary>{sira}. {ad} <Ilerleme ad={ad} adet={biten(maddeler)} toplam={maddeler.length} /></summary>
     <div className="bm-kaydir" tabIndex={0}>
       <table aria-label={ad}>
         <thead><tr>{['Madde No', 'Kontrol Açıklaması', 'Zorunluluk', 'Kontrol Sonucu', 'Teknik Açıklama',
           'Eklenen Kanıt', 'Değerlendiren Personel'].map(baslik => <th scope="col" key={baslik}>{baslik}</th>)}</tr></thead>
-        <tbody>{maddeler.map((metin,i) => <tr key={i}>
-          <td>{sira}.{i+1}</td><td>{metin}</td><td>—</td>
-          <td><span className="bm-rozet">Henüz Değerlendirilmedi</span></td>
-          <td>—</td><td>—</td><td>—</td>
+        <tbody>{maddeler.map(m => <tr key={m.id}>
+          <td>{sira}.{m.maddeNo}</td><td>{m.madde}</td><td>{m.uygulanamazIzni ? 'İsteğe bağlı' : 'Zorunlu'}</td>
+          <td><span className="bm-rozet">{durumlar[m.sonuc]}</span></td>
+          <td>{m.aciklama || '—'}</td><td>{m.fotograf+m.belge}</td><td>{m.degerlendiren || '—'}</td>
         </tr>)}</tbody>
       </table>
     </div>
@@ -79,9 +83,9 @@ function Kategori({ kategori, sira }) {
 }
 
 export default function BakimSekmeleri({ b, kontrol, yonetici }) {
-  // PDD-031 kopyasında maddeler yalnızca metindir. Bakım sonucu madde değerlendirmesi değildir.
-  const toplam = b.kategoriler?.length ? b.kategoriler.reduce((n,k) => n + k.maddeler.length, 0) : null
-  const degerlendirilen = toplam == null ? null : 0
+  const toplam = b.maddeler.length
+  const degerlendirilen = biten(b.maddeler)
+  const say = kod => b.maddeler.filter(m => m.sonuc === kod).length
   if (!kontrol) return <GenelBakis yonetici={yonetici} b={b} toplam={toplam} degerlendirilen={degerlendirilen} />
   return <>
     <Kart ad="Kontrol Listesi">
@@ -89,7 +93,7 @@ export default function BakimSekmeleri({ b, kontrol, yonetici }) {
       {toplam != null && <Ilerleme ad="Değerlendirme ilerlemesi" adet={degerlendirilen} toplam={toplam} />}
     </Kart>
     {toplam != null && <Sayilar alanlar={{ Toplam:toplam, Değerlendirilen:degerlendirilen,
-      Bekleyen:toplam-degerlendirilen, 'Sorun tespit edilen':0, 'Sorun tespit edilmeyen':0, Uygulanamaz:0 }} />}
-    {b.kategoriler?.map((k,i) => <Kategori key={i} kategori={k} sira={i+1} />)}
+      Bekleyen:toplam-degerlendirilen, 'Sorun tespit edilen':say('UYGUN_DEGIL'), 'Sorun tespit edilmeyen':say('UYGUN'), Uygulanamaz:say('UYGULANAMAZ') }} />}
+    {b.kategoriler?.map((k,i) => <Kategori key={i} kategori={k} sira={i+1} maddeler={b.maddeler.filter(m => m.kategoriNo === i+1)} />)}
   </>
 }

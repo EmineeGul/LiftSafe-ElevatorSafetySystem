@@ -53,7 +53,7 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
   const [menuAcik, menuAcikAyarla] = useState(false)
   const bakimApi = useMemo(() => bakimServisi(token), [token])
   const detayYolu = /^[1-9]\d*$/.test(hedef.bakimId) && '/' + hedef.bakimId
-  const detay = useVeri(bakimApi, detayYolu)
+  const detay = useVeri(bakimApi, detayYolu && (hedef.gerceklestir ? detayYolu+'?gerceklestir=true' : detayYolu))
   const yonetici = kullanici.roller.includes('SIRKET_ADMIN')
   const gorevler = useVeri(bakimApi, !yonetici && !hedef.bakimId && '/gorevlerim')
   const atanmis = kullanici.roller.includes('TEKNISYEN') &&
@@ -128,7 +128,7 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
     if (hedef.gerceklestir) {
       if (detay.veri && (!atanmis || detay.veri[0].durum !== 'DEVAM_EDIYOR'))
         return <p role="alert">Bu bakım işlemine devam edemezsiniz. <a href="#/bakimlar">Bakıma dön</a></p>
-      return <BakimGerceklestirmeSayfasi key={hedef.bakimId} id={hedef.bakimId} model={detay}
+      return <BakimGerceklestirmeSayfasi yenile={istatistikleriYenile} key={hedef.bakimId} id={hedef.bakimId} model={detay}
         bakimApi={bakimApi} degisiklik={degisiklik} islemSuruyor={islemSuruyor} api={yonetici ? api : null} />
     }
     if (hedef.bakimId) return <BakimDetaySayfasi key={hedef.bakimId}

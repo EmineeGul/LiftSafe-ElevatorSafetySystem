@@ -15,7 +15,7 @@ Geliştirildi, kaynakta uygulama bulunduğunu gösterir. Kısmen geliştirildi, 
 | FR-04 | Detay ve filtreli işlem geçmişi | PDD-018 · PDD-021 | Geliştirildi |
 | FR-05 | Asansör düzenleme ve teknisyen atama | PDD-020 · PDD-021 | Geliştirildi |
 | FR-06 | Fotoğraf ve teknik belge yönetimi | PDD-015 · PDD-018 · PDD-020 · PDD-021 | Geliştirildi |
-| FR-07 | Bakım yönetimi | PDD-011 · PDD-018 · PDD-029 · [PDD-030](../reports/030-bakim-yonetimi-ve-listeleme-unit-testleri-raporu.md) | Kısmen geliştirildi. Listeleme hazır |
+| FR-07 | Bakım yönetimi | PDD-011 · PDD-018 · PDD-029 · [PDD-030](../reports/030-bakim-yonetimi-ve-listeleme-unit-testleri-raporu.md) · [PDD-035](../reports/035-bakim-gerceklestirme-modulu-raporu.md) | Listeleme ve bakım gerçekleştirme geliştirildi. Manuel ve canlı doğrulama bekliyor |
 | FR-15 | Bakım listesi, filtreler, yaklaşan işler, sayaçlar ve altı aylık grafik | PDD-029 · [PDD-030](../reports/030-bakim-yonetimi-ve-listeleme-unit-testleri-raporu.md) | Geliştirildi |
 | FR-08 | Arıza yönetimi | PDD-011 | Planlandı |
 | FR-09 | Güvenlik denetimleri | PDD-011 · PDD-018 | Planlandı |

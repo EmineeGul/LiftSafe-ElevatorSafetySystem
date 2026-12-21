@@ -13,7 +13,9 @@ public final class Bakim {
     public record Degerlendirme(String sonuc, String aciklama, Long version) {}
     public record KontrolMaddesi(long id, int kategoriNo, int maddeNo, String kategori,
                                  String madde, boolean uygulanamazIzni, String sonuc,
-                                 String aciklama, long version) {}
+                                 String aciklama, long version, OffsetDateTime kayitTarihi,
+                                 String degerlendiren, boolean kanitZorunlu, boolean fotografZorunlu,
+                                 boolean belgeZorunlu, long fotograf, long belge) {}
     public enum Tur { PERIYODIK, ONLEYICI, DUZELTICI, ARIZA_SONRASI }
     public enum Durum { PLANLANDI, DEVAM_EDIYOR, TAMAMLANDI, GECIKTI, IPTAL_EDILDI }
     public enum Oncelik { DUSUK, NORMAL, YUKSEK, KRITIK }

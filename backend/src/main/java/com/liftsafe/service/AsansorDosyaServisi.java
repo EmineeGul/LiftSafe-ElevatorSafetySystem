@@ -147,7 +147,7 @@ public class AsansorDosyaServisi {
         return new DosyaIcerigi(kayit.getDosyaAdi(), kayit.getIcerikTuru(), kayit.getIcerik());
     }
 
-    private DosyaIcerigi dosyayiDogrula(MultipartFile dosya, boolean fotograf) {
+    static DosyaIcerigi dosyayiDogrula(MultipartFile dosya, boolean fotograf) {
         if (dosya.isEmpty()) throw new AsansorApiException(HttpStatus.BAD_REQUEST, "Boş dosya yüklenemez.");
         int sinir = fotograf ? 5 : 10;
         if (dosya.getSize() > (long) sinir * MEBIBAYT) {

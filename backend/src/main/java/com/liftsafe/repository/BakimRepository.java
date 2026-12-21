@@ -27,8 +27,19 @@ public class BakimRepository {
             select d.id,d.kategori_no,d.madde_no,k.kategori->>'ad' kategori,
                    coalesce(m.madde->>'ad',m.madde #>> '{}') madde,
                    coalesce(m.madde->'zorunlu' = 'false'::jsonb, false) uygulanamaz_izni,
-                   d.sonuc,d.aciklama,d.version
+                   d.sonuc,d.aciklama,d.version,case when d.version>0 then d.islem_tarihi end kayit_tarihi,
+                   case when d.version>0 then u.ad || ' ' || u.soyad end degerlendiren,
+                   coalesce(m.madde->'kanitZorunlu'='true'::jsonb,false) kanit_zorunlu,
+                   coalesce(m.madde->'fotografZorunlu'='true'::jsonb,false) fotograf_zorunlu,
+                   coalesce(m.madde->'belgeZorunlu'='true'::jsonb,false) belge_zorunlu,
+                   kanit.fotograf,kanit.belge
             from bakim_degerlendirmeleri d
+            join kullanicilar u on u.sirket_id=d.sirket_id and u.id=d.kullanici_id
+            cross join lateral (
+                select count(*) filter(where mime like 'image/%') fotograf,
+                       count(*) filter(where mime='application/pdf') belge
+                from bakim_kanitlari k where k.sirket_id=d.sirket_id and k.bakim_id=d.bakim_id and k.madde_id=d.id
+            ) kanit
             join bakimlar b on b.sirket_id=d.sirket_id and b.id=d.bakim_id
             cross join lateral (select b.sablon_kopyasi->'kategoriler'->(d.kategori_no-1) kategori) k
             cross join lateral (select k.kategori->'maddeler'->(d.madde_no-1) madde) m

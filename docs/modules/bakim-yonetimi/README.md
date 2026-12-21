@@ -43,3 +43,12 @@ Altı başlangıç şablonu uygulama örneğidir. Resmî standart veya uygunluk 
 - `GET /api/bakimlar/{id}` bakım bilgilerini ve referans belge üst verilerini döndürür.
 - `GET /api/bakimlar/{id}/belgeler/{belgeId}/icerik` dosyayı şirket ve bakım kapsamında getirir.
 - `GET /api/bakimlar/{id}/islem-gecmisi` İstanbul gününe göre iki tarih dahil olmak üzere `baslangic`, `bitis`, `kullanici`, `tur`, `sayfa` ve `boyut` parametrelerini destekler. Sayfalar 1'den başlar. Boyut 10, 25 veya 50 olabilir.
+
+## [Bakım Gerçekleştirme · PDD-035](../../reports/035-bakim-gerceklestirme-modulu-raporu.md)
+
+Atanmış teknisyen `#/bakimlar/:id/gerceklestir` ekranında devam eden görevin değerlendirmelerini ve genel açıklamalarını taslak olarak kaydeder. Bulgu ve kanıtlar ayrıca kaydedilir. Tamamlandıktan sonra detayda gerçek değerlendirmeler, bulgular, kanıtlar ve geçmiş okunabilir.
+
+- `GET /api/bakimlar/{id}/tamamlama` eksikleri, sürümü, süreyi, açık bulguları ve sonuç önerisini verir.
+- `POST /api/bakimlar/{id}/tamamla` için `onay`, `version` ve `sonuc` gönderilir. Çakışmada güncel özet tekrar incelenir.
+
+Geliştirme kapalı. Manuel ve canlı entegrasyon doğrulamaları bekliyor.

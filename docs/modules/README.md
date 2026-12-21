@@ -8,4 +8,4 @@ Her modülün belgelerini `docs/modules/` altında kendine ait bir klasörde sak
 - [Kimlik doğrulama](kimlik-dogrulama/README.md)
 - [Şirket yönetici paneli](sirket-admin/README.md)
 
-- [Bakım Yönetimi · PDD-029](bakim-yonetimi/README.md)
+- [Bakım Yönetimi ve Gerçekleştirme · PDD-029 / PDD-035](bakim-yonetimi/README.md)
