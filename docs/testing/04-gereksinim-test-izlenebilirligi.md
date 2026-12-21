@@ -57,3 +57,7 @@ FR-16 plan oluşturma, NFR-08 şirket ve yarış denetimleri, BR-08 zaman aralı
 ### FR-17 · Bakım Detay
 
 [PDD-034](../reports/034-bakim-detay-unit-testleri-raporu.md) kapsamında BakimServisiTest yetki, bulunamayan kayıt ve geçmiş filtrelerini sınar. BakimRepositoryTest şirket ve belge kapsamını, plan kopyasını, süreç kaynaklarını ve geçmiş sayfalamasını sorgu düzeyinde denetler. [Test envanteri](02-unit-test-envanteri.md)
+
+## FR-07 · [PDD-036](../reports/036-bakim-gerceklestirme-unit-testleri-raporu.md)
+
+PDD-035 B/C → görev yetkisi ve tek başlangıç, D/E → değerlendirme ve sürüm, F → açık bulgu ve istek tekrarı, G/H → kanıt erişimi ve taslak, I → sonuç önerisi, J/K/L → eksikler, onay, süre ve tarih güncellemeleri. [Metot eşleştirmeleri](02-unit-test-envanteri.md) BakimGerceklestirmeTest sınıfındadır.

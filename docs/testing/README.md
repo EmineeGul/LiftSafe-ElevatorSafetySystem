@@ -11,3 +11,5 @@ Test senaryolarını ve doğrulanmış sonuçları burada saklayın. Beklenen so
 - [Gelecek test aşamaları](05-gelecek-test-asamalari.md)
 
 [PDD-027](../prompts/027-asansor-arsivleme-geri-yukleme-ve-silme.md) · [Arşiv kontrolleri ve eksik testler](04-gereksinim-test-izlenebilirligi.md)
+
+[PDD-036](../reports/036-bakim-gerceklestirme-unit-testleri-raporu.md) · Bakım Gerçekleştirme Unit Testleri · [Envanter](02-unit-test-envanteri.md)

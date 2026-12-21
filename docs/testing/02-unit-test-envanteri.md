@@ -242,3 +242,16 @@ Hedef sınıf [DosyaBicimi](../../backend/src/main/java/com/liftsafe/service/Dos
 | BakimRepositoryTest | belgeyiYalnizAyniSirketVeBakimIleEsler | 1 | Şirket, bakım ve belge koşulları |
 | BakimRepositoryTest | bakimKapsamDisindaysaGecmisSecenekleriniBileOkumaz | 1 | Kapsam dışı geçmiş |
 | BakimRepositoryTest | gecmisIstanbulGununuVeFiltreleriSayimlaBirlikteUygular | 1 | Gün sınırları, filtreler ve son sayfa |
+
+## [PDD-036](../reports/036-bakim-gerceklestirme-unit-testleri-raporu.md) · FR-07
+
+[BakimGerceklestirmeTest](../../backend/src/test/java/com/liftsafe/unit/service/BakimGerceklestirmeTest.java)
+
+| Kapsam | Metotlar | Yürütme |
+|---|---|---:|
+| Başlatma ve yetki | `atananTeknisyenBirKezBaslatir`, `rolAtamaVeSirketSiniriniKorur`, `kapaliVeyaGecikmisGoreviBaslatmaz` | 5 |
+| Kontrol ve tamamlanmış bakım | `kontroluKaydederVeEskiSurumuReddeder`, `gecersizAciklamaVeyaIzniReddeder`, `tamamlanmisBakimdaKontrolVeKanitDegismez` | 8 |
+| Teknik bulgu | `eksikBulguBilgileriniReddeder`, `yalnizSorunluMaddeyeTekAcikBulguOlusturur` | 6 |
+| Kanıt | `kanitiMaddeyeBaglar`, `hataliPdfYapisiVeBoyutAsimindaKanitYazmaz` | 4 |
+| Taslak ve sonuç | `eksikTaslagiSaklarEskiSurumleEzmez`, `kontrolVeBulguyaGoreOnerir` | 6 |
+| Tamamlama | `eksigiBildirirVeTamamlamaz`, `onayGuncelSurumVeOnerilenSonucGerekir`, `acikBulguylaBirKezTamamlarVeIstanbulTarihiniKullanir` | 9 |

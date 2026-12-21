@@ -64,3 +64,7 @@ mvn.cmd test ile mevcut 217 çalıştırma başarılı, failures 0, errors 0, sk
 ## [PDD-032](../reports/032-yeni-bakim-planlama-unit-testleri-raporu.md)
 
 19 Aralık 2026 · Backend dizininde `mvn.cmd test` ile **BUILD SUCCESS**. Surefire XML toplamı 217 mevcut ve 24 yeni çalıştırma ile 241/241 başarılı. Failures 0, errors 0, skipped 0. Yeni 12 metodun 4’ü parametreli.
+
+## [PDD-036](../reports/036-bakim-gerceklestirme-unit-testleri-raporu.md)
+
+21 Aralık 2026 · `mvn.cmd test` · BUILD SUCCESS. Önceki yürütme sayısı 256. Yeni 15 test metodu (7 parametrik) ile 38 yeni yürütme eklendi. Surefire XML toplamı **294/294 başarılı**. Başarısız, hatalı ve atlanan test sayıları sıfır.

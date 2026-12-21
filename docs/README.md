@@ -29,3 +29,4 @@ PDD arşivinin başlangıç noktası [prompt indeksidir](prompts/README.md). İl
 - [PDD-033 · Bakım Detay genel raporu](reports/033-bakim-detay-modulu-raporu.md)
 - [PDD-034 · Bakım Detay birim testleri](reports/034-bakim-detay-unit-testleri-raporu.md)
 - [PDD-035 · Bakım Gerçekleştirme](reports/035-bakim-gerceklestirme-modulu-raporu.md) · Geliştirme kapalı, manuel ve canlı doğrulama bekliyor.
+- [PDD-036 · Bakım Gerçekleştirme Unit Testleri](reports/036-bakim-gerceklestirme-unit-testleri-raporu.md)
