@@ -55,7 +55,7 @@ const islemler = {
   PLANLANDI: ['Başlat','Düzenle','Yeniden Planla','Personel Değiştir','İptal Et'],
   DEVAM_EDIYOR: ['Bakım İşlemine Devam Et','Kontrol Listesi','Teknik Bulgular'],
   TAMAMLANDI: ['Bakım Raporu','PDF İndir','Asansör Detayı'],
-  GECIKTI: ['Başlat','Yeniden Planla','Personel Değiştir'],
+  GECIKTI: ['Başlat','Düzenle','Yeniden Planla','Personel Değiştir'],
   IPTAL_EDILDI: ['İşlem Geçmişi'],
 }
 
@@ -85,6 +85,7 @@ function DetayIslemleri({ b, sec, yonetici, atanmis, bakimApi, yenile }) {
         return <button key={ad} disabled={bekle} onClick={baslat}>{bekle ? 'Başlatılıyor…' : ad}</button>
       if (atanmis && ad === 'Bakım İşlemine Devam Et') return <a key={ad} href={hedef}>{ad}</a>
       if (!yonetici) return null
+      if (ad === 'Düzenle' && b.baslik && !b.baslama && !b.baslamaIslemi) return <a key={ad} href={'#/bakimlar/' + b.id + '/duzenle'}>{ad}</a>
       if (ad === 'Asansör Detayı') return <a key={ad} href={`#/asansorler/${b.asansorId}`}>{ad}</a>
       if (ad === 'Bakım Raporu') return <button key={ad} disabled>{ad}</button>
       if (sekmeler.includes(ad)) return <button key={ad} onClick={() => sec(ad)}>{ad}</button>

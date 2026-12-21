@@ -9,6 +9,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.*;
 import java.time.*;
 import java.util.List;
+import java.util.Objects;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 @Service
 @Transactional(readOnly=true, isolation=Isolation.REPEATABLE_READ)
@@ -72,6 +75,47 @@ public class BakimServisi {
                 || q.asansor()!=null && q.asansor()<1 || q.personel()!=null && q.personel()<1)
             throw new AsansorApiException(HttpStatus.BAD_REQUEST,"Bakım filtrelerini ve sayfa bilgilerini kontrol edin.");
         return repo.liste(sirket,LocalDate.now(saat),q,sayfa,boyut);
+    }
+
+    @Transactional(isolation=Isolation.READ_COMMITTED)
+    public Detay guncelle(OturumBilgisi o, long id, Guncelleme istek) {
+        long sirket = AsansorServisi.sirketKimligi(o);
+        if (o.kullaniciId() == null)
+            throw new AsansorApiException(HttpStatus.FORBIDDEN, "Geçerli kullanıcı gerekir.");
+        var eski = detay(o, id);
+        // GECIKTI, veritabanındaki PLANLANDI durumundan türetilir.
+        if ((eski.durum() != Durum.PLANLANDI && eski.durum() != Durum.GECIKTI)
+                || eski.baslama() != null || eski.baslamaIslemi() != null || eski.baslik() == null)
+            throw new AsansorApiException(HttpStatus.CONFLICT, "Bu bakım planı düzenlenemez.");
+        if (istek.version() < 0 || istek.baslik() == null || istek.baslik().isBlank()
+                || istek.baslik().length() > 160 || istek.baslik().contains("\0"))
+            throw new AsansorApiException(HttpStatus.BAD_REQUEST, "Sürüm ve 1–160 karakterlik başlık gerekir.");
+        if (istek.talimat() != null && (istek.talimat().length() > 1000 || istek.talimat().contains("\0")))
+            throw new AsansorApiException(HttpStatus.BAD_REQUEST, "Talimat en fazla 1000 karakter olabilir.");
+        if (java.util.Arrays.stream(Oncelik.values()).noneMatch(x -> x.name().equals(istek.oncelik())))
+            throw new AsansorApiException(HttpStatus.BAD_REQUEST, "Geçerli öncelik gerekir.");
+        if (istek.version() != eski.version()) throw surumCakismasi();
+
+        String talimat = istek.talimat();
+        if (talimat == null || talimat.isBlank())
+            talimat = eski.talimat() == null || eski.talimat().isBlank() ? eski.talimat() : null;
+        var yeni = new Guncelleme(istek.baslik().strip(), istek.oncelik(), talimat, istek.version());
+        var fark = JsonNodeFactory.instance.objectNode();
+        farkEkle(fark, "baslik", eski.baslik(), yeni.baslik());
+        farkEkle(fark, "oncelik", eski.oncelik().name(), yeni.oncelik());
+        farkEkle(fark, "talimat", eski.talimat(), yeni.talimat());
+        if (fark.isEmpty()) return eski;
+        if (!repo.guncelle(sirket, id, o.kullaniciId(), OffsetDateTime.now(saat), yeni, fark.toString()))
+            throw surumCakismasi();
+        return detay(o, id);
+    }
+
+    private static void farkEkle(ObjectNode fark, String alan, String eski, String yeni) {
+        if (!Objects.equals(eski, yeni)) fark.putObject(alan).put("eski", eski).put("yeni", yeni);
+    }
+
+    private static AsansorApiException surumCakismasi() {
+        return new AsansorApiException(HttpStatus.CONFLICT, "Bakım değişti. Kaydı yeniden yükleyin.");
     }
 
     public Detay detay(OturumBilgisi o, long id) {

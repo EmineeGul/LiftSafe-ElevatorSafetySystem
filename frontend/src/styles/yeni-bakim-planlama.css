@@ -15,7 +15,7 @@
 .yp a:hover { text-decoration:underline }
 .yp-bas,.yp-alt,.yp-secili,.yp-kimlik,.yp-belge,.yp-olcek,.yp dl div { display:flex; align-items:center; gap:12px; justify-content:space-between }
 .yp-icerik { display:grid; grid-template-columns:minmax(0,2.15fr) minmax(295px,1fr); gap:22px; align-items:start }
-.yp fieldset,.yp aside { display:grid; min-width:0; border:0; padding:0; margin:0; gap:20px; grid-template-columns:minmax(0,1fr) }
+.yp fieldset,.yp aside,.yp .duzenleme-alanlari { display:grid; min-width:0; border:0; padding:0; margin:0; gap:20px; grid-template-columns:minmax(0,1fr) }
 .yp section.panel-kutu { display:grid; grid-template-columns:minmax(0,1fr); gap:13px; padding:22px; overflow-wrap:anywhere; border:1px solid #e2e8f0; border-radius:13px; background:#fff; box-shadow:0 2px 4px #08283d04 }
 .yp aside section.panel-kutu { padding:19px; gap:10px; font-size:12px }
 .yp-iki,.yp-dort { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px }

@@ -5,6 +5,7 @@ import Header from '../components/panel/Header.jsx'
 import Sidebar from '../components/panel/Sidebar.jsx'
 import BakimYonetimiSayfasi from '../pages/BakimYonetimiSayfasi.jsx'
 import { useVeri } from '../hooks/useBakimListeleme.js'
+import BakimDuzenlemeSayfasi from '../pages/BakimDuzenlemeSayfasi.jsx'
 import BakimDetaySayfasi from '../pages/BakimDetaySayfasi.jsx'
 import BakimGerceklestirmeSayfasi from '../pages/BakimGerceklestirmeSayfasi.jsx'
 import YeniBakimPlanlamaSayfasi from '../pages/YeniBakimPlanlamaSayfasi.jsx'
@@ -21,6 +22,8 @@ const anaSayfa = 'ana-sayfa'
 function adresHedefi() {
   if (window.location.hash === '#/bakimlar/yeni') return { sayfa: 'bakim', plan: true }
   if (window.location.hash === '#/bakimlar') return { sayfa: 'bakim' }
+  const bakimDuzenle = /^#\/bakimlar\/([1-9]\d*)\/duzenle$/.exec(window.location.hash)
+  if (bakimDuzenle) return { sayfa: 'bakim', bakimId: bakimDuzenle[1], bakimDuzenle: true }
   const gerceklestir = /^#\/bakimlar\/([1-9]\d*)\/gerceklestir$/.exec(window.location.hash)
   if (gerceklestir) return { sayfa: 'bakim', bakimId: gerceklestir[1], gerceklestir: true }
   const bakim = /^#\/bakimlar\/([^/]+)$/.exec(window.location.hash)
@@ -131,6 +134,16 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
       return <BakimGerceklestirmeSayfasi yenile={istatistikleriYenile} key={hedef.bakimId} id={hedef.bakimId} model={detay}
         bakimApi={bakimApi} degisiklik={degisiklik} islemSuruyor={islemSuruyor} api={yonetici ? api : null} />
     }
+    if (hedef.bakimDuzenle) {
+      const b = detay.veri?.[0]
+      if (!yonetici || (b && (!['PLANLANDI','GECIKTI'].includes(b.durum) || b.baslama || b.baslamaIslemi)))
+        return <p role="alert">Bu bakımı düzenleyemezsiniz. <a href="#/bakimlar">Bakıma dön</a></p>
+      if (detay.hata) return <p role="alert">{detay.hata}</p>
+      if (!detay.veri) return <p role="status">Bakım bilgileri yükleniyor…</p>
+      if (!b) return <p role="alert">Bakım kaydı bulunamadı.</p>
+      if (!b.baslik) return <p role="alert">Eski plan formatındaki başlıksız kayıtlar düzenlenemez.</p>
+      return <BakimDuzenlemeSayfasi key={b.id + '-' + b.version} b={b} api={api} sirket={kullanici.sirket.ad} />
+    }
     if (hedef.bakimId) return <BakimDetaySayfasi key={hedef.bakimId}
       model={detayYolu ? detay : { hata:'Bakım kaydı bulunamadı.' }}
       yonetici={yonetici} atanmis={atanmis}
@@ -203,7 +216,7 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
       <Sidebar aktifSayfa={hedef.sayfa} sayfaAc={sayfaAc} kullaniciAdi={kullaniciAdi}
         basHarfler={basHarfler} cikisYap={() => ayril(cikisYap)} menuAcik={menuAcik} />
       <div className="panel-govde">
-        <Header sayfa={hedef.gerceklestir ? 'Bakım Gerçekleştirme' : hedef.bakimId ? (bakimNo || 'Bakım Detay') : hedef.plan ? 'Yeni Bakım Planla' : hedef.detay === 'arsiv' ? 'Arşivlenmiş Asansörler' : hedef.duzenle ? 'Asansör Bilgilerini Düzenle' : hedef.detay ? 'Asansör Detay' : eklemeAcik ? 'Yeni Asansör Ekle' : hedef.sayfa === anaSayfa ? 'Genel Bakış' : sayfaAdi}
+        <Header sayfa={hedef.bakimDuzenle ? 'Bakım Bilgilerini Düzenle' : hedef.gerceklestir ? 'Bakım Gerçekleştirme' : hedef.bakimId ? (bakimNo || 'Bakım Detay') : hedef.plan ? 'Yeni Bakım Planla' : hedef.detay === 'arsiv' ? 'Arşivlenmiş Asansörler' : hedef.duzenle ? 'Asansör Bilgilerini Düzenle' : hedef.detay ? 'Asansör Detay' : eklemeAcik ? 'Yeni Asansör Ekle' : hedef.sayfa === anaSayfa ? 'Genel Bakış' : sayfaAdi}
           ustSayfa={hedef.plan || hedef.bakimId ? { id: 'bakim', ad: 'Bakım Yönetimi' } : hedef.detay || eklemeAcik ? { id: 'asansorler', ad: 'Asansör Yönetimi' } : undefined} sayfaAc={sayfaAc}
           sirketAdi={kullanici.sirket.ad} kullaniciAdi={kullaniciAdi} basHarfler={basHarfler}
           cikisYap={() => ayril(cikisYap)} menuAcik={menuAcik} menuDegistir={() => menuAcikAyarla((acik) => !acik)} />

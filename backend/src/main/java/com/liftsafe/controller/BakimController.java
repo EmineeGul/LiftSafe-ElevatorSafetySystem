@@ -1,6 +1,9 @@
 package com.liftsafe.controller;
 
 import com.liftsafe.dto.Bakim.*;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.liftsafe.exception.AsansorApiException;
+import org.springframework.http.HttpStatus;
 import com.liftsafe.dto.OturumBilgisi;
 import com.liftsafe.service.BakimServisi;
 import org.springframework.http.ResponseEntity;
@@ -44,6 +47,20 @@ public class BakimController {
     @PostMapping("/{id}/baslat")
     public Detay baslat(@AuthenticationPrincipal OturumBilgisi o, @PathVariable("id") long id) {
         return servis.baslat(o, id);
+    }
+
+    @PutMapping("/{id}")
+    public Detay guncelle(@AuthenticationPrincipal OturumBilgisi o, @PathVariable("id") long id,
+                          @RequestBody JsonNode veri) {
+        var version = veri.path("version");
+        var talimat = veri.path("talimat");
+        if (!veri.isObject() || veri.size() != 4 || !veri.path("baslik").isTextual()
+                || !veri.path("oncelik").isTextual() || !(talimat.isTextual() || talimat.isNull())
+                || !version.isIntegralNumber() || !version.canConvertToLong())
+            throw new AsansorApiException(HttpStatus.BAD_REQUEST,
+                    "Yalnızca baslik, oncelik, talimat ve version alanlarını gönderin.");
+        return servis.guncelle(o, id, new Guncelleme(veri.get("baslik").textValue(),
+                veri.get("oncelik").textValue(), talimat.textValue(), version.longValue()));
     }
 
     @GetMapping("/{id}/islem-gecmisi")

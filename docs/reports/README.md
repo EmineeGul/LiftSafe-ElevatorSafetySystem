@@ -71,3 +71,7 @@ Her raporu `PDD-001-rapor-01.md` biçiminde adlandırın. Aynı PDD kaydına ait
 [PDD-035 · Bakım Gerçekleştirme genel raporu](035-bakim-gerceklestirme-modulu-raporu.md) · Geliştirme kapalı, manuel ve canlı doğrulama bekliyor.
 
 [PDD-036](../prompts/036-bakim-gerceklestirme-unit-testleri.md) · [Bakım Gerçekleştirme Unit Testleri](036-bakim-gerceklestirme-unit-testleri-raporu.md) · Kapalı
+
+[PDD-037-A](../prompts/037-A-bakim-duzenleme-ekran-iskeleti.md) · [Bakım Düzenleme Ekran İskeleti](037-A-bakim-duzenleme-ekran-iskeleti-raporu.md) · PDD-037 açık
+
+[PDD-037-B/C](../prompts/037-BC-bakim-bilgileri-ve-guncelleme-api.md) · [Bakım Bilgileri ve Güncelleme API'si](037-BC-bakim-bilgileri-ve-guncelleme-api-raporu.md) · PDD-037 açık

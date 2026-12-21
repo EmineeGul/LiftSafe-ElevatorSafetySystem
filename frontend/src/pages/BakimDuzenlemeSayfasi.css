@@ -1,0 +1,4 @@
+﻿.bakim-duzenleme section.bm-kimlik { display:flex; gap:20px }
+.bakim-duzenleme .bm-kimlik h2 { border:0; padding:0 }
+.bakim-duzenleme aside input[type=checkbox] { width:auto; height:auto; margin-right:6px }
+.bakim-duzenleme .yp-alt { flex-wrap:wrap }

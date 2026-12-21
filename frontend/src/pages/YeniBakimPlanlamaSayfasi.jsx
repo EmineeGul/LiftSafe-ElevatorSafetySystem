@@ -9,12 +9,12 @@ function alan(m,ad,test) {
   return { value:m.p[ad], onChange:e=>m.degistir(ad,e.target.value), 'aria-invalid':!!m.hatalar[ad], 'data-testid':'bakim-'+test }
 }
 
-function Genel({ m }) {
+export function Genel({ m, numara }) {
   return <section className="panel-kutu">
-    <h2>Bakım Genel Bilgileri<small>Planlama bilgilerini girin</small></h2>
+    <h2>Bakım Genel Bilgileri{!numara && <small>Planlama bilgilerini girin</small>}</h2>
     <div className="yp-iki">
-      <label>Bakım Numarası<input disabled value="Kayıt sırasında oluşturulacak" /></label>
-      <label>Bakım Türü <em>*</em><select required {...alan(m,'tur','turu-select')}>
+      <label>Bakım Numarası<input disabled value={numara ?? 'Kayıt sırasında oluşturulacak'} /></label>
+      <label>Bakım Türü <em>*</em><select disabled={numara != null} required {...alan(m,'tur','turu-select')}>
         <option value="">Tür seçin</option>{Object.entries(turler).map(([k,v])=><option key={k} value={k}>{v}</option>)}
       </select><Hata metin={m.hatalar.tur} /></label>
     </div>
@@ -29,7 +29,7 @@ function Genel({ m }) {
   </section>
 }
 
-function TarihSaat({ m }) {
+export function TarihSaat({ m }) {
   return <section className="panel-kutu">
     <h2>Bakım Tarihi ve Saat Planlaması<button type="button" disabled title="Takvim henüz kullanılamıyor">Takvimi Görüntüle</button></h2>
     <div className="yp-dort">

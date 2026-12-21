@@ -125,6 +125,22 @@ public class BakimRepository {
         if (adet != 1) throw new IllegalStateException("Bakım başlatılamadı.");
     }
 
+    public boolean guncelle(long sirket, long id, long kim, java.time.OffsetDateTime an,
+                            Guncelleme veri, String degisiklikler) {
+        int sayi = db.getJdbcTemplate().update("""
+            update bakimlar set bakim_basligi=?, oncelik=?, ozel_talimatlar=?,
+                guncelleyen_kullanici_id=?, guncelleme_tarihi=?, version=version+1
+            where sirket_id=? and id=? and version=? and bakim_durumu='PLANLANDI'
+                and baslama_tarihi is null and istek_id is not null
+            """, veri.baslik(), veri.oncelik(), veri.talimat(), kim, an, sirket, id, veri.version());
+        if (sayi == 0) return false;
+        db.getJdbcTemplate().update("""
+            insert into bakim_islem_gecmisi(sirket_id,bakim_id,kullanici_id,islem_turu,islem_tarihi,aciklama)
+            values (?,?,?,'BAKIM_GUNCELLENDI',?,?)
+            """, sirket, id, kim, an, degisiklikler);
+        return true;
+    }
+
     public Optional<Detay> detay(long sirket, LocalDate bugun, long id) {
         var p = kapsam(sirket, bugun);
         p.put("id", id);
@@ -138,10 +154,12 @@ public class BakimRepository {
                 b.iptal_tarihi, b.iptal_nedeni, g.*, a.marka, a.model, a.tur asansor_turu, a.kapasite,
                 b.ozel_talimatlar talimat,
                 belgeler.*, u.ad || ' ' || u.soyad planlayan, b.olusturma_tarihi,
+                b.version, son.ad || ' ' || son.soyad guncelleyen, b.guncelleme_tarihi,
                 b.sablon_kopyasi->>'ad' sablon_adi, cast(b.sablon_kopyasi->>'surum' as integer) sablon_surumu,
                 cast(b.sablon_kopyasi->'kategoriler' as text) kategoriler
             from kaynak x
             join bakimlar b on b.id=x.id and b.sirket_id=:sirket
+            left join kullanicilar son on son.id=b.guncelleyen_kullanici_id and son.sirket_id=b.sirket_id
             left join kullanicilar u on u.id=b.olusturan_kullanici_id and u.sirket_id=b.sirket_id
             cross join lateral (
                 select count(*) belge_sayisi, cast(coalesce(jsonb_agg(jsonb_build_object(

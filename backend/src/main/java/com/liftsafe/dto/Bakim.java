@@ -39,6 +39,7 @@ public final class Bakim {
     public record Secenekler(List<Secenek> asansor, List<Secenek> personel, LocalDate bugun) {}
     public record Ozet(Map<String,Long> sayilar, long gecikenAsansor) {}
     public record Gorev(long id, String numara, String baslik, LocalDate tarih) {}
+    public record Guncelleme(String baslik, String oncelik, String talimat, long version) {}
     public record Detay(long id, Long sorumluPersonelId, String numara, String baslik, Tur tur, Oncelik oncelik, Durum durum,
                         Sonuc sonuc, LocalDate tarih, LocalTime baslangic, LocalTime bitis, Integer dakika,
                         LocalDate baslama, LocalDate tamamlanma, long asansorId, String kod, Long fotograf,
@@ -47,5 +48,6 @@ public final class Bakim {
                         OffsetDateTime baslamaIslemi, OffsetDateTime bitisIslemi,
                         String marka, String model, String asansorTuru, Integer kapasite, String talimat,
                         long belgeSayisi, String sablonAdi, Integer sablonSurumu, @JsonRawValue String kategoriler,
-                        @JsonRawValue String referansBelgeleri, String planlayan, OffsetDateTime olusturmaTarihi) {}
+                        @JsonRawValue String referansBelgeleri, String planlayan, OffsetDateTime olusturmaTarihi,
+                        long version, String guncelleyen, OffsetDateTime guncellemeTarihi) {}
 }
