@@ -63,11 +63,15 @@ public class BakimPlanlamaRepository {
     }
 
     public List<Gorev> gorevler(long sirket, LocalDate tarih) {
+        return gorevler(sirket, tarih, null);
+    }
+
+    public List<Gorev> gorevler(long sirket, LocalDate tarih, Long haric) {
         return db.query("""
             select asansor_id as asansor,sorumlu_personel_id as personel,
               planlanan_baslangic_saati as baslangic,tahmini_bitis_saati as bitis
-            from bakimlar where sirket_id=? and planlanan_tarih=? and
-            """ + ACIK + " order by planlanan_baslangic_saati,id", new DataClassRowMapper<>(Gorev.class), sirket, tarih);
+            from bakimlar where sirket_id=? and planlanan_tarih=? and id is distinct from cast(? as bigint) and
+            """ + ACIK + " order by planlanan_baslangic_saati,id", new DataClassRowMapper<>(Gorev.class), sirket, tarih, haric);
     }
 
     private static final String SABLON = """
@@ -110,6 +114,20 @@ public class BakimPlanlamaRepository {
                 sirket,p.asansor(),p.tur().name(),p.sablon());
         if (kimlikler.isEmpty()) return Optional.empty();
         return Optional.of(new Yanit(kimlikler.get(0),numara,baslik,p.tarih(),Durum.PLANLANDI));
+    }
+
+    public boolean sablonDegistir(long sirket, long id, long asansor, Tur tur, long sablon) {
+        return db.update("""
+            update bakimlar b set bakim_turu=s.tur, sablon_id=s.id, sablon_kopyasi=to_jsonb(s)
+            """ + SABLON + """
+            and s.id=? and b.sirket_id=a.sirket_id and b.asansor_id=a.id and b.id=?
+            and b.bakim_durumu='PLANLANDI' and b.baslama_tarihi is null
+            """, sirket, asansor, tur.name(), sablon, id) == 1;
+    }
+
+    public boolean belgeKaldir(long sirket, long id, long belge) {
+        return db.update("delete from bakim_belgeleri where sirket_id=? and bakim_id=? and id=?",
+                sirket,id,belge) == 1;
     }
 
     public void belge(long sirket, long id, Kategori kategori, String ad, String mime, byte[] veri) {

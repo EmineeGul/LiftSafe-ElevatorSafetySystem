@@ -18,6 +18,8 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 public class BakimServisi {
     private final BakimRepository repo;
     private final Clock saat;
+    @org.springframework.beans.factory.annotation.Autowired
+    private BakimPlanlamaServisi planlama;
 
     public List<KontrolMaddesi> maddeler(OturumBilgisi o, long id) {
         return repo.maddeler(okumaSirketi(o,id), id, null);
@@ -78,7 +80,8 @@ public class BakimServisi {
     }
 
     @Transactional(isolation=Isolation.READ_COMMITTED)
-    public Detay guncelle(OturumBilgisi o, long id, Guncelleme istek) {
+    public Detay guncelle(OturumBilgisi o, long id, Guncelleme istek, Kapsam kapsam,
+                          List<org.springframework.web.multipart.MultipartFile> dosyalar) {
         long sirket = AsansorServisi.sirketKimligi(o);
         if (o.kullaniciId() == null)
             throw new AsansorApiException(HttpStatus.FORBIDDEN, "Geçerli kullanıcı gerekir.");
@@ -99,19 +102,72 @@ public class BakimServisi {
         String talimat = istek.talimat();
         if (talimat == null || talimat.isBlank())
             talimat = eski.talimat() == null || eski.talimat().isBlank() ? eski.talimat() : null;
-        var yeni = new Guncelleme(istek.baslik().strip(), istek.oncelik(), talimat, istek.version());
+        var yeni = new Guncelleme(istek.baslik().strip(), istek.oncelik(), talimat, istek.version(),
+                istek.tarih() == null ? eski.tarih() : istek.tarih(),
+                istek.baslangic() == null ? eski.baslangic() : istek.baslangic(),
+                istek.bitis() == null ? eski.bitis() : istek.bitis(),
+                istek.personel() == null ? eski.sorumluPersonelId() : istek.personel(), istek.gerekce());
         var fark = JsonNodeFactory.instance.objectNode();
+        farkEkle(fark, "tarih", eski.tarih(), yeni.tarih());
+        farkEkle(fark, "baslangic", eski.baslangic(), yeni.baslangic());
+        farkEkle(fark, "bitis", eski.bitis(), yeni.bitis());
+        farkEkle(fark, "personel", eski.sorumluPersonelId(), yeni.personel());
+        Integer dakika = null;
+        boolean zamanDegisti = !fark.isEmpty();
+        Tur tur = kapsam.tur() == null ? eski.tur() : kapsam.tur();
+        boolean sablonDegisti = kapsam.sablon()!=null && !Objects.equals(kapsam.sablon(), eski.sablonId());
+        if (tur != eski.tur() && !sablonDegisti)
+            throw new AsansorApiException(HttpStatus.BAD_REQUEST,"Yeni bakım türüne uygun şablon seçin.");
+        if (sablonDegisti && !eski.sablonDegisebilir())
+            throw new AsansorApiException(HttpStatus.CONFLICT,"Teknik işlem bulunan bakımın şablonu değiştirilemez.");
+        if (sablonDegisti && !kapsam.sablonOnayi())
+            throw new AsansorApiException(HttpStatus.BAD_REQUEST,"Şablon değişikliğini onaylayın.");
+        if (yeni.gerekce()!=null && (yeni.gerekce().length()>500 || yeni.gerekce().contains("\0")))
+            throw new AsansorApiException(HttpStatus.BAD_REQUEST,"Gerekçe en fazla 500 karakter olabilir.");
+        if (zamanDegisti || sablonDegisti) {
+            String gerekce = yeni.gerekce();
+            if (gerekce == null || gerekce.isBlank())
+                throw new AsansorApiException(HttpStatus.BAD_REQUEST, "1–500 karakterlik değişiklik gerekçesi gerekir.");
+        }
+        if (zamanDegisti) {
+            if (yeni.baslangic()==null || yeni.bitis()==null || yeni.personel()==null)
+                throw new AsansorApiException(HttpStatus.BAD_REQUEST, "Saat ve teknisyen seçin.");
+            planlama.yenidenPlanla(sirket, new com.liftsafe.dto.BakimPlani.Aralik(eski.asansorId(),
+                    yeni.tarih(), yeni.baslangic(), yeni.bitis(), yeni.personel()), id);
+            dakika = (int) Duration.between(yeni.baslangic(), yeni.bitis()).toMinutes();
+            farkEkle(fark, "dakika", eski.dakika(), dakika);
+        } else if (sablonDegisti) {
+            planlama.asansorKilitle(sirket, eski.asansorId());
+        }
         farkEkle(fark, "baslik", eski.baslik(), yeni.baslik());
         farkEkle(fark, "oncelik", eski.oncelik().name(), yeni.oncelik());
         farkEkle(fark, "talimat", eski.talimat(), yeni.talimat());
-        if (fark.isEmpty()) return eski;
-        if (!repo.guncelle(sirket, id, o.kullaniciId(), OffsetDateTime.now(saat), yeni, fark.toString()))
+        boolean belgeDegisti = !kapsam.kaldir().isEmpty() || !dosyalar.isEmpty();
+        if (dosyalar.size()!=kapsam.kategoriler().size())
+            throw new AsansorApiException(HttpStatus.BAD_REQUEST, "Belge kategorilerini kontrol edin.");
+        if (fark.isEmpty() && !belgeDegisti && !sablonDegisti) return eski;
+        if (yeni.gerekce()!=null && !yeni.gerekce().isBlank())
+            fark.put("gerekce", yeni.gerekce().strip());
+        var an = OffsetDateTime.now(saat);
+        // Sürüm koşullu UPDATE bakım satırını geçmiş kaydı tamamlanana kadar kilitler.
+        if (!repo.guncelle(sirket, id, o.kullaniciId(), an, yeni, dakika))
             throw surumCakismasi();
-        return detay(o, id);
+        if (sablonDegisti)
+            planlama.sablonDegistir(sirket,id,eski.asansorId(),tur,kapsam.sablon());
+        if (belgeDegisti)
+            planlama.belgeleriDegistir(sirket,id,kapsam.kaldir(),kapsam.kategoriler(),dosyalar);
+        var sonuc = detay(o,id);
+        farkEkle(fark,"tur",eski.tur(),sonuc.tur());
+        farkEkle(fark,"sablonId",eski.sablonId(),sonuc.sablonId());
+        farkEkle(fark,"sablonAdi",eski.sablonAdi(),sonuc.sablonAdi());
+        farkEkle(fark,"sablonSurumu",eski.sablonSurumu(),sonuc.sablonSurumu());
+        farkEkle(fark,"referansBelgeleri",eski.referansBelgeleri(),sonuc.referansBelgeleri());
+        repo.guncellemeGecmisi(sirket,id,o.kullaniciId(),an,fark.toString());
+        return sonuc;
     }
 
-    private static void farkEkle(ObjectNode fark, String alan, String eski, String yeni) {
-        if (!Objects.equals(eski, yeni)) fark.putObject(alan).put("eski", eski).put("yeni", yeni);
+    private static void farkEkle(ObjectNode fark, String alan, Object eski, Object yeni) {
+        if (!Objects.equals(eski, yeni)) fark.putObject(alan).put("eski", Objects.toString(eski,null)).put("yeni", Objects.toString(yeni,null));
     }
 
     private static AsansorApiException surumCakismasi() {

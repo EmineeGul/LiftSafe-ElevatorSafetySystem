@@ -68,3 +68,7 @@ mvn.cmd test ile mevcut 217 çalıştırma başarılı, failures 0, errors 0, sk
 ## [PDD-036](../reports/036-bakim-gerceklestirme-unit-testleri-raporu.md)
 
 21 Aralık 2026 · `mvn.cmd test` · BUILD SUCCESS. Önceki yürütme sayısı 256. Yeni 15 test metodu (7 parametrik) ile 38 yeni yürütme eklendi. Surefire XML toplamı **294/294 başarılı**. Başarısız, hatalı ve atlanan test sayıları sıfır.
+
+## [PDD-037-F/G/H](../reports/037-FGH-bakim-duzenleme-entegrasyonu-ve-kapanis-raporu.md)
+
+22.12.2026 · Tek Maven test koşusu, 16 Surefire XML, 294 başarılı, 0 başarısız, 0 hatalı, 0 atlanan. Yeni test eklenmedi. Son kod izole PostgreSQL 17.9, Flyway V1–V9, gerçek API ve Chrome ile doğrulandı.

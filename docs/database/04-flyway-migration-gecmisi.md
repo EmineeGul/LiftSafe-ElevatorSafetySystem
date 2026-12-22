@@ -17,3 +17,7 @@ PDD-031 sırasında izole PostgreSQL 17.9 üzerinde Flyway ile boş şemaya V1�
 ## V8__bakim_gerceklestirme.sql
 
 [PDD-035-B/C](../reports/035-BC-veritabani-ve-bakim-baslatma-raporu.md) kapsamında dört tablo ve plan kopyasını koruyan tetikleyiciler eklendi. V1–V8 doğrudan izole PostgreSQL 17 üzerinde doğrulandı.
+
+## V9__bakim_sablonu_korumasi.sql
+
+[V9__bakim_sablonu_korumasi.sql](../../backend/src/main/resources/db/migration/V9__bakim_sablonu_korumasi.sql) ile bakim_kopyasini_koru() güncellendi. V1–V9 izole PostgreSQL 17.9 üzerinde psql ile doğrulandı. [PDD-037-E1 raporu](../reports/037-E1-bakim-sablonu-migration-raporu.md)

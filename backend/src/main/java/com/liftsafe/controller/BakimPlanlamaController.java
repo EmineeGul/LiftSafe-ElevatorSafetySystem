@@ -43,8 +43,9 @@ public class BakimPlanlamaController {
     }
 
     @PostMapping("/planlama/musaitlik-kontrolu")
-    public Musaitlik musaitlik(@AuthenticationPrincipal OturumBilgisi o, @Valid @RequestBody Aralik aralik) {
-        return servis.musaitlik(o,aralik);
+    public Musaitlik musaitlik(@AuthenticationPrincipal OturumBilgisi o, @Valid @RequestBody Aralik aralik,
+            @RequestParam(value="bakimId", required=false) Long bakimId) {
+        return servis.musaitlik(o,aralik,bakimId);
     }
 
     @PostMapping(consumes=MediaType.MULTIPART_FORM_DATA_VALUE)

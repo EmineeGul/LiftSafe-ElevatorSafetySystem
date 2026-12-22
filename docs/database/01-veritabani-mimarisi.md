@@ -24,3 +24,7 @@ CREATE INDEX asansorler_teknisyen_idx ON asansorler(teknisyen_id);
 ## PDD-029 · V6
 
 DR-05 bakım ve işlem geçmişini aynı şirketin asansörüne ve kullanıcılarına bağlar. Şirketle başlayan indeksler plan tarihi, durum, tür, asansör, personel ve geçmiş erişimini destekler. V6 açık planı asansör satırını kilitleyerek denetler. [Migration kaydı](04-flyway-migration-gecmisi.md)
+
+## PDD-037-E1 · V9
+
+Bakım satırının UPDATE kilidi başlatma ve şablon değişikliğini sıraya alır. V8 tetikleyicisi eski ve yeni durumun PLANLANDI olmasını, başlangıç tarihi ve başlatma geçmişi bulunmamasını denetler. Değerlendirme satırlarını kilitler ve yalnızca boş maddeleri aynı işlemde yeniden oluşturur. [Migration geçmişi](04-flyway-migration-gecmisi.md)

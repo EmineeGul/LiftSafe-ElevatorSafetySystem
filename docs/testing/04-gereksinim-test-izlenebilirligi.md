@@ -61,3 +61,7 @@ FR-16 plan oluşturma, NFR-08 şirket ve yarış denetimleri, BR-08 zaman aralı
 ## FR-07 · [PDD-036](../reports/036-bakim-gerceklestirme-unit-testleri-raporu.md)
 
 PDD-035 B/C → görev yetkisi ve tek başlangıç, D/E → değerlendirme ve sürüm, F → açık bulgu ve istek tekrarı, G/H → kanıt erişimi ve taslak, I → sonuç önerisi, J/K/L → eksikler, onay, süre ve tarih güncellemeleri. [Metot eşleştirmeleri](02-unit-test-envanteri.md) BakimGerceklestirmeTest sınıfındadır.
+
+## FR-18 · [PDD-037](../reports/037-FGH-bakim-duzenleme-entegrasyonu-ve-kapanis-raporu.md)
+
+F için Chrome karşılaştırma, sıfırlama ve gerekçe denetimleri yapıldı. G için onay, belge, tekrar gönderim, hata sonrası form ve ekran yenileme sınandı. H için gerçek API ile şirket, rol, durum, çakışma, sürüm, başlatma yarışı, geçmiş ve geri alma doğrulandı. Mevcut 294 test regresyon kapsamındadır.

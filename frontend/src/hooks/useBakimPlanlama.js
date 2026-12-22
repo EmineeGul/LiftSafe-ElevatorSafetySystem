@@ -6,7 +6,7 @@ export const gun = tarih => tarih?.split('-').reverse().join('.') || '—'
 const saat = new Intl.DateTimeFormat('sv-SE',{ timeZone:'Europe/Istanbul', dateStyle:'short', timeStyle:'medium' })
 const ilk = { baslik:'', tur:'', oncelik:'NORMAL', tarih:'', baslangic:'', bitis:'', talimat:'', belgeler:[] }
 
-function zamanHatalari(p) {
+export function zamanHatalari(p) {
   const [bugun, simdi] = saat.format(new Date()).split(' ')
   const hata = {}
   if (!p.tarih || p.tarih < bugun || p.tarih.length !== 10) hata.tarih = 'Bugün veya ileri bir tarih seçin.'
@@ -15,7 +15,7 @@ function zamanHatalari(p) {
   return hata
 }
 
-function useMusaitlik(api, aralik) {
+export function useMusaitlik(api, aralik, bakimId) {
   const [sonuc, yaz] = useState({})
   const [surum, yenile] = useState(0)
   const anahtar = aralik && JSON.stringify(aralik)
@@ -24,12 +24,12 @@ function useMusaitlik(api, aralik) {
     if (!anahtar) return
     const iptal = new AbortController()
     const id = setTimeout(() => {
-      api('/planlama/musaitlik-kontrolu',iptal.signal,JSON.parse(anahtar))
+      api('/planlama/musaitlik-kontrolu' + (bakimId ? '?bakimId='+bakimId : ''),iptal.signal,JSON.parse(anahtar))
         .then(veri => { if (!iptal.signal.aborted) yaz({ anahtar, veri, surum }) })
         .catch(hata => { if (!iptal.signal.aborted) yaz({ anahtar, hata, surum }) })
     },250)
     return () => { clearTimeout(id); iptal.abort() }
-  },[api,anahtar,surum])
+  },[api,anahtar,surum,bakimId])
   // Önceki seçimin olumlu yanıtı yeni bir kayda izin vermemeli.
   return { ...(anahtar && sonuc.anahtar===anahtar && sonuc.surum===surum ? sonuc : {}),
     tekrar: () => yenile(n => n+1) }

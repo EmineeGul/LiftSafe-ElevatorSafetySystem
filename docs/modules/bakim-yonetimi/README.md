@@ -52,3 +52,7 @@ Atanmış teknisyen `#/bakimlar/:id/gerceklestir` ekranında devam eden görevin
 - `POST /api/bakimlar/{id}/tamamla` için `onay`, `version` ve `sonuc` gönderilir. Çakışmada güncel özet tekrar incelenir.
 
 Geliştirme kapalı. Manuel ve canlı entegrasyon doğrulamaları bekliyor.
+
+## Bakım düzenleme
+
+[FR-18 · PDD-037](../../reports/037-bakim-duzenleme-modulu-raporu.md) tamamlandı. Bakım detayından düzenleme açılır. PUT /api/bakimlar/{id} sürüm ve alanları JSON ile alır. Yeni dosyalar varsa multipart içindeki plan JSON parçasına belgeler eklenir. Dosya başına 10 MB, istek başına 51 MB ve en fazla beş yeni dosya kabul edilir. Hatalı gönderimde form korunur. Sürüm çakışmasında güncel kayıt yeniden incelenmelidir.

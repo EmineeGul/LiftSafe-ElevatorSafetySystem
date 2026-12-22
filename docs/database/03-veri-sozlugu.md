@@ -146,3 +146,7 @@ Dört tabloda da id birincil anahtar, sirket_id ve bakim_id kapsam, kullanici_id
 | bakim_taslaklari | Bakım başına en fazla bir satır. genel_aciklama, yapilan_islemler, oneriler ve geçici sonuc tutulur. |
 
 Başlatmada bakimlar.baslama_tarihi İstanbul gününü, bakim_islem_gecmisi.islem_tarihi gerçek başlangıç anını saklar. Eski kopyasız planlara madde üretilmez.
+
+## Şablon değişikliği (V9)
+
+Yeni sablon_id ve sablon_kopyasi, bakım türüne ait şablonun kimliği ve to_jsonb(s) çıktısıyla eşleşmelidir. Başlatılmamış planda yalnızca ilk kullanıcı ve zaman bilgilerini taşıyan, açıklamasız, sürümü sıfır ve sonucu DEGERLENDIRILMEDI olan maddeler yenilenebilir. Madde kimlikleri değişir. Kanıt, bulgu veya taslak varsa değişiklik reddedilir.

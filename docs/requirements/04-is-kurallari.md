@@ -19,3 +19,7 @@ Arşiv teknik uygunluktan bağımsızdır. Sadece oturum şirketinin yöneticisi
 ## BR-08 · [PDD-031](../prompts/031-yeni-bakim-planlama-modulu.md) · [Geliştirme raporu](../reports/031-yeni-bakim-planlama-modulu-raporu.md)
 
 Yeni görev için aktif asansör, aktif TEKNISYEN, aynı şirket ve uyumlu ortak şablon gerekir. İstanbul saatinde geçmişe veya ertesi güne taşan plan kabul edilmez. Açık işin başlangıcı yeni bitişten erken ve bitişi yeni başlangıçtan geçse çakışır. V6 saatsiz açık görevinde gün kapalı sayılır. Periyodik yükümlülük ve açık görev tarihi ayrı gösterilir.
+
+## FR-18 · [Bakım düzenleme](../reports/037-bakim-duzenleme-modulu-raporu.md)
+
+Değişiklik yoksa işlem geçmişi ve sürüm değişmez. Tarih, saat, personel veya şablon farkında 1–500 karakterlik gerekçe gerekir. Şablon ayrıca onaylanır. Çakışma sorgusu düzenlenen kaydı dışlar. Teknik çalışma varsa şablon değişmez. Sürüm ve durum denetimi ile belge işlemleri aynı transaction içinde uygulanır.

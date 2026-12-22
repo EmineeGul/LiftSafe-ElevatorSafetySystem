@@ -13,3 +13,5 @@ Test senaryolarını ve doğrulanmış sonuçları burada saklayın. Beklenen so
 [PDD-027](../prompts/027-asansor-arsivleme-geri-yukleme-ve-silme.md) · [Arşiv kontrolleri ve eksik testler](04-gereksinim-test-izlenebilirligi.md)
 
 [PDD-036](../reports/036-bakim-gerceklestirme-unit-testleri-raporu.md) · Bakım Gerçekleştirme Unit Testleri · [Envanter](02-unit-test-envanteri.md)
+
+[PDD-037 · İzole API ve tarayıcı doğrulaması](../reports/037-FGH-bakim-duzenleme-entegrasyonu-ve-kapanis-raporu.md)

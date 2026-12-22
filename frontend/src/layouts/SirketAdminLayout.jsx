@@ -43,6 +43,7 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
       // Geri/ileri hareketinde kullanıcı onay verene kadar form adresini koru.
       if (islemSuruyor.current || degisiklik.current) {
         history.replaceState(null, '', hedef.gerceklestir ? '#/bakimlar/' + hedef.bakimId + '/gerceklestir'
+          : hedef.bakimDuzenle ? '#/bakimlar/' + hedef.bakimId + '/duzenle'
           : hedef.plan ? '#/bakimlar/yeni' : hedef.duzenle ? '#/asansorler/' + hedef.detay + '/duzenle' : window.location.pathname)
       }
       ayril(() => {
@@ -97,7 +98,7 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
     if (islemSuruyor.current) return
     if (hedef.gerceklestir && degisiklik.current &&
         !window.confirm('Kaydedilmemiş kontrol değişiklikleri silinecek. Ayrılmak istiyor musunuz?')) return
-    if ((hedef.plan || eklemeAcik || hedef.duzenle) && degisiklik.current) {
+    if ((hedef.bakimDuzenle || hedef.plan || eklemeAcik || hedef.duzenle) && degisiklik.current) {
       bekleyenIslem.current = islem
       dosyaOnayiAyarla(degisiklik.current === 'dosyalar')
       onayPenceresi.current.showModal()
@@ -142,7 +143,14 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
       if (!detay.veri) return <p role="status">Bakım bilgileri yükleniyor…</p>
       if (!b) return <p role="alert">Bakım kaydı bulunamadı.</p>
       if (!b.baslik) return <p role="alert">Eski plan formatındaki başlıksız kayıtlar düzenlenemez.</p>
-      return <BakimDuzenlemeSayfasi key={b.id + '-' + b.version} b={b} api={api} sirket={kullanici.sirket.ad} />
+      return <BakimDuzenlemeSayfasi key={b.id + '-' + b.version} b={b} api={api} bakimApi={bakimApi} sirket={kullanici.sirket.ad}
+        degisiklik={degisiklik} islemSuruyor={islemSuruyor} tamam={() => {
+          history.replaceState(null, '', '#/bakimlar/' + b.id)
+          hedefAyarla({ sayfa:'bakim', bakimId:String(b.id), guncellendi:true })
+          detay.tekrar()
+          istatistikleriYenile()
+          window.scrollTo(0,0)
+        }} />
     }
     if (hedef.bakimId) return <BakimDetaySayfasi key={hedef.bakimId}
       model={detayYolu ? detay : { hata:'Bakım kaydı bulunamadı.' }}
@@ -220,7 +228,10 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
           ustSayfa={hedef.plan || hedef.bakimId ? { id: 'bakim', ad: 'Bakım Yönetimi' } : hedef.detay || eklemeAcik ? { id: 'asansorler', ad: 'Asansör Yönetimi' } : undefined} sayfaAc={sayfaAc}
           sirketAdi={kullanici.sirket.ad} kullaniciAdi={kullaniciAdi} basHarfler={basHarfler}
           cikisYap={() => ayril(cikisYap)} menuAcik={menuAcik} menuDegistir={() => menuAcikAyarla((acik) => !acik)} />
-        <main className="panel-icerik">{panelIceriginiGoster()}</main>
+        <main className="panel-icerik">
+          {hedef.guncellendi && <p role="status" className="panel-kutu">Bakım planı güncellendi.</p>}
+          {panelIceriginiGoster()}
+        </main>
       </div>
       <dialog ref={onayPenceresi} className="panel-ayrinti" aria-labelledby="ekleme-onay-baslik"
         data-testid="asansor-ayrilma-onayi" onClose={() => { bekleyenIslem.current = null }}>

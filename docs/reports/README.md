@@ -72,6 +72,14 @@ Her raporu `PDD-001-rapor-01.md` biçiminde adlandırın. Aynı PDD kaydına ait
 
 [PDD-036](../prompts/036-bakim-gerceklestirme-unit-testleri.md) · [Bakım Gerçekleştirme Unit Testleri](036-bakim-gerceklestirme-unit-testleri-raporu.md) · Kapalı
 
-[PDD-037-A](../prompts/037-A-bakim-duzenleme-ekran-iskeleti.md) · [Bakım Düzenleme Ekran İskeleti](037-A-bakim-duzenleme-ekran-iskeleti-raporu.md) · PDD-037 açık
+[PDD-037-A](../prompts/037-A-bakim-duzenleme-ekran-iskeleti.md) · [Bakım Düzenleme Ekran İskeleti](037-A-bakim-duzenleme-ekran-iskeleti-raporu.md) · PDD-037 tamamlandı
 
-[PDD-037-B/C](../prompts/037-BC-bakim-bilgileri-ve-guncelleme-api.md) · [Bakım Bilgileri ve Güncelleme API'si](037-BC-bakim-bilgileri-ve-guncelleme-api-raporu.md) · PDD-037 açık
+[PDD-037-B/C](../prompts/037-BC-bakim-bilgileri-ve-guncelleme-api.md) · [Bakım Bilgileri ve Güncelleme API'si](037-BC-bakim-bilgileri-ve-guncelleme-api-raporu.md) · PDD-037 tamamlandı
+
+[PDD-037-D](../prompts/037-D-tarih-personel-ve-cakisma-kontrolleri.md) · [Tarih, Personel ve Çakışma Kontrolleri](037-D-tarih-personel-ve-cakisma-kontrolleri-raporu.md) · PDD-037 tamamlandı
+
+[PDD-037-E1](../prompts/037-E1-bakim-sablonu-migration.md) · [Bakım Şablonu Migration Düzenlemesi](037-E1-bakim-sablonu-migration-raporu.md) · PDD-037 tamamlandı
+
+[PDD-037-E2](../prompts/037-E2-kontrol-listesi-ve-belge-duzenleme.md) · [Kontrol Listesi ve Referans Belge Düzenleme](037-E2-kontrol-listesi-ve-belge-duzenleme-raporu.md) · E kapalı · PDD-037 tamamlandı
+
+[PDD-037-F/G/H](../prompts/037-FGH-bakim-duzenleme-entegrasyonu-ve-kapanis.md) · [Entegrasyon ve doğrulama](037-FGH-bakim-duzenleme-entegrasyonu-ve-kapanis-raporu.md) · [PDD-037 genel rapor](037-bakim-duzenleme-modulu-raporu.md) · Tamamlandı

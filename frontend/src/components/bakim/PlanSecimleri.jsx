@@ -52,16 +52,16 @@ export function KontrolListesi({ m }) {
   const kategoriler = m.sablon?.kategoriler || []
   const hazir = m.a && m.p.tur
   return <section className="panel-kutu">
-    <h2>Bakım Kapsamı ve Kontrol Listesi <em>*</em><small>{kategoriler.reduce((n,k)=>n+k.maddeler.length,0)} madde</small></h2>
+    <h2>Bakım Kapsamı ve Kontrol Listesi <em>*</em><small>{kategoriler.length} kategori · {kategoriler.reduce((n,k)=>n+k.maddeler.length,0)} madde</small></h2>
     <label>Kontrol listesi şablonu
-      <select disabled={!hazir} data-testid="bakim-kontrol-listesi-secimi" value={m.p.sablon || ''} onChange={e=>m.degistir('sablon',Number(e.target.value))}>
+      <select disabled={!hazir || m.kapsamKilitli} data-testid="bakim-kontrol-listesi-secimi" value={m.p.sablon || ''} onChange={e=>m.degistir('sablon',Number(e.target.value))}>
         <option value="">{!hazir?'Önce asansör ve bakım türü seçin':!m.listeler.veri?'Şablonlar bekleniyor…':m.sablonlar.length?'Şablon seçin':'Uyumlu şablon yok'}</option>
         {m.sablonlar.map(s=><option key={s.id} value={s.id}>{s.ad} · v{s.surum}</option>)}
       </select></label>
     {m.listeler.hata && <button type="button" onClick={m.listeler.tekrar}>{m.listeler.hata} Yeniden dene</button>}
     <Hata metin={m.hatalar.sablon} />
     {kategoriler.map(k=><details key={m.p.sablon+k.ad}><summary>{k.ad}<small>{k.maddeler.length} madde</small></summary>
-      <ul>{k.maddeler.map(ad=><li key={ad}>{ad}</li>)}</ul></details>)}
+      <ul>{k.maddeler.map((madde,i)=><li key={i}>{madde.ad ?? madde}</li>)}</ul></details>)}
     <small>Örnek şablonlar saha kullanımından önce yetkili teknik uzman tarafından doğrulanmalıdır. Sonuçlar planlama sırasında girilmez.</small>
   </section>
 }

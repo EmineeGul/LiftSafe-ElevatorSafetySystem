@@ -35,7 +35,7 @@ export function TeknikBulgular({ id, api }) {
   </>
 }
 
-export function BakimBelgeleri({ b, api }) {
+export function BakimBelgeleri({ b, api, kaldir, degistir }) {
   const { getir, bekliyor, hata, onizleme, goster } = useDosya(api,b.id,'belgeler')
   return <>
     <Kart ad="Bakım Öncesi Referans Belgeleri">
@@ -48,13 +48,18 @@ export function BakimBelgeleri({ b, api }) {
           <div><strong>{d.dosyaAdi}</strong><small>{turler[d.kategori]} · {d.boyut.toLocaleString('tr-TR')} bayt</small></div>
           <button disabled={bekliyor} onClick={() => getir(d,false)}>Ön İzleme</button>
           <button disabled={bekliyor} onClick={() => getir(d,true)}>İndir</button>
+          {kaldir && <button type="button" onClick={() => {
+            if (kaldir.includes(d.id)) degistir('kaldir',kaldir.filter(id => id!==d.id))
+            else if (window.confirm(d.dosyaAdi+' kaydettiğinizde kaldırılacak. Onaylıyor musunuz?'))
+              degistir('kaldir',[...kaldir,d.id])
+          }}>{kaldir.includes(d.id) ? 'Kaldırmayı geri al' : 'Kaldır'}</button>}
         </div>)}
       </>}
       {bekliyor && <p role="status">Belge yükleniyor…</p>}
       {hata && <p role="alert">{hata}</p>}
       {onizleme && <Onizleme dosya={onizleme} kapat={() => goster(null)} />}
     </Kart>
-    <Kart ad="Teknik Kanıtlar"><Kanitlar id={b.id} api={api} /></Kart>
+    {!kaldir && <Kart ad="Teknik Kanıtlar"><Kanitlar id={b.id} api={api} /></Kart>}
   </>
 }
 

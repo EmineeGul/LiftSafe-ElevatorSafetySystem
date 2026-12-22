@@ -61,23 +61,42 @@ public class BakimPlanlamaServisi {
     }
 
     public Musaitlik musaitlik(OturumBilgisi o, Aralik a) {
+        return musaitlik(o,a,null);
+    }
+
+    public Musaitlik musaitlik(OturumBilgisi o, Aralik a, Long haric) {
         long sirket = AsansorServisi.sirketKimligi(o);
         zaman(a);
         kaynaklar(sirket,a,false);
-        return denetle(sirket,a);
+        return denetle(sirket,a,haric);
     }
 
-    private Musaitlik denetle(long sirket, Aralik a) {
+    private Musaitlik denetle(long sirket, Aralik a, Long haric) {
         boolean dolu = false;
         var personeller = new HashSet<Long>();
         var program = new ArrayList<Gorev>();
-        for (var g : repo.gorevler(sirket,a.tarih())) {
+        for (var g : haric == null ? repo.gorevler(sirket,a.tarih()) : repo.gorevler(sirket,a.tarih(),haric)) {
             if (a.personel()!=null && a.personel().equals(g.personel())) program.add(g);
             if (!g.cakisir(a)) continue;
             if (g.asansor()==a.asansor()) dolu = true;
             if (g.personel()!=null) personeller.add(g.personel());
         }
         return new Musaitlik(dolu,personeller,program);
+    }
+
+    @Transactional(propagation=Propagation.MANDATORY)
+    public void yenidenPlanla(long sirket, Aralik a, long id) {
+        kaynaklar(sirket,a,true);
+        cakismaKontrolu(sirket,a,id);
+    }
+
+    private void cakismaKontrolu(long sirket, Aralik a, Long haric) {
+        zaman(a);
+        var sonuc = denetle(sirket,a,haric);
+        var hatalar = new LinkedHashMap<String,String>();
+        if (sonuc.asansorDolu()) hatalar.put("asansor","Asansörde açık görev var. Başka saat seçin.");
+        if (sonuc.doluPersonel().contains(a.personel())) hatalar.put("personel","Başka teknisyen veya saat seçin.");
+        if (!hatalar.isEmpty()) throw new AsansorApiException(HttpStatus.CONFLICT,"Bakım saatleri çakışıyor.",hatalar);
     }
 
     @Transactional(isolation=Isolation.READ_COMMITTED)
@@ -88,12 +107,7 @@ public class BakimPlanlamaServisi {
         kaynaklar(sirket,a,true);
         var onceki = repo.onceki(sirket,o.kullaniciId(),p.istekId());
         if (onceki.isPresent()) return onceki.get();
-        zaman(a);
-        var sonuc = denetle(sirket,a);
-        var hatalar = new LinkedHashMap<String,String>();
-        if (sonuc.asansorDolu()) hatalar.put("asansor","Asansörde açık görev var. Başka saat seçin.");
-        if (sonuc.doluPersonel().contains(p.personel())) hatalar.put("personel","Başka teknisyen veya saat seçin.");
-        if (!hatalar.isEmpty()) throw new AsansorApiException(HttpStatus.CONFLICT,"Bakım saatleri çakışıyor.",hatalar);
+        cakismaKontrolu(sirket,a,null);
 
         if (dosyalar.size()!=p.kategoriler().size() || dosyalar.size()>5 ||
                 dosyalar.stream().anyMatch(d -> d.isEmpty() || d.getSize()>10L*1024*1024) ||
@@ -102,22 +116,53 @@ public class BakimPlanlamaServisi {
         long dakika = Duration.between(a.baslangic(),a.bitis()).toMinutes();
         var plan = repo.kaydet(sirket,o.kullaniciId(),p,dakika)
                 .orElseThrow(() -> hata("sablon","Asansör ve bakım türüne uygun bir şablon seçin."));
-        // Bir dosya bile reddedilirse plan ve önceki belgeler de geri alınır.
+        belgeEkle(sirket, plan.id(), p.kategoriler(), dosyalar);
+        repo.gecmis(sirket,plan.id(),o.kullaniciId());
+        return plan;
+    }
+
+    @Transactional(propagation=Propagation.MANDATORY)
+    public void asansorKilitle(long sirket, long asansor) {
+        if (!repo.asansorVar(sirket,asansor,true)) throw hata("asansor","Aktif bir asansör seçin.");
+    }
+
+    @Transactional(propagation=Propagation.MANDATORY)
+    public void sablonDegistir(long sirket, long id, long asansor, Tur tur, long sablon) {
+        try {
+            if (!repo.sablonDegistir(sirket,id,asansor,tur,sablon))
+                throw hata("sablon","Asansör ve bakım türüne uygun bir şablon seçin.");
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+            throw new AsansorApiException(HttpStatus.CONFLICT,"Bakımın kontrol listesi değiştirilemiyor.");
+        }
+    }
+
+    @Transactional(propagation=Propagation.MANDATORY)
+    public void belgeleriDegistir(long sirket, long id, List<Long> kaldir,
+            List<Kategori> kategoriler, List<MultipartFile> dosyalar) {
+        if (dosyalar.size()>5)
+            throw hata("belgeler","Bir defada en fazla 5 belge ekleyin.");
+        for (long belge : kaldir)
+            if (!repo.belgeKaldir(sirket,id,belge))
+                throw hata("belgeler","Referans belgesi bulunamadı.");
+        belgeEkle(sirket,id,kategoriler,dosyalar);
+    }
+
+    private void belgeEkle(long sirket, long id, List<Kategori> kategoriler, List<MultipartFile> dosyalar) {
         for (int i=0;i<dosyalar.size();i++) {
             var dosya = dosyalar.get(i);
+            if (dosya.isEmpty() || dosya.getSize()>10L*1024*1024)
+                throw hata("belgeler","Boş olmayan, en fazla 10 MB dosya seçin.");
             try {
                 String ad = DosyaBicimi.temizAd(dosya.getOriginalFilename());
                 byte[] veri = dosya.getBytes();
                 String mime = DosyaBicimi.dogrula(ad,veri,false);
                 if (!mime.equalsIgnoreCase(dosya.getContentType())) throw hata("belgeler","Dosya türü içeriğiyle uyuşmuyor.");
-                repo.belge(sirket,plan.id(),p.kategoriler().get(i),ad,mime,veri);
+                repo.belge(sirket,id,kategoriler.get(i),ad,mime,veri);
             } catch (IOException e) {
                 throw hata("belgeler","Dosya okunamadı.");
             } catch (AsansorApiException e) {
                 throw new AsansorApiException(e.getDurum(),e.getMessage(),Map.of("belgeler",e.getMessage()));
             }
         }
-        repo.gecmis(sirket,plan.id(),o.kullaniciId());
-        return plan;
     }
 }

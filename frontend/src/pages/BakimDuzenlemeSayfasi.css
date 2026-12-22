@@ -1,4 +1,11 @@
 ﻿.bakim-duzenleme section.bm-kimlik { display:flex; gap:20px }
 .bakim-duzenleme .bm-kimlik h2 { border:0; padding:0 }
-.bakim-duzenleme aside input[type=checkbox] { width:auto; height:auto; margin-right:6px }
+.bakim-duzenleme .sablon-onay input, .bakim-duzenleme aside input[type=checkbox] { width:auto; height:auto; margin-right:6px }
 .bakim-duzenleme .yp-alt { flex-wrap:wrap }
+
+.plan-farklari { padding:0; list-style:none; overflow-wrap:anywhere }
+.plan-farklari li { border-bottom:1px solid #dde4ea; padding:10px 0 }
+.plan-farklari del { color:#80514d }
+.plan-farklari ins { color:#00665c; text-decoration:none; font-weight:600 }
+.bakim-duzenleme dialog { max-height:85vh; overflow:auto; overflow-wrap:anywhere }
+.bakim-duzenleme .yp-alt [role=alert] { flex-basis:100%; color:#a52222 }

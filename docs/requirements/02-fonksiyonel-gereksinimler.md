@@ -3,6 +3,7 @@
 | Kimlik | Gereksinim | Kaynak | Durum |
 |---|---|---|---|
 | FR-16 | Yönetici aktif asansöre teknisyen, zaman, şablon ve referans belgeleriyle bakım planlayabilir. | [PDD-031](../prompts/031-yeni-bakim-planlama-modulu.md) | Geliştirildi |
+| FR-18 | Şirket yöneticisi başlatılmamış planın bilgilerini, zamanını, teknisyenini, kapsamını ve referans belgelerini karşılaştırıp onayla günceller. | [PDD-037](../reports/037-bakim-duzenleme-modulu-raporu.md) · [Kabul](../reports/037-FGH-bakim-duzenleme-entegrasyonu-ve-kapanis-raporu.md) | Tamamlandı |
 | FR-17 | Şirket yöneticisi kendi şirketindeki bakımın detayını, kayıtlı kontrol listesini, referans belgelerini ve filtrelenebilir işlem geçmişini salt okunur görüntüler. | [PDD-033](../reports/033-bakim-detay-modulu-raporu.md) | Geliştirildi |
 | FR-01 | E-posta ve parola ile giriş, oturum bilgisi | PDD-006 · PDD-008 · PDD-009 · PDD-013 | Geliştirildi |
 | FR-02 | Şirket paneli ve istatistikler | PDD-011 · PDD-015 | Kısmen geliştirildi |

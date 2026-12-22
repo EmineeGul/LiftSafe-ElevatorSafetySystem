@@ -126,19 +126,35 @@ public class BakimRepository {
     }
 
     public boolean guncelle(long sirket, long id, long kim, java.time.OffsetDateTime an,
-                            Guncelleme veri, String degisiklikler) {
-        int sayi = db.getJdbcTemplate().update("""
-            update bakimlar set bakim_basligi=?, oncelik=?, ozel_talimatlar=?,
-                guncelleyen_kullanici_id=?, guncelleme_tarihi=?, version=version+1
-            where sirket_id=? and id=? and version=? and bakim_durumu='PLANLANDI'
+                            Guncelleme veri, Integer dakika) {
+        var param = new org.springframework.jdbc.core.namedparam.MapSqlParameterSource()
+                .addValue("baslik", veri.baslik()).addValue("oncelik", veri.oncelik())
+                .addValue("talimat", veri.talimat()).addValue("kim", kim).addValue("an", an)
+                .addValue("sirket", sirket).addValue("id", id).addValue("version", veri.version());
+        String plan = "";
+        if (dakika != null) {
+            plan = """
+                planlanan_tarih=:tarih, planlanan_baslangic_saati=:baslangic, tahmini_bitis_saati=:bitis,
+                tahmini_sure_dakika=:dakika, sorumlu_personel_id=:personel,
+                """;
+            param.addValue("tarih", veri.tarih()).addValue("baslangic", veri.baslangic())
+                    .addValue("bitis", veri.bitis()).addValue("dakika", dakika).addValue("personel", veri.personel());
+        }
+        int sayi = db.update("""
+            update bakimlar set bakim_basligi=:baslik, oncelik=:oncelik, ozel_talimatlar=:talimat,
+                %s
+                guncelleyen_kullanici_id=:kim, guncelleme_tarihi=:an, version=version+1
+            where sirket_id=:sirket and id=:id and version=:version and bakim_durumu='PLANLANDI'
                 and baslama_tarihi is null and istek_id is not null
-            """, veri.baslik(), veri.oncelik(), veri.talimat(), kim, an, sirket, id, veri.version());
-        if (sayi == 0) return false;
+            """.formatted(plan), param);
+        return sayi == 1;
+    }
+
+    public void guncellemeGecmisi(long sirket, long id, long kim, java.time.OffsetDateTime an, String degisiklikler) {
         db.getJdbcTemplate().update("""
             insert into bakim_islem_gecmisi(sirket_id,bakim_id,kullanici_id,islem_turu,islem_tarihi,aciklama)
             values (?,?,?,'BAKIM_GUNCELLENDI',?,?)
             """, sirket, id, kim, an, degisiklikler);
-        return true;
     }
 
     public Optional<Detay> detay(long sirket, LocalDate bugun, long id) {
@@ -155,6 +171,15 @@ public class BakimRepository {
                 b.ozel_talimatlar talimat,
                 belgeler.*, u.ad || ' ' || u.soyad planlayan, b.olusturma_tarihi,
                 b.version, son.ad || ' ' || son.soyad guncelleyen, b.guncelleme_tarihi,
+                b.sablon_id,
+                (b.bakim_durumu='PLANLANDI' and b.baslama_tarihi is null and g.baslama_islemi is null
+                 and not exists (select 1 from bakim_degerlendirmeleri d where d.sirket_id=b.sirket_id and d.bakim_id=b.id
+                    and (d.sonuc<>'DEGERLENDIRILMEDI' or d.version<>0 or d.aciklama is not null
+                        or d.kullanici_id<>b.olusturan_kullanici_id or d.islem_tarihi<>b.olusturma_tarihi))
+                 and not exists (select 1 from bakim_kanitlari k where k.sirket_id=b.sirket_id and k.bakim_id=b.id)
+                 and not exists (select 1 from bakim_bulgulari f where f.sirket_id=b.sirket_id and f.bakim_id=b.id)
+                 and not exists (select 1 from bakim_taslaklari t where t.sirket_id=b.sirket_id and t.bakim_id=b.id)
+                ) sablon_degisebilir,
                 b.sablon_kopyasi->>'ad' sablon_adi, cast(b.sablon_kopyasi->>'surum' as integer) sablon_surumu,
                 cast(b.sablon_kopyasi->'kategoriler' as text) kategoriler
             from kaynak x
@@ -170,7 +195,7 @@ public class BakimRepository {
             join asansorler a on a.id=x.asansor_id and a.sirket_id=:sirket
             cross join lateral (
                 select max(islem_tarihi) filter (where islem_turu='BAKIM_PLANLANDI') plan_islemi,
-                    min(islem_tarihi) filter (where yeni_durum='DEVAM_EDIYOR') baslama_islemi,
+                    min(islem_tarihi) filter (where yeni_durum='DEVAM_EDIYOR' or islem_turu='BAKIM_BASLATILDI') baslama_islemi,
                     max(islem_tarihi) filter (where yeni_durum='TAMAMLANDI') bitis_islemi
                 from bakim_islem_gecmisi where sirket_id=:sirket and bakim_id=x.id
             ) g
