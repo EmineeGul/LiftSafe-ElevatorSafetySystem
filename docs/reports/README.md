@@ -83,3 +83,5 @@ Her raporu `PDD-001-rapor-01.md` biçiminde adlandırın. Aynı PDD kaydına ait
 [PDD-037-E2](../prompts/037-E2-kontrol-listesi-ve-belge-duzenleme.md) · [Kontrol Listesi ve Referans Belge Düzenleme](037-E2-kontrol-listesi-ve-belge-duzenleme-raporu.md) · E kapalı · PDD-037 tamamlandı
 
 [PDD-037-F/G/H](../prompts/037-FGH-bakim-duzenleme-entegrasyonu-ve-kapanis.md) · [Entegrasyon ve doğrulama](037-FGH-bakim-duzenleme-entegrasyonu-ve-kapanis-raporu.md) · [PDD-037 genel rapor](037-bakim-duzenleme-modulu-raporu.md) · Tamamlandı
+
+[PDD-038](../prompts/038-bakim-duzenleme-unit-testleri.md) · [Bakım düzenleme birim testleri](038-bakim-duzenleme-unit-testleri-raporu.md) · Kapalı

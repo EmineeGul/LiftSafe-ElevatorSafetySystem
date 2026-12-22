@@ -65,3 +65,16 @@ PDD-035 B/C → görev yetkisi ve tek başlangıç, D/E → değerlendirme ve s�
 ## FR-18 · [PDD-037](../reports/037-FGH-bakim-duzenleme-entegrasyonu-ve-kapanis-raporu.md)
 
 F için Chrome karşılaştırma, sıfırlama ve gerekçe denetimleri yapıldı. G için onay, belge, tekrar gönderim, hata sonrası form ve ekran yenileme sınandı. H için gerçek API ile şirket, rol, durum, çakışma, sürüm, başlatma yarışı, geçmiş ve geri alma doğrulandı. Mevcut 294 test regresyon kapsamındadır.
+
+## FR-18 · [PDD-038](../reports/038-bakim-duzenleme-unit-testleri-raporu.md) · BakimGuncellemeTest
+
+| İş kuralı | Birim testi |
+|---|---|
+| Yetki, şirket ve durum | `yetkisizBelgeSilinemez` ve [ilgili envanter](02-unit-test-envanteri.md) |
+| Alan koruması, geçmiş ve değişiklik olmayan istek | `yalnizDegisenBilgileriYazar` ve [ilgili envanter](02-unit-test-envanteri.md) |
+| Tarih, saat, teknisyen, çakışma, kendi kaydı hariç tutma ve süre | `gecersizYeniAraligiReddeder` ve [ilgili envanter](02-unit-test-envanteri.md) |
+| Tür, teknik işlem, şablon onayı ve gerekçe | `sablonKosullariniDenetler` ve [ilgili envanter](02-unit-test-envanteri.md) |
+| Belge kapsamı, dosya doğrulama ve şablon geçmişi | `baskaBakiminBelgesiniKaldiramaz` ve [ilgili envanter](02-unit-test-envanteri.md) |
+| Sürüm denetimi | `eskiSurumVeyaBasarisizKosulluYazmadaBelgeyeDokunmaz` ve [ilgili envanter](02-unit-test-envanteri.md) |
+
+Servis çağrılarında teknik sonuç ve uygunluk için ek yazma yapılmadığı denetlendi. Kalıcı alan koruması ve SQL ile kayıt dışlama entegrasyon kapsamındadır.

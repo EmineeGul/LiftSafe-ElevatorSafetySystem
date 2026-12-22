@@ -72,3 +72,7 @@ mvn.cmd test ile mevcut 217 çalıştırma başarılı, failures 0, errors 0, sk
 ## [PDD-037-F/G/H](../reports/037-FGH-bakim-duzenleme-entegrasyonu-ve-kapanis-raporu.md)
 
 22.12.2026 · Tek Maven test koşusu, 16 Surefire XML, 294 başarılı, 0 başarısız, 0 hatalı, 0 atlanan. Yeni test eklenmedi. Son kod izole PostgreSQL 17.9, Flyway V1–V9, gerçek API ve Chrome ile doğrulandı.
+
+## [PDD-038](../reports/038-bakim-duzenleme-unit-testleri-raporu.md)
+
+22.12.2026 · backend dizininde tek `mvn.cmd test` koşusu başarılı. Önceki 16 Surefire XML dosyasındaki 294 yürütmenin sınıfları, adları ve sonuçları korundu. BakimGuncellemeTest ile 16 metot (9 parametrik), 32 yürütme eklendi. 17 XML toplamında 326 başarılı, 0 başarısız, 0 hatalı, 0 atlanan.

@@ -255,3 +255,14 @@ Hedef sınıf [DosyaBicimi](../../backend/src/main/java/com/liftsafe/service/Dos
 | Kanıt | `kanitiMaddeyeBaglar`, `hataliPdfYapisiVeBoyutAsimindaKanitYazmaz` | 4 |
 | Taslak ve sonuç | `eksikTaslagiSaklarEskiSurumleEzmez`, `kontrolVeBulguyaGoreOnerir` | 6 |
 | Tamamlama | `eksigiBildirirVeTamamlamaz`, `onayGuncelSurumVeOnerilenSonucGerekir`, `acikBulguylaBirKezTamamlarVeIstanbulTarihiniKullanir` | 9 |
+
+## [PDD-038](../reports/038-bakim-duzenleme-unit-testleri-raporu.md) · BakimGuncellemeTest · 16 metot, 32 yürütme
+
+| Kapsam | Metotlar | Yürütme |
+|---|---|---:|
+| Yetki, şirket ve durum | `yetkisizBelgeSilinemez`, `baskaSirketinBakiminaErisemez`, `kapaliVeyaDevamEdenBakimiKorur` | 7 |
+| Alan koruması, geçmiş ve değişiklik olmayan istek | `yalnizDegisenBilgileriYazar`, `normalizasyonSonrasiFarkYoksaYazmaz` | 3 |
+| Tarih, saat, teknisyen, çakışma, kendi kaydı hariç tutma ve süre | `gecersizYeniAraligiReddeder`, `uygunOlmayanTeknisyeniReddeder`, `digerGorevleCakismayiReddeder`, `kendiKaydiniHaricTutupSureyiHesaplar` | 8 |
+| Tür, teknik işlem, şablon onayı ve gerekçe | `sablonKosullariniDenetler`, `uyumsuzSablondaGecmisYazmaz`, `gerekceZorunluluguVeSiniri` | 7 |
+| Belge kapsamı, dosya doğrulama ve şablon geçmişi | `baskaBakiminBelgesiniKaldiramaz`, `kategoriEksigiBozukPdfVeAdetAsiminiReddeder`, `onayliSablonVeBelgeDegisikliginiYenidenOkuyupKaydeder` | 5 |
+| Sürüm denetimi | `eskiSurumVeyaBasarisizKosulluYazmadaBelgeyeDokunmaz` | 2 |
