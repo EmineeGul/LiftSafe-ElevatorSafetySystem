@@ -150,3 +150,35 @@ Başlatmada bakimlar.baslama_tarihi İstanbul gününü, bakim_islem_gecmisi.isl
 ## Şablon değişikliği (V9)
 
 Yeni sablon_id ve sablon_kopyasi, bakım türüne ait şablonun kimliği ve to_jsonb(s) çıktısıyla eşleşmelidir. Başlatılmamış planda yalnızca ilk kullanıcı ve zaman bilgilerini taşıyan, açıklamasız, sürümü sıfır ve sonucu DEGERLENDIRILMEDI olan maddeler yenilenebilir. Madde kimlikleri değişir. Kanıt, bulgu veya taslak varsa değişiklik reddedilir.
+
+## Arıza yönetimi (V10)
+
+Her iki tabloda id bigint identity PK, sirket_id bigint zorunludur. Tüm zamanlar timestamptz, ilişki kimlikleri bigint türündedir.
+
+### arizalar
+
+| Alan | Tür ve kural |
+|---|---|
+| asansor_id, ariza_numarasi | Aynı şirketin asansörü, sistem genelinde benzersiz varchar(60) |
+| baslik, aciklama, bildirim_kaynagi | Zorunlu varchar(255), text ve varchar(80) |
+| ariza_turu | varchar(40) · KAPI_VE_KABIN_SISTEMLERI, ELEKTRIK_VE_KONTROL_SISTEMLERI, MEKANIK_SISTEMLER, TAHRIK_VE_FREN_SISTEMLERI, ACIL_DURUM_SISTEMLERI, DIGER |
+| oncelik | varchar(10) · DUSUK, NORMAL, YUKSEK, KRITIK |
+| durum | varchar(24) · MUDAHALE_BEKLIYOR (varsayılan), MUDAHALE_EDILIYOR, COZUMLENDI, IPTAL_EDILDI |
+| sorumlu_personel_id | İsteğe bağlı teknisyen. Atama müdahaleyi başlatmaz. |
+| bildirim_zamani, mudahale_baslangici, cozum_zamani | Kronolojik sıra. Beklemede başlangıç boş, müdahalede ve çözümde zorunlu. İptalde başlangıç korunabilir. |
+| cozum_aciklamasi, iptal_gerekcesi | text. Çözüm zamanı ve açıklaması yalnızca çözümde, gerekçe yalnızca iptalde zorunlu ve doludur. |
+| olusturan_kullanici_id, olusturma_tarihi | Zorunlu kayıt bilgileri |
+| guncelleyen_kullanici_id, guncelleme_tarihi | Güncellemede zorunlu |
+| version | bigint, başlangıç 0, JPA @Version |
+
+### ariza_islem_gecmisi
+
+Arıza ekleme ve güncelleme tetikleyicisi satır ekler. UPDATE, DELETE ve TRUNCATE engellenir.
+
+| Alan | Tür ve kural |
+|---|---|
+| ariza_id, kullanici_id | Aynı şirketin arızası ve işlemi yapan kullanıcı |
+| islem_turu | varchar(32) · OLUSTURMA, DURUM_DEGISIKLIGI, PERSONEL_DEGISIKLIGI, GUNCELLEME |
+| onceki_durum, yeni_durum | varchar(24), ilk kayıtta önceki durum boş |
+| onceki_personel_id, yeni_personel_id | İsteğe bağlı kullanıcı bağlantıları |
+| aciklama, islem_tarihi | text ve işlem anı |

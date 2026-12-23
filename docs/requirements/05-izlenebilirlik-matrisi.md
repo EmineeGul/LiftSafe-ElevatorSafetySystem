@@ -46,3 +46,7 @@ Geliştirildi, kaynakta uygulama bulunduğunu gösterir. Kısmen geliştirildi, 
 | DR-04 | İşlem aktörü, zamanı ve kayıt sürümünü saklama | PDD-018 · PDD-020 · PDD-021 | Geliştirildi |
 
 [Test eşlemeleri](../testing/04-gereksinim-test-izlenebilirligi.md)
+
+## PDD-039 · Kapalı
+
+[AR-01 ve AR-02](02-fonksiyonel-gereksinimler.md) A–F aşamalarında, AR-03 ve AR-04 G aşamasında geliştirildi. [H kabul sonuçları](../reports/039-GH-ariza-disa-aktarma-ve-kapanis-raporu.md) başarılı.

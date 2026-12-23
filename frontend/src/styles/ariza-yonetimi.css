@@ -1,0 +1,27 @@
+﻿.ariza .bm-kartlar button:disabled { border-color:#e2e8f0; cursor:default }
+.ariza .bm-kartlar button:last-child { border-color:#fca5a5; background:#fffafa }
+.ariza .bm-kartlar button:last-child b { color:#b91c1c }
+.ariza .bm-paneller>section { min-width:0 }
+.ariza .bm-grafik { overflow:auto }
+.ariza .bm-cubuklar { gap:17px }
+.ariza .bm-paneller select { padding:6px; border:1px solid #e2e8f0; border-radius:8px; color:inherit; background:white }
+.ariza-halka,.ariza-halka b { display:grid; place-items:center; border-radius:50% }
+.ariza-halka { width:116px; height:116px; font-size:22px }
+.ariza-halka b { width:78px; height:78px; background:white; color:#08283d }
+.ariza-tur { flex:1 1 180px; line-height:2 }
+.ariza-tur b { float:right }
+.ariza .bm-filtre input[type=checkbox] { vertical-align:middle; margin:0 3px 0 0 }
+.ariza .bm-filtre label { max-width:100% }
+.ariza .bm-filtre input[type=date] { max-width:100%; box-sizing:border-box }
+.ariza .bm-filtre .bm-rozet,.ariza td:nth-child(4) { white-space:normal }
+.ariza .bm-filtre .bm-rozet { padding:5px 9px }
+@media(min-width:1231px) {
+  .ariza .bm-alanlar { grid-template-columns:repeat(4,minmax(0,1fr)) }
+  .ariza .bm-alanlar input { grid-column:span 2 }
+}
+.ariza-aktar select { border:1px solid #e2e8f0; border-radius:8px; padding:9px; background:white; color:#334155 }
+.ariza-kritik { padding:0 18px 14px; overflow-wrap:anywhere }
+.ariza-kritik .bm-satir { padding-inline:0; color:inherit }
+.ariza-kritik ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); gap:8px; list-style:none; padding:0 }
+.ariza-kritik li { background:white; color:#334155; padding:12px; border:1px solid #fecaca; border-radius:8px }
+#ariza-sekmeler { scroll-margin-top:90px }

@@ -10,3 +10,4 @@ Her modülün belgelerini `docs/modules/` altında kendine ait bir klasörde sak
 
 - [Bakım Yönetimi ve Gerçekleştirme · PDD-029 / PDD-035](bakim-yonetimi/README.md)
 - [Bakım Düzenleme · PDD-037](bakim-yonetimi/README.md#bakım-düzenleme)
+- [Arıza Yönetimi · PDD-039](ariza-yonetimi/README.md)

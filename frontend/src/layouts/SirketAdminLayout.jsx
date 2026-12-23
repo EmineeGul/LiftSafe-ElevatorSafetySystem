@@ -4,6 +4,7 @@ import AsansorDetaySayfasi from '../pages/AsansorDetaySayfasi.jsx'
 import Header from '../components/panel/Header.jsx'
 import Sidebar from '../components/panel/Sidebar.jsx'
 import BakimYonetimiSayfasi from '../pages/BakimYonetimiSayfasi.jsx'
+import ArizaYonetimiSayfasi from '../pages/ArizaYonetimiSayfasi.jsx'
 import { useVeri } from '../hooks/useBakimListeleme.js'
 import BakimDuzenlemeSayfasi from '../pages/BakimDuzenlemeSayfasi.jsx'
 import BakimDetaySayfasi from '../pages/BakimDetaySayfasi.jsx'
@@ -20,6 +21,7 @@ import '../styles/sirket-admin.css'
 const anaSayfa = 'ana-sayfa'
 
 function adresHedefi() {
+  if (window.location.hash === '#/arizalar') return { sayfa: 'ariza' }
   if (window.location.hash === '#/bakimlar/yeni') return { sayfa: 'bakim', plan: true }
   if (window.location.hash === '#/bakimlar') return { sayfa: 'bakim' }
   const bakimDuzenle = /^#\/bakimlar\/([1-9]\d*)\/duzenle$/.exec(window.location.hash)
@@ -38,7 +40,8 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
   useEffect(() => {
     function adresDegisti() {
       const yeni = adresHedefi()
-      if (!yeni.detay && !hedef.detay && yeni.sayfa !== 'bakim' && hedef.sayfa !== 'bakim') return
+      const yonetim = [yeni.sayfa, hedef.sayfa].some(id => id === 'bakim' || id === 'ariza')
+      if (!yeni.detay && !hedef.detay && !yonetim) return
       const adres = window.location.href
       // Geri/ileri hareketinde kullanıcı onay verene kadar form adresini koru.
       if (islemSuruyor.current || degisiklik.current) {
@@ -48,7 +51,7 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
       }
       ayril(() => {
         history.replaceState(null, '', adres)
-        hedefAyarla(yeni.detay || yeni.sayfa === 'bakim' || hedef.sayfa === 'bakim' ? yeni : { sayfa: 'asansorler' })
+        hedefAyarla(yeni.detay || yonetim ? yeni : { sayfa: 'asansorler' })
       })
     }
     window.addEventListener('hashchange', adresDegisti)
@@ -110,7 +113,8 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
   function sayfaAc(sayfa, islem) {
     ayril(() => {
       if (sayfa === 'bakim') history.replaceState(null, '', '#/bakimlar')
-      else if (hedef.detay || hedef.sayfa === 'bakim') history.replaceState(null, '', window.location.pathname)
+      else if (sayfa === 'ariza') history.replaceState(null, '', '#/arizalar')
+      else if (hedef.detay || hedef.sayfa === 'bakim' || hedef.sayfa === 'ariza') history.replaceState(null, '', window.location.pathname)
       hedefAyarla({ sayfa, islem })
       menuAcikAyarla(false)
     })
@@ -172,6 +176,7 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
         hedefAyarla({ sayfa: 'bakim', bakimId: String(id) })
         window.scrollTo(0, 0)
       }} />
+    if (hedef.sayfa === 'ariza') return <ArizaYonetimiSayfasi token={token} sirket={kullanici.sirket.ad} />
     if (hedef.sayfa === 'bakim') return <BakimYonetimiSayfasi numara={hedef.numara} api={bakimApi} sirket={kullanici.sirket.ad} />
     if (hedef.sayfa === anaSayfa) {
       return <DashboardSayfasi bakimApi={bakimApi} sayfaAc={sayfaAc} sayilar={istatistikler}

@@ -1,4 +1,4 @@
-# Geliştirme raporları
+﻿# Geliştirme raporları
 
 Her raporu `PDD-001-rapor-01.md` biçiminde adlandırın. Aynı PDD kaydına ait ek raporlar için rapor sıra numarasını artırın ve her dosyayı [indekse](../prompts/README.md) bağlayın.
 
@@ -85,3 +85,13 @@ Her raporu `PDD-001-rapor-01.md` biçiminde adlandırın. Aynı PDD kaydına ait
 [PDD-037-F/G/H](../prompts/037-FGH-bakim-duzenleme-entegrasyonu-ve-kapanis.md) · [Entegrasyon ve doğrulama](037-FGH-bakim-duzenleme-entegrasyonu-ve-kapanis-raporu.md) · [PDD-037 genel rapor](037-bakim-duzenleme-modulu-raporu.md) · Tamamlandı
 
 [PDD-038](../prompts/038-bakim-duzenleme-unit-testleri.md) · [Bakım düzenleme birim testleri](038-bakim-duzenleme-unit-testleri-raporu.md) · Kapalı
+
+[PDD-039-A](../prompts/039-A-ariza-yonetimi-ekran-iskeleti.md) · [Arıza Yönetimi ekran iskeleti](039-A-ariza-yonetimi-ekran-iskeleti-raporu.md) · Tamamlandı · PDD-039 kapalı
+
+[PDD-039-B](../prompts/039-B-ariza-veritabani-altyapisi.md) · [Arıza veritabanı altyapısı](039-B-ariza-veritabani-altyapisi-raporu.md) · Tamamlandı · PDD-039 kapalı
+
+[PDD-039-C/D](../prompts/039-CD-ariza-listeleme-ve-istatistik-api.md) · [Arıza listeleme ve istatistik API'leri](039-CD-ariza-listeleme-ve-istatistik-api-raporu.md) · C/D tamamlandı · PDD-039 kapalı
+
+[PDD-039-E/F](../prompts/039-EF-ariza-frontend-entegrasyonu-ve-filtreleme.md) · [Frontend entegrasyonu ve filtreleme](039-EF-ariza-frontend-entegrasyonu-ve-filtreleme-raporu.md) · E/F tamamlandı · PDD-039 kapalı
+
+[PDD-039-G/H](../prompts/039-GH-ariza-disa-aktarma-ve-kapanis.md) · [Aşama raporu](039-GH-ariza-disa-aktarma-ve-kapanis-raporu.md) · [PDD-039 genel raporu](039-ariza-yonetimi-modulu-raporu.md) · Kapalı

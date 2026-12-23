@@ -22,3 +22,7 @@
 | FR-14 | Sabit saklama tarihi, kod, gerekçe, onay, ilişki ve saklama kontrolleri | [PDD-027](../prompts/027-asansor-arsivleme-geri-yukleme-ve-silme.md) | Kısmen geliştirildi. Fiziksel silme engelli |
 
 Durumlar [matriste](05-izlenebilirlik-matrisi.md) açıklanır.
+
+## PDD-039 · Arıza Yönetimi
+
+AR-01 Şirket yöneticisi kendi arızalarını arar, filtreler, sıralar ve sayfalar. AR-02 Sayaçları, grafik ve süreleri inceler. AR-03 Filtrelenmiş tüm kayıtları sıralamayı koruyarak XLSX, CSV veya PDF olarak indirir. AR-04 Kritik açık kayıtları ve atanmamış personeli görür, hızlı filtreyi uygular.

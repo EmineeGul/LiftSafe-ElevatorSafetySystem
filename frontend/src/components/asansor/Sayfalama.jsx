@@ -6,10 +6,10 @@ export default function Sayfalama({ sayfa, sayfaSayisi, sayfaBoyutu, toplam, bas
     <footer className="asansor-sayfalama" data-testid="asansor-sayfalama">
       <div className="asansor-sayfalama-bilgi">
         <span data-testid="asansor-kayit-araligi">
-          {toplam ? `${toplam} kayıttan ${baslangic + 1}–${Math.min(baslangic + sayfaBoyutu, toplam)} arası gösteriliyor.` : '0 kayıt'}
+          {toplam === null ? 'Kayıt sayısı —' : toplam ? `${toplam} kayıttan ${baslangic + 1}–${Math.min(baslangic + sayfaBoyutu, toplam)} arası gösteriliyor.` : '0 kayıt'}
         </span>
         <label>Sayfa başına
-          <select value={sayfaBoyutu} onChange={(olay) => boyutDegistir(Number(olay.target.value))} data-testid="asansor-sayfa-boyutu">
+          <select disabled={!boyutDegistir} value={sayfaBoyutu} onChange={(olay) => boyutDegistir(Number(olay.target.value))} data-testid="asansor-sayfa-boyutu">
             {boyutlar.map((boyut) => <option key={boyut}>{boyut}</option>)}
           </select>
         </label>

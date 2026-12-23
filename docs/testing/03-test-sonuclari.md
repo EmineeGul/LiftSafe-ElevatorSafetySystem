@@ -76,3 +76,7 @@ mvn.cmd test ile mevcut 217 çalıştırma başarılı, failures 0, errors 0, sk
 ## [PDD-038](../reports/038-bakim-duzenleme-unit-testleri-raporu.md)
 
 22.12.2026 · backend dizininde tek `mvn.cmd test` koşusu başarılı. Önceki 16 Surefire XML dosyasındaki 294 yürütmenin sınıfları, adları ve sonuçları korundu. BakimGuncellemeTest ile 16 metot (9 parametrik), 32 yürütme eklendi. 17 XML toplamında 326 başarılı, 0 başarısız, 0 hatalı, 0 atlanan.
+
+## [PDD-039-G/H](../reports/039-GH-ariza-disa-aktarma-ve-kapanis-raporu.md)
+
+23.12.2026 · İzole PostgreSQL 17, V1–V10, API, Chrome ve üç çıktı biçimi başarılı. Backend compile ve frontend build geçti. Tek Maven test koşusunda 17 Surefire XML toplamı 326 başarılı, 0 hata, 0 başarısız, 0 atlanan.

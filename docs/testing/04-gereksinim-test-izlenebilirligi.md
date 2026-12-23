@@ -78,3 +78,10 @@ F için Chrome karşılaştırma, sıfırlama ve gerekçe denetimleri yapıldı.
 | Sürüm denetimi | `eskiSurumVeyaBasarisizKosulluYazmadaBelgeyeDokunmaz` ve [ilgili envanter](02-unit-test-envanteri.md) |
 
 Servis çağrılarında teknik sonuç ve uygunluk için ek yazma yapılmadığı denetlendi. Kalıcı alan koruması ve SQL ile kayıt dışlama entegrasyon kapsamındadır.
+
+## [PDD-039 · Entegrasyon kabulü](../reports/039-GH-ariza-disa-aktarma-ve-kapanis-raporu.md)
+
+- AR-01 · Şirket ayrımı, erişim reddi, V10 korumaları, arama, filtre ve ikinci sayfa geçti.
+- AR-02 · Altı kart, 3/6/12 ay, türler, süre ve eksik politikalar geçti.
+- AR-03 · API ve Chrome üzerinden üç dosyada 12 kayıt, sıralama, Türkçe ve şirket ayrımı geçti. CSV ve XLSX formül kontrolleri geçti.
+- AR-04 · İki kritik açık kayıt, atanmamış uyarısı ve hızlı filtre geçti.

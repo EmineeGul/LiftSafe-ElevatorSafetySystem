@@ -1,0 +1,10 @@
+package com.liftsafe.entity;
+
+public enum ArizaTuru {
+    KAPI_VE_KABIN_SISTEMLERI,
+    ELEKTRIK_VE_KONTROL_SISTEMLERI,
+    MEKANIK_SISTEMLER,
+    TAHRIK_VE_FREN_SISTEMLERI,
+    ACIL_DURUM_SISTEMLERI,
+    DIGER
+}

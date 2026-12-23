@@ -23,3 +23,7 @@ Yeni görev için aktif asansör, aktif TEKNISYEN, aynı şirket ve uyumlu ortak
 ## FR-18 · [Bakım düzenleme](../reports/037-bakim-duzenleme-modulu-raporu.md)
 
 Değişiklik yoksa işlem geçmişi ve sürüm değişmez. Tarih, saat, personel veya şablon farkında 1–500 karakterlik gerekçe gerekir. Şablon ayrıca onaylanır. Çakışma sorgusu düzenlenen kaydı dışlar. Teknik çalışma varsa şablon değişmez. Sürüm ve durum denetimi ile belge işlemleri aynı transaction içinde uygulanır.
+
+## PDD-039 · Arıza Yönetimi
+
+Açık kayıtlar müdahale bekleyen ve müdahale edilenlerden oluşur. Kritik öncelik kullanım yasağı doğurmaz. Atama müdahaleyi başlatmaz. Süreler gerçek olay zamanlarından hesaplanır. Bildirim ve çözüm kendi aylarında sayılır. Tanımsız hedef ve tekrar politikaları için değer üretilmez. Geçmiş değiştirilemez. İptal fiziksel silme değildir.

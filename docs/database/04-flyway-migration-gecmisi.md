@@ -21,3 +21,7 @@ PDD-031 sırasında izole PostgreSQL 17.9 üzerinde Flyway ile boş şemaya V1�
 ## V9__bakim_sablonu_korumasi.sql
 
 [V9__bakim_sablonu_korumasi.sql](../../backend/src/main/resources/db/migration/V9__bakim_sablonu_korumasi.sql) ile bakim_kopyasini_koru() güncellendi. V1–V9 izole PostgreSQL 17.9 üzerinde psql ile doğrulandı. [PDD-037-E1 raporu](../reports/037-E1-bakim-sablonu-migration-raporu.md)
+
+## V10__ariza_yonetimi_tablolari.sql
+
+[V10](../../backend/src/main/resources/db/migration/V10__ariza_yonetimi_tablolari.sql) arizalar ve ariza_islem_gecmisi tablolarını ekledi. V6 bileşik anahtarlarını kullanır. İzole PostgreSQL 17 üzerinde Flyway V1–V10 uygulama ve doğrulama başarılı. [PDD-039-B raporu](../reports/039-B-ariza-veritabani-altyapisi-raporu.md)

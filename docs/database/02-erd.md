@@ -49,3 +49,20 @@ erDiagram
 ```
 
 Tüm yeni ilişkiler şirket kimliğini içerir. Madde bağlantıları ayrıca bakım kimliğini doğrular.
+
+## Arıza yönetimi (V10)
+
+```mermaid
+erDiagram
+    sirketler ||--o{ arizalar : sahip
+    asansorler ||--o{ arizalar : bildirim
+    kullanicilar ||--o{ arizalar : olusturan
+    kullanicilar o|--o{ arizalar : guncelleyen
+    kullanicilar o|--o{ arizalar : teknisyen
+    arizalar ||--|{ ariza_islem_gecmisi : islemler
+    kullanicilar ||--o{ ariza_islem_gecmisi : yapan
+    kullanicilar o|--o{ ariza_islem_gecmisi : onceki_personel
+    kullanicilar o|--o{ ariza_islem_gecmisi : yeni_personel
+```
+
+Asansör, arıza ve kullanıcı bağlantılarında bileşik FK şirket eşleşmesini zorunlu kılar.

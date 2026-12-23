@@ -8,13 +8,13 @@ export function useVeri(api, yollar) {
     if (!yollar) return
     const kontrol = new AbortController()
     Promise.all(yollar.split('|').map(yol => api(yol, kontrol.signal)))
-      .then(veri => { if (!kontrol.signal.aborted) yaz({ yollar, veri }) })
+      .then(veri => { if (!kontrol.signal.aborted) yaz({ api, yollar, veri }) })
       .catch(e => {
-        if (!kontrol.signal.aborted) yaz({ yollar, hata: e instanceof TypeError ? 'Bakım servisine ulaşılamadı.' : e.message })
+        if (!kontrol.signal.aborted) yaz({ api, yollar, hata: e instanceof TypeError ? 'Servise ulaşılamadı.' : e.message })
       })
     return () => kontrol.abort()
   }, [api, yollar, surum])
-  return { ...(sonuc.yollar === yollar ? sonuc : {}), tekrar: () => { yaz({}); yenile(x => x + 1) } }
+  return { ...(sonuc.api === api && sonuc.yollar === yollar ? sonuc : {}), tekrar: () => { yaz({}); yenile(x => x + 1) } }
 }
 
 export function useBakimOzeti(api, filtre = false) {
@@ -26,6 +26,10 @@ export function useBakimOzeti(api, filtre = false) {
 const ilk = { sayfa: 1, boyut: 10, sira: 'numara', yon: 'DESC' }
 
 export function useBakimListeleme(api, hazir, numara = '') {
+  return useListeleme(api, hazir, ilk, numara)
+}
+
+export function useListeleme(api, hazir, ilk, numara = '') {
   const [q, ayarla] = useState({ ...ilk, arama: numara })
   const [arama, ara] = useState(numara)
   useEffect(() => {
@@ -34,7 +38,8 @@ export function useBakimListeleme(api, hazir, numara = '') {
     return () => clearTimeout(id)
   }, [arama, q.arama])
   const { aralik, ...alanlar } = q
-  const hatali = aralik === 'Özel Tarih Aralığı' && (!q.baslangic || !q.bitis || q.baslangic > q.bitis)
+  const hatali = (aralik === 'Özel Tarih Aralığı' && (!q.baslangic || !q.bitis))
+    || Boolean(q.baslangic && q.bitis && q.baslangic > q.bitis)
   const param = new URLSearchParams(Object.entries(alanlar).filter(([,v]) => v))
   const sonuc = useVeri(api, hazir && !hatali && arama === (q.arama ?? '') ? '?' + param : '')
   return { ...sonuc, liste: sonuc.veri?.[0], q, hatali, arama, ara,

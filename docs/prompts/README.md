@@ -1,4 +1,4 @@
-# PDD indeksi
+﻿# PDD indeksi
 
 Her prompta kronolojik sırayla benzersiz bir numara verin ve özgün metni özetlemeden, kısaltmadan veya yeniden yazmadan ayrı bir Markdown dosyasında saklayın. Örnek eşleştirme `PDD-001` → `001-proje-baslangici.md`. Revizyonları ayrı dosyalarda tutun.
 
@@ -61,3 +61,8 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-037-E2 | Kontrol Listesi ve Referans Belge Düzenleme | 2026-12-22 | Geliştirme | [Prompt](037-E2-kontrol-listesi-ve-belge-duzenleme.md) | [Rapor](../reports/037-E2-kontrol-listesi-ve-belge-duzenleme-raporu.md) | E kapalı · PDD-037 tamamlandı |
 | PDD-037-F/G/H | Bakım Düzenleme Entegrasyonu ve Modül Kapanışı | 2026-12-22 | Geliştirme ve doğrulama | [Prompt](037-FGH-bakim-duzenleme-entegrasyonu-ve-kapanis.md) | [Rapor](../reports/037-FGH-bakim-duzenleme-entegrasyonu-ve-kapanis-raporu.md) · [Modül](../reports/037-bakim-duzenleme-modulu-raporu.md) | PDD-037 tamamlandı |
 | PDD-038 | Bakım Bilgilerini Düzenleme Unit Testleri | 2026-12-22 | Unit Test | [Prompt](038-bakim-duzenleme-unit-testleri.md) | [Rapor](../reports/038-bakim-duzenleme-unit-testleri-raporu.md) | Kapalı |
+| PDD-039-A | Arıza Yönetimi Frontend Ekran İskeleti | 2026-12-23 | Frontend | [Prompt](039-A-ariza-yonetimi-ekran-iskeleti.md) | [Rapor](../reports/039-A-ariza-yonetimi-ekran-iskeleti-raporu.md) | Tamamlandı · PDD-039 kapalı |
+| PDD-039-B | Arıza Yönetimi Veritabanı Altyapısı | 2026-12-23 | Veritabanı | [Prompt](039-B-ariza-veritabani-altyapisi.md) | [Rapor](../reports/039-B-ariza-veritabani-altyapisi-raporu.md) | Tamamlandı · PDD-039 kapalı |
+| PDD-039-C/D | Arıza Listeleme ve İstatistik API'leri | 2026-12-23 | Backend | [Prompt](039-CD-ariza-listeleme-ve-istatistik-api.md) | [Rapor](../reports/039-CD-ariza-listeleme-ve-istatistik-api-raporu.md) | C/D tamamlandı · PDD-039 kapalı |
+| PDD-039-E/F | Frontend Entegrasyonu ve Filtreleme | 2026-12-23 | Frontend / Backend | [Prompt](039-EF-ariza-frontend-entegrasyonu-ve-filtreleme.md) | [Rapor](../reports/039-EF-ariza-frontend-entegrasyonu-ve-filtreleme-raporu.md) | E/F tamamlandı · PDD-039 kapalı |
+| PDD-039-G/H | Arıza Yönetimi Dışa Aktarma ve Modül Kapanışı | 2026-12-23 | Entegrasyon | [Prompt](039-GH-ariza-disa-aktarma-ve-kapanis.md) | [Aşama](../reports/039-GH-ariza-disa-aktarma-ve-kapanis-raporu.md) · [Genel](../reports/039-ariza-yonetimi-modulu-raporu.md) | Kapalı |
