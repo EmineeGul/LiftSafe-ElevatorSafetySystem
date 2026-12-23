@@ -1,4 +1,4 @@
-# Gereksinim ve test ilişkileri
+﻿# Gereksinim ve test ilişkileri
 
 [Gereksinim matrisi](../requirements/05-izlenebilirlik-matrisi.md) · [Metot ve PDD ayrıntıları](02-unit-test-envanteri.md). Eşlemeler mevcut test niyetini gösterir. Tam kapsam doğrulanmadı.
 
@@ -85,3 +85,12 @@ Servis çağrılarında teknik sonuç ve uygunluk için ek yazma yapılmadığı
 - AR-02 · Altı kart, 3/6/12 ay, türler, süre ve eksik politikalar geçti.
 - AR-03 · API ve Chrome üzerinden üç dosyada 12 kayıt, sıralama, Türkçe ve şirket ayrımı geçti. CSV ve XLSX formül kontrolleri geçti.
 - AR-04 · İki kritik açık kayıt, atanmamış uyarısı ve hızlı filtre geçti.
+
+## [PDD-040](../reports/040-ariza-yonetimi-ve-listeleme-unit-testleri-raporu.md) · Birim testleri
+
+| Gereksinim | Test | Sonuç |
+|---|---|---|
+| AR-01 | yetkisizIstekVeriyeErisemez, filtreSinirlari, varsayilanSayfalama, gecersizSayfaVeyaSiralamaAktarimdaDaReddedilir | Büyük ofset ve filtreli sorgu dahil geçti. |
+| AR-02 | acikSayisiSurelerVeEksikPolitikalar, istanbulYilBasindaBildirimVeCozumAyriSayilir, seceneklerVeTurDagilimiOturumSirketiyleSinirli | Java eşleme ve sorgu kontrolleri geçti. SQL çalıştırılmadı. |
+| AR-03 | Pdd040ArizaAktarimiTest, yetkisizIstekVeriyeErisemez | CSV, XLSX ve yetki geçti. Filtrelerin korunduğu doğrulandı. |
+| AR-04 | acikSayisiSurelerVeEksikPolitikalar, atanmamisFiltresiPersonelBaglantisiOlmayanlariKapsar | Kritik açık sorgu koşulu geçti. Hızlı filtre koşulları geçti. |

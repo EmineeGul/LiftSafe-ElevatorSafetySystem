@@ -1,4 +1,4 @@
-# Unit Test envanteri
+﻿# Unit Test envanteri
 
 AsansorServisiTest için iki PDD sınıf düzeyinde gösterilir. İlk dokuz testin tarihsel metot eşlemesi doğrulanmadı. Her satır bir Java test metodudur. Parametreli metotların her girdisi ayrı çalışabilir. Beklentiler kaynak koddan alınmıştır. [Raporlanan çalıştırmalar](03-test-sonuclari.md) ayrı gösterilir.
 
@@ -266,3 +266,8 @@ Hedef sınıf [DosyaBicimi](../../backend/src/main/java/com/liftsafe/service/Dos
 | Tür, teknik işlem, şablon onayı ve gerekçe | `sablonKosullariniDenetler`, `uyumsuzSablondaGecmisYazmaz`, `gerekceZorunluluguVeSiniri` | 7 |
 | Belge kapsamı, dosya doğrulama ve şablon geçmişi | `baskaBakiminBelgesiniKaldiramaz`, `kategoriEksigiBozukPdfVeAdetAsiminiReddeder`, `onayliSablonVeBelgeDegisikliginiYenidenOkuyupKaydeder` | 5 |
 | Sürüm denetimi | `eskiSurumVeyaBasarisizKosulluYazmadaBelgeyeDokunmaz` | 2 |
+
+## [PDD-040](../reports/040-ariza-yonetimi-ve-listeleme-unit-testleri-raporu.md) · JUnit 5 ve Mockito
+
+- Pdd040ArizaTest · 29/29 başarılı. Yetki, şirket, filtre, sıralama, sayfalama, grafik dönemi, istatistik eşleme ve aktarım.
+- Pdd040ArizaAktarimiTest · 14/14 başarılı. CSV kaçışları, Excel metin hücreleri ve atanmış personelde boş müdahale süresi.

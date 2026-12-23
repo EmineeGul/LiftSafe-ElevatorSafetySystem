@@ -1,4 +1,4 @@
-# İzlenebilirlik matrisi
+﻿# İzlenebilirlik matrisi
 
 Geliştirildi, kaynakta uygulama bulunduğunu gösterir. Kısmen geliştirildi, paneldeki tüm verilerin canlı kaynağı veya süreç kurallarının uygulanması doğrulanamadığında kullanılır. Planlı modüllerde PDD referansları yalnızca bağlamdır. DR satırları [veri sözlüğüne](../database/03-veri-sozlugu.md) dayanır.
 
@@ -50,3 +50,7 @@ Geliştirildi, kaynakta uygulama bulunduğunu gösterir. Kısmen geliştirildi, 
 ## PDD-039 · Kapalı
 
 [AR-01 ve AR-02](02-fonksiyonel-gereksinimler.md) A–F aşamalarında, AR-03 ve AR-04 G aşamasında geliştirildi. [H kabul sonuçları](../reports/039-GH-ariza-disa-aktarma-ve-kapanis-raporu.md) başarılı.
+
+## [PDD-040](../reports/040-ariza-yonetimi-ve-listeleme-unit-testleri-raporu.md) · Kapalı
+
+AR-01–AR-04 için [birim testi eşleştirmeleri](../testing/04-gereksinim-test-izlenebilirligi.md) eklendi. 43/43 birim testi geçti.

@@ -95,3 +95,5 @@ Her raporu `PDD-001-rapor-01.md` biçiminde adlandırın. Aynı PDD kaydına ait
 [PDD-039-E/F](../prompts/039-EF-ariza-frontend-entegrasyonu-ve-filtreleme.md) · [Frontend entegrasyonu ve filtreleme](039-EF-ariza-frontend-entegrasyonu-ve-filtreleme-raporu.md) · E/F tamamlandı · PDD-039 kapalı
 
 [PDD-039-G/H](../prompts/039-GH-ariza-disa-aktarma-ve-kapanis.md) · [Aşama raporu](039-GH-ariza-disa-aktarma-ve-kapanis-raporu.md) · [PDD-039 genel raporu](039-ariza-yonetimi-modulu-raporu.md) · Kapalı
+
+[PDD-040](../prompts/040-ariza-yonetimi-ve-listeleme-unit-testleri.md) · [Test raporu](040-ariza-yonetimi-ve-listeleme-unit-testleri-raporu.md) · Kapalı

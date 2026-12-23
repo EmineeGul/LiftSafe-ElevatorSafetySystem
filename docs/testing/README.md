@@ -1,4 +1,4 @@
-# Testler
+﻿# Testler
 
 Test senaryolarını ve doğrulanmış sonuçları burada saklayın. Beklenen sonuçlarla gözlenen sonuçları ayrı belirtin.
 
@@ -17,3 +17,5 @@ Test senaryolarını ve doğrulanmış sonuçları burada saklayın. Beklenen so
 [PDD-037 · İzole API ve tarayıcı doğrulaması](../reports/037-FGH-bakim-duzenleme-entegrasyonu-ve-kapanis-raporu.md)
 
 [PDD-038](../reports/038-bakim-duzenleme-unit-testleri-raporu.md) · Bakım düzenleme · 326/326
+
+[PDD-040](../reports/040-ariza-yonetimi-ve-listeleme-unit-testleri-raporu.md) · Arıza yönetimi · 369/369 · Kapalı

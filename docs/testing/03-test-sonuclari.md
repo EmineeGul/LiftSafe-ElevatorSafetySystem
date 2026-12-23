@@ -1,4 +1,4 @@
-# Geçmiş yerel test sonuçları
+﻿# Geçmiş yerel test sonuçları
 
 Kaynak — [PDD-022](../prompts/022-gelistirme-raporlari-ve-izlenebilirlik.md) içinde kullanıcının sağladığı geçmiş Codex raporu. Bu bölüm PDD-022 sırasında derlenen tarihsel sonuçları içerir.
 
@@ -80,3 +80,7 @@ mvn.cmd test ile mevcut 217 çalıştırma başarılı, failures 0, errors 0, sk
 ## [PDD-039-G/H](../reports/039-GH-ariza-disa-aktarma-ve-kapanis-raporu.md)
 
 23.12.2026 · İzole PostgreSQL 17, V1–V10, API, Chrome ve üç çıktı biçimi başarılı. Backend compile ve frontend build geçti. Tek Maven test koşusunda 17 Surefire XML toplamı 326 başarılı, 0 hata, 0 başarısız, 0 atlanan.
+
+## [PDD-040](../reports/040-ariza-yonetimi-ve-listeleme-unit-testleri-raporu.md) · Kapalı
+
+23.12.2026 · İlk Maven koşusu, 19 Surefire XML. 326 önceki + 43 yeni = 369 yürütme. 366 başarılı, 0 başarısız, 3 hatalı, 0 atlanan. Büyük sayfa ofseti, atanmamış personel ve filtreli aktarım testlerinde JDBC mock’u kayıt sayısı için null döndürdü. Bu üç teste 0L dönüşü eklendi. Son doğrulamada backend dizininde mvn.cmd test bir kez çalıştırıldı. BUILD SUCCESS. 19 Surefire XML dosyasında önceki 326 ve yeni 43 testin tamamı geçti. 369/369 başarılı, 0 hata, 0 başarısız, 0 atlanan. Üç Mockito düzeltmesi doğrulandı.
