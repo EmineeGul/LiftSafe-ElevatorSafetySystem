@@ -4,6 +4,7 @@ import AsansorDetaySayfasi from '../pages/AsansorDetaySayfasi.jsx'
 import Header from '../components/panel/Header.jsx'
 import Sidebar from '../components/panel/Sidebar.jsx'
 import BakimYonetimiSayfasi from '../pages/BakimYonetimiSayfasi.jsx'
+import ArizaMudahaleSayfasi from '../pages/ArizaMudahaleSayfasi.jsx'
 import ArizaDetaySayfasi from '../pages/ArizaDetaySayfasi.jsx'
 import YeniArizaSayfasi from '../pages/YeniArizaSayfasi.jsx'
 import ArizaYonetimiSayfasi from '../pages/ArizaYonetimiSayfasi.jsx'
@@ -23,8 +24,8 @@ import '../styles/sirket-admin.css'
 const anaSayfa = 'ana-sayfa'
 
 function adresHedefi() {
-  const ariza = /^#\/arizalar\/([1-9]\d*)$/.exec(window.location.hash)
-  if (ariza) return { sayfa: 'ariza', arizaId: ariza[1] }
+  const ariza = /^#\/arizalar\/([1-9]\d*)(\/mudahale)?$/.exec(window.location.hash)
+  if (ariza) return { sayfa: 'ariza', arizaId: ariza[1], mudahale: !!ariza[2] }
   if (window.location.hash === '#/arizalar/yeni') return { sayfa: 'ariza', yeniAriza: true }
   if (window.location.hash === '#/arizalar') return { sayfa: 'ariza' }
   if (window.location.hash === '#/bakimlar/yeni') return { sayfa: 'bakim', plan: true }
@@ -181,6 +182,7 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
         hedefAyarla({ sayfa: 'bakim', bakimId: String(id) })
         window.scrollTo(0, 0)
       }} />
+    if (hedef.mudahale) return <ArizaMudahaleSayfasi key={hedef.arizaId} id={hedef.arizaId} token={token} />
     if (hedef.arizaId) return <ArizaDetaySayfasi id={hedef.arizaId} token={token} />
     if (hedef.yeniAriza) return <YeniArizaSayfasi token={token} bakimApi={bakimApi} islemSuruyor={islemSuruyor}
       tamam={({ id, numara }) => {
@@ -241,7 +243,7 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
       <Sidebar aktifSayfa={hedef.sayfa} sayfaAc={sayfaAc} kullaniciAdi={kullaniciAdi}
         basHarfler={basHarfler} cikisYap={() => ayril(cikisYap)} menuAcik={menuAcik} />
       <div className="panel-govde">
-        <Header sayfa={hedef.arizaId ? 'Arıza Detayı' : hedef.yeniAriza ? 'Yeni Arıza Kaydı Oluştur' : hedef.bakimDuzenle ? 'Bakım Bilgilerini Düzenle' : hedef.gerceklestir ? 'Bakım Gerçekleştirme' : hedef.bakimId ? (bakimNo || 'Bakım Detay') : hedef.plan ? 'Yeni Bakım Planla' : hedef.detay === 'arsiv' ? 'Arşivlenmiş Asansörler' : hedef.duzenle ? 'Asansör Bilgilerini Düzenle' : hedef.detay ? 'Asansör Detay' : eklemeAcik ? 'Yeni Asansör Ekle' : hedef.sayfa === anaSayfa ? 'Genel Bakış' : sayfaAdi}
+        <Header sayfa={hedef.mudahale ? 'Arıza Müdahale ve Çözüm İşlemleri' : hedef.arizaId ? 'Arıza Detayı' : hedef.yeniAriza ? 'Yeni Arıza Kaydı Oluştur' : hedef.bakimDuzenle ? 'Bakım Bilgilerini Düzenle' : hedef.gerceklestir ? 'Bakım Gerçekleştirme' : hedef.bakimId ? (bakimNo || 'Bakım Detay') : hedef.plan ? 'Yeni Bakım Planla' : hedef.detay === 'arsiv' ? 'Arşivlenmiş Asansörler' : hedef.duzenle ? 'Asansör Bilgilerini Düzenle' : hedef.detay ? 'Asansör Detay' : eklemeAcik ? 'Yeni Asansör Ekle' : hedef.sayfa === anaSayfa ? 'Genel Bakış' : sayfaAdi}
           ustSayfa={hedef.arizaId || hedef.yeniAriza ? { id: 'ariza', ad: 'Arıza Yönetimi' } : hedef.plan || hedef.bakimId ? { id: 'bakim', ad: 'Bakım Yönetimi' } : hedef.detay || eklemeAcik ? { id: 'asansorler', ad: 'Asansör Yönetimi' } : undefined} sayfaAc={sayfaAc}
           sirketAdi={kullanici.sirket.ad} kullaniciAdi={kullaniciAdi} basHarfler={basHarfler}
           cikisYap={() => ayril(cikisYap)} menuAcik={menuAcik} menuDegistir={() => menuAcikAyarla((acik) => !acik)} />

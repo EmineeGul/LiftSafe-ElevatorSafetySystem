@@ -1,11 +1,10 @@
 import { useMemo, useState } from 'react'
 import { useVeri } from '../hooks/useBakimListeleme.js'
 import { arizaServisi, turler } from '../services/ArizaServisi.js'
-import { oncelikler } from '../components/bakim/BakimFiltreleri.jsx'
+import { Alanlar, ArizaUstBilgi, sureFarki } from '../components/ArizaUstBilgi.jsx'
 import { Bekleme, durumlar, sure, tarih } from '../components/ArizaOrtak.jsx'
 import { Kart } from '../components/bakim/BakimSekmeleri.jsx'
-import { useDosya } from '../components/bakim/BakimKayitlari.jsx'
-import { Onizleme } from '../components/asansor/detay/DosyaGorunumu.jsx'
+import ArizaBelgeleri from '../components/ArizaBelgeleri.jsx'
 import '../styles/bakim-yonetimi.css'
 import '../styles/ariza-yonetimi.css'
 
@@ -15,50 +14,6 @@ const zaman = an => an ? tarih.format(new Date(an)) : '—'
 const yanit = deger => deger == null ? '—' : deger ? 'Evet' : 'Hayır'
 const sekmeler = ['Genel Bakış', 'Müdahale Kayıtları', 'Teknik Bulgular', 'Çözüm ve Sonuç',
   'Fotoğraflar ve Belgeler', 'İşlem Geçmişi']
-
-function Alanlar({ bilgiler }) {
-  return Object.entries(bilgiler).map(([ad, deger]) =>
-    <div key={ad}><p>{ad}</p>{deger ?? '—'}</div>)
-}
-
-function sureFarki(bas, son) {
-  if (!bas || !son) return '—'
-  const saniye = (Date.parse(son) - Date.parse(bas)) / 1000
-  return saniye >= 0 ? sure(saniye) : '—'
-}
-
-function Surec({ kayit: r }) {
-  const iptal = r.durum === 'IPTAL_EDILDI'
-  const son = iptal ? r.iptalZamani : r.durum === 'COZUMLENDI' ? r.cozumZamani : r.sorguZamani
-  // Atama ve planlama, fiili müdahale süresini başlatmaz.
-  const adimlar = [
-    ['Arıza bildirimi', true, r.bildirimZamani],
-    ['Müdahale bekliyor', !iptal || r.mudahaleBaslangici, null, 'MUDAHALE_BEKLIYOR'],
-    ['Müdahale ediliyor', r.mudahaleBaslangici, r.mudahaleBaslangici, 'MUDAHALE_EDILIYOR'],
-    iptal ? ['İptal edildi', true, r.iptalZamani, 'IPTAL_EDILDI'] : ['Çözüm', r.cozumZamani, r.cozumZamani, 'COZUMLENDI']
-  ]
-  const gostergeler = {
-    'Açık kalma süresi':sureFarki(r.bildirimZamani, son),
-    'İlk müdahale süresi':sureFarki(r.bildirimZamani, r.mudahaleBaslangici),
-    'Müdahale süresi':sureFarki(r.mudahaleBaslangici, son),
-    'Çözüm süresi':sureFarki(r.bildirimZamani, r.cozumZamani)
-  }
-  return <>
-    <ol className="panel-kutu bm-surec" aria-label="Arıza süreci">
-      {adimlar.map(([ad, ulasildi, an, durum]) => <li key={ad} className={ulasildi ? 'bm-bitti' : undefined}
-        aria-current={durum === r.durum ? 'step' : undefined}>
-        {durum === r.durum ? <strong>{ad}</strong> : ad}
-        {an && <small>{zaman(an)}</small>}
-      </li>)}
-    </ol>
-    <section className="bm-kartlar" aria-label="Arıza performansı">
-      {Object.entries(gostergeler).map(([ad, deger]) => <div className="panel-kutu" key={ad}>{ad}<b>{deger}</b></div>)}
-      <div className="panel-kutu">Duruş süresi<b>—</b>
-        <small>Duruş saatleri kaydedilmiyor. Devre dışı bırakıldı mı? {yanit(r.asansorDevreDisiBirakildi)}</small>
-      </div>
-    </section>
-  </>
-}
 
 function GenelBakis({ kayit: r }) {
   return <section className="panel-kutu" aria-label="Genel Bakış">
@@ -156,33 +111,6 @@ function CozumVeSonuc({ kayit: r }) {
   </section>
 }
 
-function ArizaBelgeleri({ id, api }) {
-  const sonuc = useVeri(api, '/' + id + '/belgeler')
-  const belgeler = sonuc.veri?.[0]
-  const { getir, bekliyor, hata, onizleme, goster } = useDosya(api, id, 'belgeler')
-  return <Kart ad={sekmeler[4]}>
-    {!sonuc.veri ? <Bekleme sonuc={sonuc} /> : !belgeler?.length
-      ? <p role="status">Arıza bildirimine fotoğraf veya belge eklenmemiş.</p>
-      : belgeler.map(b => {
-        // Ortak ön izleme bileşeni MIME türünü icerikTuru alanından okur.
-        const dosya = { ...b, icerikTuru:b.mimeTuru }
-        return <div className="bd-belge" key={b.id}>
-          <span className="bm-rozet">{b.mimeTuru.split('/')[1].toUpperCase()}</span>
-          <div>
-            <strong>{b.dosyaAdi}</strong>
-            <small>{b.boyutBayt.toLocaleString('tr-TR')} bayt · {zaman(b.yuklemeZamani)} · Yükleyen ID {b.yukleyenKullaniciId}</small>
-            {b.aciklama && <p>{b.aciklama}</p>}
-          </div>
-          <button type="button" disabled={bekliyor} onClick={() => getir(dosya, false)}>Ön İzleme</button>
-          <button type="button" disabled={bekliyor} onClick={() => getir(dosya, true)}>İndir</button>
-        </div>
-      })}
-    {bekliyor && <p role="status">Dosya yükleniyor…</p>}
-    {hata && <p role="alert">{hata}</p>}
-    {onizleme && <Onizleme dosya={onizleme} kapat={() => goster(null)} />}
-  </Kart>
-}
-
 const islemAdlari = {
   OLUSTURMA:'Kayıt oluşturuldu', DURUM_DEGISIKLIGI:'Durum değişti',
   PERSONEL_DEGISIKLIGI:'Personel değişti', GUNCELLEME:'Kayıt güncellendi'
@@ -219,19 +147,11 @@ export default function ArizaDetaySayfasi({ id, token }) {
   return <div className="bm ariza-detay">
     <div className="bm-baslik">
       <div><h1>Arıza Detayı</h1></div>
+      {r && <a className="panel-ana-dugme" href={"#/arizalar/" + id + "/mudahale"}>Müdahale ve Çözüm İşlemleri</a>}
       <button type="button" onClick={() => { window.location.hash = '#/arizalar' }}>← Arıza Listesine Dön</button>
     </div>
     {!sonuc.veri ? <Bekleme sonuc={sonuc} /> : !r ? <p className="bm-bos" role="status">Arıza kaydı bulunamadı.</p> : <>
-    <section className="panel-kutu bm-kimlik" aria-label="Arıza kimliği">
-      <div className="bm-asansor"><div>
-        <b>Kayıt ID · {r.id}</b>
-        <h2>{r.baslik}</h2>
-        <small>Arıza numarası · {r.numara}</small>
-      </div></div>
-      <Alanlar bilgiler={{ 'Asansör / Bina':r.kod + ' · ' + r.bina, 'Bildirim zamanı':zaman(r.bildirimZamani),
-        'Sorumlu personel':r.personel || 'Atanmadı', Öncelik:oncelikler[r.oncelik], Durum:durumlar[r.durum] }} />
-    </section>
-    <Surec kayit={r} />
+      <ArizaUstBilgi kayit={r} />
     </>}
     <nav className="bm-sekmeler" aria-label="Arıza detayları">
       {sekmeler.map((ad, i) => <button key={ad} type="button" aria-pressed={aktif === i}

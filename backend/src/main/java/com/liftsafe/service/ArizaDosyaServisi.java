@@ -1,6 +1,7 @@
 package com.liftsafe.service;
 
 import com.liftsafe.dto.OturumBilgisi;
+import com.liftsafe.dto.ArizaMudahalesi.Kanit;
 import com.liftsafe.exception.AsansorApiException;
 import org.apache.pdfbox.Loader;
 import org.springframework.http.HttpStatus;
@@ -24,7 +25,8 @@ public class ArizaDosyaServisi {
     public ArizaDosyaServisi(JdbcTemplate db) { this.db = db; }
 
     public record Belge(long id, String dosyaAdi, String mimeTuru, long boyutBayt,
-                        String aciklama, long yukleyenKullaniciId, OffsetDateTime yuklemeZamani) {}
+                        String aciklama, long yukleyenKullaniciId, OffsetDateTime yuklemeZamani,
+                        Long mudahaleId, String kategori, Long islemId, Long bulguId) {}
     public record Icerik(String ad, String mime, byte[] veri) {}
 
     private static final long SINIR = 10L * 1024 * 1024;
@@ -67,6 +69,21 @@ public class ArizaDosyaServisi {
     // pg1:OID:açıklama_bayt_sayısı. Büyük nesne ve V11 satırı aynı işlemde yazılır.
     @Transactional(propagation=Propagation.MANDATORY)
     public void ekle(long sirket, long ariza, long kullanici, List<MultipartFile> dosyalar, List<String> aciklamalar) {
+        ekle(sirket, ariza, kullanici, dosyalar, aciklamalar, null, null);
+    }
+
+    @Transactional(propagation=Propagation.MANDATORY)
+    public void ekle(long sirket, long ariza, long kullanici, List<MultipartFile> dosyalar,
+                     List<String> aciklamalar, Long mudahale, Kanit kanit) {
+        if (kanit != null && !Boolean.TRUE.equals(db.queryForObject("""
+                select exists(select 1 from ariza_mudahaleleri m
+                where m.sirket_id=? and m.ariza_id=? and m.id=? and m.sonuc='TASLAK'
+                  and (cast(? as bigint) is null or exists(select 1 from ariza_teknik_islemleri i
+                      where i.sirket_id=m.sirket_id and i.mudahale_id=m.id and i.id=?))
+                  and (cast(? as bigint) is null or exists(select 1 from ariza_teknik_bulgulari b
+                      where b.sirket_id=m.sirket_id and b.mudahale_id=m.id and b.id=?)))
+                """, Boolean.class, sirket, ariza, mudahale, kanit.islemId(), kanit.islemId(),
+                kanit.bulguId(), kanit.bulguId()))) throw AsansorServisi.bulunamadi();
         if (!aciklamalar.isEmpty() && aciklamalar.size() != dosyalar.size())
             throw new AsansorApiException(HttpStatus.BAD_REQUEST, "Açıklamalar dosya sırasıyla eşleşmelidir.");
         for (int i=0; i<dosyalar.size(); i++) {
@@ -76,11 +93,12 @@ public class ArizaDosyaServisi {
                 throw new AsansorApiException(HttpStatus.BAD_REQUEST, "Dosya açıklaması geçersiz.");
             db.update("""
                 insert into ariza_bildirim_dosyalari
-                  (sirket_id,ariza_id,yukleyen_kullanici_id,dosya_turu,dosya_adi,mime_turu,boyut_bayt,depolama_anahtari)
-                select ?,?,?,?,?,?,?,concat('pg1:',lo_from_bytea(0,notlar || cast(? as bytea)),':',octet_length(notlar))
+                  (sirket_id,ariza_id,yukleyen_kullanici_id,dosya_turu,dosya_adi,mime_turu,boyut_bayt,mudahale_id,kategori,islem_id,bulgu_id,depolama_anahtari)
+                select ?,?,?,?,?,?,?,?,?,?,?,concat('pg1:',lo_from_bytea(0,notlar || cast(? as bytea)),':',octet_length(notlar))
                 from (select convert_to(?, 'UTF8') notlar) x
                 """, sirket, ariza, kullanici, d.mime().startsWith("image/") ? "FOTOGRAF" : "BELGE",
-                    d.ad(), d.mime(), d.veri().length, d.veri(), aciklama);
+                    d.ad(), d.mime(), d.veri().length, mudahale, kanit == null ? null : kanit.kategori().name(),
+                    kanit == null ? null : kanit.islemId(), kanit == null ? null : kanit.bulguId(), d.veri(), aciklama);
         }
     }
 
@@ -94,7 +112,7 @@ public class ArizaDosyaServisi {
         if (db.queryForList("select id from arizalar where sirket_id=? and id=?", Long.class, sirket, ariza).isEmpty())
             throw AsansorServisi.bulunamadi();
         return db.query("""
-            select id,dosya_adi,mime_turu,boyut_bayt,yukleyen_kullanici_id,yukleme_zamani,
+            select id,mudahale_id,kategori,islem_id,bulgu_id,dosya_adi,mime_turu,boyut_bayt,yukleyen_kullanici_id,yukleme_zamani,
               convert_from(lo_get(split_part(depolama_anahtari,':',2)::oid,0,
                 split_part(depolama_anahtari,':',3)::int),'UTF8') aciklama
             """ + KAPSAM + " order by id", new DataClassRowMapper<>(Belge.class), sirket, ariza);

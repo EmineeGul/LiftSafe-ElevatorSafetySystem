@@ -81,3 +81,7 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-043-D | Teknik Bulgular | 2026-12-24 | Arıza Yönetimi | [Prompt](043-D-teknik-bulgular.md) | [Rapor](../reports/043-D-teknik-bulgular-raporu.md) | PDD-043 açık |
 | PDD-043-E | Çözüm ve Sonuç | 2026-12-24 | Arıza Yönetimi | [Prompt](043-E-cozum-ve-sonuc.md) | [Rapor](../reports/043-E-cozum-ve-sonuc-raporu.md) | PDD-043 açık |
 | PDD-043-F/G | Fotoğraflar ve Belgeler, İşlem Geçmişi | 2026-12-24 | Arıza Yönetimi | [Prompt](043-FG-belgeler-ve-islem-gecmisi.md) | [Rapor](../reports/043-FG-belgeler-ve-islem-gecmisi-raporu.md) | PDD-043 açık |
+| PDD-044-A | Arıza Müdahale ve Çözüm İşlemleri | 2026-12-24 | Frontend | [Prompt](044-A-ariza-mudahale.md) | [Rapor](../reports/044-A-ariza-mudahale-raporu.md) | PDD-044 açık |
+| PDD-044-B | Arıza Müdahale Backend Altyapısı | 2026-12-24 | Backend | [Prompt](044-B-ariza-mudahale-backend.md) | [Rapor](../reports/044-B-ariza-mudahale-backend-raporu.md) | PDD-044 açık |
+| PDD-044-C/D | Teknik inceleme, teşhis, müdahale ve bulgu | 2026-12-24 | Arıza Yönetimi | [Prompt](044-CD-teknik-mudahale.md) | [Rapor](../reports/044-CD-teknik-mudahale-raporu.md) | PDD-044 açık |
+| PDD-044-E/F | Belge yönetimi, kontroller ve çözüm | 2026-12-24 | Arıza Yönetimi | [Prompt](044-EF-belge-kontrol-cozum.md) | [Rapor](../reports/044-EF-belge-kontrol-cozum-raporu.md) | PDD-044 açık |

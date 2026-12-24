@@ -1,36 +1,41 @@
-import { Belge } from './bakim/PlanBelgeleri.jsx'
-import { Hata } from './bakim/PlanSecimleri.jsx'
+import { useDosya } from './bakim/BakimKayitlari.jsx'
+import { Onizleme } from './asansor/detay/DosyaGorunumu.jsx'
+import { Kart } from './bakim/BakimSekmeleri.jsx'
+import { Bekleme, tarih } from './ArizaOrtak.jsx'
+import { useVeri } from '../hooks/useBakimListeleme.js'
 
-const mime = { jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png', pdf:'application/pdf' }
-const mb = 1024 * 1024
-
-export default function ArizaBelgeleri({ belgeler, yaz, hata, uyar, bekle }) {
-  function ekle(dosyalar) {
-    if (bekle) return
-    const yeni = Array.from(dosyalar)
-    if (yeni.some(d => !d.size || !d.name.includes('.') || mime[d.name.split('.').pop().toLowerCase()] !== d.type))
-      return uyar('Boş olmayan JPG, JPEG, PNG veya PDF dosyası seçin.')
-    if (yeni.some(d => d.size > 10 * mb)) return uyar('Dosya başına en fazla 10 MB eklenebilir.')
-    if ([...belgeler.map(b => b.dosya), ...yeni].reduce((n,d) => n+d.size, 0) >= 51 * mb)
-      return uyar('Dosyalar 51 MB istek sınırına ulaştı.')
-    uyar('')
-    yaz([...belgeler, ...yeni.map(dosya => ({ dosya, id:crypto.randomUUID(), aciklama:'' }))])
-  }
-  return <section className="panel-kutu">
-    <h2>Arıza Fotoğrafları ve Belgeleri</h2>
-    <label className="yp-birak" onDragOver={e => e.preventDefault()}
-      onDrop={e => { e.preventDefault(); ekle(e.dataTransfer.files) }}>
-      Dosya seçin veya buraya sürükleyin
-      <small>JPG, JPEG, PNG, PDF · Dosya başına 10 MB</small>
-      <input type="file" accept=".jpg,.jpeg,.png,.pdf" multiple
-        onChange={e => { ekle(e.target.files); e.target.value = '' }} />
-    </label>
-    <Hata metin={hata} />
-    {hata && <button type="button" onClick={() => uyar('')}>Reddedilen dosyalar olmadan devam et</button>}
-    {belgeler.map(b => <div key={b.id}>
-      <Belge belge={b} kaldir={() => { uyar(''); yaz(belgeler.filter(x => x !== b)) }} />
-      <label>Dosya açıklaması<input value={b.aciklama} onChange={e =>
-        yaz(belgeler.map(x => x === b ? { ...x, aciklama:e.target.value } : x))} /></label>
-    </div>)}
-  </section>
+export const kategoriler = {
+  ONCESI:'Müdahale öncesi', MUDAHALE:'Müdahale sırasında', SONRASI:'Müdahale sonrası',
+  TEST:'Test ve kontrol', DIGER:'Diğer'
 }
+
+export default function ArizaBelgeleri({ id, api }) {
+  const sonuc = useVeri(api, '/' + id + '/belgeler')
+  const belgeler = sonuc.veri?.[0]
+  const { getir, bekliyor, hata, onizleme, goster } = useDosya(api, id, 'belgeler')
+  return <Kart ad="Fotoğraflar ve Belgeler">
+    {!sonuc.veri ? <Bekleme sonuc={sonuc} /> : !belgeler?.length
+      ? <p role="status">Arızaya fotoğraf veya belge eklenmemiş.</p>
+      : belgeler.map(b => {
+        // Ortak ön izleme bileşeni MIME türünü icerikTuru alanından okur.
+        const dosya = { ...b, icerikTuru:b.mimeTuru }
+        return <div className="bd-belge" key={b.id}>
+          <span className="bm-rozet">{b.mimeTuru.split('/')[1].toUpperCase()}</span>
+          <div>
+            <strong>{b.dosyaAdi}</strong>
+            <small>{b.boyutBayt.toLocaleString('tr-TR')} bayt · {tarih.format(new Date(b.yuklemeZamani))} · Yükleyen ID {b.yukleyenKullaniciId}</small>
+            {b.kategori && <small>{kategoriler[b.kategori]}
+              {b.islemId && ' · İşlem #' + b.islemId}{b.bulguId && ' · Bulgu #' + b.bulguId}
+            </small>}
+            {b.aciklama && <p>{b.aciklama}</p>}
+          </div>
+          <button type="button" disabled={bekliyor} onClick={() => getir(dosya, false)}>Ön İzleme</button>
+          <button type="button" disabled={bekliyor} onClick={() => getir(dosya, true)}>İndir</button>
+        </div>
+      })}
+    {bekliyor && <p role="status">Dosya yükleniyor…</p>}
+    {hata && <p role="alert">{hata}</p>}
+    {onizleme && <Onizleme dosya={onizleme} kapat={() => goster(null)} />}
+  </Kart>
+}
+

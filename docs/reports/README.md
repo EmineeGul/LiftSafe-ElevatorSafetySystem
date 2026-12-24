@@ -125,3 +125,7 @@ Her raporu `PDD-001-rapor-01.md` biçiminde adlandırın. Aynı PDD kaydına ait
 [PDD-043-E](../prompts/043-E-cozum-ve-sonuc.md) · [Çözüm ve Sonuç](043-E-cozum-ve-sonuc-raporu.md) · PDD-043 açık
 
 [PDD-043-F/G](../prompts/043-FG-belgeler-ve-islem-gecmisi.md) · [Fotoğraflar ve Belgeler, İşlem Geçmişi](043-FG-belgeler-ve-islem-gecmisi-raporu.md) · PDD-043 açık
+[PDD-044-A](../prompts/044-A-ariza-mudahale.md) · [Arıza Müdahale ve Çözüm İşlemleri](044-A-ariza-mudahale-raporu.md) · PDD-044 açık
+[PDD-044-B](../prompts/044-B-ariza-mudahale-backend.md) · [Arıza Müdahale Backend Altyapısı](044-B-ariza-mudahale-backend-raporu.md) · PDD-044 açık
+[PDD-044-C/D](../prompts/044-CD-teknik-mudahale.md) · [Teknik inceleme, teşhis, müdahale ve bulgu](044-CD-teknik-mudahale-raporu.md) · PDD-044 açık
+[PDD-044-E/F](../prompts/044-EF-belge-kontrol-cozum.md) · [Belge yönetimi, kontroller ve çözüm](044-EF-belge-kontrol-cozum-raporu.md) · PDD-044 açık

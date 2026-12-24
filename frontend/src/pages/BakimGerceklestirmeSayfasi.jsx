@@ -1,3 +1,4 @@
+import Kart from '../components/bakim/IslemKarti.jsx'
 import { Kanitlar } from '../components/bakim/BakimKayitlari.jsx'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useVeri } from '../hooks/useBakimListeleme.js'
@@ -21,12 +22,6 @@ function GecenSure({ baslama }) {
     .map(n => String(n).padStart(2, '0')).join(':')
 }
 
-function Kart({ ad, children }) {
-  return <section className="panel-kutu bg-kart">
-    <h2>{ad}</h2>
-    {children || <p>Henüz görüntülenemiyor.</p>}
-  </section>
-}
 
 const secenekler = {
   DEGERLENDIRILMEDI: 'Değerlendirilmedi', UYGUN: 'Sorun yok',
