@@ -24,6 +24,10 @@ public class BakimPlanlamaServisi {
         this.saat = saat;
     }
 
+    public List<Asansor> asansorAra(OturumBilgisi o, String arama) {
+        return repo.asansorler(AsansorServisi.sirketKimligi(o), arama, null);
+    }
+
     public List<Asansor> asansorler(OturumBilgisi o) {
         return repo.asansorler(AsansorServisi.sirketKimligi(o));
     }
@@ -81,6 +85,9 @@ public class BakimPlanlamaServisi {
             if (g.asansor()==a.asansor()) dolu = true;
             if (g.personel()!=null) personeller.add(g.personel());
         }
+        personeller.addAll(repo.arizaIleMesgul(sirket,
+                a.tarih().atTime(a.baslangic()).atZone(saat.getZone()).toOffsetDateTime(),
+                a.tarih().atTime(a.bitis()).atZone(saat.getZone()).toOffsetDateTime()));
         return new Musaitlik(dolu,personeller,program);
     }
 

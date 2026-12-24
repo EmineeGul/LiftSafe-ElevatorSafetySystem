@@ -22,8 +22,9 @@ public class BakimPlanlamaController {
     }
 
     @GetMapping("/planlama/asansorler")
-    public List<Asansor> asansorler(@AuthenticationPrincipal OturumBilgisi o) {
-        return servis.asansorler(o);
+    public List<Asansor> asansorler(@AuthenticationPrincipal OturumBilgisi o,
+            @RequestParam(defaultValue = "") String arama) {
+        return arama.isBlank() ? servis.asansorler(o) : servis.asansorAra(o, arama.strip());
     }
 
     @GetMapping("/planlama/asansorler/{id}/ilk-gorev")

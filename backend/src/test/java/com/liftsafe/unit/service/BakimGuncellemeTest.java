@@ -187,6 +187,9 @@ class BakimGuncellemeTest {
         when(repo.guncelle(42, 91, KIM, AN, p, 75)).thenReturn(true);
         assertEquals(75, servis.guncelle(ADMIN, 91, p, AYNI, List.of()).dakika());
         verify(kaynak).gorevler(42, p.tarih(), 91L);
+        verify(kaynak).arizaIleMesgul(42,
+                p.tarih().atTime(BAS).atZone(SAAT.getZone()).toOffsetDateTime(),
+                p.tarih().atTime(SON.plusMinutes(15)).atZone(SAAT.getZone()).toOffsetDateTime());
         verifyNoMoreInteractions(kaynak);
         gecmis("""
                 {"tarih":{"eski":"2026-01-01","yeni":"2026-01-02"},"bitis":{"eski":"11:00","yeni":"11:15"},

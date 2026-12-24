@@ -151,7 +151,7 @@ Başlatmada bakimlar.baslama_tarihi İstanbul gününü, bakim_islem_gecmisi.isl
 
 Yeni sablon_id ve sablon_kopyasi, bakım türüne ait şablonun kimliği ve to_jsonb(s) çıktısıyla eşleşmelidir. Başlatılmamış planda yalnızca ilk kullanıcı ve zaman bilgilerini taşıyan, açıklamasız, sürümü sıfır ve sonucu DEGERLENDIRILMEDI olan maddeler yenilenebilir. Madde kimlikleri değişir. Kanıt, bulgu veya taslak varsa değişiklik reddedilir.
 
-## Arıza yönetimi (V10)
+## Arıza yönetimi (V10–V11)
 
 Her iki tabloda id bigint identity PK, sirket_id bigint zorunludur. Tüm zamanlar timestamptz, ilişki kimlikleri bigint türündedir.
 
@@ -161,7 +161,7 @@ Her iki tabloda id bigint identity PK, sirket_id bigint zorunludur. Tüm zamanla
 |---|---|
 | asansor_id, ariza_numarasi | Aynı şirketin asansörü, sistem genelinde benzersiz varchar(60) |
 | baslik, aciklama, bildirim_kaynagi | Zorunlu varchar(255), text ve varchar(80) |
-| ariza_turu | varchar(40) · KAPI_VE_KABIN_SISTEMLERI, ELEKTRIK_VE_KONTROL_SISTEMLERI, MEKANIK_SISTEMLER, TAHRIK_VE_FREN_SISTEMLERI, ACIL_DURUM_SISTEMLERI, DIGER |
+| ariza_turu | varchar(40) · KAPI_VE_KABIN_SISTEMLERI, ELEKTRIK_VE_KONTROL_SISTEMLERI, MEKANIK_SISTEMLER, TAHRIK_VE_FREN_SISTEMLERI, ACIL_DURUM_SISTEMLERI, KUYU_VE_MAKINE_DAIRESI (V11), DIGER |
 | oncelik | varchar(10) · DUSUK, NORMAL, YUKSEK, KRITIK |
 | durum | varchar(24) · MUDAHALE_BEKLIYOR (varsayılan), MUDAHALE_EDILIYOR, COZUMLENDI, IPTAL_EDILDI |
 | sorumlu_personel_id | İsteğe bağlı teknisyen. Atama müdahaleyi başlatmaz. |
@@ -170,6 +170,35 @@ Her iki tabloda id bigint identity PK, sirket_id bigint zorunludur. Tüm zamanla
 | olusturan_kullanici_id, olusturma_tarihi | Zorunlu kayıt bilgileri |
 | guncelleyen_kullanici_id, guncelleme_tarihi | Güncellemede zorunlu |
 | version | bigint, başlangıç 0, JPA @Version |
+
+### arizalar ek alanları (V11)
+
+Tümü isteğe bağlıdır. NULL bilgi verilmediğini gösterir. Metinler yalnızca boşluk içeremez.
+
+| Alan | Tür ve anlam |
+|---|---|
+| tespit_zamani | timestamptz · bildirilen tespit anı, bildirim_zamani ve olusturma_tarihi ayrı tutulur |
+| teknik_gozlemler, belirtiler, oncelik_gerekcesi, ek_teknik_talimatlar | text |
+| hata_kodu | varchar(100) |
+| bildirilen_calisma_durumu | varchar(32) · CALISIYOR, CALISMIYOR, KISITLI_CALISIYOR |
+| bildirilen_guvenlik_riski | varchar(32) · RISK_BILDIRILDI, RISK_BILDIRILMEDI |
+| kabinde_mahsur_kalan_var, yaralanma_bildirildi, asansor_devre_disi_birakildi, guvenlik_onlemleri_alindi | boolean |
+| ek_guvenlik_bildirimi | text · bildirimler resmi uygunluğu değiştirmez |
+| bildiren_ad_soyad, bildiren_telefon, bildiren_eposta, bildirim_kanali | Sırasıyla varchar(160), varchar(40), varchar(254), varchar(80) |
+| planlanan_mudahale_zamani, tahmini_sure_dakika | timestamptz ve pozitif integer · planlama ve atama müdahaleyi başlatmaz |
+| bakim_id | bigint · şirket ve asansör ile bileşik FK |
+
+### ariza_bildirim_dosyalari (V11)
+
+Yalnızca bildirim eklerinin üst verilerini tutar. Tüm alanlar zorunludur.
+
+| Alan | Tür ve anlam |
+|---|---|
+| id | bigint identity PK |
+| sirket_id, ariza_id, yukleyen_kullanici_id | bigint · arıza ve yükleyen aynı şirkette olmalıdır |
+| dosya_turu | varchar(32) · FOTOGRAF veya BELGE |
+| dosya_adi, depolama_anahtari, mime_turu | varchar(255), benzersiz varchar(512), varchar(127) |
+| boyut_bayt, yukleme_zamani | pozitif bigint, timestamptz |
 
 ### ariza_islem_gecmisi
 

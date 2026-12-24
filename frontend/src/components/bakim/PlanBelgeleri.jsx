@@ -6,7 +6,7 @@ export const turler = { OncekiRapor:'Önceki Bakım Raporu', TeknikTalimat:'Tekn
 const mime = { jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png', pdf:'application/pdf' }
 const sinir = 10*1024*1024
 
-function Belge({ belge, kaldir }) {
+export function Belge({ belge, kaldir }) {
   const [adres, ata] = useState('')
   const { dosya, kategori } = belge
   useEffect(()=>{
@@ -15,7 +15,7 @@ function Belge({ belge, kaldir }) {
     return ()=>URL.revokeObjectURL(url)
   },[dosya])
   return <div className="yp-belge">
-    <span><b>{dosya.name}</b><small>{turler[kategori]} · {Math.ceil(dosya.size/1024)} KB</small></span>
+    <span><b>{dosya.name}</b><small>{turler[kategori] || dosya.type} · {Math.ceil(dosya.size/1024)} KB</small></span>
     <a href={adres} target="_blank" rel="noopener noreferrer">Ön izle</a>
     <button type="button" onClick={kaldir}>Kaldır</button>
   </div>

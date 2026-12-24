@@ -178,8 +178,13 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
         hedefAyarla({ sayfa: 'bakim', bakimId: String(id) })
         window.scrollTo(0, 0)
       }} />
-    if (hedef.yeniAriza) return <YeniArizaSayfasi />
-    if (hedef.sayfa === 'ariza') return <ArizaYonetimiSayfasi token={token} sirket={kullanici.sirket.ad} />
+    if (hedef.yeniAriza) return <YeniArizaSayfasi token={token} bakimApi={bakimApi} islemSuruyor={islemSuruyor}
+      tamam={numara => {
+        history.replaceState(null, '', '#/arizalar')
+        hedefAyarla({ sayfa:'ariza', mesaj:numara + ' numaralı arıza kaydedildi.' })
+        window.scrollTo(0, 0)
+      }} />
+    if (hedef.sayfa === 'ariza') return <ArizaYonetimiSayfasi mesaj={hedef.mesaj} token={token} sirket={kullanici.sirket.ad} />
     if (hedef.sayfa === 'bakim') return <BakimYonetimiSayfasi numara={hedef.numara} api={bakimApi} sirket={kullanici.sirket.ad} />
     if (hedef.sayfa === anaSayfa) {
       return <DashboardSayfasi bakimApi={bakimApi} sayfaAc={sayfaAc} sayilar={istatistikler}

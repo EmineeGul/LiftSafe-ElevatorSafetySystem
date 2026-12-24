@@ -25,3 +25,7 @@ PDD-031 sırasında izole PostgreSQL 17.9 üzerinde Flyway ile boş şemaya V1�
 ## V10__ariza_yonetimi_tablolari.sql
 
 [V10](../../backend/src/main/resources/db/migration/V10__ariza_yonetimi_tablolari.sql) arizalar ve ariza_islem_gecmisi tablolarını ekledi. V6 bileşik anahtarlarını kullanır. İzole PostgreSQL 17 üzerinde Flyway V1–V10 uygulama ve doğrulama başarılı. [PDD-039-B raporu](../reports/039-B-ariza-veritabani-altyapisi-raporu.md)
+
+## V11__yeni_ariza_kaydi.sql
+
+[V11](../../backend/src/main/resources/db/migration/V11__yeni_ariza_kaydi.sql) arıza bildirim alanlarını, Kuyu ve Makine Dairesi kategorisini, bakım ilişkisini ve bildirim dosyalarını ekledi. İzole PostgreSQL 17 üzerinde Flyway V1–V11 uygulama ve doğrulama başarılı. [PDD-041-D raporu](../reports/041-D-yeni-ariza-kaydi-veritabani-raporu.md)

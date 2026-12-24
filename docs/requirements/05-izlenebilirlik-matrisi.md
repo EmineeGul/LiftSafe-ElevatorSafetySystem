@@ -1,4 +1,4 @@
-﻿# İzlenebilirlik matrisi
+# İzlenebilirlik matrisi
 
 Geliştirildi, kaynakta uygulama bulunduğunu gösterir. Kısmen geliştirildi, paneldeki tüm verilerin canlı kaynağı veya süreç kurallarının uygulanması doğrulanamadığında kullanılır. Planlı modüllerde PDD referansları yalnızca bağlamdır. DR satırları [veri sözlüğüne](../database/03-veri-sozlugu.md) dayanır.
 
@@ -54,3 +54,13 @@ Geliştirildi, kaynakta uygulama bulunduğunu gösterir. Kısmen geliştirildi, 
 ## [PDD-040](../reports/040-ariza-yonetimi-ve-listeleme-unit-testleri-raporu.md) · Kapalı
 
 AR-01–AR-04 için [birim testi eşleştirmeleri](../testing/04-gereksinim-test-izlenebilirligi.md) eklendi. 43/43 birim testi geçti.
+
+## [PDD-041](../reports/041-yeni-ariza-kaydi-modulu-raporu.md) · Kapalı
+
+| Kapsam | Uygulama | [I/J kabul sonucu](../reports/041-IJ-ariza-kaydi-ve-kapanis-raporu.md) |
+|---|---|---|
+| Seçim, doğrulama, kritik onay ve personel | YeniArizaSayfasi, ArizaKayitServisi | Chrome ve API geçti |
+| Şirket izolasyonu, mükerrer istekler ve kayıt geçmişi | ArizaKayitRepository, V10–V11 | İzole PostgreSQL geçti |
+| Bildirim ekleri ve geri alma | ArizaBelgeleri, ArizaDosyaServisi | Ön izleme, indirme, yetki ve sahipsiz nesne kontrolleri geçti |
+| AR-01, AR-02, AR-04 ile liste ve kategori uyumu | ArizaYonetimiSayfasi, ArizaRepository | Liste, sayaç, kritik ve atanmamış kayıt kontrolleri geçti |
+| Bakım çakışmaları ve regresyon | BakimPlanlamaServisi | Gerçek API geçti. [Surefire](../testing/04-gereksinim-test-izlenebilirligi.md) [K düzeltmesi](../reports/041-K-regresyon-duzeltmesi-raporu.md) sonrası 369/369 |

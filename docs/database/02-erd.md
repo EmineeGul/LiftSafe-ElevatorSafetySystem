@@ -50,12 +50,15 @@ erDiagram
 
 Tüm yeni ilişkiler şirket kimliğini içerir. Madde bağlantıları ayrıca bakım kimliğini doğrular.
 
-## Arıza yönetimi (V10)
+## Arıza yönetimi (V10–V11)
 
 ```mermaid
 erDiagram
     sirketler ||--o{ arizalar : sahip
     asansorler ||--o{ arizalar : bildirim
+    bakimlar o|--o{ arizalar : ilgili_bakim
+    arizalar ||--o{ ariza_bildirim_dosyalari : ek
+    kullanicilar ||--o{ ariza_bildirim_dosyalari : yukleyen
     kullanicilar ||--o{ arizalar : olusturan
     kullanicilar o|--o{ arizalar : guncelleyen
     kullanicilar o|--o{ arizalar : teknisyen

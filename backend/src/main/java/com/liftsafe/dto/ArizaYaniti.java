@@ -16,7 +16,14 @@ public final class ArizaYaniti {
                         LocalDate baslangic, LocalDate bitis, Boolean kritik, Boolean atanmamis,
                         String sira, String yon, Integer sayfa, Integer boyut) {}
     public record Secenek(long id, String ad) {}
-    public record Filtreler(List<Secenek> asansorler, List<Secenek> personeller, List<String> kaynaklar) {}
+    public record Filtreler(List<Secenek> asansorler, List<Secenek> personeller, List<String> kaynaklar,
+                            List<String> kanallar) {
+        public Filtreler(List<Secenek> asansorler, List<Secenek> personeller, List<String> kaynaklar) {
+            this(asansorler, personeller, kaynaklar, List.of());
+        }
+
+        public List<ArizaTuru> getTurler() { return List.of(ArizaTuru.values()); }
+    }
 
     public record Satir(long id, String numara, long asansorId, String kod, String bina,
                         String baslik, ArizaTuru tur, String bildirimKaynagi, ArizaOnceligi oncelik,

@@ -60,7 +60,20 @@
 
 .yeni-ariza .yp-birak,
 .yeni-ariza .yp-birak input {
-  cursor: not-allowed;
+  cursor: pointer;
+}
+
+.yeni-ariza .yp-belge {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+
+.yeni-ariza .yp-belge span {
+  min-width: 0;
+}
+
+.yeni-ariza .yp-belge button {
+  margin-left: auto;
 }
 
 @media (max-width: 600px) {
@@ -75,4 +88,35 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
+}
+
+.yeni-ariza aside, .yeni-ariza dialog {
+  overflow-wrap: anywhere;
+}
+
+.yeni-ariza dialog {
+  box-sizing: border-box;
+  width: min(500px, 94vw);
+  padding: 24px;
+  color: #243852;
+  border: 0;
+  border-top: 5px solid #b91c1c;
+  border-radius: 14px;
+}
+
+.yeni-ariza dialog::backdrop {
+  background: rgb(15 23 42 / 55%);
+}
+
+.yeni-ariza .kritik-uyari {
+  background: #fff1f2;
+  color: #991b1b;
+  padding: 14px;
+  border-radius: 8px;
+  margin: 18px 0;
+}
+
+.yeni-ariza dialog button:disabled {
+  background: #fee2e2;
+  color: #991b1b;
 }

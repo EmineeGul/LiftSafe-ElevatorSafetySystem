@@ -1,23 +1,16 @@
 import { useMemo, useState } from 'react'
 import { useEffect, useRef } from 'react'
 import { useListeleme, useVeri } from '../hooks/useBakimListeleme.js'
-import { arizaServisi } from '../services/ArizaServisi.js'
+import { arizaServisi, turler } from '../services/ArizaServisi.js'
 import { oncelikler } from '../components/bakim/BakimFiltreleri.jsx'
 import Sayfalama from '../components/asansor/Sayfalama.jsx'
 import '../styles/bakim-yonetimi.css'
 import '../styles/ariza-yonetimi.css'
 
-const turler = {
-  KAPI_VE_KABIN_SISTEMLERI: 'Kapı ve Kabin Sistemleri',
-  ELEKTRIK_VE_KONTROL_SISTEMLERI: 'Elektrik ve Kontrol Sistemleri',
-  MEKANIK_SISTEMLER: 'Mekanik Sistemler',
-  TAHRIK_VE_FREN_SISTEMLERI: 'Tahrik ve Fren Sistemleri',
-  ACIL_DURUM_SISTEMLERI: 'Acil Durum Sistemleri', DIGER: 'Diğer',
-}
 const durumlar = { MUDAHALE_BEKLIYOR: 'Müdahale Bekleyen', MUDAHALE_EDILIYOR: 'Müdahale Ediliyor',
   COZUMLENDI: 'Çözümlenen', IPTAL_EDILDI: 'İptal Edilen' }
 const sekmeler = { '': 'Tüm Arızalar', ACIK: 'Açık Arızalar', ...durumlar }
-const renkler = ['#008c83','#08283d','#64748b','#d97706','#dc2626','#93c5fd']
+const renkler = ['#008c83','#08283d','#64748b','#d97706','#dc2626','#93c5fd','#7c3aed']
 const ilk = { sayfa: 1, boyut: 10, sira: 'tarih', yon: 'DESC' }
 const pasif = 'Henüz kullanıma açık değil.'
 const tarih = new Intl.DateTimeFormat('tr-TR', { dateStyle:'short', timeStyle:'short', timeZone:'Europe/Istanbul' })
@@ -248,12 +241,13 @@ function ArizaTablosu({ model, sirket, toplam }) {
   </section>
 }
 
-export default function ArizaYonetimiSayfasi({ token, sirket }) {
+export default function ArizaYonetimiSayfasi({ token, sirket, mesaj }) {
   const api = useMemo(() => arizaServisi(token), [token])
   const sonuc = useVeri(api, '/istatistikler|/tur-dagilimi|/filtre-secenekleri')
   const [ozet, dagilim, secenekler] = sonuc.veri ?? []
   const model = useListeleme(api, !!ozet, ilk)
   return <div className="bm ariza">
+    {mesaj && <div role="status" className="panel-kutu">{mesaj}</div>}
     <div className="bm-baslik">
       <div><h1>Arıza Yönetimi</h1><p>Arıza bildirimlerini, teknik müdahaleleri ve çözüm kayıtlarını takip edin.</p></div>
       <DisaAktar api={api} model={model} />

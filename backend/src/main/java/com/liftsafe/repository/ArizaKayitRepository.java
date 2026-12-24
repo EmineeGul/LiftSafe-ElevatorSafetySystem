@@ -1,0 +1,58 @@
+package com.liftsafe.repository;
+
+import com.liftsafe.dto.ArizaKaydi.*;
+import com.liftsafe.entity.Ariza;
+import jakarta.persistence.EntityManager;
+import org.springframework.jdbc.core.DataClassRowMapper;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public class ArizaKayitRepository {
+    private final JdbcTemplate db;
+    private final EntityManager em;
+
+    public ArizaKayitRepository(JdbcTemplate db, EntityManager em) {
+        this.db = db;
+        this.em = em;
+    }
+
+    public Optional<Yanit> onceki(long sirket, long kullanici, String numara) {
+        // Aynı istek farklı kaynaklarla gelse bile ilk işlem tamamlanana kadar bekle.
+        db.query("select pg_advisory_xact_lock(hashtextextended(?,0))", rs -> {}, numara);
+        return db.query("""
+            select id, ariza_numarasi numara, durum, olusturma_tarihi kayit_zamani from arizalar
+            where sirket_id=? and olusturan_kullanici_id=? and ariza_numarasi=?
+            """, new DataClassRowMapper<>(Yanit.class), sirket, kullanici, numara).stream().findFirst();
+    }
+
+    public boolean bakimVar(long sirket, long asansor, long bakim) {
+        return !db.queryForList("""
+            select id from bakimlar where sirket_id=? and asansor_id=? and id=? for key share
+            """, Long.class, sirket, asansor, bakim).isEmpty();
+    }
+
+    public List<Gorev> aktifGorevler(long sirket, long personel) {
+        // V6 saat içermeyen bakımları planlanan günün tamamında dolu kabul eder.
+        return db.query("""
+            select 'BAKIM' tur, id, bakim_numarasi numara, bakim_durumu durum,
+              (planlanan_tarih + coalesce(planlanan_baslangic_saati,time '00:00')) at time zone 'Europe/Istanbul' baslangic,
+              coalesce(planlanan_tarih + tahmini_bitis_saati, planlanan_tarih + interval '1 day')
+                at time zone 'Europe/Istanbul' bitis
+            from bakimlar where sirket_id=? and sorumlu_personel_id=? and bakim_durumu in ('PLANLANDI','DEVAM_EDIYOR')
+            union all
+            select 'ARIZA', id, ariza_numarasi, durum, planlanan_mudahale_zamani,
+              planlanan_mudahale_zamani + tahmini_sure_dakika * interval '1 minute'
+            from arizalar where sirket_id=? and sorumlu_personel_id=? and durum in ('MUDAHALE_BEKLIYOR','MUDAHALE_EDILIYOR')
+            order by baslangic, tur, id
+            """, new DataClassRowMapper<>(Gorev.class), sirket, personel, sirket, personel);
+    }
+
+    public Yanit kaydet(Ariza a) {
+        em.persist(a);
+        em.flush();
+        return new Yanit(a.getId(), a.getArizaNumarasi(), a.getDurum(), a.getOlusturmaTarihi());
+    }
+}

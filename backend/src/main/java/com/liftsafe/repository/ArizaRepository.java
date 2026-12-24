@@ -35,10 +35,14 @@ public class ArizaRepository {
                 join kullanicilar k on k.sirket_id=r.sirket_id and k.id=r.sorumlu_personel_id
                 where r.sirket_id=? order by ad, k.id
                 """, mapper, sirket);
-        var kaynaklar = db.queryForList("""
-                select distinct bildirim_kaynagi from arizalar where sirket_id=? order by bildirim_kaynagi
-                """, String.class, sirket);
-        return new Filtreler(asansorler, personeller, kaynaklar);
+        record Bildirim(String kaynak, String kanal) {}
+        var bildirimler = db.query("""
+                select distinct bildirim_kaynagi, bildirim_kanali from arizalar where sirket_id=?
+                """, (rs, i) -> new Bildirim(rs.getString(1), rs.getString(2)), sirket);
+        var kaynaklar = bildirimler.stream().map(Bildirim::kaynak).distinct().sorted().toList();
+        var kanallar = bildirimler.stream().map(Bildirim::kanal).filter(java.util.Objects::nonNull)
+                .distinct().sorted().toList();
+        return new Filtreler(asansorler, personeller, kaynaklar, kanallar);
     }
 
     public Liste liste(long sirket, Sorgu q, int sayfa, int boyut, ZoneId bolge, boolean tumu) {

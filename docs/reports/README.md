@@ -1,4 +1,4 @@
-﻿# Geliştirme raporları
+# Geliştirme raporları
 
 Her raporu `PDD-001-rapor-01.md` biçiminde adlandırın. Aynı PDD kaydına ait ek raporlar için rapor sıra numarasını artırın ve her dosyayı [indekse](../prompts/README.md) bağlayın.
 
@@ -98,4 +98,16 @@ Her raporu `PDD-001-rapor-01.md` biçiminde adlandırın. Aynı PDD kaydına ait
 
 [PDD-040](../prompts/040-ariza-yonetimi-ve-listeleme-unit-testleri.md) · [Test raporu](040-ariza-yonetimi-ve-listeleme-unit-testleri-raporu.md) · Kapalı
 
-[PDD-041-A](../prompts/041-A-yeni-ariza-kaydi-sayfa-iskeleti.md) · [Yeni Arıza Kaydı Sayfa İskeleti](041-A-yeni-ariza-kaydi-sayfa-iskeleti-raporu.md) · PDD-041 açık
+[PDD-041-A](../prompts/041-A-yeni-ariza-kaydi-sayfa-iskeleti.md) · [Yeni Arıza Kaydı Sayfa İskeleti](041-A-yeni-ariza-kaydi-sayfa-iskeleti-raporu.md) · PDD-041 kapalı
+
+[PDD-041-C](../prompts/041-C-sag-panel-ve-kritik-ariza-onayi.md) · [Sağ Panel ve Kritik Arıza Onay Penceresi](041-C-sag-panel-ve-kritik-ariza-onayi-raporu.md) · PDD-041 kapalı
+
+[PDD-041-D](../prompts/041-D-yeni-ariza-kaydi-veritabani.md) · [Yeni Arıza Kaydı Veritabanı Altyapısı](041-D-yeni-ariza-kaydi-veritabani-raporu.md) · PDD-041 kapalı
+
+[PDD-041-E/F](../prompts/041-EF-ariza-secim-ve-olusturma-api.md) · [Seçim ve Arıza Oluşturma API’leri](041-EF-ariza-secim-ve-olusturma-api-raporu.md) · PDD-041 kapalı
+
+[PDD-041-G/H](../prompts/041-GH-ariza-belge-yonetimi-ve-frontend-entegrasyonu.md) · [Belge Yönetimi ve Frontend API Entegrasyonu](041-GH-ariza-belge-yonetimi-ve-frontend-entegrasyonu-raporu.md) · PDD-041 kapalı
+
+[PDD-041-I/J](../prompts/041-IJ-ariza-kaydi-ve-kapanis.md) · [Arıza Kaydı ve Nihai Kapanış](041-IJ-ariza-kaydi-ve-kapanis-raporu.md) · [PDD-041 modül raporu](041-yeni-ariza-kaydi-modulu-raporu.md) · Kapalı
+
+[PDD-041-K](../prompts/041-K-regresyon-duzeltmesi.md) · [Mockito Hatalarının Düzeltilmesi ve Kapanış](041-K-regresyon-duzeltmesi-raporu.md) · PDD-041 kapalı

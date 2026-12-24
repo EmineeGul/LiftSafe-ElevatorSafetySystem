@@ -84,3 +84,7 @@ mvn.cmd test ile mevcut 217 çalıştırma başarılı, failures 0, errors 0, sk
 ## [PDD-040](../reports/040-ariza-yonetimi-ve-listeleme-unit-testleri-raporu.md) · Kapalı
 
 23.12.2026 · İlk Maven koşusu, 19 Surefire XML. 326 önceki + 43 yeni = 369 yürütme. 366 başarılı, 0 başarısız, 3 hatalı, 0 atlanan. Büyük sayfa ofseti, atanmamış personel ve filtreli aktarım testlerinde JDBC mock’u kayıt sayısı için null döndürdü. Bu üç teste 0L dönüşü eklendi. Son doğrulamada backend dizininde mvn.cmd test bir kez çalıştırıldı. BUILD SUCCESS. 19 Surefire XML dosyasında önceki 326 ve yeni 43 testin tamamı geçti. 369/369 başarılı, 0 hata, 0 başarısız, 0 atlanan. Üç Mockito düzeltmesi doğrulandı.
+
+## [PDD-041-K](../reports/041-K-regresyon-duzeltmesi-raporu.md) · Kapalı
+
+24.12.2026 · I/J sonucu 367/369. K düzeltmeleri sonrası tek mvn.cmd test çalıştırması BUILD SUCCESS. 19 Surefire XML, 369/369 başarılı, 0 başarısız, 0 hata, 0 atlanan.

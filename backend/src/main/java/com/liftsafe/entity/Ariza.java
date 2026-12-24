@@ -46,6 +46,68 @@ public class Ariza {
     @Column(name = "bildirim_zamani")
     private OffsetDateTime bildirimZamani;
 
+    @Column(name = "tespit_zamani")
+    private OffsetDateTime tespitZamani;
+
+    @Column(name = "teknik_gozlemler", columnDefinition = "text")
+    private String teknikGozlemler;
+
+    @Column(name = "belirtiler", columnDefinition = "text")
+    private String belirtiler;
+
+    @Column(name = "hata_kodu", length = 100)
+    private String hataKodu;
+
+    @Column(name = "oncelik_gerekcesi", columnDefinition = "text")
+    private String oncelikGerekcesi;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "bildirilen_calisma_durumu", length = 32)
+    private BildirilenCalismaDurumu bildirilenCalismaDurumu;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "bildirilen_guvenlik_riski", length = 32)
+    private BildirilenGuvenlikRiski bildirilenGuvenlikRiski;
+
+    @Column(name = "kabinde_mahsur_kalan_var")
+    private Boolean kabindeMahsurKalanVar;
+
+    @Column(name = "yaralanma_bildirildi")
+    private Boolean yaralanmaBildirildi;
+
+    @Column(name = "asansor_devre_disi_birakildi")
+    private Boolean asansorDevreDisiBirakildi;
+
+    @Column(name = "guvenlik_onlemleri_alindi")
+    private Boolean guvenlikOnlemleriAlindi;
+
+    @Column(name = "ek_guvenlik_bildirimi", columnDefinition = "text")
+    private String ekGuvenlikBildirimi;
+
+    @Column(name = "bildiren_ad_soyad", length = 160)
+    private String bildirenAdSoyad;
+
+    @Column(name = "bildiren_telefon", length = 40)
+    private String bildirenTelefon;
+
+    @Column(name = "bildiren_eposta", length = 254)
+    private String bildirenEposta;
+
+    @Column(name = "bildirim_kanali", length = 80)
+    private String bildirimKanali;
+
+    @Column(name = "planlanan_mudahale_zamani")
+    private OffsetDateTime planlananMudahaleZamani;
+
+    @Column(name = "tahmini_sure_dakika")
+    private Integer tahminiSureDakika;
+
+    @Column(name = "ek_teknik_talimatlar", columnDefinition = "text")
+    private String ekTeknikTalimatlar;
+
+    @Column(name = "bakim_id")
+    private Long bakimId;
+
     @Column(name = "mudahale_baslangici")
     private OffsetDateTime mudahaleBaslangici;
 
@@ -123,5 +185,45 @@ public class Ariza {
     public OffsetDateTime getOlusturmaTarihi() { return olusturmaTarihi; }
     public OffsetDateTime getGuncellemeTarihi() { return guncellemeTarihi; }
     public void setGuncellemeTarihi(OffsetDateTime guncellemeTarihi) { this.guncellemeTarihi = guncellemeTarihi; }
+    public OffsetDateTime getTespitZamani() { return tespitZamani; }
+    public void setTespitZamani(OffsetDateTime tespitZamani) { this.tespitZamani = tespitZamani; }
+    public String getTeknikGozlemler() { return teknikGozlemler; }
+    public void setTeknikGozlemler(String teknikGozlemler) { this.teknikGozlemler = teknikGozlemler; }
+    public String getBelirtiler() { return belirtiler; }
+    public void setBelirtiler(String belirtiler) { this.belirtiler = belirtiler; }
+    public String getHataKodu() { return hataKodu; }
+    public void setHataKodu(String hataKodu) { this.hataKodu = hataKodu; }
+    public String getOncelikGerekcesi() { return oncelikGerekcesi; }
+    public void setOncelikGerekcesi(String oncelikGerekcesi) { this.oncelikGerekcesi = oncelikGerekcesi; }
+    public BildirilenCalismaDurumu getBildirilenCalismaDurumu() { return bildirilenCalismaDurumu; }
+    public void setBildirilenCalismaDurumu(BildirilenCalismaDurumu bildirilenCalismaDurumu) { this.bildirilenCalismaDurumu = bildirilenCalismaDurumu; }
+    public BildirilenGuvenlikRiski getBildirilenGuvenlikRiski() { return bildirilenGuvenlikRiski; }
+    public void setBildirilenGuvenlikRiski(BildirilenGuvenlikRiski bildirilenGuvenlikRiski) { this.bildirilenGuvenlikRiski = bildirilenGuvenlikRiski; }
+    public Boolean getKabindeMahsurKalanVar() { return kabindeMahsurKalanVar; }
+    public void setKabindeMahsurKalanVar(Boolean kabindeMahsurKalanVar) { this.kabindeMahsurKalanVar = kabindeMahsurKalanVar; }
+    public Boolean getYaralanmaBildirildi() { return yaralanmaBildirildi; }
+    public void setYaralanmaBildirildi(Boolean yaralanmaBildirildi) { this.yaralanmaBildirildi = yaralanmaBildirildi; }
+    public Boolean getAsansorDevreDisiBirakildi() { return asansorDevreDisiBirakildi; }
+    public void setAsansorDevreDisiBirakildi(Boolean asansorDevreDisiBirakildi) { this.asansorDevreDisiBirakildi = asansorDevreDisiBirakildi; }
+    public Boolean getGuvenlikOnlemleriAlindi() { return guvenlikOnlemleriAlindi; }
+    public void setGuvenlikOnlemleriAlindi(Boolean guvenlikOnlemleriAlindi) { this.guvenlikOnlemleriAlindi = guvenlikOnlemleriAlindi; }
+    public String getEkGuvenlikBildirimi() { return ekGuvenlikBildirimi; }
+    public void setEkGuvenlikBildirimi(String ekGuvenlikBildirimi) { this.ekGuvenlikBildirimi = ekGuvenlikBildirimi; }
+    public String getBildirenAdSoyad() { return bildirenAdSoyad; }
+    public void setBildirenAdSoyad(String bildirenAdSoyad) { this.bildirenAdSoyad = bildirenAdSoyad; }
+    public String getBildirenTelefon() { return bildirenTelefon; }
+    public void setBildirenTelefon(String bildirenTelefon) { this.bildirenTelefon = bildirenTelefon; }
+    public String getBildirenEposta() { return bildirenEposta; }
+    public void setBildirenEposta(String bildirenEposta) { this.bildirenEposta = bildirenEposta; }
+    public String getBildirimKanali() { return bildirimKanali; }
+    public void setBildirimKanali(String bildirimKanali) { this.bildirimKanali = bildirimKanali; }
+    public OffsetDateTime getPlanlananMudahaleZamani() { return planlananMudahaleZamani; }
+    public void setPlanlananMudahaleZamani(OffsetDateTime planlananMudahaleZamani) { this.planlananMudahaleZamani = planlananMudahaleZamani; }
+    public Integer getTahminiSureDakika() { return tahminiSureDakika; }
+    public void setTahminiSureDakika(Integer tahminiSureDakika) { this.tahminiSureDakika = tahminiSureDakika; }
+    public String getEkTeknikTalimatlar() { return ekTeknikTalimatlar; }
+    public void setEkTeknikTalimatlar(String ekTeknikTalimatlar) { this.ekTeknikTalimatlar = ekTeknikTalimatlar; }
+    public Long getBakimId() { return bakimId; }
+    public void setBakimId(Long bakimId) { this.bakimId = bakimId; }
     public long getVersion() { return version; }
 }

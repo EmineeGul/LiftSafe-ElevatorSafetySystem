@@ -9,6 +9,7 @@ import org.springframework.jdbc.core.DataClassRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.*;
 
 @Repository
@@ -29,14 +30,31 @@ public class BakimPlanlamaRepository {
         """;
 
     public List<Asansor> asansorler(long sirket) {
+        return asansorler(sirket, "", null);
+    }
+
+    public List<Asansor> asansorler(long sirket, String arama, Long id) {
         return db.query("""
             select a.id,kod,ad,bina,marka,model,il,ilce,tur,kapasite,son_bakim as son,
                 sonraki_bakim as periyot,uygunluk,
                 (select id from asansor_fotograflari where asansor_id=a.id and ana) fotograf,
                 (select min(planlanan_tarih) from bakimlar b where b.sirket_id=a.sirket_id
                     and b.asansor_id=a.id and bakim_durumu in ('PLANLANDI','DEVAM_EDIYOR')) gorev
-            from asansorler a where sirket_id=? and kayit_durumu='AKTIF' order by kod
-            """, new DataClassRowMapper<>(Asansor.class), sirket);
+            from asansorler a where sirket_id=? and kayit_durumu='AKTIF'
+              and (cast(? as bigint) is null or a.id=?)
+              and strpos(lower(concat_ws(' ',kod,ad,bina,seri_numarasi)),lower(?))>0 order by kod
+            """, new DataClassRowMapper<>(Asansor.class), sirket, id, id, arama);
+    }
+
+    public List<Long> arizaIleMesgul(long sirket, OffsetDateTime baslangic, OffsetDateTime bitis) {
+        return db.queryForList("""
+            select distinct sorumlu_personel_id from arizalar
+            where sirket_id=? and sorumlu_personel_id is not null
+              and durum in ('MUDAHALE_BEKLIYOR','MUDAHALE_EDILIYOR')
+              and planlanan_mudahale_zamani < ?
+              and (tahmini_sure_dakika is null or
+                   planlanan_mudahale_zamani + tahmini_sure_dakika * interval '1 minute' > ?)
+            """, Long.class, sirket, bitis, baslangic);
     }
 
     public LocalDate ilkGorev(long sirket, long id) {

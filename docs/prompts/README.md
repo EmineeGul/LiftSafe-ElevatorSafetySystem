@@ -1,4 +1,4 @@
-﻿# PDD indeksi
+# PDD indeksi
 
 Her prompta kronolojik sırayla benzersiz bir numara verin ve özgün metni özetlemeden, kısaltmadan veya yeniden yazmadan ayrı bir Markdown dosyasında saklayın. Örnek eşleştirme `PDD-001` → `001-proje-baslangici.md`. Revizyonları ayrı dosyalarda tutun.
 
@@ -67,4 +67,10 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-039-E/F | Frontend Entegrasyonu ve Filtreleme | 2026-12-23 | Frontend / Backend | [Prompt](039-EF-ariza-frontend-entegrasyonu-ve-filtreleme.md) | [Rapor](../reports/039-EF-ariza-frontend-entegrasyonu-ve-filtreleme-raporu.md) | E/F tamamlandı · PDD-039 kapalı |
 | PDD-039-G/H | Arıza Yönetimi Dışa Aktarma ve Modül Kapanışı | 2026-12-23 | Entegrasyon | [Prompt](039-GH-ariza-disa-aktarma-ve-kapanis.md) | [Aşama](../reports/039-GH-ariza-disa-aktarma-ve-kapanis-raporu.md) · [Genel](../reports/039-ariza-yonetimi-modulu-raporu.md) | Kapalı |
 | PDD-040 | Arıza Yönetimi ve Listeleme Unit Testleri | 2026-12-23 | Backend | [Prompt](040-ariza-yonetimi-ve-listeleme-unit-testleri.md) | [Rapor](../reports/040-ariza-yonetimi-ve-listeleme-unit-testleri-raporu.md) | Kapalı |
-| PDD-041-A | Yeni Arıza Kaydı Sayfa İskeleti | 2026-12-24 | Frontend | [Prompt](041-A-yeni-ariza-kaydi-sayfa-iskeleti.md) | [Rapor](../reports/041-A-yeni-ariza-kaydi-sayfa-iskeleti-raporu.md) | PDD-041 açık |
+| PDD-041-A | Yeni Arıza Kaydı Sayfa İskeleti | 2026-12-24 | Frontend | [Prompt](041-A-yeni-ariza-kaydi-sayfa-iskeleti.md) | [Rapor](../reports/041-A-yeni-ariza-kaydi-sayfa-iskeleti-raporu.md) | PDD-041 kapalı |
+| PDD-041-C | Sağ Panel ve Kritik Arıza Onay Penceresi | 2026-12-24 | Frontend | [Prompt](041-C-sag-panel-ve-kritik-ariza-onayi.md) | [Rapor](../reports/041-C-sag-panel-ve-kritik-ariza-onayi-raporu.md) | PDD-041 kapalı |
+| PDD-041-D | Yeni Arıza Kaydı Veritabanı Altyapısı | 2026-12-24 | Veritabanı | [Prompt](041-D-yeni-ariza-kaydi-veritabani.md) | [Rapor](../reports/041-D-yeni-ariza-kaydi-veritabani-raporu.md) | PDD-041 kapalı |
+| PDD-041-E/F | Seçim ve Arıza Oluşturma API’leri | 2026-12-24 | Backend | [Prompt](041-EF-ariza-secim-ve-olusturma-api.md) | [Rapor](../reports/041-EF-ariza-secim-ve-olusturma-api-raporu.md) | PDD-041 kapalı |
+| PDD-041-G/H | Belge Yönetimi ve Frontend API Entegrasyonu | 2026-12-24 | Backend ve Frontend | [Prompt](041-GH-ariza-belge-yonetimi-ve-frontend-entegrasyonu.md) | [Rapor](../reports/041-GH-ariza-belge-yonetimi-ve-frontend-entegrasyonu-raporu.md) | PDD-041 kapalı |
+| PDD-041-I/J | Arıza Kaydı ve Nihai Kapanış | 2026-12-24 | Backend ve Frontend | [Prompt](041-IJ-ariza-kaydi-ve-kapanis.md) | [I/J](../reports/041-IJ-ariza-kaydi-ve-kapanis-raporu.md) · [Modül](../reports/041-yeni-ariza-kaydi-modulu-raporu.md) | PDD-041 kapalı |
+| PDD-041-K | Mockito Hatalarının Düzeltilmesi ve Kapanış | 2026-12-24 | Backend testleri | [Prompt](041-K-regresyon-duzeltmesi.md) | [Rapor](../reports/041-K-regresyon-duzeltmesi-raporu.md) | PDD-041 kapalı |

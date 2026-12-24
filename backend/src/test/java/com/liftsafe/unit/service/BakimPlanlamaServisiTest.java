@@ -71,12 +71,20 @@ class BakimPlanlamaServisiTest {
                 .thenReturn(List.of(7L));
         when(db.queryForList(contains("k.sirket_id=? and k.aktif and s.aktif and r.ad='TEKNISYEN'"), eq(Long.class), eq(42L), eq(8L)))
                 .thenReturn(List.of(8L));
+        var baslangic = p.tarih().atTime(p.baslangic()).atZone(SAAT.getZone()).toOffsetDateTime();
+        var bitis = p.tarih().atTime(p.bitis()).atZone(SAAT.getZone()).toOffsetDateTime();
+        when(db.queryForList(contains("from arizalar"), eq(Long.class), eq(42L), eq(bitis), eq(baslangic)))
+                .thenReturn(List.of());
         when(db.queryForObject(contains("nextval"), eq(Long.class))).thenReturn(11L, 12L);
         when(db.queryForObject(contains("exists"), eq(Boolean.class), eq(42L), eq("BKM-0011"))).thenReturn(true);
         when(db.queryForList(contains("insert into bakimlar"), eq(Long.class), any(Object[].class)))
                 .thenReturn(List.of(91L));
 
         assertEquals(PLAN, gercek.planla(ADMIN, p, List.of()));
+        verify(db).queryForList(argThat((String sql) -> sql.contains("from arizalar")
+                && sql.contains("sirket_id=?") && sql.contains("durum in ('MUDAHALE_BEKLIYOR','MUDAHALE_EDILIYOR')")
+                && sql.contains("planlanan_mudahale_zamani < ?") && sql.contains("interval '1 minute' > ?")),
+                eq(Long.class), eq(42L), eq(bitis), eq(baslangic));
 
         verify(db).queryForList(argThat((String sql) -> sql.contains("'PLANLANDI'")
                 && sql.contains("s.id,to_jsonb(s)") && sql.contains("s.asansor_turu=a.tur")

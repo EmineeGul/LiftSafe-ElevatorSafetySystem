@@ -1,4 +1,4 @@
-﻿# Gereksinim ve test ilişkileri
+# Gereksinim ve test ilişkileri
 
 [Gereksinim matrisi](../requirements/05-izlenebilirlik-matrisi.md) · [Metot ve PDD ayrıntıları](02-unit-test-envanteri.md). Eşlemeler mevcut test niyetini gösterir. Tam kapsam doğrulanmadı.
 
@@ -94,3 +94,11 @@ Servis çağrılarında teknik sonuç ve uygunluk için ek yazma yapılmadığı
 | AR-02 | acikSayisiSurelerVeEksikPolitikalar, istanbulYilBasindaBildirimVeCozumAyriSayilir, seceneklerVeTurDagilimiOturumSirketiyleSinirli | Java eşleme ve sorgu kontrolleri geçti. SQL çalıştırılmadı. |
 | AR-03 | Pdd040ArizaAktarimiTest, yetkisizIstekVeriyeErisemez | CSV, XLSX ve yetki geçti. Filtrelerin korunduğu doğrulandı. |
 | AR-04 | acikSayisiSurelerVeEksikPolitikalar, atanmamisFiltresiPersonelBaglantisiOlmayanlariKapsar | Kritik açık sorgu koşulu geçti. Hızlı filtre koşulları geçti. |
+
+## [PDD-041-I/J](../reports/041-IJ-ariza-kaydi-ve-kapanis-raporu.md) · İlk sonuç
+
+İzole API ve Chrome kabulü geçti. Tek Surefire çalıştırmasında 19 XML raporunda 369 testten 367’si geçti. BakimGuncellemeTest.kendiKaydiniHaricTutupSureyiHesaplar doğrulanmamış çağrı nedeniyle başarısız oldu. BakimPlanlamaServisiTest.duzelticiBakimPlanlar yeni arıza çakışma sorgusunda Mockito eşleme hatası verdi. Atlanan test yok.
+
+## [PDD-041-K](../reports/041-K-regresyon-duzeltmesi-raporu.md) · Kapalı
+
+Bakım planlama ve güncellemede açık arıza çakışmalarının sorgulanması için yukarıdaki iki testin Mockito beklentileri güncellendi. İkisi de geçti. Toplam 369/369 başarılı.
