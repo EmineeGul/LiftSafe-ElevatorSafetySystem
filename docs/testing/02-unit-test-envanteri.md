@@ -271,3 +271,20 @@ Hedef sınıf [DosyaBicimi](../../backend/src/main/java/com/liftsafe/service/Dos
 
 - Pdd040ArizaTest · 29/29 başarılı. Yetki, şirket, filtre, sıralama, sayfalama, grafik dönemi, istatistik eşleme ve aktarım.
 - Pdd040ArizaAktarimiTest · 14/14 başarılı. CSV kaçışları, Excel metin hücreleri ve atanmış personelde boş müdahale süresi.
+
+## [PDD-042](../reports/042-yeni-ariza-kaydi-unit-testleri-raporu.md) · Pdd042ArizaKaydiTest
+
+| Metot | İş kuralı | Yürütme |
+|---|---|---|
+| zorunluAlanlarVePersonelsizBildirim | Zorunlu alanlar ve atamasız geçerli DTO | 1 |
+| atamaMudahaleBaslatmazVeRiskBildirimiAsansoreYazilmaz | Kritik kayıt, bitişik görevler, bekleme durumu, riskin yalnız arızaya yazılması | 1 |
+| teknisyenKayitAcamazVeBildirimDosyasiOkuyamaz | Teknisyene kayıt, belge listesi ve içerik yasağı | 1 |
+| arsivlenmisAsansorAktifKayitSorgusundanDonmezseYazilmaz | Şirket kapsamlı aktif asansör kontrolü sonuçsuzsa kayıt engeli | 1 |
+| bakimOturumSirketiVeSecilenAsansorlaEslesmeli | Bakımın şirket ve asansörle eşleşmesi | 1 |
+| bosGerekceReddedilir | Yüksek ve kritik öncelikte boş gerekçe | 2 |
+| gelecektekiTespitVeGecmisPlanReddedilir | Gelecekte tespit ve geçmişte müdahale | 1 |
+| birDakikalikCakismaBileKaydiEngeller | Bakım ve arıza ile bir dakikalık çakışma | 2 |
+| ayniIstekteKayitVeBelgelerTekrarYazilmaz | Tekrar isteğinde ikinci kayıt ve ek yazılmaması | 1 |
+| onMbUstuDosyaOkunmadanReddedilir | 10 MB üstü dosyanın okunmadan reddi | 1 |
+| pngIcerigiFarkliMimeIleBildirilemez | PNG için yanlış MIME bildirimi | 1 |
+| belgeIcerigiSirketArizaVeDosyaKapsamindaAranir | Şirket, arıza ve belge kimlikleriyle içerik erişimi | 1 |

@@ -88,3 +88,7 @@ mvn.cmd test ile mevcut 217 çalıştırma başarılı, failures 0, errors 0, sk
 ## [PDD-041-K](../reports/041-K-regresyon-duzeltmesi-raporu.md) · Kapalı
 
 24.12.2026 · I/J sonucu 367/369. K düzeltmeleri sonrası tek mvn.cmd test çalıştırması BUILD SUCCESS. 19 Surefire XML, 369/369 başarılı, 0 başarısız, 0 hata, 0 atlanan.
+
+## [PDD-042](../reports/042-yeni-ariza-kaydi-unit-testleri-raporu.md) · Kapalı
+
+24.12.2026 · Tek mvn.cmd test çalıştırması BUILD SUCCESS. 20 Surefire XML raporunda eski 369 yürütmenin sınıf ve test adları korundu. 12 yeni metot, 14 yeni yürütme. 383/383 başarılı, 0 başarısız, 0 hata, 0 atlanan.

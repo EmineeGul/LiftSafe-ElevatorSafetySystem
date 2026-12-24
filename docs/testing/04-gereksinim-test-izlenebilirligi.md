@@ -102,3 +102,14 @@ Servis çağrılarında teknik sonuç ve uygunluk için ek yazma yapılmadığı
 ## [PDD-041-K](../reports/041-K-regresyon-duzeltmesi-raporu.md) · Kapalı
 
 Bakım planlama ve güncellemede açık arıza çakışmalarının sorgulanması için yukarıdaki iki testin Mockito beklentileri güncellendi. İkisi de geçti. Toplam 369/369 başarılı.
+
+## [PDD-042](../reports/042-yeni-ariza-kaydi-unit-testleri-raporu.md) · Kapalı
+
+[PDD-041](../reports/041-yeni-ariza-kaydi-modulu-raporu.md) için [metot envanteri](02-unit-test-envanteri.md) · 14/14 başarılı
+
+| İş kuralı | Pdd042ArizaKaydiTest metotları |
+|---|---|
+| Kayıt, atama ve uygunluk | zorunluAlanlarVePersonelsizBildirim, atamaMudahaleBaslatmazVeRiskBildirimiAsansoreYazilmaz |
+| Yetki ve şirket kapsamı | teknisyenKayitAcamazVeBildirimDosyasiOkuyamaz, arsivlenmisAsansorAktifKayitSorgusundanDonmezseYazilmaz, bakimOturumSirketiVeSecilenAsansorlaEslesmeli, belgeIcerigiSirketArizaVeDosyaKapsamindaAranir |
+| Öncelik, zaman ve görevler | bosGerekceReddedilir, gelecektekiTespitVeGecmisPlanReddedilir, birDakikalikCakismaBileKaydiEngeller |
+| Tekrar ve dosya güvenliği | ayniIstekteKayitVeBelgelerTekrarYazilmaz, onMbUstuDosyaOkunmadanReddedilir, pngIcerigiFarkliMimeIleBildirilemez |

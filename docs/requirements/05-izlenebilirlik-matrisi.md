@@ -64,3 +64,7 @@ AR-01–AR-04 için [birim testi eşleştirmeleri](../testing/04-gereksinim-test
 | Bildirim ekleri ve geri alma | ArizaBelgeleri, ArizaDosyaServisi | Ön izleme, indirme, yetki ve sahipsiz nesne kontrolleri geçti |
 | AR-01, AR-02, AR-04 ile liste ve kategori uyumu | ArizaYonetimiSayfasi, ArizaRepository | Liste, sayaç, kritik ve atanmamış kayıt kontrolleri geçti |
 | Bakım çakışmaları ve regresyon | BakimPlanlamaServisi | Gerçek API geçti. [Surefire](../testing/04-gereksinim-test-izlenebilirligi.md) [K düzeltmesi](../reports/041-K-regresyon-duzeltmesi-raporu.md) sonrası 369/369 |
+
+## [PDD-042](../reports/042-yeni-ariza-kaydi-unit-testleri-raporu.md) · Kapalı
+
+PDD-041 kayıt ve belge kurallarının [birim testi eşleştirmeleri](../testing/04-gereksinim-test-izlenebilirligi.md) tamamlandı. 14 yeni yürütme ve toplam 383 yürütme geçti. SQL ve işlem bütünlüğünün izole kabul kanıtı [I/J raporundadır](../reports/041-IJ-ariza-kaydi-ve-kapanis-raporu.md).

@@ -19,3 +19,5 @@ Test senaryolarını ve doğrulanmış sonuçları burada saklayın. Beklenen so
 [PDD-038](../reports/038-bakim-duzenleme-unit-testleri-raporu.md) · Bakım düzenleme · 326/326
 
 [PDD-040](../reports/040-ariza-yonetimi-ve-listeleme-unit-testleri-raporu.md) · Arıza yönetimi · 369/369 · Kapalı
+
+[PDD-042](../reports/042-yeni-ariza-kaydi-unit-testleri-raporu.md) · Yeni Arıza Kaydı · 383/383 · Kapalı

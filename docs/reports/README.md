@@ -111,3 +111,5 @@ Her raporu `PDD-001-rapor-01.md` biçiminde adlandırın. Aynı PDD kaydına ait
 [PDD-041-I/J](../prompts/041-IJ-ariza-kaydi-ve-kapanis.md) · [Arıza Kaydı ve Nihai Kapanış](041-IJ-ariza-kaydi-ve-kapanis-raporu.md) · [PDD-041 modül raporu](041-yeni-ariza-kaydi-modulu-raporu.md) · Kapalı
 
 [PDD-041-K](../prompts/041-K-regresyon-duzeltmesi.md) · [Mockito Hatalarının Düzeltilmesi ve Kapanış](041-K-regresyon-duzeltmesi-raporu.md) · PDD-041 kapalı
+
+[PDD-042](../prompts/042-yeni-ariza-kaydi-unit-testleri.md) · [Yeni Arıza Kaydı Unit Testleri](042-yeni-ariza-kaydi-unit-testleri-raporu.md) · Kapalı
