@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.ArrayList;
 
 @Repository
@@ -22,6 +23,46 @@ public class ArizaRepository {
             "tur", "r.ariza_turu", "tarih", "r.bildirim_zamani", "durum", "r.durum",
             "oncelik", "case r.oncelik when 'KRITIK' then 4 when 'YUKSEK' then 3 when 'NORMAL' then 2 else 1 end",
             "personel", "personel", "sure", "ilk_mudahale_saniye");
+
+    public Optional<Detay> detay(long sirket, long id) {
+        // İptalden sonraki düzenlemeler kapanış zamanını değiştirmemeli.
+        return db.query("""
+                select r.id, r.ariza_numarasi numara, r.baslik, r.aciklama, r.ariza_turu tur,
+                       r.oncelik, r.durum, a.kod, a.bina, k.ad || ' ' || k.soyad personel,
+                       r.bildirim_zamani, r.tespit_zamani, r.mudahale_baslangici, r.cozum_zamani,
+                       (select max(g.islem_tarihi) from ariza_islem_gecmisi g
+                        where g.sirket_id=r.sirket_id and g.ariza_id=r.id and g.yeni_durum='IPTAL_EDILDI'
+                          and g.onceki_durum is distinct from g.yeni_durum) iptal_zamani,
+                       current_timestamp sorgu_zamani, r.oncelik_gerekcesi, r.teknik_gozlemler, r.belirtiler,
+                       r.hata_kodu, r.bildirilen_calisma_durumu, r.bildirilen_guvenlik_riski,
+                       r.kabinde_mahsur_kalan_var, r.yaralanma_bildirildi, r.asansor_devre_disi_birakildi,
+                       r.guvenlik_onlemleri_alindi, r.ek_guvenlik_bildirimi, r.bildirim_kaynagi,
+                       r.bildiren_ad_soyad, r.bildiren_telefon, r.bildiren_eposta, r.bildirim_kanali,
+                       r.planlanan_mudahale_zamani, r.tahmini_sure_dakika, r.ek_teknik_talimatlar,
+                       b.bakim_numarasi, r.iptal_gerekcesi, r.cozum_aciklamasi
+                from arizalar r
+                join asansorler a on a.sirket_id=r.sirket_id and a.id=r.asansor_id
+                left join kullanicilar k on k.sirket_id=r.sirket_id and k.id=r.sorumlu_personel_id
+                left join bakimlar b on b.sirket_id=r.sirket_id and b.asansor_id=r.asansor_id and b.id=r.bakim_id
+                where r.sirket_id=? and r.id=?
+                """, new DataClassRowMapper<>(Detay.class), sirket, id).stream().findFirst();
+    }
+
+    public List<Islem> islemGecmisi(long sirket, long id) {
+        // Personel atanmamış olsa da geçmiş satırını koru.
+        return db.query("""
+                select g.id, g.islem_tarihi tarih, k.ad || ' ' || k.soyad kullanici,
+                       g.islem_turu tur, g.onceki_durum, g.yeni_durum,
+                       g.onceki_personel_id, g.yeni_personel_id, p.ad || ' ' || p.soyad onceki_personel,
+                       y.ad || ' ' || y.soyad yeni_personel, g.aciklama
+                from ariza_islem_gecmisi g
+                join kullanicilar k on k.sirket_id=g.sirket_id and k.id=g.kullanici_id
+                left join kullanicilar p on p.sirket_id=g.sirket_id and p.id=g.onceki_personel_id
+                left join kullanicilar y on y.sirket_id=g.sirket_id and y.id=g.yeni_personel_id
+                where g.sirket_id=? and g.ariza_id=?
+                order by g.islem_tarihi desc, g.id desc
+                """, new DataClassRowMapper<>(Islem.class), sirket, id);
+    }
 
     public Filtreler filtreler(long sirket) {
         var mapper = new DataClassRowMapper<>(Secenek.class);

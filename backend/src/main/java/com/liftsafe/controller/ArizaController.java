@@ -21,6 +21,16 @@ public class ArizaController {
         this.aktarim = aktarim;
     }
 
+    @GetMapping("/{id}")
+    public Detay detay(@AuthenticationPrincipal OturumBilgisi oturum, @PathVariable long id) {
+        return servis.detay(oturum, id);
+    }
+
+    @GetMapping("/{id}/islem-gecmisi")
+    public List<Islem> islemGecmisi(@AuthenticationPrincipal OturumBilgisi oturum, @PathVariable long id) {
+        return servis.islemGecmisi(oturum, id);
+    }
+
     @GetMapping("/disa-aktar")
     public ResponseEntity<byte[]> aktar(@AuthenticationPrincipal OturumBilgisi oturum,
             @ModelAttribute Sorgu sorgu, @RequestParam("bicim") String bicim) {

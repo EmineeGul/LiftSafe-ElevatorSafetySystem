@@ -113,3 +113,15 @@ Her raporu `PDD-001-rapor-01.md` biçiminde adlandırın. Aynı PDD kaydına ait
 [PDD-041-K](../prompts/041-K-regresyon-duzeltmesi.md) · [Mockito Hatalarının Düzeltilmesi ve Kapanış](041-K-regresyon-duzeltmesi-raporu.md) · PDD-041 kapalı
 
 [PDD-042](../prompts/042-yeni-ariza-kaydi-unit-testleri.md) · [Yeni Arıza Kaydı Unit Testleri](042-yeni-ariza-kaydi-unit-testleri-raporu.md) · Kapalı
+
+[PDD-043-A](../prompts/043-A-ariza-detay-ekran-iskeleti.md) · [Arıza Detay Sayfası İskeleti](043-A-ariza-detay-ekran-iskeleti-raporu.md) · PDD-043 açık
+
+[PDD-043-B](../prompts/043-B-ariza-detay.md) · [Arıza Detayı Genel Bakış Entegrasyonu](043-B-ariza-detay-raporu.md) · PDD-043 açık
+
+[PDD-043-C](../prompts/043-C-mudahale-kayitlari.md) · [Müdahale Kayıtları](043-C-mudahale-kayitlari-raporu.md) · PDD-043 açık
+
+[PDD-043-D](../prompts/043-D-teknik-bulgular.md) · [Teknik Bulgular](043-D-teknik-bulgular-raporu.md) · PDD-043 açık
+
+[PDD-043-E](../prompts/043-E-cozum-ve-sonuc.md) · [Çözüm ve Sonuç](043-E-cozum-ve-sonuc-raporu.md) · PDD-043 açık
+
+[PDD-043-F/G](../prompts/043-FG-belgeler-ve-islem-gecmisi.md) · [Fotoğraflar ve Belgeler, İşlem Geçmişi](043-FG-belgeler-ve-islem-gecmisi-raporu.md) · PDD-043 açık

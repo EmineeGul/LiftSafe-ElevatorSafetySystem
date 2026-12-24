@@ -78,7 +78,7 @@ export function BakimRaporu({ durum }) {
   </Kart>
 }
 
-function useDosya(api,id,tur) {
+export function useDosya(api,id,tur) {
   const [onizleme, goster] = useState(null)
   const [hata, bildir] = useState('')
   const [bekliyor, bekle] = useState(false)

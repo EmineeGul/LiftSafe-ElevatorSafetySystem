@@ -133,7 +133,7 @@ export default function YeniArizaSayfasi({ token, bakimApi, tamam, islemSuruyor 
     beklet(true)
     try {
       const sonuc = await api('', new AbortController().signal, kayitGovdesi(form, istekId, tespit, belgeler))
-      tamam(sonuc.numara)
+      tamam(sonuc)
     } catch (e) {
       pencere.current.close()
       uyar(e.message || 'Arıza kaydedilemedi.')

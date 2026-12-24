@@ -24,6 +24,19 @@ public class ArizaServisi {
         this.saat = saat;
     }
 
+    public Detay detay(OturumBilgisi oturum, long id) {
+        long sirket = AsansorServisi.sirketKimligi(oturum);
+        // Başka şirketin kaydıyla var olmayan kayıt aynı yanıtı verir.
+        return repo.detay(sirket, id).orElseThrow(AsansorServisi::bulunamadi);
+    }
+
+    public List<Islem> islemGecmisi(OturumBilgisi oturum, long id) {
+        long sirket = AsansorServisi.sirketKimligi(oturum);
+        var islemler = repo.islemGecmisi(sirket, id);
+        if (islemler.isEmpty() && repo.detay(sirket, id).isEmpty()) throw AsansorServisi.bulunamadi();
+        return islemler;
+    }
+
     public Filtreler filtreler(OturumBilgisi oturum) {
         return repo.filtreler(AsansorServisi.sirketKimligi(oturum));
     }

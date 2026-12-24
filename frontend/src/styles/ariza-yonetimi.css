@@ -25,3 +25,8 @@
 .ariza-kritik ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); gap:8px; list-style:none; padding:0 }
 .ariza-kritik li { background:white; color:#334155; padding:12px; border:1px solid #fecaca; border-radius:8px }
 #ariza-sekmeler { scroll-margin-top:90px }
+
+.ariza-baglanti { color:var(--panel-turkuaz); font-weight:600; overflow-wrap:anywhere }
+.ariza-detay .bm-kartlar { grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr)) }
+.ariza-detay .bm-kartlar>div { padding:16px; color:#475569 }
+.ariza-detay .bm-sekmeler button:disabled { opacity:.7 }

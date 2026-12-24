@@ -7,24 +7,12 @@ import Sayfalama from '../components/asansor/Sayfalama.jsx'
 import '../styles/bakim-yonetimi.css'
 import '../styles/ariza-yonetimi.css'
 
-const durumlar = { MUDAHALE_BEKLIYOR: 'Müdahale Bekleyen', MUDAHALE_EDILIYOR: 'Müdahale Ediliyor',
-  COZUMLENDI: 'Çözümlenen', IPTAL_EDILDI: 'İptal Edilen' }
+import { durumlar, tarih, sure, Bekleme } from '../components/ArizaOrtak.jsx'
 const sekmeler = { '': 'Tüm Arızalar', ACIK: 'Açık Arızalar', ...durumlar }
 const renkler = ['#008c83','#08283d','#64748b','#d97706','#dc2626','#93c5fd','#7c3aed']
 const ilk = { sayfa: 1, boyut: 10, sira: 'tarih', yon: 'DESC' }
-const pasif = 'Henüz kullanıma açık değil.'
-const tarih = new Intl.DateTimeFormat('tr-TR', { dateStyle:'short', timeStyle:'short', timeZone:'Europe/Istanbul' })
-
-function sure(saniye) {
-  if (saniye == null) return '—'
-  if (saniye < 60) return Math.round(saniye) + ' sn'
-  const dk = Math.floor(saniye / 60)
-  return (dk >= 60 ? Math.floor(dk / 60) + ' sa ' : '') + dk % 60 + ' dk'
-}
-
-function Bekleme({ sonuc }) {
-  return sonuc.hata ? <div className="bm-satir" role="alert">{sonuc.hata}
-    <button onClick={sonuc.tekrar}>Yeniden Dene</button></div> : <p className="bm-bos" role="status">Yükleniyor…</p>
+function DetayBaglantisi({ id, children }) {
+  return <a className="ariza-baglanti" href={'#/arizalar/' + id}>{children}</a>
 }
 
 function Aylik({ api }) {
@@ -121,7 +109,7 @@ function KritikPanel({ api, model }) {
       <button className="bm-sag" disabled={!liste?.toplam} onClick={goster}>Kritik Arızaları Görüntüle</button></div>
     {!liste ? <Bekleme sonuc={sonuc} /> : !liste.toplam ? <p>Kritik açık arıza yok.</p> : <>
       <p>Kritik öncelik tek başına kullanım yasağı veya güvenlik değerlendirmesi anlamına gelmez.</p>
-      <ul>{liste.kayitlar.map(r => <li key={r.id}><b>{r.numara} · {r.kod}</b> {r.bina} — {r.baslik}
+      <ul>{liste.kayitlar.map(r => <li key={r.id}><DetayBaglantisi id={r.id}>{r.numara}</DetayBaglantisi> · <b>{r.kod}</b> {r.bina} — {r.baslik}
         <small>{r.personel || <strong className="KRITIK">⚠ Personel atanmadı</strong>}</small></li>)}</ul>
       {liste.toplam > 10 && <p>Son 10 bildirim gösteriliyor.</p>}
     </>}
@@ -225,13 +213,13 @@ function ArizaTablosu({ model, sirket, toplam }) {
           <button onClick={() => degistir({sira:k, yon:q.sira===k && q.yon==='ASC' ? 'DESC':'ASC'})}>
             {ad} {q.sira===k ? q.yon==='ASC' ? '↑':'↓' : '↕'}</button></th>)}<th>İşlem</th></tr></thead>
         <tbody>{liste.kayitlar.map(r => <tr key={r.id}>
-          <td><strong>{r.numara}</strong></td><td>{r.kod}<small>{r.bina}</small></td>
+          <td><DetayBaglantisi id={r.id}>{r.numara}</DetayBaglantisi></td><td>{r.kod}<small>{r.bina}</small></td>
           <td>{r.baslik}<small>{r.bildirimKaynagi}</small></td><td>{turler[r.tur]}</td>
           <td>{tarih.format(new Date(r.bildirimZamani))}</td>
           <td><span className={'bm-rozet '+r.oncelik}>{oncelikler[r.oncelik]}</span></td>
           <td>{r.personel || 'Atanmadı'}</td><td>{sure(r.ilkMudahaleSaniye)}</td>
           <td><span className={'bm-rozet '+(rozet[r.durum] || '')}>{durumlar[r.durum]}</span></td>
-          <td><button disabled aria-label="Satır işlemleri" title={pasif}>⋮</button></td>
+          <td><DetayBaglantisi id={r.id}>Detay →</DetayBaglantisi></td>
         </tr>)}</tbody>
       </table>
     </div>
@@ -241,13 +229,15 @@ function ArizaTablosu({ model, sirket, toplam }) {
   </section>
 }
 
-export default function ArizaYonetimiSayfasi({ token, sirket, mesaj }) {
+export default function ArizaYonetimiSayfasi({ token, sirket, mesaj, yeniArizaId }) {
   const api = useMemo(() => arizaServisi(token), [token])
   const sonuc = useVeri(api, '/istatistikler|/tur-dagilimi|/filtre-secenekleri')
   const [ozet, dagilim, secenekler] = sonuc.veri ?? []
   const model = useListeleme(api, !!ozet, ilk)
   return <div className="bm ariza">
-    {mesaj && <div role="status" className="panel-kutu">{mesaj}</div>}
+    {mesaj && <div role="status" className="panel-kutu bm-satir">{mesaj}
+      {yeniArizaId && <DetayBaglantisi id={yeniArizaId}>Arıza detayına git →</DetayBaglantisi>}
+    </div>}
     <div className="bm-baslik">
       <div><h1>Arıza Yönetimi</h1><p>Arıza bildirimlerini, teknik müdahaleleri ve çözüm kayıtlarını takip edin.</p></div>
       <DisaAktar api={api} model={model} />

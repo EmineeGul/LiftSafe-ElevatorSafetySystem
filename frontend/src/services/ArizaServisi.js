@@ -20,11 +20,15 @@ export function arizaServisi(token) {
     })
     if (cevap.status === 401) throw Error('Oturumunuz sona erdi. Yeniden giriş yapın.')
     if (cevap.status === 403) throw Error('Arıza kayıtlarını görüntüleme yetkiniz yok.')
+    if (cevap.status === 404 && /^\/\d+$/.test(yol)) throw Error('Arıza kaydı bulunamadı.')
     if (!cevap.ok) {
       const hata = await cevap.json().catch(() => null)
       throw Error(hata?.mesaj || 'Arıza verileri alınamadı.')
     }
-    if (cevap.status === 204) throw Error('Dışa aktarılacak kayıt yok.')
+    if (cevap.status === 204) {
+      if (/^\/\d+$/.test(yol)) return null
+      throw Error('Dışa aktarılacak kayıt yok.')
+    }
     return yol.startsWith('/disa-aktar?') || yol.includes('/icerik') ? cevap.blob() : cevap.json()
   }
 }
