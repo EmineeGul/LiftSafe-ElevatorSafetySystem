@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useEffect, useRef } from 'react'
 import { useListeleme, useVeri } from '../hooks/useBakimListeleme.js'
 import { arizaServisi } from '../services/ArizaServisi.js'
@@ -257,7 +257,7 @@ export default function ArizaYonetimiSayfasi({ token, sirket }) {
     <div className="bm-baslik">
       <div><h1>Arıza Yönetimi</h1><p>Arıza bildirimlerini, teknik müdahaleleri ve çözüm kayıtlarını takip edin.</p></div>
       <DisaAktar api={api} model={model} />
-      <button disabled title={pasif}>＋　Yeni Arıza Kaydı</button>
+      <button type="button" onClick={() => { window.location.hash = '#/arizalar/yeni' }}>＋　Yeni Arıza Kaydı</button>
     </div>
     {!ozet ? <Bekleme sonuc={sonuc} /> : <>
       <ArizaOzeti api={api} ozet={ozet} dagilim={dagilim} model={model} />

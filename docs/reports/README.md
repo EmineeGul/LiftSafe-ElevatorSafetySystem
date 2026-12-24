@@ -97,3 +97,5 @@ Her raporu `PDD-001-rapor-01.md` biçiminde adlandırın. Aynı PDD kaydına ait
 [PDD-039-G/H](../prompts/039-GH-ariza-disa-aktarma-ve-kapanis.md) · [Aşama raporu](039-GH-ariza-disa-aktarma-ve-kapanis-raporu.md) · [PDD-039 genel raporu](039-ariza-yonetimi-modulu-raporu.md) · Kapalı
 
 [PDD-040](../prompts/040-ariza-yonetimi-ve-listeleme-unit-testleri.md) · [Test raporu](040-ariza-yonetimi-ve-listeleme-unit-testleri-raporu.md) · Kapalı
+
+[PDD-041-A](../prompts/041-A-yeni-ariza-kaydi-sayfa-iskeleti.md) · [Yeni Arıza Kaydı Sayfa İskeleti](041-A-yeni-ariza-kaydi-sayfa-iskeleti-raporu.md) · PDD-041 açık

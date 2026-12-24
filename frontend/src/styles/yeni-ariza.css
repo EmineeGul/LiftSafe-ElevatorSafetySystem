@@ -1,0 +1,78 @@
+@media (min-width: 1051px) {
+  .yeni-ariza .yp-icerik {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+  }
+}
+
+.yeni-ariza .yp-bas {
+  flex-wrap: wrap;
+}
+
+.yeni-ariza input,
+.yeni-ariza select {
+  box-sizing: border-box;
+  width: 100%;
+  display: block;
+}
+
+.yeni-ariza .asansor-secim-alani {
+  padding: 24px 14px;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #64748b;
+}
+
+.yeni-ariza .yp-alt button:disabled {
+  background: #00756e;
+  color: white;
+  opacity: .55;
+}
+
+.yeni-ariza .ariza-secenek {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.yeni-ariza .ariza-secenek input {
+  width: auto;
+  margin: 0;
+}
+
+.yeni-ariza .ariza-plan {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 14px;
+}
+
+.yeni-ariza h3 {
+  margin: 0;
+  font-size: 13px;
+}
+
+.yeni-ariza textarea {
+  box-sizing: border-box;
+  margin-top: 6px;
+}
+
+.yeni-ariza .yp-birak,
+.yeni-ariza .yp-birak input {
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .yeni-ariza .yp-iki,
+  .yeni-ariza .yp-dort {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.yeni-ariza .ariza-islemler {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
