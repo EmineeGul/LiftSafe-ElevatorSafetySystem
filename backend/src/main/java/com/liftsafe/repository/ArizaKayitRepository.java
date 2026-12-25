@@ -49,8 +49,13 @@ public class ArizaKayitRepository {
             select 'ARIZA', id, ariza_numarasi, durum, planlanan_mudahale_zamani,
               planlanan_mudahale_zamani + tahmini_sure_dakika * interval '1 minute'
             from arizalar where sirket_id=? and sorumlu_personel_id=? and durum in ('MUDAHALE_BEKLIYOR','MUDAHALE_EDILIYOR')
+            union all
+            select 'DENETIM', id, numara, durum,
+              (planlanan + coalesce(planlanan_baslangic,time '00:00')) at time zone 'Europe/Istanbul',
+              coalesce(planlanan + planlanan_bitis,planlanan + interval '1 day') at time zone 'Europe/Istanbul'
+            from guvenlik_denetimleri where sirket_id=? and personel_id=? and durum in ('PLANLANDI','DEVAM_EDIYOR')
             order by baslangic, tur, id
-            """, new DataClassRowMapper<>(Gorev.class), sirket, personel, sirket, personel);
+            """, new DataClassRowMapper<>(Gorev.class), sirket, personel, sirket, personel, sirket, personel);
     }
 
     public boolean islemVar(long sirket, long id) {

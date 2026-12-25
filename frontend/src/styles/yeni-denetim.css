@@ -1,0 +1,21 @@
+@media (min-width:1051px) {
+  .yd .yp-icerik { grid-template-columns:minmax(0,7fr) minmax(0,3fr) }
+}
+.yd .yd-gorevler { max-height:220px; overflow:auto }
+.yd .yd-gorevler p { padding:8px 0; border-top:1px solid #eef2f6 }
+.yd button[aria-pressed=true] { background:#eefaf8; border-color:#008c83; color:#006f68 }
+.yd .yp-birak input[type=file] { display:block; position:static; opacity:1; width:100%; height:auto }
+.yd .yp-alt { z-index:4; border-top:1px solid #e2e8f0 }
+.yd-bulgular { overflow:auto }
+.yd-bulgular table { width:100%; border-collapse:collapse; text-align:left; font-size:12px }
+.yd-bulgular th { background:#f7fafc; color:#475569 }
+.yd-bulgular :is(th,td) { padding:12px 8px; border-bottom:1px solid #eef2f6 }
+.yd .yd-sayac { color:#006f68; background:#eefaf8; border-radius:8px; padding:10px 12px; font-weight:600 }
+.yd .yd-kategori { display:grid; grid-template-columns:18px minmax(0,1fr); gap:10px; align-items:start }
+.yd .yd-kategori input { width:16px; height:16px; margin:2px 0; padding:0; accent-color:#008c83 }
+.yd .yd-kategori summary { display:list-item }
+.yd .yd-kategori small b { color:#00756e }
+.yd .yd-kategori li { margin:6px 0; color:#475569 }
+@media (max-width:600px) {
+  .yd .yd-kategori summary small { display:block; float:none; padding-left:16px }
+}

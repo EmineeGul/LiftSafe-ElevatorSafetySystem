@@ -13,27 +13,27 @@ export function durum(a,bugun) {
 
 const eslesir = (metin,ara) => metin.toLocaleLowerCase('tr').includes(ara.trim().toLocaleLowerCase('tr'))
 
-export function AsansorSecimi({ m }) {
+export function AsansorSecimi({ m, denetim = false }) {
   const [ara,arama] = useState('')
   const bulunan = m.asansorler.filter(a=>eslesir([a.kod,a.ad,a.bina,a.marka,a.model].join(' '),ara))
   return <section className="panel-kutu" data-testid="bakim-asansor-secimi">
-    <h2>Bakım Yapılacak Asansör <em>*</em><small>Aktif asansörler</small></h2>
+    <h2>{denetim ? '1. Denetim Yapılacak Asansör' : 'Bakım Yapılacak Asansör'} <em>*</em><small>Aktif asansörler</small></h2>
     <input type="search" aria-label="Asansör ara" placeholder="Asansör kodu, adı, bina, marka veya model ara…" value={ara} onChange={e=>arama(e.target.value)} />
     <div className="yp-liste">{bulunan.map(a=><button key={a.id} type="button" aria-pressed={m.a?.id===a.id}
       onClick={()=>m.a?.id!==a.id && m.degistir('asansor',a.id)}>
       <span><b>{a.kod} · {a.ad}</b><small>{[a.bina,a.marka+' '+a.model,a.ilce,a.il].filter(Boolean).join(' · ')}</small></span>
-      <span className="yp-etiket" data-durum={durum(a,m.bugun)}>{durum(a,m.bugun)}</span></button>)}</div>
+      <span className="yp-etiket" data-durum={durum(a,m.bugun)}>{denetim && "Bakım · "}{durum(a,m.bugun)}</span></button>)}</div>
     {!bulunan.length && m.kaynak.veri && <p>Seçilebilecek aktif asansör bulunamadı.</p>}
     {m.a && <div className="yp-secili"><b>{m.a.kod} · {m.a.ad}</b><span>{m.a.bina}</span><span>Son bakım · {gun(m.a.son)}</span><span>İlk açık görev · {gun(m.a.gorev)}</span></div>}
     <Hata metin={m.hatalar.asansor} />
   </section>
 }
 
-export function PersonelSecimi({ m }) {
+export function PersonelSecimi({ m, denetim = false }) {
   const [ara,arama] = useState('')
   const bulunan = m.personeller.filter(k=>eslesir(k.ad,ara))
   return <section className="panel-kutu" data-testid="bakim-personel-secimi">
-    <h2>Teknik Personel Atama <em>*</em><small>Bir sorumlu seçin</small></h2>
+    <h2>{denetim && '5. '}Teknik Personel Atama <em>*</em><small>Bir sorumlu seçin</small></h2>
     <input type="search" aria-label="Teknisyen ara" placeholder="Teknik personel adı veya soyadı ara…" value={ara} onChange={e=>arama(e.target.value)} />
     <div className="yp-liste yp-iki">{bulunan.map(k=>{
       const dolu = m.veri?.doluPersonel.includes(k.id)

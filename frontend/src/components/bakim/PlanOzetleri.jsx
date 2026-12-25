@@ -3,7 +3,7 @@ import { dakika, gun } from '../../hooks/useBakimPlanlama.js'
 import { turler, oncelikler } from './BakimFiltreleri.jsx'
 import { durum } from './PlanSecimleri.jsx'
 
-const uygunluk = { DEGERLENDIRILMEDI:'Değerlendirilmedi', UYGUN:'Uygun', KOSULLU:'Koşullu', UYGUNSUZ:'Uygunsuz' }
+export const uygunluk = { DEGERLENDIRILMEDI:'Değerlendirilmedi', UYGUN:'Uygun', KOSULLU:'Koşullu', UYGUNSUZ:'Uygunsuz' }
 
 function Bilgiler({ alanlar }) {
   return <dl>{Object.entries(alanlar).map(([ad,deger])=><div key={ad}><dt>{ad}</dt><dd>{deger || '—'}</dd></div>)}</dl>
@@ -25,7 +25,7 @@ export function Fotograf({ a, api }) {
   return adres ? <img src={adres} alt={a.ad} /> : <i>↕</i>
 }
 
-function AsansorOzeti({ a, api, bugun }) {
+export function AsansorOzeti({ a, api, bugun }) {
   return <section className="panel-kutu"><h2>Asansör Özeti<small>{a?.kod}</small></h2>
     {!a ? <p>Bilgileri görmek için asansör seçin.</p> : <>
       <div className="yp-kimlik"><Fotograf key={a.id} a={a} api={api} /><span><b>{a.ad}</b><small>{a.bina}</small>

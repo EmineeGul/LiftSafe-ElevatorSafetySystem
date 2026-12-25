@@ -29,6 +29,7 @@ function adresHedefi() {
   const ariza = /^#\/arizalar\/([1-9]\d*)(\/mudahale|\/rapor|\/duzenle)?$/.exec(window.location.hash)
   if (ariza) return { sayfa: 'ariza', arizaId: ariza[1], arizaDuzenle: ariza[2] === '/duzenle', mudahale: ariza[2] === '/mudahale', rapor: ariza[2] === '/rapor' }
   if (window.location.hash === '#/arizalar/yeni') return { sayfa: 'ariza', yeniAriza: true }
+  if (window.location.hash === '#/denetimler/yeni') return { sayfa: 'denetim', yeniDenetim: true }
   if (window.location.hash === '#/denetimler') return { sayfa: 'denetim' }
   if (window.location.hash === '#/arizalar') return { sayfa: 'ariza' }
   if (window.location.hash === '#/bakimlar/yeni') return { sayfa: 'bakim', plan: true }
@@ -49,7 +50,7 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
   useEffect(() => {
     function adresDegisti() {
       const yeni = adresHedefi()
-      const yonetim = [yeni.sayfa, hedef.sayfa].some(id => id === 'bakim' || id === 'ariza')
+      const yonetim = [yeni.sayfa, hedef.sayfa].some(id => id === 'bakim' || id === 'ariza' || id === 'denetim')
       if (!yeni.detay && !hedef.detay && !yonetim) return
       const adres = window.location.href
       // Geri/ileri hareketinde kullanıcı onay verene kadar form adresini koru.
@@ -203,7 +204,7 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
         hedefAyarla({ sayfa:'ariza', yeniArizaId:id, mesaj:numara + ' numaralı arıza kaydedildi.' })
         window.scrollTo(0, 0)
       }} />
-    if (hedef.sayfa === 'denetim') return <DenetimListesi yonetici={yonetici} token={token} cikisYap={cikisYap} sirket={kullanici.sirket.ad} />
+    if (hedef.sayfa === 'denetim') return <DenetimListesi bakimApi={bakimApi} asansorApi={api} planlama={hedef.yeniDenetim} yonetici={yonetici} token={token} cikisYap={cikisYap} sirket={kullanici.sirket.ad} />
     if (hedef.sayfa === 'ariza') return <ArizaYonetimiSayfasi yeniArizaId={hedef.yeniArizaId} mesaj={hedef.mesaj} token={token} sirket={kullanici.sirket.ad} />
     if (hedef.sayfa === 'bakim') return <BakimYonetimiSayfasi numara={hedef.numara} api={bakimApi} sirket={kullanici.sirket.ad} />
     if (hedef.sayfa === anaSayfa) {
@@ -257,8 +258,8 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
       <Sidebar aktifSayfa={hedef.sayfa} sayfaAc={sayfaAc} kullaniciAdi={kullaniciAdi}
         basHarfler={basHarfler} cikisYap={() => ayril(cikisYap)} menuAcik={menuAcik} />
       <div className="panel-govde">
-        <Header sayfa={hedef.arizaDuzenle ? 'Arıza Bilgilerini Düzenle' : hedef.mudahale ? 'Arıza Müdahale ve Çözüm İşlemleri' : hedef.arizaId ? 'Arıza Detayı' : hedef.yeniAriza ? 'Yeni Arıza Kaydı Oluştur' : hedef.bakimDuzenle ? 'Bakım Bilgilerini Düzenle' : hedef.gerceklestir ? 'Bakım Gerçekleştirme' : hedef.bakimId ? (bakimNo || 'Bakım Detay') : hedef.plan ? 'Yeni Bakım Planla' : hedef.detay === 'arsiv' ? 'Arşivlenmiş Asansörler' : hedef.duzenle ? 'Asansör Bilgilerini Düzenle' : hedef.detay ? 'Asansör Detay' : eklemeAcik ? 'Yeni Asansör Ekle' : hedef.sayfa === anaSayfa ? 'Genel Bakış' : sayfaAdi}
-          ustSayfa={hedef.arizaId || hedef.yeniAriza ? { id: 'ariza', ad: 'Arıza Yönetimi' } : hedef.plan || hedef.bakimId ? { id: 'bakim', ad: 'Bakım Yönetimi' } : hedef.detay || eklemeAcik ? { id: 'asansorler', ad: 'Asansör Yönetimi' } : undefined} sayfaAc={sayfaAc}
+        <Header sayfa={hedef.yeniDenetim ? 'Yeni Güvenlik Denetimi Planla' : hedef.arizaDuzenle ? 'Arıza Bilgilerini Düzenle' : hedef.mudahale ? 'Arıza Müdahale ve Çözüm İşlemleri' : hedef.arizaId ? 'Arıza Detayı' : hedef.yeniAriza ? 'Yeni Arıza Kaydı Oluştur' : hedef.bakimDuzenle ? 'Bakım Bilgilerini Düzenle' : hedef.gerceklestir ? 'Bakım Gerçekleştirme' : hedef.bakimId ? (bakimNo || 'Bakım Detay') : hedef.plan ? 'Yeni Bakım Planla' : hedef.detay === 'arsiv' ? 'Arşivlenmiş Asansörler' : hedef.duzenle ? 'Asansör Bilgilerini Düzenle' : hedef.detay ? 'Asansör Detay' : eklemeAcik ? 'Yeni Asansör Ekle' : hedef.sayfa === anaSayfa ? 'Genel Bakış' : sayfaAdi}
+          ustSayfa={hedef.yeniDenetim ? { id: 'denetim', ad: 'Güvenlik Denetimleri' } : hedef.arizaId || hedef.yeniAriza ? { id: 'ariza', ad: 'Arıza Yönetimi' } : hedef.plan || hedef.bakimId ? { id: 'bakim', ad: 'Bakım Yönetimi' } : hedef.detay || eklemeAcik ? { id: 'asansorler', ad: 'Asansör Yönetimi' } : undefined} sayfaAc={sayfaAc}
           sirketAdi={kullanici.sirket.ad} kullaniciAdi={kullaniciAdi} basHarfler={basHarfler}
           cikisYap={() => ayril(cikisYap)} menuAcik={menuAcik} menuDegistir={() => menuAcikAyarla((acik) => !acik)} />
         <main className="panel-icerik">

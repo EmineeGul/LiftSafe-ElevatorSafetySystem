@@ -96,3 +96,23 @@ Tasarım 17 A–F [işlev kontrolleri](../testing/04-gereksinim-test-izlenebilir
 ## [PDD-046-E](../reports/046-E-kapanis-raporu.md) · FR-09 · PASS
 
 [Prompt](../prompts/046-E-kapanis.md) → DenetimListesi, SatirIslemleri ve DisaAktar → şirket kapsamlı API → Chrome, CSV, XLSX ve PDF doğrulandı. İptal ve durum geçişi API’leri kapsam dışıdır. PDD-046 listeleme CLOSED · PDD-045 PARTIAL.
+
+## PDD-047-A — Yeni Güvenlik Denetimi Planla
+
+[Prompt](../prompts/047-A-denetim-planlama.md) → SirketAdminLayout → DenetimListesi → YeniDenetimPlanlamaSayfasi → [Rapor](../reports/047-A-denetim-planlama-raporu.md). Frontend build geçti. Test çalıştırılmadı. PDD-045 PARTIAL · PDD-046 CLOSED · PDD-047 AÇIK.
+
+## PDD-047-B — Denetim planlama
+
+[Prompt](../prompts/047-B-denetim-planlama.md) → DenetimPlani → DenetimPlanlamaController → DenetimPlanlamaServisi → BakimPlanlamaServisi, BakimPlanlamaRepository ve DenetimRepository → V17 → [Rapor](../reports/047-B-denetim-planlama-raporu.md). Derleme geçti. Test çalıştırılmadı, migration uygulanmadı. PDD-045 PARTIAL · PDD-046 CLOSED · PDD-047 AÇIK.
+
+## PDD-047-C — Asansör seçimi ve denetim bilgileri
+
+[Prompt](../prompts/047-C-asansor-secimi.md) → YeniDenetimPlanlamaSayfasi, AsansorSecimi, AsansorOzeti → DenetimPlanlamaController → DenetimPlanlamaServisi → DenetimRepository → [Rapor](../reports/047-C-asansor-secimi-raporu.md). Compile ve build geçti. Test çalıştırılmadı. PDD-045 PARTIAL · PDD-046 CLOSED · PDD-047 AÇIK.
+
+## PDD-047-D — Denetim takvimi ve personel müsaitliği
+
+[Prompt](../prompts/047-D-musaitlik.md) → YeniDenetimPlanlamaSayfasi, PersonelSecimi, useMusaitlik → DenetimPlanlamaController → DenetimPlanlamaServisi → BakimPlanlamaServisi, BakimPlanlamaRepository ve ArizaKayitRepository → [Rapor](../reports/047-D-musaitlik-raporu.md). Compile ve build geçti. Test çalıştırılmadı. PDD-045 PARTIAL · PDD-046 CLOSED · PDD-047 AÇIK.
+
+## PDD-047-E — Denetim kontrol listesi
+
+[Prompt](../prompts/047-E-kontrol-listesi.md) → DenetimKontrolListesi, YeniDenetimPlanlamaSayfasi → DenetimPlanlamaController → DenetimPlanlamaServisi → DenetimRepository → V18 → [Rapor](../reports/047-E-kontrol-listesi-raporu.md). Compile ve build başarılı. Test çalıştırılmadı, V18 uygulanmadı. PDD-045 PARTIAL · PDD-046 CLOSED · PDD-047 AÇIK.

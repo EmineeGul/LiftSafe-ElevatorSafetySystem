@@ -93,8 +93,13 @@ public class BakimPlanlamaServisi {
 
     @Transactional(propagation=Propagation.MANDATORY)
     public void yenidenPlanla(long sirket, Aralik a, long id) {
+        araligiDogrulaVeKilitle(sirket,a,id);
+    }
+
+    @Transactional(propagation=Propagation.MANDATORY)
+    public void araligiDogrulaVeKilitle(long sirket, Aralik a, Long haric) {
         kaynaklar(sirket,a,true);
-        cakismaKontrolu(sirket,a,id);
+        cakismaKontrolu(sirket,a,haric);
     }
 
     private void cakismaKontrolu(long sirket, Aralik a, Long haric) {
@@ -103,7 +108,7 @@ public class BakimPlanlamaServisi {
         var hatalar = new LinkedHashMap<String,String>();
         if (sonuc.asansorDolu()) hatalar.put("asansor","Asansörde açık görev var. Başka saat seçin.");
         if (sonuc.doluPersonel().contains(a.personel())) hatalar.put("personel","Başka teknisyen veya saat seçin.");
-        if (!hatalar.isEmpty()) throw new AsansorApiException(HttpStatus.CONFLICT,"Bakım saatleri çakışıyor.",hatalar);
+        if (!hatalar.isEmpty()) throw new AsansorApiException(HttpStatus.CONFLICT,"Görev saatleri çakışıyor.",hatalar);
     }
 
     @Transactional(isolation=Isolation.READ_COMMITTED)

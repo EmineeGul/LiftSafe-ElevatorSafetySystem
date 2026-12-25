@@ -97,3 +97,8 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-046-C | Migration ve canlı entegrasyon doğrulaması | 2026-12-25 | Güvenlik Denetimleri | [Prompt](046-C-canli-dogrulama.md) | [Rapor](../reports/046-C-canli-dogrulama-raporu.md) | PASS · PDD-046 CLOSED |
 | PDD-046-D | Güvenlik Denetimleri tablo işlemleri | 2026-12-25 | Güvenlik Denetimleri | [Prompt](046-D-tablo-islemleri.md) | [Rapor](../reports/046-D-tablo-islemleri-raporu.md) | PDD-046 CLOSED |
 | PDD-046-E | Nihai doğrulama ve kapanış | 2026-12-25 | Güvenlik Denetimleri | [Prompt](046-E-kapanis.md) | [Rapor](../reports/046-E-kapanis-raporu.md) | PASS · PDD-046 CLOSED |
+| PDD-047-A | Yeni Güvenlik Denetimi Planla | 2026-12-25 | Güvenlik Denetimleri | [Prompt](047-A-denetim-planlama.md) | [Rapor](../reports/047-A-denetim-planlama-raporu.md) | PDD-047 AÇIK |
+| PDD-047-B | Denetim planlama API | 2026-12-25 | Güvenlik Denetimleri | [Prompt](047-B-denetim-planlama.md) | [Rapor](../reports/047-B-denetim-planlama-raporu.md) | PDD-047 AÇIK |
+| PDD-047-C | Asansör seçimi ve denetim bilgileri | 2026-12-25 | Güvenlik Denetimleri | [Prompt](047-C-asansor-secimi.md) | [Rapor](../reports/047-C-asansor-secimi-raporu.md) | PDD-047 AÇIK |
+| PDD-047-D | Denetim takvimi ve personel müsaitliği | 2026-12-25 | Güvenlik Denetimleri | [Prompt](047-D-musaitlik.md) | [Rapor](../reports/047-D-musaitlik-raporu.md) | PDD-047 AÇIK |
+| PDD-047-E | Denetim kontrol listesi | 2026-12-25 | Güvenlik Denetimleri | [Prompt](047-E-kontrol-listesi.md) | [Rapor](../reports/047-E-kontrol-listesi-raporu.md) | PDD-047 AÇIK |

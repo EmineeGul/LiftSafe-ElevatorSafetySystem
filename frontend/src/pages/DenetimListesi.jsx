@@ -38,25 +38,33 @@ function Dagilim({ dagilim }) {
   </section>
 }
 
-export default function DenetimListesi({ token, cikisYap, sirket, yonetici }) {
-  const api = useMemo(() => async (yol, signal) => {
+import YeniDenetimPlanlamaSayfasi from './YeniDenetimPlanlamaSayfasi.jsx'
+
+export default function DenetimListesi({ bakimApi, asansorApi, planlama, token, cikisYap, sirket, yonetici }) {
+  const api = useMemo(() => async (yol, signal, aralik) => {
     const yanit = await fetch(apiAdresi+'/api/denetimler'+yol, {
-      headers:{ Authorization:'Bearer '+token }, signal:AbortSignal.any([signal,AbortSignal.timeout(25000)])
+      method:aralik ? 'POST' : 'GET', body:JSON.stringify(aralik),
+      headers:{ Authorization:'Bearer '+token, ...(aralik ? {'Content-Type':'application/json'} : {}) }, signal:AbortSignal.any([signal,AbortSignal.timeout(25000)])
     })
     if (yanit.status === 401) cikisYap()
+    if (!yanit.ok && aralik) {
+      const hata = await yanit.json().catch(()=>null)
+      throw Error(hata?.mesaj || 'Müsaitlik doğrulanamadı. Seçimleri kontrol edin.')
+    }
     if (!yanit.ok) throw Error(yanit.status === 403 ? 'Denetimleri görüntüleme yetkiniz yok.' : 'Denetimler alınamadı.')
     if (yanit.status === 204) throw Error('Aktarılacak kayıt yok.')
     return yol.startsWith('/disa-aktar?') ? yanit.blob() : yanit.json()
   }, [token,cikisYap])
   const sonuc = useVeri(api,yonetici && '/ozet')
   const ozet = sonuc.veri?.[0]
-  const model = useListeleme(api,!!ozet,ilk)
+  const model = useListeleme(api,!!ozet && !planlama,ilk)
   if (!yonetici) return <p role="alert">Denetimleri görüntüleme yetkiniz yok.</p>
+  if (planlama) return ozet ? <YeniDenetimPlanlamaSayfasi {...{ api, bakimApi, asansorApi, ozet }} /> : <Bekleme sonuc={sonuc} />
   return <div className="bm denetim">
     <div className="bm-baslik"><div><h1>Güvenlik Denetimleri</h1>
       <p>Denetimlerin durumunu, teknik sonuçlarını ve açık bulgularını takip edin.</p></div>
       <DisaAktar api={api} model={model} dosyaAdi={model.q.durum==='TARIHLER' ? 'asansor-tarihleri' : 'denetimler'} />
-      <button disabled>Takvimi Görüntüle</button><button disabled>＋ Yeni Denetim Planla</button>
+      <button disabled>Takvimi Görüntüle</button><button onClick={() => { window.location.hash = '#/denetimler/yeni' }}>＋ Yeni Denetim Planla</button>
     </div>
     {ozet ? <Liste {...{ ozet, model, sirket, yonetici }} /> : <Bekleme sonuc={sonuc} />}
   </div>

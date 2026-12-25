@@ -66,7 +66,12 @@ public class BakimPlanlamaRepository {
         return db.query("""
             select k.id,k.ad || ' ' || k.soyad ad,(select count(*) from bakimlar b
               where b.sirket_id=k.sirket_id and b.sorumlu_personel_id=k.id
-              and bakim_durumu in ('PLANLANDI','DEVAM_EDIYOR')) acik
+              and bakim_durumu in ('PLANLANDI','DEVAM_EDIYOR'))
+              + (select count(*) from guvenlik_denetimleri d
+                 where d.sirket_id=k.sirket_id and d.personel_id=k.id and d.durum in ('PLANLANDI','DEVAM_EDIYOR'))
+              + (select count(*) from arizalar r
+                 where r.sirket_id=k.sirket_id and r.sorumlu_personel_id=k.id
+                 and r.durum in ('MUDAHALE_BEKLIYOR','MUDAHALE_EDILIYOR')) acik
             """ + TEKNISYEN + " order by ad,k.id", new DataClassRowMapper<>(Personel.class), sirket);
     }
 
@@ -89,7 +94,12 @@ public class BakimPlanlamaRepository {
             select asansor_id as asansor,sorumlu_personel_id as personel,
               planlanan_baslangic_saati as baslangic,tahmini_bitis_saati as bitis
             from bakimlar where sirket_id=? and planlanan_tarih=? and id is distinct from cast(? as bigint) and
-            """ + ACIK + " order by planlanan_baslangic_saati,id", new DataClassRowMapper<>(Gorev.class), sirket, tarih, haric);
+            """ + ACIK + """
+            union all
+            select asansor_id,personel_id,planlanan_baslangic,planlanan_bitis
+            from guvenlik_denetimleri where sirket_id=? and planlanan=? and durum in ('PLANLANDI','DEVAM_EDIYOR')
+            order by baslangic
+            """, new DataClassRowMapper<>(Gorev.class), sirket, tarih, haric, sirket, tarih);
     }
 
     private static final String SABLON = """

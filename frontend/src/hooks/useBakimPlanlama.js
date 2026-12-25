@@ -3,7 +3,7 @@ import { useVeri } from './useBakimListeleme.js'
 
 export const dakika = saat => saat ? Number(saat.slice(0,2))*60 + Number(saat.slice(3,5)) : NaN
 export const gun = tarih => tarih?.split('-').reverse().join('.') || '—'
-const saat = new Intl.DateTimeFormat('sv-SE',{ timeZone:'Europe/Istanbul', dateStyle:'short', timeStyle:'medium' })
+export const saat = new Intl.DateTimeFormat('sv-SE',{ timeZone:'Europe/Istanbul', dateStyle:'short', timeStyle:'medium' })
 const ilk = { baslik:'', tur:'', oncelik:'NORMAL', tarih:'', baslangic:'', bitis:'', talimat:'', belgeler:[] }
 
 export function zamanHatalari(p) {
@@ -25,13 +25,13 @@ export function useMusaitlik(api, aralik, bakimId) {
     const iptal = new AbortController()
     const id = setTimeout(() => {
       api('/planlama/musaitlik-kontrolu' + (bakimId ? '?bakimId='+bakimId : ''),iptal.signal,JSON.parse(anahtar))
-        .then(veri => { if (!iptal.signal.aborted) yaz({ anahtar, veri, surum }) })
-        .catch(hata => { if (!iptal.signal.aborted) yaz({ anahtar, hata, surum }) })
+        .then(veri => { if (!iptal.signal.aborted) yaz({ api, anahtar, veri, surum }) })
+        .catch(hata => { if (!iptal.signal.aborted) yaz({ api, anahtar, hata, surum }) })
     },250)
     return () => { clearTimeout(id); iptal.abort() }
   },[api,anahtar,surum,bakimId])
   // Önceki seçimin olumlu yanıtı yeni bir kayda izin vermemeli.
-  return { ...(anahtar && sonuc.anahtar===anahtar && sonuc.surum===surum ? sonuc : {}),
+  return { ...(anahtar && sonuc.api===api && sonuc.anahtar===anahtar && sonuc.surum===surum ? sonuc : {}),
     tekrar: () => yenile(n => n+1) }
 }
 

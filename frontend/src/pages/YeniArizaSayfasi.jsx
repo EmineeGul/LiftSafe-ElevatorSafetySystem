@@ -278,7 +278,7 @@ export default function YeniArizaSayfasi({ token, bakimApi, tamam, islemSuruyor 
               {!program.aktifGorevler.length && <p>Aktif görev yok.</p>}
               {program.aktifGorevler.map(g => <p key={g.tur + g.id}>
                 {program.cakisanlar.some(x => x.tur === g.tur && x.id === g.id) && <strong className="yp-hata">Çakışma · </strong>}
-                {g.tur === 'BAKIM' ? 'Bakım' : 'Arıza'} · {g.numara}
+                {g.tur === 'BAKIM' ? 'Bakım' : g.tur === 'DENETIM' ? 'Denetim' : 'Arıza'} · {g.numara}
                 <br />{[g.baslangic,g.bitis].filter(Boolean).map(x => new Date(x).toLocaleString('tr-TR',
                   { timeZone:'Europe/Istanbul', dateStyle:'short', timeStyle:'short' })).join(' – ') || 'Planlanmadı'}
               </p>)}
