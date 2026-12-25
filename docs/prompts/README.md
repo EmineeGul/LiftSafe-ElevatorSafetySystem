@@ -88,3 +88,6 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-044-G/H | Taslak kayıt ve müdahale tamamlama | 2026-12-25 | Arıza Yönetimi | [Prompt](044-GH-taslak-ve-tamamlama.md) | [Rapor](../reports/044-GH-taslak-ve-tamamlama-raporu.md) | PDD-044 kapalı |
 | PDD-043-H | Toplu doğrulama ve kapanış | 2026-12-25 | Arıza Yönetimi | [Prompt](043-H-044-I-toplu-dogrulama.md) | [Rapor](../reports/043-H-044-I-toplu-dogrulama-raporu.md) | PASS · Kapalı |
 | PDD-044-I | Toplu doğrulama ve kapanış | 2026-12-25 | Arıza Yönetimi | [Prompt](043-H-044-I-toplu-dogrulama.md) | [Rapor](../reports/043-H-044-I-toplu-dogrulama-raporu.md) | PASS · Kapalı |
+| PDD-045-A/B | Arıza Bilgilerini Düzenleme | 2026-12-25 | Arıza Yönetimi | [Prompt](045-AB-ariza-bilgilerini-duzenleme.md) | [Rapor](../reports/045-AB-ariza-bilgilerini-duzenleme-raporu.md) | PDD-045 açık |
+| PDD-045-C/D | Form, personel, planlama ve belge entegrasyonu | 2026-12-25 | Arıza Yönetimi | [Prompt](045-CD-form-personel-planlama-belge.md) | [Rapor](../reports/045-CD-form-personel-planlama-belge-raporu.md) | PDD-045 açık |
+| PDD-045-E/F | Dinamik karşılaştırma ve güncelleme onayı | 2026-12-25 | Arıza Yönetimi | [Prompt](045-EF-degisiklik-ve-guncelleme-onayi.md) | [Rapor](../reports/045-EF-degisiklik-ve-guncelleme-onayi-raporu.md) | PDD-045 açık |

@@ -24,6 +24,14 @@ public final class ArizaKaydi {
             OffsetDateTime planlananMudahaleZamani, @Positive Integer tahminiSureDakika,
             @Size(max=1000) String ekTeknikTalimatlar, @Positive Long bakimId) {}
 
+    public record Guncelleme(@NotNull @PositiveOrZero Long surum, @NotNull @jakarta.validation.Valid Istek bilgiler,
+                             @NotBlank @Size(max=1000) String gerekce,
+                             @Size(max=1000) String personelGerekcesi) {}
+
+    public record BelgeEki(@NotNull @PositiveOrZero Long surum,
+                           @NotNull @Size(min=1, max=5) List<@NotNull @Size(max=1000) String> aciklamalar) {}
+    public record BelgeSonucu(long surum, OffsetDateTime guncellemeTarihi) {}
+
     public record Ozet(BakimPlani.Asansor asansor, List<ArizaYaniti.Satir> sonArizalar) {}
     public record Aralik(@NotNull @Positive Long personelId, @NotNull OffsetDateTime planlananMudahaleZamani,
                          @NotNull @Positive Integer tahminiSureDakika) {}

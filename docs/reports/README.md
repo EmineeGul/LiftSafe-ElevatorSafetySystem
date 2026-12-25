@@ -133,3 +133,6 @@ Her raporu `PDD-001-rapor-01.md` biçiminde adlandırın. Aynı PDD kaydına ait
 [PDD-044-G/H](../prompts/044-GH-taslak-ve-tamamlama.md) · [Taslak kayıt ve müdahale tamamlama](044-GH-taslak-ve-tamamlama-raporu.md) · PDD-044 kapalı
 [PDD-043-H](../prompts/043-H-044-I-toplu-dogrulama.md) · [Toplu doğrulama ve kapanış](043-H-044-I-toplu-dogrulama-raporu.md) · PASS · Kapalı
 [PDD-044-I](../prompts/043-H-044-I-toplu-dogrulama.md) · [Toplu doğrulama ve kapanış](043-H-044-I-toplu-dogrulama-raporu.md) · PASS · Kapalı
+[PDD-045-A/B](../prompts/045-AB-ariza-bilgilerini-duzenleme.md) · [Arıza Bilgilerini Düzenleme](045-AB-ariza-bilgilerini-duzenleme-raporu.md) · PDD-045 açık
+[PDD-045-C/D](../prompts/045-CD-form-personel-planlama-belge.md) · [Form, personel, planlama ve belge entegrasyonu](045-CD-form-personel-planlama-belge-raporu.md) · PDD-045 açık
+[PDD-045-E/F](../prompts/045-EF-degisiklik-ve-guncelleme-onayi.md) · [Dinamik karşılaştırma ve güncelleme onayı](045-EF-degisiklik-ve-guncelleme-onayi-raporu.md) · PDD-045 açık

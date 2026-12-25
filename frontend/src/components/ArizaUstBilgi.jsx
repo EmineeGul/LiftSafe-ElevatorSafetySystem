@@ -48,7 +48,7 @@ function Surec({ kayit: r }) {
   </>
 }
 
-export function ArizaUstBilgi({ kayit: r }) {
+export function ArizaUstBilgi({ kayit: r, sadeceKimlik = false }) {
   return <>
     <section className="panel-kutu bm-kimlik" aria-label="Arıza kimliği">
       <div className="bm-asansor"><div>
@@ -59,6 +59,6 @@ export function ArizaUstBilgi({ kayit: r }) {
       <Alanlar bilgiler={{ 'Asansör / Bina':r.kod + ' · ' + r.bina, 'Bildirim zamanı':zaman(r.bildirimZamani),
         'Sorumlu personel':r.personel || 'Atanmadı', Öncelik:oncelikler[r.oncelik], Durum:durumlar[r.durum] }} />
     </section>
-    <Surec kayit={r} />
+    {!sadeceKimlik && <Surec kayit={r} />}
   </>
 }

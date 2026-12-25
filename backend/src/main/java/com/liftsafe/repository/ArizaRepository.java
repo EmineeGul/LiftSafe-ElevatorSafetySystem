@@ -39,7 +39,12 @@ public class ArizaRepository {
                        r.guvenlik_onlemleri_alindi, r.ek_guvenlik_bildirimi, r.bildirim_kaynagi,
                        r.bildiren_ad_soyad, r.bildiren_telefon, r.bildiren_eposta, r.bildirim_kanali,
                        r.planlanan_mudahale_zamani, r.tahmini_sure_dakika, r.ek_teknik_talimatlar,
-                       b.bakim_numarasi, r.iptal_gerekcesi, r.cozum_aciklamasi
+                       b.bakim_numarasi, r.iptal_gerekcesi, r.cozum_aciklamasi,
+                       r.asansor_id, r.sorumlu_personel_id, r.bakim_id, r.version surum,
+                       exists(select 1 from ariza_mudahaleleri m join ariza_teknik_islemleri i
+                          on i.sirket_id=m.sirket_id and i.mudahale_id=m.id
+                          where m.sirket_id=r.sirket_id and m.ariza_id=r.id) islem_var,
+                       r.olusturma_tarihi, r.guncelleme_tarihi
                 from arizalar r
                 join asansorler a on a.sirket_id=r.sirket_id and a.id=r.asansor_id
                 left join kullanicilar k on k.sirket_id=r.sirket_id and k.id=r.sorumlu_personel_id

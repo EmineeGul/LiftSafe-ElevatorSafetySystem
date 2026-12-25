@@ -51,16 +51,17 @@ public class ArizaKayitServisi {
         long sirket = AsansorServisi.sirketKimligi(o);
         if (!plan.teknisyenVar(sirket, a.personelId(), false))
             throw hata("personelId", "Aktif bir teknisyen seçin.");
-        return denetle(sirket, a.personelId(), a.planlananMudahaleZamani(), a.tahminiSureDakika());
+        return denetle(sirket, a.personelId(), a.planlananMudahaleZamani(), a.tahminiSureDakika(), null);
     }
 
-    private Musaitlik denetle(long sirket, Long personel, OffsetDateTime baslangic, int dakika) {
+    private Musaitlik denetle(long sirket, Long personel, OffsetDateTime baslangic, int dakika, Long haric) {
         if (baslangic.isBefore(OffsetDateTime.now(saat)) || baslangic.getYear() > 9999)
             throw hata("planlananMudahaleZamani", "Geçerli bir gelecek zaman seçin.");
         var bitis = baslangic.plusMinutes(dakika);
         if (dakika <= 0 || bitis.getYear() > 9999)
             throw hata("tahminiSureDakika", "Geçerli bir süre girin.");
-        List<Gorev> gorevler = personel == null ? List.of() : repo.aktifGorevler(sirket, personel);
+        List<Gorev> gorevler = personel == null ? List.of() : repo.aktifGorevler(sirket, personel).stream()
+                .filter(g -> !"ARIZA".equals(g.tur()) || !Objects.equals(haric, g.id())).toList();
         var cakisanlar = gorevler.stream().filter(g -> g.baslangic() != null && g.baslangic().isBefore(bitis)
                 && (g.bitis() == null || g.bitis().isAfter(baslangic))).toList();
         return new Musaitlik(cakisanlar.isEmpty(), gorevler, cakisanlar);
@@ -88,6 +89,19 @@ public class ArizaKayitServisi {
         var onceki = repo.onceki(sirket, o.kullaniciId(), no);
         if (onceki.isPresent()) return onceki.get();
 
+        var a = new Ariza();
+        a.setSirketId(sirket);
+        a.setOlusturanKullaniciId(o.kullaniciId());
+        a.setArizaNumarasi(no);
+        a.setDurum(ArizaDurumu.MUDAHALE_BEKLIYOR);
+        bilgileriUygula(a, p);
+        var yanit = repo.kaydet(a);
+        belgeler.ekle(sirket, yanit.id(), o.kullaniciId(), dosyalar, aciklamalar);
+        return yanit;
+    }
+
+    void bilgileriDogrula(Ariza a, Istek p, boolean kilitle) {
+        long sirket = a.getSirketId();
         if (p.tespitZamani().isAfter(OffsetDateTime.now(saat)) || p.tespitZamani().getYear() < 1)
             throw hata("tespitZamani", "Tespit zamanı geçerli olmalı ve gelecekte olmamalıdır.");
         if ((p.oncelik() == ArizaOnceligi.YUKSEK || p.oncelik() == ArizaOnceligi.KRITIK)
@@ -97,21 +111,59 @@ public class ArizaKayitServisi {
             throw hata("planlananMudahaleZamani", "Müdahale zamanı ve süreyi birlikte girin.");
 
         // Bakım planlaması ve arşivlemeyle aynı kilit sırası. Bekledikten sonra görevleri yeniden oku.
-        if (!plan.asansorVar(sirket, p.asansorId(), true))
+        if (!plan.asansorVar(sirket, p.asansorId(), kilitle))
             throw hata("asansorId", "Aktif bir asansör seçin.");
-        if (p.sorumluPersonelId() != null && !plan.teknisyenVar(sirket, p.sorumluPersonelId(), true))
+        if (p.sorumluPersonelId() != null && !plan.teknisyenVar(sirket, p.sorumluPersonelId(), kilitle))
             throw hata("sorumluPersonelId", "Aktif bir teknisyen seçin.");
-        if (p.bakimId() != null && !repo.bakimVar(sirket, p.asansorId(), p.bakimId()))
+        if (p.bakimId() != null && !(kilitle ? repo.bakimVar(sirket, p.asansorId(), p.bakimId())
+                : repo.bakimVar(sirket, p.asansorId(), p.bakimId(), false)))
             throw hata("bakimId", "Seçilen asansöre ait bir bakım seçin.");
-        if (p.planlananMudahaleZamani() != null && !denetle(sirket, p.sorumluPersonelId(),
-                p.planlananMudahaleZamani(), p.tahminiSureDakika()).musait())
+        boolean planDegisti = a.getId() == null || !Objects.equals(a.getSorumluPersonelId(), p.sorumluPersonelId())
+                || !Objects.equals(a.getTahminiSureDakika(), p.tahminiSureDakika())
+                || (p.planlananMudahaleZamani() != null && (a.getPlanlananMudahaleZamani() == null
+                    || !p.planlananMudahaleZamani().isEqual(a.getPlanlananMudahaleZamani())));
+        if (planDegisti && p.planlananMudahaleZamani() != null && !denetle(sirket, p.sorumluPersonelId(),
+                p.planlananMudahaleZamani(), p.tahminiSureDakika(), a.getId()).musait())
             throw new AsansorApiException(HttpStatus.CONFLICT, "Teknisyenin başka bir göreviyle çakışıyor.");
+    }
 
-        var a = new Ariza();
-        a.setSirketId(sirket);
-        a.setOlusturanKullaniciId(o.kullaniciId());
-        a.setArizaNumarasi(no);
-        a.setDurum(ArizaDurumu.MUDAHALE_BEKLIYOR);
+    private static boolean ayniAn(OffsetDateTime eski, OffsetDateTime yeni) {
+        return eski == null ? yeni == null : yeni != null && eski.isEqual(yeni);
+    }
+
+    // Gerekçe ve istek kimliği tek başına yeni bir geçmiş kaydı oluşturmamalı.
+    static boolean ayniBilgiler(Ariza a, Istek p) {
+        return Objects.equals(a.getAsansorId(), p.asansorId())
+                && Objects.equals(temizle(a.getBaslik()), temizle(p.baslik()))
+                && Objects.equals(temizle(a.getAciklama()), temizle(p.aciklama()))
+                && Objects.equals(a.getArizaTuru(), p.arizaTuru())
+                && Objects.equals(a.getOncelik(), p.oncelik())
+                && Objects.equals(temizle(a.getBildirimKaynagi()), temizle(p.bildirimKaynagi()))
+                && ayniAn(a.getTespitZamani(), p.tespitZamani())
+                && Objects.equals(temizle(a.getTeknikGozlemler()), temizle(p.teknikGozlemler()))
+                && Objects.equals(temizle(a.getBelirtiler()), temizle(p.belirtiler()))
+                && Objects.equals(temizle(a.getHataKodu()), temizle(p.hataKodu()))
+                && Objects.equals(temizle(a.getOncelikGerekcesi()), temizle(p.oncelikGerekcesi()))
+                && Objects.equals(a.getBildirilenCalismaDurumu(), p.bildirilenCalismaDurumu())
+                && Objects.equals(a.getBildirilenGuvenlikRiski(), p.bildirilenGuvenlikRiski())
+                && Objects.equals(a.getKabindeMahsurKalanVar(), p.kabindeMahsurKalanVar())
+                && Objects.equals(a.getYaralanmaBildirildi(), p.yaralanmaBildirildi())
+                && Objects.equals(a.getAsansorDevreDisiBirakildi(), p.asansorDevreDisiBirakildi())
+                && Objects.equals(a.getGuvenlikOnlemleriAlindi(), p.guvenlikOnlemleriAlindi())
+                && Objects.equals(temizle(a.getEkGuvenlikBildirimi()), temizle(p.ekGuvenlikBildirimi()))
+                && Objects.equals(temizle(a.getBildirenAdSoyad()), temizle(p.bildirenAdSoyad()))
+                && Objects.equals(temizle(a.getBildirenTelefon()), temizle(p.bildirenTelefon()))
+                && Objects.equals(temizle(a.getBildirenEposta()), temizle(p.bildirenEposta()))
+                && Objects.equals(temizle(a.getBildirimKanali()), temizle(p.bildirimKanali()))
+                && Objects.equals(a.getSorumluPersonelId(), p.sorumluPersonelId())
+                && ayniAn(a.getPlanlananMudahaleZamani(), p.planlananMudahaleZamani())
+                && Objects.equals(a.getTahminiSureDakika(), p.tahminiSureDakika())
+                && Objects.equals(temizle(a.getEkTeknikTalimatlar()), temizle(p.ekTeknikTalimatlar()))
+                && Objects.equals(a.getBakimId(), p.bakimId());
+    }
+
+    void bilgileriUygula(Ariza a, Istek p) {
+        bilgileriDogrula(a, p, true);
         a.setAsansorId(p.asansorId());
         a.setBaslik(temizle(p.baslik()));
         a.setAciklama(temizle(p.aciklama()));
@@ -139,9 +191,6 @@ public class ArizaKayitServisi {
         a.setTahminiSureDakika(p.tahminiSureDakika());
         a.setEkTeknikTalimatlar(temizle(p.ekTeknikTalimatlar()));
         a.setBakimId(p.bakimId());
-        var yanit = repo.kaydet(a);
-        belgeler.ekle(sirket, yanit.id(), o.kullaniciId(), dosyalar, aciklamalar);
-        return yanit;
     }
 
     private static String temizle(String alan) {

@@ -116,23 +116,26 @@ const islemAdlari = {
   PERSONEL_DEGISIKLIGI:'Personel değişti', GUNCELLEME:'Kayıt güncellendi'
 }
 
-function ArizaGecmisi({ id, api }) {
+function ArizaGecmisi({ id, api, istekId }) {
   const sonuc = useVeri(api, '/' + id + '/islem-gecmisi')
   const islemler = sonuc.veri?.[0]
+  const eslesen = istekId && islemler?.find(i => i.aciklama?.endsWith('İstek: ' + istekId))
   return <Kart ad={sekmeler[5]}>
+    {istekId && islemler && <p role="status">{eslesen
+      ? 'Güncelleme geçmişte doğrulandı.' : 'Güncelleme kaydı geçmişte eşleştirilemedi.'}</p>}
     {!sonuc.veri ? <Bekleme sonuc={sonuc} /> : !islemler?.length
       ? <p role="status">Bu arızaya ait işlem kaydı bulunmuyor.</p>
       : <div className="bm-kaydir bd-gecmis" tabIndex={0}>
         <table aria-label={sekmeler[5]}>
           <thead><tr>{['İşlem zamanı', 'Kullanıcı', 'İşlem', 'Durum', 'Sorumlu personel', 'Açıklama']
             .map(ad => <th key={ad} scope="col">{ad}</th>)}</tr></thead>
-          <tbody>{islemler.map(i => <tr key={i.id}>
+          <tbody>{islemler.map(i => <tr key={i.id} className={i === eslesen ? 'ariza-son-islem' : undefined}>
             <td>{zaman(i.tarih)}</td><td>{i.kullanici}</td><td>{islemAdlari[i.tur] ?? i.tur}</td>
             <td>{i.oncekiDurum && i.oncekiDurum !== i.yeniDurum && durumlar[i.oncekiDurum] + ' → '}
               {durumlar[i.yeniDurum] ?? '—'}</td>
             <td>{i.oncekiDurum && i.oncekiPersonelId !== i.yeniPersonelId && (i.oncekiPersonel || 'Atanmadı') + ' → '}
               {i.yeniPersonel || 'Atanmadı'}</td>
-            <td>{i.aciklama || '—'}</td>
+            <td style={{ whiteSpace:'pre-wrap', overflowWrap:'anywhere' }}>{i.aciklama || '—'}</td>
           </tr>)}</tbody>
         </table>
       </div>}
@@ -151,11 +154,18 @@ function RaporKayitlari({ api, id }) {
   </Kart>
 }
 
-export default function ArizaDetaySayfasi({ id, token, rapor }) {
+export default function ArizaDetaySayfasi({ id, token, rapor, guncelleme }) {
   const [aktif, sec] = useState(0)
   const api = useMemo(() => arizaServisi(token), [token])
   const sonuc = useVeri(api, '/' + id)
   const r = sonuc.veri?.[0]
+  // Güncelleme yanıtından sonra ayrıntılar yeniden API'den okunur.
+  const dogrulandi = r && guncelleme && r.surum === guncelleme.surum &&
+    guncelleme.alanlar.every(([ad, beklenen]) => {
+      if (ad === 'tespitZamani' || ad === 'planlananMudahaleZamani')
+        return beklenen ? Date.parse(r[ad]) === Date.parse(beklenen) : !r[ad]
+      return String(r[ad] ?? '').trim() === beklenen
+    })
   if (rapor && r) return <div className="bm ariza-detay">
     <div className="bm-baslik">
       <h1>Çözüm Raporu · {r.numara}</h1>
@@ -171,6 +181,8 @@ export default function ArizaDetaySayfasi({ id, token, rapor }) {
   return <div className="bm ariza-detay">
     <div className="bm-baslik">
       <div><h1>Arıza Detayı</h1></div>
+      {['MUDAHALE_BEKLIYOR','MUDAHALE_EDILIYOR'].includes(r?.durum) &&
+        <a className="asansor-ikincil-dugme" href={'#/arizalar/' + id + '/duzenle'}>Arıza Bilgilerini Düzenle</a>}
       {r?.durum === 'COZUMLENDI' && <a href={'#/arizalar/' + id + '/rapor'}>Çözüm Raporu</a>}
       {r && <a className="panel-ana-dugme" href={"#/arizalar/" + id + "/mudahale"}>Müdahale ve Çözüm İşlemleri</a>}
       <button type="button" onClick={() => { window.location.hash = '#/arizalar' }}>← Arıza Listesine Dön</button>
@@ -178,6 +190,11 @@ export default function ArizaDetaySayfasi({ id, token, rapor }) {
     {!sonuc.veri ? <Bekleme sonuc={sonuc} /> : !r ? <p className="bm-bos" role="status">Arıza kaydı bulunamadı.</p> : <>
       <ArizaUstBilgi kayit={r} />
     </>}
+    {guncelleme && <div className="panel-kutu ariza-kaydedildi" role="status">
+      <strong>Arıza bilgileri güncellendi.</strong>
+      {r && <span>{dogrulandi ? 'Sürüm ve değişen alanlar doğrulandı.' : 'Görüntülenen sürüm veya alanlar farklı.'}</span>}
+      <button type="button" onClick={() => sec(5)}>İşlem Geçmişini Göster</button>
+    </div>}
     <nav className="bm-sekmeler" aria-label="Arıza detayları">
       {sekmeler.map((ad, i) => <button key={ad} type="button" aria-pressed={aktif === i}
         onClick={() => sec(i)}>{ad}</button>)}
@@ -187,6 +204,6 @@ export default function ArizaDetaySayfasi({ id, token, rapor }) {
     {r && aktif === 2 && <TeknikBulgular kayit={r} />}
     {r && aktif === 3 && <CozumVeSonuc kayit={r} />}
     {r && aktif === 4 && <ArizaBelgeleri key={id} id={id} api={api} />}
-    {r && aktif === 5 && <ArizaGecmisi id={id} api={api} />}
+    {r && aktif === 5 && <ArizaGecmisi istekId={guncelleme?.istekId} id={id} api={api} />}
   </div>
 }

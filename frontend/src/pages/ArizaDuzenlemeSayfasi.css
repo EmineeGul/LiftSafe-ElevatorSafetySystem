@@ -1,0 +1,51 @@
+@media (min-width:1051px) {
+  .ariza-duzenleme .yp-icerik { grid-template-columns:minmax(0,7fr) minmax(285px,3fr) }
+}
+.ariza-duzenleme .bm section.bm-kimlik { display:flex; flex-wrap:wrap; gap:20px }
+.ariza-duzenleme .bm-kimlik h2 { border:0; padding:0 }
+.ariza-duzenleme .yp-alt { flex-wrap:wrap }
+.ariza-duzenleme .yp-alt button:disabled { opacity:.65 }
+.ariza-duzenleme .yp-dort button:last-child[aria-pressed=true] { background:#fff1f2; color:#b91c1c; border-color:#ef4444 }
+.ariza-duzenleme .detay-onizleme img { width:auto; height:auto; max-width:100%; max-height:70vh }
+@media (max-width:640px) {
+  .ariza-duzenleme .yp-iki { grid-template-columns:minmax(0,1fr) }
+  .ariza-duzenleme .yp-alt button { white-space:normal; padding:9px }
+}
+.ariza-duzenleme .yp-belge, .ariza-duzenleme .yp-secili { flex-wrap:wrap }
+.ariza-duzenleme .yp-belge span { min-width:0; overflow-wrap:anywhere }
+.ariza-duzenleme .yp-belge small { display:block }
+.ariza-duzenleme .bd-belge small { display:block }
+
+.ariza-duzenleme .ariza-degisti :is(input,textarea,select,button[aria-pressed=true]) {
+  border-color:#008c83; box-shadow:0 0 0 2px #008c831a; background:#f0fdfa
+}
+.ariza-duzenleme .ariza-degisti { color:#00675f }
+.ariza-duzenleme .yp-alt [role=alert] { flex-basis:100%; overflow-wrap:anywhere }
+.ariza-duzenleme button.ariza-guncelle,.ariza-onay footer button:last-child {
+  background:#007c73; border-color:#007c73; color:white
+}
+.ariza-duzenleme .ariza-onay {
+  width:min(680px,94vw); max-height:90dvh; overflow:auto; padding:24px;
+  border-radius:15px; border:0; box-shadow:0 18px 60px #0927383d; overflow-wrap:anywhere
+}
+.ariza-onay::backdrop { background:#0f20368c }
+.ariza-onay header,.ariza-onay footer { display:flex; align-items:center; gap:12px }
+.ariza-onay header { justify-content:space-between; padding-bottom:16px; border-bottom:1px solid #e2e8f0 }
+.ariza-onay header h2 { border:0; padding:0; font-size:19px }
+.ariza-onay header button { border:0; font-size:20px; padding:4px 10px }
+.ariza-onay footer { justify-content:flex-end; flex-wrap:wrap; margin-top:18px }
+.ariza-onay .ariza-onay-ozet { border-radius:10px; padding:14px; background:#f6f9fc; margin:16px 0 }
+.ariza-onay-ozet b { display:block }
+.ariza-onay-ozet p + b { margin-top:10px }
+.ariza-onay table { width:100%; table-layout:fixed; border-collapse:collapse; text-align:left }
+.ariza-onay th,.ariza-onay td { padding:10px; border-bottom:1px solid #e2e8f0; vertical-align:top }
+.ariza-onay td,.ariza-onay-ozet p { white-space:pre-wrap }
+.ariza-onay thead { background:#f6f9fc }
+.ariza-onay td:last-child { color:#00736a; font-weight:600 }
+.ariza-onay p.ariza-kritik { padding:12px; border:1px solid #fecaca; border-radius:9px; background:#fff1f2; color:#b91c1c; margin-bottom:16px }
+.ariza-onay strong.ariza-kritik { color:white; background:#be123c; border-radius:6px; padding:3px 7px }
+@media (max-width:540px) {
+  .ariza-duzenleme .ariza-onay { padding:14px }
+  .ariza-onay th,.ariza-onay td { padding:7px 4px; font-size:12px }
+  .ariza-onay footer button { width:100%; white-space:normal }
+}

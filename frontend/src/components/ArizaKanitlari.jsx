@@ -1,8 +1,6 @@
 import { useState } from 'react'
-import ArizaBelgeleri, { kategoriler } from './ArizaBelgeleri.jsx'
+import ArizaBelgeleri, { kategoriler, dosyaUygun } from './ArizaBelgeleri.jsx'
 import IslemKarti from './bakim/IslemKarti.jsx'
-
-const turler = { jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png', pdf:'application/pdf' }
 
 function Iliski({ ad, etiket, liste, taslak }) {
   return <label>{etiket}
@@ -22,10 +20,7 @@ export default function ArizaKanitlari({ api, id, veri, taslak, kilitli, bekle, 
   function al(liste) {
     if (kilitli || bekle) return
     const yeni = Array.from(liste)
-    const sorun = yeni.length > 5 || yeni.some(d => {
-      const uzanti = d.name.split('.').pop().toLowerCase()
-      return !d.name.includes('.') || !d.size || d.size > 10 * 1024 * 1024 || turler[uzanti] !== d.type
-    })
+    const sorun = yeni.length > 5 || !yeni.every(dosyaUygun)
     bildir(sorun ? 'En fazla 5 dolu JPG, JPEG, PNG veya PDF dosyası seçin. Dosya başına sınır 10 MB.' : '')
     sec(sorun ? [] : yeni)
   }

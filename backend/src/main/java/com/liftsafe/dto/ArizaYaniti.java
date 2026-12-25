@@ -28,7 +28,9 @@ public final class ArizaYaniti {
                         Boolean guvenlikOnlemleriAlindi, String ekGuvenlikBildirimi, String bildirimKaynagi,
                         String bildirenAdSoyad, String bildirenTelefon, String bildirenEposta, String bildirimKanali,
                         OffsetDateTime planlananMudahaleZamani, Integer tahminiSureDakika, String ekTeknikTalimatlar,
-                        String bakimNumarasi, String iptalGerekcesi, String cozumAciklamasi) {}
+                        String bakimNumarasi, String iptalGerekcesi, String cozumAciklamasi,
+                        long asansorId, Long sorumluPersonelId, Long bakimId, long surum, boolean islemVar,
+                        OffsetDateTime olusturmaTarihi, OffsetDateTime guncellemeTarihi) {}
 
     public record Islem(long id, OffsetDateTime tarih, String kullanici, ArizaIslemTuru tur,
                         ArizaDurumu oncekiDurum, ArizaDurumu yeniDurum,

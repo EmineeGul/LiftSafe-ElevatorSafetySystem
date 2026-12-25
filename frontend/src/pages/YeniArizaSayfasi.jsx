@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from 'react'
 import { useVeri } from '../hooks/useBakimListeleme.js'
 import { gun, dakika, zamanHatalari } from '../hooks/useBakimPlanlama.js'
 import { arizaServisi, turler } from '../services/ArizaServisi.js'
-import ArizaBelgeleri from '../components/ArizaBelgeleri.jsx'
+import { ArizaBelgeSecimi } from '../components/ArizaBelgeleri.jsx'
 
 function Durum({ sonuc, bos }) {
   if (sonuc.hata) return <p role="alert">{sonuc.hata} <button type="button" onClick={sonuc.tekrar}>Tekrar dene</button></p>
@@ -243,7 +243,7 @@ export default function YeniArizaSayfasi({ token, bakimApi, tamam, islemSuruyor 
             <label>Bitiş saati<input name="bitis" type="time" /></label>
           </div>
         </section>
-        <ArizaBelgeleri belgeler={belgeler} yaz={belgeYaz} bekle={bekle} hata={dosyaHatasi} uyar={dosyaUyar} />
+        <ArizaBelgeSecimi belgeler={belgeler} yaz={belgeYaz} bekle={bekle} hata={dosyaHatasi} uyar={dosyaUyar} />
         <section className="panel-kutu">
           <h2>Ek Bilgiler ve Teknik Talimatlar</h2>
           <textarea name="ekTeknikTalimatlar" maxLength={1000} aria-label="Ek bilgiler ve teknik talimatlar" rows={4} placeholder="Teknik ekibe iletilecek notları girin" />

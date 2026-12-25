@@ -3,6 +3,7 @@ package com.liftsafe.controller;
 import com.liftsafe.dto.ArizaKaydi.*;
 import com.liftsafe.dto.OturumBilgisi;
 import com.liftsafe.service.ArizaKayitServisi;
+import com.liftsafe.service.ArizaDuzenlemeServisi;
 import com.liftsafe.service.ArizaDosyaServisi;
 import org.springframework.http.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -18,10 +19,25 @@ public class ArizaKayitController {
     private final ArizaKayitServisi servis;
 
     private final ArizaDosyaServisi belgeler;
+    private final ArizaDuzenlemeServisi duzenleme;
 
-    public ArizaKayitController(ArizaKayitServisi servis, ArizaDosyaServisi belgeler) {
+    public ArizaKayitController(ArizaKayitServisi servis, ArizaDosyaServisi belgeler,
+                                ArizaDuzenlemeServisi duzenleme) {
+        this.duzenleme = duzenleme;
         this.belgeler = belgeler;
         this.servis = servis;
+    }
+
+    @PostMapping("/{id}/duzenleme-kontrolu")
+    public long kontrolEt(@AuthenticationPrincipal OturumBilgisi o, @PathVariable long id,
+                          @Valid @RequestBody Guncelleme istek) {
+        return duzenleme.kontrolEt(o, id, istek);
+    }
+
+    @PutMapping("/{id}")
+    public long guncelle(@AuthenticationPrincipal OturumBilgisi o, @PathVariable long id,
+                         @Valid @RequestBody Guncelleme istek) {
+        return duzenleme.guncelle(o, id, istek);
     }
 
     @GetMapping("/asansorler/{id}/ozet")
@@ -32,6 +48,13 @@ public class ArizaKayitController {
     @PostMapping("/musaitlik-kontrolu")
     public Musaitlik musaitlik(@AuthenticationPrincipal OturumBilgisi o, @Valid @RequestBody Aralik aralik) {
         return servis.musaitlik(o, aralik);
+    }
+
+    @PostMapping(value="/{id}/belgeler", consumes=MediaType.MULTIPART_FORM_DATA_VALUE)
+    public BelgeSonucu belgeEkle(@AuthenticationPrincipal OturumBilgisi o, @PathVariable long id,
+                                  @Valid @RequestPart("ek") BelgeEki ek,
+                                  @RequestPart("dosyalar") List<MultipartFile> dosyalar) {
+        return duzenleme.belgeEkle(o, id, ek, dosyalar);
     }
 
     @GetMapping("/{id}/belgeler")

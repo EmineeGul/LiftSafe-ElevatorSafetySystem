@@ -71,3 +71,7 @@
 .teknik-onay { width:460px; padding:24px; overflow-wrap:anywhere }
 .teknik-onay .bg-sonuc { justify-content:flex-end }
 .ariza-mudahale progress { accent-color:var(--panel-turkuaz); width:75% }
+
+.ariza-detay .ariza-kaydedildi { display:flex; align-items:center; flex-wrap:wrap; gap:12px; padding:14px; color:#00675f }
+.ariza-kaydedildi button { margin-left:auto; color:inherit; text-decoration:underline; cursor:pointer }
+.ariza-detay .ariza-son-islem td { background:#ecfdf5 }

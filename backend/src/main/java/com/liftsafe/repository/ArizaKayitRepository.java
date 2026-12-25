@@ -29,9 +29,12 @@ public class ArizaKayitRepository {
     }
 
     public boolean bakimVar(long sirket, long asansor, long bakim) {
-        return !db.queryForList("""
-            select id from bakimlar where sirket_id=? and asansor_id=? and id=? for key share
-            """, Long.class, sirket, asansor, bakim).isEmpty();
+        return bakimVar(sirket, asansor, bakim, true);
+    }
+
+    public boolean bakimVar(long sirket, long asansor, long bakim, boolean kilitle) {
+        return !db.queryForList("select id from bakimlar where sirket_id=? and asansor_id=? and id=?"
+                + (kilitle ? " for key share" : ""), Long.class, sirket, asansor, bakim).isEmpty();
     }
 
     public List<Gorev> aktifGorevler(long sirket, long personel) {
@@ -48,6 +51,30 @@ public class ArizaKayitRepository {
             from arizalar where sirket_id=? and sorumlu_personel_id=? and durum in ('MUDAHALE_BEKLIYOR','MUDAHALE_EDILIYOR')
             order by baslangic, tur, id
             """, new DataClassRowMapper<>(Gorev.class), sirket, personel, sirket, personel);
+    }
+
+    public boolean islemVar(long sirket, long id) {
+        return Boolean.TRUE.equals(db.queryForObject("""
+            select exists(select 1 from ariza_mudahaleleri m join ariza_teknik_islemleri i
+                on i.sirket_id=m.sirket_id and i.mudahale_id=m.id
+                where m.sirket_id=? and m.ariza_id=?)
+            """, Boolean.class, sirket, id));
+    }
+
+    public BelgeSonucu belgeSurumunuYaz(Ariza a) {
+        em.flush();
+        return new BelgeSonucu(a.getVersion(), a.getGuncellemeTarihi());
+    }
+
+    public void guncelle(Ariza a, Guncelleme istek) {
+        // Gerekçeler sadece bu işlemdeki geçmiş tetikleyicisine aktarılır.
+        db.queryForObject("""
+            select set_config('liftsafe.ariza_duzenleme', jsonb_build_object(
+                'id', cast(? as bigint), 'istek', cast(? as uuid), 'gerekce', cast(? as text),
+                'personel', cast(? as text))::text, true)
+            """, String.class, a.getId(), istek.bilgiler().istekId(), istek.gerekce().strip(), istek.personelGerekcesi());
+        em.flush();
+        db.queryForObject("select set_config('liftsafe.ariza_duzenleme', '', true)", String.class);
     }
 
     public Yanit kaydet(Ariza a) {

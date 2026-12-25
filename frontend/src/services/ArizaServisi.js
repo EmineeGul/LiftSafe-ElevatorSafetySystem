@@ -10,16 +10,16 @@ export const turler = {
 }
 
 export function arizaServisi(token) {
-  return async (yol, signal, veri) => {
+  return async (yol, signal, veri, yontem = veri ? 'POST' : 'GET') => {
     const json = veri && !(veri instanceof FormData)
     const cevap = await fetch(apiAdresi + '/api/arizalar' + yol, {
-      method: veri ? 'POST' : 'GET',
+      method: yontem,
       body: json ? JSON.stringify(veri) : veri,
       headers: { Authorization: 'Bearer ' + token, ...(json && { 'Content-Type':'application/json' }) },
       signal: AbortSignal.any([signal, AbortSignal.timeout(25000)]),
     })
     if (cevap.status === 401) throw Error('Oturumunuz sona erdi. Yeniden giriş yapın.')
-    if (cevap.status === 403) throw Error('Arıza kayıtlarını görüntüleme yetkiniz yok.')
+    if (cevap.status === 403) throw Error('Bu arıza işlemi için yetkiniz yok.')
     if (cevap.status === 404 && /^\/\d+$/.test(yol)) throw Error('Arıza kaydı bulunamadı.')
     if (!cevap.ok) {
       const hata = await cevap.json().catch(() => null)
