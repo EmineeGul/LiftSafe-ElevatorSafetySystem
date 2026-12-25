@@ -91,3 +91,4 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-045-A/B | Arıza Bilgilerini Düzenleme | 2026-12-25 | Arıza Yönetimi | [Prompt](045-AB-ariza-bilgilerini-duzenleme.md) | [Rapor](../reports/045-AB-ariza-bilgilerini-duzenleme-raporu.md) | PDD-045 açık |
 | PDD-045-C/D | Form, personel, planlama ve belge entegrasyonu | 2026-12-25 | Arıza Yönetimi | [Prompt](045-CD-form-personel-planlama-belge.md) | [Rapor](../reports/045-CD-form-personel-planlama-belge-raporu.md) | PDD-045 açık |
 | PDD-045-E/F | Dinamik karşılaştırma ve güncelleme onayı | 2026-12-25 | Arıza Yönetimi | [Prompt](045-EF-degisiklik-ve-guncelleme-onayi.md) | [Rapor](../reports/045-EF-degisiklik-ve-guncelleme-onayi-raporu.md) | PDD-045 açık |
+| PDD-045-G | Tasarım 17 kapanış kontrolü | 2026-12-25 | Arıza Yönetimi | [Prompt](045-G-kapanis.md) | [Rapor](../reports/045-G-kapanis-raporu.md) | PARTIAL |

@@ -72,3 +72,7 @@ PDD-041 kayıt ve belge kurallarının [birim testi eşleştirmeleri](../testing
 ## [PDD-043-H ve PDD-044-I](../reports/043-H-044-I-toplu-dogrulama-raporu.md) · PASS · Kapalı
 
 PDD-043 detay ve altı sekme, PDD-044 taslak, müdahale, tamamlama ve rapor kabulü geçti. [Test eşleştirmeleri](../testing/04-gereksinim-test-izlenebilirligi.md).
+
+## [PDD-045-G](../reports/045-G-kapanis-raporu.md) · PARTIAL
+
+Tasarım 17 A–F [işlev kontrolleri](../testing/04-gereksinim-test-izlenebilirligi.md) geçti. Stitch karşılaştırması açık.

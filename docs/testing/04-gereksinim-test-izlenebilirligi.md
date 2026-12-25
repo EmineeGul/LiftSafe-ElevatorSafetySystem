@@ -122,3 +122,11 @@ Bakım planlama ve güncellemede açık arıza çakışmalarının sorgulanması
 | 044-I sürüm ve kontrol gerekçesi | Pdd044MudahaleTest.eskiSurumTaslagiOkumadanReddedilir ve gerekcesizUygulanamazKontrolBirlikteGonderilenIncelemeyiDeEngeller |
 | 044-I V12–V14 ve şirket sınırı | Pdd044MigrationTest.eskiBulguZamaniVeSirketSiniriKorunur |
 | 044-I taslak, çakışma ve sonuç | Chrome ve API ile 400/409 sonrası veri, paralel yazma, iki sonuç, açık bulgular, uygunluk ve rapor |
+
+## [PDD-045-G](../reports/045-G-kapanis-raporu.md) · PARTIAL
+
+| Gereksinim | Kanıt |
+|---|---|
+| A–B | Chrome 1440/390 px, PostgreSQL 17 V15, PUT 400/403/404/409 ve geçmiş |
+| C–D | Kritik öncelik, personel gerekçesi, müsaitlik, çakışma, PNG ve boyut sınırı |
+| E–F | Geri al, ayrılma iptali, farklar, 409 sonrası form, detay ve geçmiş. Stitch karşılaştırması bekliyor |
