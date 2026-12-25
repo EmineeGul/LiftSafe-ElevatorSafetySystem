@@ -75,13 +75,16 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-041-I/J | Arıza Kaydı ve Nihai Kapanış | 2026-12-24 | Backend ve Frontend | [Prompt](041-IJ-ariza-kaydi-ve-kapanis.md) | [I/J](../reports/041-IJ-ariza-kaydi-ve-kapanis-raporu.md) · [Modül](../reports/041-yeni-ariza-kaydi-modulu-raporu.md) | PDD-041 kapalı |
 | PDD-041-K | Mockito Hatalarının Düzeltilmesi ve Kapanış | 2026-12-24 | Backend testleri | [Prompt](041-K-regresyon-duzeltmesi.md) | [Rapor](../reports/041-K-regresyon-duzeltmesi-raporu.md) | PDD-041 kapalı |
 | PDD-042 | Yeni Arıza Kaydı Unit Testleri | 2026-12-24 | Backend testleri | [Prompt](042-yeni-ariza-kaydi-unit-testleri.md) | [Rapor](../reports/042-yeni-ariza-kaydi-unit-testleri-raporu.md) | Kapalı |
-| PDD-043-A | Arıza Detay Sayfası İskeleti | 2026-12-24 | Frontend | [Prompt](043-A-ariza-detay-ekran-iskeleti.md) | [Rapor](../reports/043-A-ariza-detay-ekran-iskeleti-raporu.md) | PDD-043 açık |
-| PDD-043-B | Arıza Detayı Genel Bakış Entegrasyonu | 2026-12-24 | Arıza Yönetimi | [Prompt](043-B-ariza-detay.md) | [Rapor](../reports/043-B-ariza-detay-raporu.md) | PDD-043 açık |
-| PDD-043-C | Müdahale Kayıtları | 2026-12-24 | Arıza Yönetimi | [Prompt](043-C-mudahale-kayitlari.md) | [Rapor](../reports/043-C-mudahale-kayitlari-raporu.md) | PDD-043 açık |
-| PDD-043-D | Teknik Bulgular | 2026-12-24 | Arıza Yönetimi | [Prompt](043-D-teknik-bulgular.md) | [Rapor](../reports/043-D-teknik-bulgular-raporu.md) | PDD-043 açık |
-| PDD-043-E | Çözüm ve Sonuç | 2026-12-24 | Arıza Yönetimi | [Prompt](043-E-cozum-ve-sonuc.md) | [Rapor](../reports/043-E-cozum-ve-sonuc-raporu.md) | PDD-043 açık |
-| PDD-043-F/G | Fotoğraflar ve Belgeler, İşlem Geçmişi | 2026-12-24 | Arıza Yönetimi | [Prompt](043-FG-belgeler-ve-islem-gecmisi.md) | [Rapor](../reports/043-FG-belgeler-ve-islem-gecmisi-raporu.md) | PDD-043 açık |
-| PDD-044-A | Arıza Müdahale ve Çözüm İşlemleri | 2026-12-24 | Frontend | [Prompt](044-A-ariza-mudahale.md) | [Rapor](../reports/044-A-ariza-mudahale-raporu.md) | PDD-044 açık |
-| PDD-044-B | Arıza Müdahale Backend Altyapısı | 2026-12-24 | Backend | [Prompt](044-B-ariza-mudahale-backend.md) | [Rapor](../reports/044-B-ariza-mudahale-backend-raporu.md) | PDD-044 açık |
-| PDD-044-C/D | Teknik inceleme, teşhis, müdahale ve bulgu | 2026-12-24 | Arıza Yönetimi | [Prompt](044-CD-teknik-mudahale.md) | [Rapor](../reports/044-CD-teknik-mudahale-raporu.md) | PDD-044 açık |
-| PDD-044-E/F | Belge yönetimi, kontroller ve çözüm | 2026-12-24 | Arıza Yönetimi | [Prompt](044-EF-belge-kontrol-cozum.md) | [Rapor](../reports/044-EF-belge-kontrol-cozum-raporu.md) | PDD-044 açık |
+| PDD-043-A | Arıza Detay Sayfası İskeleti | 2026-12-24 | Frontend | [Prompt](043-A-ariza-detay-ekran-iskeleti.md) | [Rapor](../reports/043-A-ariza-detay-ekran-iskeleti-raporu.md) | PDD-043 kapalı |
+| PDD-043-B | Arıza Detayı Genel Bakış Entegrasyonu | 2026-12-24 | Arıza Yönetimi | [Prompt](043-B-ariza-detay.md) | [Rapor](../reports/043-B-ariza-detay-raporu.md) | PDD-043 kapalı |
+| PDD-043-C | Müdahale Kayıtları | 2026-12-24 | Arıza Yönetimi | [Prompt](043-C-mudahale-kayitlari.md) | [Rapor](../reports/043-C-mudahale-kayitlari-raporu.md) | PDD-043 kapalı |
+| PDD-043-D | Teknik Bulgular | 2026-12-24 | Arıza Yönetimi | [Prompt](043-D-teknik-bulgular.md) | [Rapor](../reports/043-D-teknik-bulgular-raporu.md) | PDD-043 kapalı |
+| PDD-043-E | Çözüm ve Sonuç | 2026-12-24 | Arıza Yönetimi | [Prompt](043-E-cozum-ve-sonuc.md) | [Rapor](../reports/043-E-cozum-ve-sonuc-raporu.md) | PDD-043 kapalı |
+| PDD-043-F/G | Fotoğraflar ve Belgeler, İşlem Geçmişi | 2026-12-24 | Arıza Yönetimi | [Prompt](043-FG-belgeler-ve-islem-gecmisi.md) | [Rapor](../reports/043-FG-belgeler-ve-islem-gecmisi-raporu.md) | PDD-043 kapalı |
+| PDD-044-A | Arıza Müdahale ve Çözüm İşlemleri | 2026-12-24 | Frontend | [Prompt](044-A-ariza-mudahale.md) | [Rapor](../reports/044-A-ariza-mudahale-raporu.md) | PDD-044 kapalı |
+| PDD-044-B | Arıza Müdahale Backend Altyapısı | 2026-12-24 | Backend | [Prompt](044-B-ariza-mudahale-backend.md) | [Rapor](../reports/044-B-ariza-mudahale-backend-raporu.md) | PDD-044 kapalı |
+| PDD-044-C/D | Teknik inceleme, teşhis, müdahale ve bulgu | 2026-12-24 | Arıza Yönetimi | [Prompt](044-CD-teknik-mudahale.md) | [Rapor](../reports/044-CD-teknik-mudahale-raporu.md) | PDD-044 kapalı |
+| PDD-044-E/F | Belge yönetimi, kontroller ve çözüm | 2026-12-24 | Arıza Yönetimi | [Prompt](044-EF-belge-kontrol-cozum.md) | [Rapor](../reports/044-EF-belge-kontrol-cozum-raporu.md) | PDD-044 kapalı |
+| PDD-044-G/H | Taslak kayıt ve müdahale tamamlama | 2026-12-25 | Arıza Yönetimi | [Prompt](044-GH-taslak-ve-tamamlama.md) | [Rapor](../reports/044-GH-taslak-ve-tamamlama-raporu.md) | PDD-044 kapalı |
+| PDD-043-H | Toplu doğrulama ve kapanış | 2026-12-25 | Arıza Yönetimi | [Prompt](043-H-044-I-toplu-dogrulama.md) | [Rapor](../reports/043-H-044-I-toplu-dogrulama-raporu.md) | PASS · Kapalı |
+| PDD-044-I | Toplu doğrulama ve kapanış | 2026-12-25 | Arıza Yönetimi | [Prompt](043-H-044-I-toplu-dogrulama.md) | [Rapor](../reports/043-H-044-I-toplu-dogrulama-raporu.md) | PASS · Kapalı |

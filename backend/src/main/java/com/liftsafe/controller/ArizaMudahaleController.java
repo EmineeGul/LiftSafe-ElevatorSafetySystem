@@ -30,6 +30,12 @@ public class ArizaMudahaleController {
         return servis.yukle(oturum, id, kanit, dosyalar);
     }
 
+    @PostMapping("/tamamla")
+    public Yanit tamamla(@AuthenticationPrincipal OturumBilgisi oturum, @PathVariable long id,
+                         @Valid @RequestBody Tamamlama istek) {
+        return servis.tamamla(oturum, id, istek);
+    }
+
     @PostMapping
     public Yanit kaydet(@AuthenticationPrincipal OturumBilgisi oturum, @PathVariable long id,
                         @Valid @RequestBody TeknikKayit kayit) {

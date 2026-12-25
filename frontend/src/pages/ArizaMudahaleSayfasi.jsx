@@ -3,15 +3,16 @@ import { useMemo } from 'react'
 import { useVeri } from '../hooks/useBakimListeleme.js'
 import { arizaServisi, turler } from '../services/ArizaServisi.js'
 import { Bekleme, tarih } from '../components/ArizaOrtak.jsx'
-import { ArizaUstBilgi, Alanlar } from '../components/ArizaUstBilgi.jsx'
+import { Alanlar } from '../components/ArizaUstBilgi.jsx'
 import IslemKarti from '../components/bakim/IslemKarti.jsx'
 import '../styles/bakim-yonetimi.css'
 import '../styles/bakim-gerceklestirme.css'
 import '../styles/ariza-yonetimi.css'
 
-function OzetPaneli({ kayit: r }) {
+function OzetPaneli({ kayit: r, children }) {
   const plan = r.planlananMudahaleZamani
   return <aside className="bg-sutun" aria-label="Müdahale özeti">
+    {children}
     <IslemKarti ad="Arıza Özeti">
       <Alanlar bilgiler={{ Kategori:turler[r.tur], Açıklama:r.aciklama, Belirtiler:r.belirtiler, 'Hata kodu':r.hataKodu }} />
     </IslemKarti>
@@ -27,29 +28,19 @@ function OzetPaneli({ kayit: r }) {
   </aside>
 }
 
-export default function ArizaMudahaleSayfasi({ id, token }) {
+export default function ArizaMudahaleSayfasi({ id, token, degisiklik, islemSuruyor }) {
   const api = useMemo(() => arizaServisi(token), [token])
   const yol = '/' + id + '/mudahale'
   const sonuc = useVeri(api, '/' + id + '|' + yol)
   const teknik = sonuc.veri?.[1]
-  const acik = ['MUDAHALE_BEKLIYOR','MUDAHALE_EDILIYOR'].includes(teknik?.durum)
   const kayit = sonuc.veri?.[0]
   return <div className="bm bg-ekran ariza-detay ariza-mudahale">
     <div className="bm-baslik">
-      <div><h1>Arıza Müdahale ve Çözüm İşlemleri</h1><p>İnceleme ve teşhisi birlikte, müdahale ve bulguları ayrı ayrı kaydedin.</p></div>
+      <div><h1>Arıza Müdahale ve Çözüm İşlemleri</h1><p>Bölümleri tek tek veya birlikte taslağa kaydedin. Belgeleri ayrıca yükleyin.</p></div>
       <a href={'#/arizalar/' + id}>← Arıza Detayına Dön</a>
     </div>
-    {!sonuc.veri ? <Bekleme sonuc={sonuc} /> : !kayit ? <p role="status">Arıza kaydı bulunamadı.</p> : <>
-      <ArizaUstBilgi kayit={kayit} />
-      <div className="bg-alan">
-        <div className="bg-sutun"><ArizaTeknikFormu api={api} yol={yol} kayit={kayit} ilk={teknik} /></div>
-        <OzetPaneli kayit={kayit} />
-      </div>
-      <footer className="panel-kutu bg-islem">
-        <strong>{kayit.numara}</strong>
-        <button type="submit" form="teknik-inceleme" disabled={!acik}>İnceleme ve Teşhisi Kaydet</button>
-        <button type="button" disabled>Müdahaleyi Tamamla</button>
-      </footer>
-    </>}
+    {!sonuc.veri ? <Bekleme sonuc={sonuc} /> : !kayit ? <p role="status">Arıza kaydı bulunamadı.</p> :
+      <ArizaTeknikFormu api={api} yol={yol} kayit={kayit} ilk={teknik}
+        degisiklik={degisiklik} islemSuruyor={islemSuruyor} OzetPaneli={OzetPaneli} />}
   </div>
 }

@@ -85,41 +85,57 @@ public class ArizaMudahaleServisi {
                 throw new AsansorApiException(HttpStatus.BAD_REQUEST,
                         basarili ? "Çözüm açıklaması girin." : "Teknik sonuç gerekçesini girin.");
         }
-        if (adet != 1) throw new AsansorApiException(HttpStatus.BAD_REQUEST, "Tek bir bölüm gönderin.");
+        if (adet == 0) throw new AsansorApiException(HttpStatus.BAD_REQUEST, "En az bir bölüm gönderin.");
         var an = OffsetDateTime.now(saat);
-        var tarih = kayit.islem() != null ? kayit.islem().islemZamani()
-                : kayit.tespit() != null ? kayit.tespit().tespitZamani() : null;
-        if (tarih != null && (tarih.isBefore(ariza.getBildirimZamani()) || tarih.isAfter(an))) {
-            throw new AsansorApiException(HttpStatus.BAD_REQUEST, "Tarih bildirim zamanı ile şimdi arasında olmalıdır.");
-        }
+        if (kayit.islem() != null) zamaniDogrula(ariza, kayit.islem().islemZamani(), an);
+        if (kayit.tespit() != null) zamaniDogrula(ariza, kayit.tespit().tespitZamani(), an);
         ariza.setGuncelleyenKullaniciId(oturum.kullaniciId());
         ariza.setGuncellemeTarihi(an);
         if (!repo.teknikKaydet(ariza, oturum.kullaniciId(), kayit)) throw AsansorServisi.bulunamadi();
         return repo.oku(ariza);
     }
 
+    private void zamaniDogrula(Ariza a, OffsetDateTime tarih, OffsetDateTime an) {
+        if (tarih.isBefore(a.getBildirimZamani()) || tarih.isAfter(an))
+            throw new AsansorApiException(HttpStatus.BAD_REQUEST, "Tarih bildirim zamanı ile şimdi arasında olmalıdır.");
+    }
+
     @Transactional
-    public Yanit kaydet(OturumBilgisi oturum, long id, @NotNull @Valid Istek istek) {
+    public Yanit tamamla(OturumBilgisi oturum, long id, @Valid @NotNull Tamamlama istek) {
         var ariza = kilitle(oturum, id, istek.surum());
-        kontrolleriDogrula(istek.kontroller());
+        // Karar, kilit alındıktan sonra okunan kayıtlardan üretilir.
+        var veri = repo.oku(ariza);
+        long taslak = istek.taslakId();
+        var k = veri.kayitlar().stream().filter(r -> r.id() == taslak && r.sonuc() == Sonuc.TASLAK)
+                .findFirst().orElseThrow(() -> new AsansorApiException(HttpStatus.CONFLICT, "Taslak değişti."));
+        var islemler = veri.islemler().stream().filter(i -> i.mudahaleId() == taslak).toList();
+        var kontroller = veri.kontroller().stream().filter(i -> i.mudahaleId() == taslak).toList();
+        boolean cozuldu = k.teknikSonuc() == TeknikSonuc.COZUMLENDI;
+        String not = cozuldu ? k.cozumAciklamasi() : k.gerekce();
+        if (k.teknikInceleme() == null || k.teknikInceleme().isBlank() || islemler.isEmpty()
+                || kontroller.isEmpty() || k.teknikSonuc() == null || not == null || not.isBlank())
+            throw new AsansorApiException(HttpStatus.BAD_REQUEST, "İnceleme, işlem, kontrol ve teknik sonucu tamamlayın.");
+        kontrolleriDogrula(kontroller.stream().map(r -> new Kontrol(r.madde(), r.uygun(), r.aciklama())).toList());
+        if (cozuldu && kontroller.stream().anyMatch(r -> Boolean.FALSE.equals(r.uygun())))
+            throw new AsansorApiException(HttpStatus.BAD_REQUEST, "Başarısız kontrol varken arıza çözümlenemez.");
+        if (cozuldu && veri.bulgular().stream().anyMatch(b -> b.kapanisZamani() == null
+                && b.oncelik() == com.liftsafe.entity.ArizaOnceligi.KRITIK))
+            throw new AsansorApiException(HttpStatus.CONFLICT, "Açık kritik bulgu varken arıza çözümlenemez.");
+
         var an = OffsetDateTime.now(saat);
-        if (istek.sonuc() != Sonuc.TASLAK) {
-            if (istek.yapilanIslem() == null || istek.yapilanIslem().isBlank()
-                    || istek.sonucNotu() == null || istek.sonucNotu().isBlank()) {
-                throw new AsansorApiException(HttpStatus.BAD_REQUEST, "Yapılan işlem ve sonuç notu gereklidir.");
-            }
-            if (ariza.getMudahaleBaslangici() == null) ariza.setMudahaleBaslangici(an);
-            ariza.setDurum(MUDAHALE_EDILIYOR);
-            if (istek.sonuc() == Sonuc.COZULDU) {
-                ariza.setDurum(COZUMLENDI);
-                ariza.setCozumZamani(an);
-                ariza.setCozumAciklamasi(istek.sonucNotu());
-            }
+        var ilk = veri.islemler().get(0).islemZamani();
+        if (ariza.getMudahaleBaslangici() == null || ilk.isBefore(ariza.getMudahaleBaslangici()))
+            ariza.setMudahaleBaslangici(ilk);
+        ariza.setDurum(cozuldu ? COZUMLENDI : MUDAHALE_EDILIYOR);
+        if (cozuldu) {
+            ariza.setCozumZamani(an);
+            ariza.setCozumAciklamasi(not);
         }
-        // Taslakta da sürüm artar ve mevcut tetikleyici işlem geçmişini yazar.
         ariza.setGuncelleyenKullaniciId(oturum.kullaniciId());
         ariza.setGuncellemeTarihi(an);
-        repo.kaydet(ariza, oturum.kullaniciId(), istek);
+        if (!repo.tamamla(ariza, oturum.kullaniciId(), taslak, cozuldu ? Sonuc.COZULDU : Sonuc.BASARISIZ,
+                islemler.get(islemler.size() - 1).aciklama(), not))
+            throw new AsansorApiException(HttpStatus.CONFLICT, "Taslak daha önce tamamlandı.");
         return repo.oku(ariza);
     }
 }

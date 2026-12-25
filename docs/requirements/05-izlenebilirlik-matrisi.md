@@ -68,3 +68,7 @@ AR-01–AR-04 için [birim testi eşleştirmeleri](../testing/04-gereksinim-test
 ## [PDD-042](../reports/042-yeni-ariza-kaydi-unit-testleri-raporu.md) · Kapalı
 
 PDD-041 kayıt ve belge kurallarının [birim testi eşleştirmeleri](../testing/04-gereksinim-test-izlenebilirligi.md) tamamlandı. 14 yeni yürütme ve toplam 383 yürütme geçti. SQL ve işlem bütünlüğünün izole kabul kanıtı [I/J raporundadır](../reports/041-IJ-ariza-kaydi-ve-kapanis-raporu.md).
+
+## [PDD-043-H ve PDD-044-I](../reports/043-H-044-I-toplu-dogrulama-raporu.md) · PASS · Kapalı
+
+PDD-043 detay ve altı sekme, PDD-044 taslak, müdahale, tamamlama ve rapor kabulü geçti. [Test eşleştirmeleri](../testing/04-gereksinim-test-izlenebilirligi.md).

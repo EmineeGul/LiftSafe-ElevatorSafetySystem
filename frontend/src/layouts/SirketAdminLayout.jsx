@@ -24,8 +24,8 @@ import '../styles/sirket-admin.css'
 const anaSayfa = 'ana-sayfa'
 
 function adresHedefi() {
-  const ariza = /^#\/arizalar\/([1-9]\d*)(\/mudahale)?$/.exec(window.location.hash)
-  if (ariza) return { sayfa: 'ariza', arizaId: ariza[1], mudahale: !!ariza[2] }
+  const ariza = /^#\/arizalar\/([1-9]\d*)(\/mudahale|\/rapor)?$/.exec(window.location.hash)
+  if (ariza) return { sayfa: 'ariza', arizaId: ariza[1], mudahale: ariza[2] === '/mudahale', rapor: ariza[2] === '/rapor' }
   if (window.location.hash === '#/arizalar/yeni') return { sayfa: 'ariza', yeniAriza: true }
   if (window.location.hash === '#/arizalar') return { sayfa: 'ariza' }
   if (window.location.hash === '#/bakimlar/yeni') return { sayfa: 'bakim', plan: true }
@@ -51,7 +51,8 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
       const adres = window.location.href
       // Geri/ileri hareketinde kullanıcı onay verene kadar form adresini koru.
       if (islemSuruyor.current || degisiklik.current) {
-        history.replaceState(null, '', hedef.gerceklestir ? '#/bakimlar/' + hedef.bakimId + '/gerceklestir'
+        history.replaceState(null, '', hedef.mudahale ? '#/arizalar/' + hedef.arizaId + '/mudahale'
+          : hedef.gerceklestir ? '#/bakimlar/' + hedef.bakimId + '/gerceklestir'
           : hedef.bakimDuzenle ? '#/bakimlar/' + hedef.bakimId + '/duzenle'
           : hedef.plan ? '#/bakimlar/yeni' : hedef.duzenle ? '#/asansorler/' + hedef.detay + '/duzenle' : window.location.pathname)
       }
@@ -105,8 +106,8 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
 
   function ayril(islem) {
     if (islemSuruyor.current) return
-    if (hedef.gerceklestir && degisiklik.current &&
-        !window.confirm('Kaydedilmemiş kontrol değişiklikleri silinecek. Ayrılmak istiyor musunuz?')) return
+    if ((hedef.gerceklestir || hedef.mudahale) && degisiklik.current &&
+        !window.confirm('Kaydedilmemiş değişiklikler silinecek. Ayrılmak istiyor musunuz?')) return
     if ((hedef.bakimDuzenle || hedef.plan || eklemeAcik || hedef.duzenle) && degisiklik.current) {
       bekleyenIslem.current = islem
       dosyaOnayiAyarla(degisiklik.current === 'dosyalar')
@@ -182,8 +183,8 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
         hedefAyarla({ sayfa: 'bakim', bakimId: String(id) })
         window.scrollTo(0, 0)
       }} />
-    if (hedef.mudahale) return <ArizaMudahaleSayfasi key={hedef.arizaId} id={hedef.arizaId} token={token} />
-    if (hedef.arizaId) return <ArizaDetaySayfasi id={hedef.arizaId} token={token} />
+    if (hedef.mudahale) return <ArizaMudahaleSayfasi degisiklik={degisiklik} islemSuruyor={islemSuruyor} key={hedef.arizaId} id={hedef.arizaId} token={token} />
+    if (hedef.arizaId) return <ArizaDetaySayfasi rapor={hedef.rapor} id={hedef.arizaId} token={token} />
     if (hedef.yeniAriza) return <YeniArizaSayfasi token={token} bakimApi={bakimApi} islemSuruyor={islemSuruyor}
       tamam={({ id, numara }) => {
         history.replaceState(null, '', '#/arizalar')

@@ -26,35 +26,15 @@ public class ArizaMudahaleRepository {
         return sorgu.getResultList().stream().findFirst();
     }
 
-    public void kaydet(Ariza ariza, long kullanici, Istek istek) {
-        long sirket = ariza.getSirketId();
-        // Ana kayıt kilitliyken yalnızca henüz kesinleşmemiş taslak yenilenebilir.
-        var taslak = db.queryForList("""
-                select id from ariza_mudahaleleri where sirket_id=? and ariza_id=? and sonuc='TASLAK'
-                """, Long.class, sirket, ariza.getId());
-        long id;
-        if (taslak.isEmpty()) {
-            id = db.queryForObject("""
-                    insert into ariza_mudahaleleri(sirket_id,ariza_id,kullanici_id,teknik_inceleme,teshis,
-                        yapilan_islem,sonuc,sonuc_notu) values (?,?,?,?,?,?,?,?) returning id
-                    """, Long.class, sirket, ariza.getId(), kullanici, istek.teknikInceleme(), istek.teshis(),
-                    istek.yapilanIslem(), istek.sonuc().name(), istek.sonucNotu());
-        } else {
-            id = taslak.get(0);
-            db.update("""
-                    update ariza_mudahaleleri set kullanici_id=?, teknik_inceleme=?, teshis=?, yapilan_islem=?,
-                        sonuc=?, sonuc_notu=?, kayit_zamani=clock_timestamp() where sirket_id=? and id=?
-                    """, kullanici, istek.teknikInceleme(), istek.teshis(), istek.yapilanIslem(),
-                    istek.sonuc().name(), istek.sonucNotu(), sirket, id);
-            db.update("delete from ariza_teknik_bulgulari where sirket_id=? and mudahale_id=?", sirket, id);
-            db.update("delete from ariza_mudahale_kontrolleri where sirket_id=? and mudahale_id=?", sirket, id);
-        }
-        for (var b : istek.bulgular()) {
-            db.update("insert into ariza_teknik_bulgulari(sirket_id,mudahale_id,aciklama,oncelik) values (?,?,?,?)",
-                    sirket, id, b.aciklama(), b.oncelik().name());
-        }
-        kontrolEkle(sirket, id, istek.kontroller());
+    // Bağlı işlem, belge ve bulgular kendi kimlikleriyle korunur.
+    public boolean tamamla(Ariza a, long kullanici, long id, Sonuc sonuc, String islem, String not) {
+        int sayi = db.update("""
+                update ariza_mudahaleleri set kullanici_id=?, sonuc=?, yapilan_islem=?, sonuc_notu=?,
+                    kayit_zamani=clock_timestamp()
+                where sirket_id=? and ariza_id=? and id=? and sonuc='TASLAK'
+                """, kullanici, sonuc.name(), islem, not, a.getSirketId(), a.getId(), id);
         em.flush();
+        return sayi == 1;
     }
 
     private void kontrolEkle(long sirket, long id, java.util.List<Kontrol> kontroller) {
@@ -73,8 +53,6 @@ public class ArizaMudahaleRepository {
         if (kayit.kontroller() != null) {
             db.update("delete from ariza_mudahale_kontrolleri where sirket_id=? and mudahale_id=?", sirket, id);
             kontrolEkle(sirket, id, kayit.kontroller());
-            em.flush();
-            return true;
         }
         return bolumKaydet(sirket, id, kayit);
     }
@@ -96,18 +74,20 @@ public class ArizaMudahaleRepository {
         var i = kayit.inceleme();
         var m = kayit.islem();
         var t = kayit.tespit();
-        int sayi;
+        int sayi = 1;
         if (c != null) {
             sayi = db.update("""
                     update ariza_mudahaleleri set teknik_sonuc=?, cozum_aciklamasi=?, gerekce=?
                     where sirket_id=? and id=?
                     """, c.teknikSonuc().name(), c.cozumAciklamasi(), c.gerekce(), sirket, id);
-        } else if (i != null) {
+        }
+        if (i != null) {
             sayi = db.update("""
                     update ariza_mudahaleleri set teknik_inceleme=?, teshis=?, olasi_neden=?, dogrulanan_neden=?
                     where sirket_id=? and id=?
                     """, i.teknikInceleme(), i.teshis(), i.olasiNeden(), i.dogrulananNeden(), sirket, id);
-        } else if (m != null) {
+        }
+        if (m != null) {
             sayi = m.id() == null ? db.update("""
                     insert into ariza_teknik_islemleri(sirket_id,mudahale_id,islem_zamani,aciklama,sonuc_notu)
                     values (?,?,?,?,?)
@@ -116,7 +96,9 @@ public class ArizaMudahaleRepository {
                     update ariza_teknik_islemleri set islem_zamani=?, aciklama=?, sonuc_notu=?
                     where sirket_id=? and mudahale_id=? and id=?
                     """, m.islemZamani(), m.aciklama(), m.sonucNotu(), sirket, id, m.id());
-        } else {
+            if (sayi != 1) return false;
+        }
+        if (t != null) {
             var b = t.bulgu();
             sayi = t.id() == null ? db.update("""
                     insert into ariza_teknik_bulgulari(sirket_id,mudahale_id,tespit_zamani,aciklama,oncelik)
@@ -151,6 +133,9 @@ public class ArizaMudahaleRepository {
                     on m.sirket_id=i.sirket_id and m.id=i.mudahale_id
                 where m.sirket_id=? and m.ariza_id=? order by i.islem_zamani,i.id
                 """, new DataClassRowMapper<>(IslemSatiri.class), anahtar);
-        return new Yanit(a.getVersion(), a.getDurum(), kayitlar, islemler, bulgular, kontroller);
+        int belgeler = db.queryForObject("""
+                select count(*) from ariza_bildirim_dosyalari where sirket_id=? and ariza_id=?
+                """, Integer.class, anahtar);
+        return new Yanit(a.getVersion(), belgeler, a.getDurum(), kayitlar, islemler, bulgular, kontroller);
     }
 }

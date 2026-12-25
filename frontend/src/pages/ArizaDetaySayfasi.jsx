@@ -139,14 +139,39 @@ function ArizaGecmisi({ id, api }) {
   </Kart>
 }
 
-export default function ArizaDetaySayfasi({ id, token }) {
+function RaporKayitlari({ api, id }) {
+  const sonuc = useVeri(api, '/' + id + '/mudahale')
+  const veri = sonuc.veri?.[0]
+  if (!veri) return <Bekleme sonuc={sonuc} />
+  return <Kart ad="Teknik kayıtlar">
+    {veri.islemler.map(i => <p key={i.id}>{zaman(i.islemZamani)} · {i.aciklama} · {i.sonucNotu}</p>)}
+    {veri.bulgular.map(b => <p key={'b' + b.id}>Bulgu · {b.aciklama} · {b.kapanisZamani ? 'Kapalı' : 'Açık'}</p>)}
+    {veri.kontroller.map((k,i) => <p key={'k' + i}>{k.madde} · {k.uygun == null ? 'Uygulanamaz'
+      : k.uygun ? 'Başarılı' : 'Başarısız'} {k.aciklama}</p>)}
+  </Kart>
+}
+
+export default function ArizaDetaySayfasi({ id, token, rapor }) {
   const [aktif, sec] = useState(0)
   const api = useMemo(() => arizaServisi(token), [token])
   const sonuc = useVeri(api, '/' + id)
   const r = sonuc.veri?.[0]
+  if (rapor && r) return <div className="bm ariza-detay">
+    <div className="bm-baslik">
+      <h1>Çözüm Raporu · {r.numara}</h1>
+      <a href={'#/arizalar/' + id}>Arıza Detayına Dön</a>
+    </div>
+    {r.durum === 'COZUMLENDI' ? <>
+      <ArizaUstBilgi kayit={r} />
+      <CozumVeSonuc kayit={r} />
+      <MudahaleKayitlari kayit={r} />
+      <RaporKayitlari api={api} id={id} />
+    </> : <p role="alert">Çözüm raporu yalnızca çözümlenen arızalar için kullanılabilir.</p>}
+  </div>
   return <div className="bm ariza-detay">
     <div className="bm-baslik">
       <div><h1>Arıza Detayı</h1></div>
+      {r?.durum === 'COZUMLENDI' && <a href={'#/arizalar/' + id + '/rapor'}>Çözüm Raporu</a>}
       {r && <a className="panel-ana-dugme" href={"#/arizalar/" + id + "/mudahale"}>Müdahale ve Çözüm İşlemleri</a>}
       <button type="button" onClick={() => { window.location.hash = '#/arizalar' }}>← Arıza Listesine Dön</button>
     </div>

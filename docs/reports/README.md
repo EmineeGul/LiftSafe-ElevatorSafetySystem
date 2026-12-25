@@ -114,18 +114,22 @@ Her raporu `PDD-001-rapor-01.md` biçiminde adlandırın. Aynı PDD kaydına ait
 
 [PDD-042](../prompts/042-yeni-ariza-kaydi-unit-testleri.md) · [Yeni Arıza Kaydı Unit Testleri](042-yeni-ariza-kaydi-unit-testleri-raporu.md) · Kapalı
 
-[PDD-043-A](../prompts/043-A-ariza-detay-ekran-iskeleti.md) · [Arıza Detay Sayfası İskeleti](043-A-ariza-detay-ekran-iskeleti-raporu.md) · PDD-043 açık
+[PDD-043-A](../prompts/043-A-ariza-detay-ekran-iskeleti.md) · [Arıza Detay Sayfası İskeleti](043-A-ariza-detay-ekran-iskeleti-raporu.md) · PDD-043 kapalı
 
-[PDD-043-B](../prompts/043-B-ariza-detay.md) · [Arıza Detayı Genel Bakış Entegrasyonu](043-B-ariza-detay-raporu.md) · PDD-043 açık
+[PDD-043-B](../prompts/043-B-ariza-detay.md) · [Arıza Detayı Genel Bakış Entegrasyonu](043-B-ariza-detay-raporu.md) · PDD-043 kapalı
 
-[PDD-043-C](../prompts/043-C-mudahale-kayitlari.md) · [Müdahale Kayıtları](043-C-mudahale-kayitlari-raporu.md) · PDD-043 açık
+[PDD-043-C](../prompts/043-C-mudahale-kayitlari.md) · [Müdahale Kayıtları](043-C-mudahale-kayitlari-raporu.md) · PDD-043 kapalı
 
-[PDD-043-D](../prompts/043-D-teknik-bulgular.md) · [Teknik Bulgular](043-D-teknik-bulgular-raporu.md) · PDD-043 açık
+[PDD-043-D](../prompts/043-D-teknik-bulgular.md) · [Teknik Bulgular](043-D-teknik-bulgular-raporu.md) · PDD-043 kapalı
 
-[PDD-043-E](../prompts/043-E-cozum-ve-sonuc.md) · [Çözüm ve Sonuç](043-E-cozum-ve-sonuc-raporu.md) · PDD-043 açık
+[PDD-043-E](../prompts/043-E-cozum-ve-sonuc.md) · [Çözüm ve Sonuç](043-E-cozum-ve-sonuc-raporu.md) · PDD-043 kapalı
 
-[PDD-043-F/G](../prompts/043-FG-belgeler-ve-islem-gecmisi.md) · [Fotoğraflar ve Belgeler, İşlem Geçmişi](043-FG-belgeler-ve-islem-gecmisi-raporu.md) · PDD-043 açık
-[PDD-044-A](../prompts/044-A-ariza-mudahale.md) · [Arıza Müdahale ve Çözüm İşlemleri](044-A-ariza-mudahale-raporu.md) · PDD-044 açık
-[PDD-044-B](../prompts/044-B-ariza-mudahale-backend.md) · [Arıza Müdahale Backend Altyapısı](044-B-ariza-mudahale-backend-raporu.md) · PDD-044 açık
-[PDD-044-C/D](../prompts/044-CD-teknik-mudahale.md) · [Teknik inceleme, teşhis, müdahale ve bulgu](044-CD-teknik-mudahale-raporu.md) · PDD-044 açık
-[PDD-044-E/F](../prompts/044-EF-belge-kontrol-cozum.md) · [Belge yönetimi, kontroller ve çözüm](044-EF-belge-kontrol-cozum-raporu.md) · PDD-044 açık
+[PDD-043-F/G](../prompts/043-FG-belgeler-ve-islem-gecmisi.md) · [Fotoğraflar ve Belgeler, İşlem Geçmişi](043-FG-belgeler-ve-islem-gecmisi-raporu.md) · PDD-043 kapalı
+[PDD-044-A](../prompts/044-A-ariza-mudahale.md) · [Arıza Müdahale ve Çözüm İşlemleri](044-A-ariza-mudahale-raporu.md) · PDD-044 kapalı
+[PDD-044-B](../prompts/044-B-ariza-mudahale-backend.md) · [Arıza Müdahale Backend Altyapısı](044-B-ariza-mudahale-backend-raporu.md) · PDD-044 kapalı
+[PDD-044-C/D](../prompts/044-CD-teknik-mudahale.md) · [Teknik inceleme, teşhis, müdahale ve bulgu](044-CD-teknik-mudahale-raporu.md) · PDD-044 kapalı
+[PDD-044-E/F](../prompts/044-EF-belge-kontrol-cozum.md) · [Belge yönetimi, kontroller ve çözüm](044-EF-belge-kontrol-cozum-raporu.md) · PDD-044 kapalı
+
+[PDD-044-G/H](../prompts/044-GH-taslak-ve-tamamlama.md) · [Taslak kayıt ve müdahale tamamlama](044-GH-taslak-ve-tamamlama-raporu.md) · PDD-044 kapalı
+[PDD-043-H](../prompts/043-H-044-I-toplu-dogrulama.md) · [Toplu doğrulama ve kapanış](043-H-044-I-toplu-dogrulama-raporu.md) · PASS · Kapalı
+[PDD-044-I](../prompts/043-H-044-I-toplu-dogrulama.md) · [Toplu doğrulama ve kapanış](043-H-044-I-toplu-dogrulama-raporu.md) · PASS · Kapalı

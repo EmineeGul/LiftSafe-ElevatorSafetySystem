@@ -113,3 +113,12 @@ Bakım planlama ve güncellemede açık arıza çakışmalarının sorgulanması
 | Yetki ve şirket kapsamı | teknisyenKayitAcamazVeBildirimDosyasiOkuyamaz, arsivlenmisAsansorAktifKayitSorgusundanDonmezseYazilmaz, bakimOturumSirketiVeSecilenAsansorlaEslesmeli, belgeIcerigiSirketArizaVeDosyaKapsamindaAranir |
 | Öncelik, zaman ve görevler | bosGerekceReddedilir, gelecektekiTespitVeGecmisPlanReddedilir, birDakikalikCakismaBileKaydiEngeller |
 | Tekrar ve dosya güvenliği | ayniIstekteKayitVeBelgelerTekrarYazilmaz, onMbUstuDosyaOkunmadanReddedilir, pngIcerigiFarkliMimeIleBildirilemez |
+
+## [PDD-043-H ve PDD-044-I](../reports/043-H-044-I-toplu-dogrulama-raporu.md) · PASS · Kapalı
+
+| Gereksinim | Doğrulama |
+|---|---|
+| 043-H detay, belgeler, geçmiş ve yetki | Chrome altı sekme, PNG ve PDF, 404 ve 403, beş geçmiş satırı |
+| 044-I sürüm ve kontrol gerekçesi | Pdd044MudahaleTest.eskiSurumTaslagiOkumadanReddedilir ve gerekcesizUygulanamazKontrolBirlikteGonderilenIncelemeyiDeEngeller |
+| 044-I V12–V14 ve şirket sınırı | Pdd044MigrationTest.eskiBulguZamaniVeSirketSiniriKorunur |
+| 044-I taslak, çakışma ve sonuç | Chrome ve API ile 400/409 sonrası veri, paralel yazma, iki sonuç, açık bulgular, uygunluk ve rapor |

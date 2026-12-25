@@ -14,7 +14,7 @@ function Iliski({ ad, etiket, liste, taslak }) {
   </label>
 }
 
-export default function ArizaKanitlari({ api, id, veri, taslak, kilitli, bekle, kaydet }) {
+export default function ArizaKanitlari({ api, id, veri, taslak, kilitli, bekle, kaydet, vazgec }) {
   const [dosyalar, sec] = useState([])
   const [hata, bildir] = useState('')
   const [surum, yenile] = useState(0)
@@ -48,7 +48,7 @@ export default function ArizaKanitlari({ api, id, veri, taslak, kilitli, bekle, 
 
   return <>
     {!kilitli && <IslemKarti ad="Fotoğraf ve Belge Yükle">
-      <form onSubmit={yukle}>
+      <form data-bolum="belge" onSubmit={yukle}>
         <fieldset className="bg-form" disabled={bekle}>
           <label className="kanit-alani" onDragOver={e => e.preventDefault()}
             onDrop={e => { e.preventDefault(); al(e.dataTransfer.files) }}>
@@ -69,6 +69,8 @@ export default function ArizaKanitlari({ api, id, veri, taslak, kilitli, bekle, 
           <Iliski ad="islemId" etiket="İlgili işlem" liste={veri.islemler} taslak={taslak} />
           <Iliski ad="bulguId" etiket="İlgili bulgu" liste={veri.bulgular} taslak={taslak} />
           <label>Açıklama<textarea name="aciklama" maxLength={1000} rows={2} /></label>
+          <button type="reset" className="asansor-ikincil-dugme"
+            onClick={() => { sec([]); bildir(''); vazgec('belge') }}>Vazgeç</button>
           <button className="panel-ana-dugme" disabled={!dosyalar.length}>Dosyaları Yükle</button>
         </fieldset>
       </form>

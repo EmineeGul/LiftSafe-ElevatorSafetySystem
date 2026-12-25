@@ -15,11 +15,7 @@ public final class ArizaMudahalesi {
     public record Bulgu(@NotBlank @Size(max=4000) String aciklama, @NotNull ArizaOnceligi oncelik) {}
     public record Kontrol(@NotBlank @Size(max=300) String madde, Boolean uygun, @Size(max=2000) String aciklama) {}
 
-    public record Istek(@PositiveOrZero long surum, @NotNull Sonuc sonuc,
-                        @Size(max=4000) String teknikInceleme, @Size(max=4000) String teshis,
-                        @Size(max=4000) String yapilanIslem, @Size(max=4000) String sonucNotu,
-                        @NotNull @Size(max=100) List<@NotNull @Valid Bulgu> bulgular,
-                        @NotNull @Size(max=100) List<@NotNull @Valid Kontrol> kontroller) {}
+    public record Tamamlama(@NotNull @PositiveOrZero Long surum, @NotNull @Positive Long taslakId) {}
 
     public record Inceleme(@NotBlank @Size(max=4000) String teknikInceleme,
                            @Size(max=4000) String teshis, @Size(max=4000) String olasiNeden,
@@ -47,6 +43,6 @@ public final class ArizaMudahalesi {
     public record BulguSatiri(long id, long mudahaleId, String aciklama, ArizaOnceligi oncelik,
                               OffsetDateTime tespitZamani, OffsetDateTime kapanisZamani) {}
     public record KontrolSatiri(long mudahaleId, String madde, Boolean uygun, String aciklama) {}
-    public record Yanit(long surum, ArizaDurumu durum, List<Kayit> kayitlar, List<IslemSatiri> islemler,
+    public record Yanit(long surum, int belgeSayisi, ArizaDurumu durum, List<Kayit> kayitlar, List<IslemSatiri> islemler,
                         List<BulguSatiri> bulgular, List<KontrolSatiri> kontroller) {}
 }
