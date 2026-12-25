@@ -48,26 +48,32 @@ public class ArizaAktarimi {
     }
 
     public byte[] olustur(String bicim, List<Satir> liste) {
+        return tablo(bicim, "Arıza", "Arızalar", BASLIK, liste, ArizaAktarimi::alanlar);
+    }
+
+    public <T> byte[] tablo(String bicim, String ad, String sayfaAdi, String[] baslik,
+                            List<T> liste, java.util.function.Function<T,String[]> alanlar) {
         var cikti = new ByteArrayOutputStream();
         try {
             switch (bicim) {
-                case "csv" -> csv(liste, cikti);
-                case "xlsx" -> excel(liste, cikti);
-                case "pdf" -> pdf(liste, cikti);
+                case "csv" -> csv(liste, cikti, baslik, alanlar);
+                case "xlsx" -> excel(liste, cikti, baslik, alanlar, sayfaAdi);
+                case "pdf" -> pdf(liste, cikti, baslik, alanlar, ad);
                 default -> throw new IllegalArgumentException();
             }
             return cikti.toByteArray();
         } catch (IOException | RuntimeException hata) {
-            throw new AsansorApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Arıza dosyası oluşturulamadı.");
+            throw new AsansorApiException(HttpStatus.INTERNAL_SERVER_ERROR, ad + " dosyası oluşturulamadı.");
         }
     }
 
-    private static void csv(List<Satir> liste, OutputStream cikti) throws IOException {
+    private static <T> void csv(List<T> liste, OutputStream cikti, String[] baslik,
+            java.util.function.Function<T,String[]> alanlar) throws IOException {
         try (var w = new BufferedWriter(new OutputStreamWriter(cikti, StandardCharsets.UTF_8))) {
             w.write('\uFEFF');
             for (int i = -1; i < liste.size(); i++) {
                 StringJoiner satir = new StringJoiner(";");
-                for (String s : i < 0 ? BASLIK : alanlar(liste.get(i))) {
+                for (String s : i < 0 ? baslik : alanlar.apply(liste.get(i))) {
                     if (FORMUL.matcher(s).find() || s.matches("(?s)^[\\t\\r\\n].*")) s = "'" + s;
                     satir.add("\"" + s.replace("\"", "\"\"") + "\"");
                 }
@@ -77,15 +83,16 @@ public class ArizaAktarimi {
         }
     }
 
-    private static void excel(List<Satir> liste, OutputStream cikti) throws IOException {
+    private static <T> void excel(List<T> liste, OutputStream cikti, String[] baslik,
+            java.util.function.Function<T,String[]> alanlar, String sayfaAdi) throws IOException {
         try (var kitap = new SXSSFWorkbook()) {
             for (int bas = 0; bas < liste.size(); bas += 1048575) {
-                var sayfa = kitap.createSheet("Arızalar " + (kitap.getNumberOfSheets()+1));
+                var sayfa = kitap.createSheet(sayfaAdi + " " + (kitap.getNumberOfSheets()+1));
                 sayfa.createFreezePane(0,1);
-                for (int j=0; j<BASLIK.length; j++) sayfa.setColumnWidth(j, (j==3 ? 48 : 26)*256);
+                for (int j=0; j<baslik.length; j++) sayfa.setColumnWidth(j, (j==3 ? 48 : 26)*256);
                 for (int i=bas-1; i<Math.min(liste.size(), bas+1048575); i++) {
                     var satir = sayfa.createRow(i-bas+1);
-                    String[] veri = i < bas ? BASLIK : alanlar(liste.get(i));
+                    String[] veri = i < bas ? baslik : alanlar.apply(liste.get(i));
                     // Metin hücreleri formül olarak yorumlanmaz.
                     for (int j=0; j<veri.length; j++) satir.createCell(j).setCellValue(veri[j]);
                 }
@@ -94,7 +101,8 @@ public class ArizaAktarimi {
         }
     }
 
-    private void pdf(List<Satir> liste, OutputStream cikti) throws IOException {
+    private <T> void pdf(List<T> liste, OutputStream cikti, String[] baslik,
+            java.util.function.Function<T,String[]> alanlar, String ad) throws IOException {
         Path yol = Stream.of(font, "C:/Windows/Fonts/arial.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
                 .map(Path::of).filter(Files::isRegularFile).findFirst().orElseThrow(IOException::new);
         try (var belge = new PDDocument()) {
@@ -107,14 +115,14 @@ public class ArizaAktarimi {
                     kalem.beginText();
                     kalem.setFont(yazi, 12);
                     kalem.newLineAtOffset(32, 805);
-                    kalem.showText("LiftSafe   /   Arıza Kayıtları     •     " + belge.getNumberOfPages());
+                    kalem.showText("LiftSafe   /   " + ad + " Kayıtları     •     " + belge.getNumberOfPages());
                     kalem.setFont(yazi, 9);
                     int kalan = 61;
                     while (i < liste.size()) {
-                        var veri = alanlar(liste.get(i));
+                        var veri = alanlar.apply(liste.get(i));
                         var satirlar = new ArrayList<String>();
                         for (int j=0; j<veri.length; j++) {
-                            String metin = BASLIK[j] + ": " + veri[j].replaceAll("\\p{Cc}", " ");
+                            String metin = baslik[j] + ": " + veri[j].replaceAll("\\p{Cc}", " ");
                             StringBuilder satir = new StringBuilder();
                             float genislik = 0;
                             for (int kod : metin.codePoints().toArray()) {

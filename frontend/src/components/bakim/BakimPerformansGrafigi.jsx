@@ -1,6 +1,6 @@
-const seriler = { planlanan: 'Planlanan', tamamlanan: 'Tamamlanan', geciken: 'Geciken' }
+const varsayilan = { planlanan: 'Planlanan', tamamlanan: 'Tamamlanan', geciken: 'Geciken' }
 
-export default function BakimPerformansGrafigi({ aylar }) {
+export default function BakimPerformansGrafigi({ aylar, seriler = varsayilan }) {
   const alanlar = Object.keys(seriler)
   const en = Math.max(1,...aylar.flatMap(a => alanlar.map(k => a[k])))
   return <div className="bm-grafik">

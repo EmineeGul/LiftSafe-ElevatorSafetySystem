@@ -92,3 +92,8 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-045-C/D | Form, personel, planlama ve belge entegrasyonu | 2026-12-25 | Arıza Yönetimi | [Prompt](045-CD-form-personel-planlama-belge.md) | [Rapor](../reports/045-CD-form-personel-planlama-belge-raporu.md) | PDD-045 açık |
 | PDD-045-E/F | Dinamik karşılaştırma ve güncelleme onayı | 2026-12-25 | Arıza Yönetimi | [Prompt](045-EF-degisiklik-ve-guncelleme-onayi.md) | [Rapor](../reports/045-EF-degisiklik-ve-guncelleme-onayi-raporu.md) | PDD-045 açık |
 | PDD-045-G | Tasarım 17 kapanış kontrolü | 2026-12-25 | Arıza Yönetimi | [Prompt](045-G-kapanis.md) | [Rapor](../reports/045-G-kapanis-raporu.md) | PARTIAL |
+| PDD-046-A | Güvenlik Denetimleri listeleme ekranı | 2026-12-25 | Güvenlik Denetimleri | [Prompt](046-A-denetim-listesi.md) | [Rapor](../reports/046-A-denetim-listesi-raporu.md) | PDD-046 CLOSED |
+| PDD-046-B | Backend ve listeleme entegrasyonu | 2026-12-25 | Güvenlik Denetimleri | [Prompt](046-B-denetim-entegrasyonu.md) | [Rapor](../reports/046-B-denetim-entegrasyonu-raporu.md) | PDD-046 CLOSED |
+| PDD-046-C | Migration ve canlı entegrasyon doğrulaması | 2026-12-25 | Güvenlik Denetimleri | [Prompt](046-C-canli-dogrulama.md) | [Rapor](../reports/046-C-canli-dogrulama-raporu.md) | PASS · PDD-046 CLOSED |
+| PDD-046-D | Güvenlik Denetimleri tablo işlemleri | 2026-12-25 | Güvenlik Denetimleri | [Prompt](046-D-tablo-islemleri.md) | [Rapor](../reports/046-D-tablo-islemleri-raporu.md) | PDD-046 CLOSED |
+| PDD-046-E | Nihai doğrulama ve kapanış | 2026-12-25 | Güvenlik Denetimleri | [Prompt](046-E-kapanis.md) | [Rapor](../reports/046-E-kapanis-raporu.md) | PASS · PDD-046 CLOSED |

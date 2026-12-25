@@ -106,6 +106,7 @@ public class GuvenlikYapilandirmasi {
                         .requestMatchers(HttpMethod.PUT, "/api/bakimlar/{id}/kontrol-maddeleri/{maddeId}").hasRole("TEKNISYEN")
                         .requestMatchers(HttpMethod.GET, "/api/bakimlar/gorevlerim").hasRole("TEKNISYEN")
                         .requestMatchers(HttpMethod.GET, "/api/bakimlar/{id:[0-9]+}").hasAnyRole("TEKNISYEN","SIRKET_ADMIN")
+                        .requestMatchers("/api/denetimler", "/api/denetimler/**").hasRole("SIRKET_ADMIN")
                         .requestMatchers("/api/arizalar", "/api/arizalar/**").hasRole("SIRKET_ADMIN")
                         .requestMatchers("/api/bakimlar", "/api/bakimlar/**", "/api/asansorler", "/api/asansorler/**").hasRole("SIRKET_ADMIN")
                         .anyRequest().authenticated())

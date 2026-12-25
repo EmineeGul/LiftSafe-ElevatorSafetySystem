@@ -19,7 +19,7 @@ Geliştirildi, kaynakta uygulama bulunduğunu gösterir. Kısmen geliştirildi, 
 | FR-07 | Bakım yönetimi | PDD-011 · PDD-018 · PDD-029 · [PDD-030](../reports/030-bakim-yonetimi-ve-listeleme-unit-testleri-raporu.md) · [PDD-035](../reports/035-bakim-gerceklestirme-modulu-raporu.md) · [PDD-036](../reports/036-bakim-gerceklestirme-unit-testleri-raporu.md) | Listeleme ve bakım gerçekleştirme geliştirildi. Manuel ve canlı doğrulama bekliyor |
 | FR-15 | Bakım listesi, filtreler, yaklaşan işler, sayaçlar ve altı aylık grafik | PDD-029 · [PDD-030](../reports/030-bakim-yonetimi-ve-listeleme-unit-testleri-raporu.md) | Geliştirildi |
 | FR-08 | Arıza yönetimi | PDD-011 | Planlandı |
-| FR-09 | Güvenlik denetimleri | PDD-011 · PDD-018 | Planlandı |
+| FR-09 | Güvenlik denetimleri | PDD-011 · PDD-018 · [PDD-046-E](../reports/046-E-kapanis-raporu.md) | Listeleme CLOSED |
 | FR-10 | Uygunluk değerlendirmesi | PDD-012 · PDD-018 | Planlandı |
 | FR-11 | Şirket yöneticisi gerekçe ile arşivler. Kod korunur ve operasyon sayaçları arşivi dışlar. | [PDD-027](../prompts/027-asansor-arsivleme-geri-yukleme-ve-silme.md) · [PDD-028](../prompts/028-asansor-arsiv-yonetimi-unit-testleri.md) · [Test raporu](../reports/028-asansor-arsiv-yonetimi-unit-testleri-raporu.md) | Geliştirildi |
 | FR-12 | Arşivde arama, filtre, sıralama, sayfalama ve salt okunur dosya ve geçmiş erişimi | [PDD-027](../prompts/027-asansor-arsivleme-geri-yukleme-ve-silme.md) · [PDD-028](../prompts/028-asansor-arsiv-yonetimi-unit-testleri.md) · [Test raporu](../reports/028-asansor-arsiv-yonetimi-unit-testleri-raporu.md) | Geliştirildi |
@@ -76,3 +76,23 @@ PDD-043 detay ve altı sekme, PDD-044 taslak, müdahale, tamamlama ve rapor kabu
 ## [PDD-045-G](../reports/045-G-kapanis-raporu.md) · PARTIAL
 
 Tasarım 17 A–F [işlev kontrolleri](../testing/04-gereksinim-test-izlenebilirligi.md) geçti. Stitch karşılaştırması açık.
+
+## [PDD-046-A](../reports/046-A-denetim-listesi-raporu.md) · PDD-046 açık
+
+[Listeleme gereksinimi](../prompts/046-A-denetim-listesi.md) → DenetimListesi.jsx → #/denetimler. Tarih bazlı özetler ve filtreler, ayrı durum ve teknik sonuç sütunları. Frontend build başarılı. Tarayıcı doğrulaması ve unit test yapılmadı.
+
+## [PDD-046-B](../reports/046-B-denetim-entegrasyonu-raporu.md) · FR-09 · PDD-046 AÇIK
+
+[Prompt](../prompts/046-B-denetim-entegrasyonu.md) → V16 → DenetimRepository → DenetimServisi → DenetimController → DenetimListesi.jsx. Backend compile ve frontend build başarılı. Canlı şirket izolasyonu, kritik bulgu sayımı, filtreleme ve sayfalama doğrulanmadı. Unit test çalıştırılmadı.
+
+## [PDD-046-C](../reports/046-C-canli-dogrulama-raporu.md) · FR-09 · PASS
+
+[Prompt](../prompts/046-C-canli-dogrulama.md) → V16 → izole PostgreSQL, API ve Chrome → geliştirme veritabanı V16. Şirket izolasyonu, rol erişimi, boş ve dolu liste, istatistikler, grafikler, filtreler, sekmeler, uyarılar ve sayfalama geçti. PDD-045 PARTIAL · PDD-046 AÇIK.
+
+## [PDD-046-D](../reports/046-D-tablo-islemleri-raporu.md) · FR-09 · PDD-046 AÇIK
+
+[Prompt](../prompts/046-D-tablo-islemleri.md) → SatirIslemleri ve DisaAktar → DenetimController → DenetimServisi → DenetimRepository. Yetki, salt okunur durumlar, iptal ve kritik bulgu kuralları kod üzerinden incelendi. Compile ve build başarılı. Canlı doğrulama yapılmadı. PDD-045 PARTIAL.
+
+## [PDD-046-E](../reports/046-E-kapanis-raporu.md) · FR-09 · PASS
+
+[Prompt](../prompts/046-E-kapanis.md) → DenetimListesi, SatirIslemleri ve DisaAktar → şirket kapsamlı API → Chrome, CSV, XLSX ve PDF doğrulandı. İptal ve durum geçişi API’leri kapsam dışıdır. PDD-046 listeleme CLOSED · PDD-045 PARTIAL.

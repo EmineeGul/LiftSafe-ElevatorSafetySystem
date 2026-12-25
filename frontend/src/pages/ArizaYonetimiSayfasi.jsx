@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useEffect, useRef } from 'react'
+import DisaAktar from '../components/DisaAktar.jsx'
 import { useListeleme, useVeri } from '../hooks/useBakimListeleme.js'
 import { arizaServisi, turler } from '../services/ArizaServisi.js'
 import { oncelikler } from '../components/bakim/BakimFiltreleri.jsx'
@@ -54,45 +54,6 @@ function Dagilim({ veriler }) {
       <div className="ariza-tur">{veriler.map(({tur,sayi},i) => <div key={tur}>
         <span style={{color:renkler[i]}}>●</span> {turler[tur]} <b>{sayi}</b></div>)}</div>
     </div>}
-  </section>
-}
-
-function DisaAktar({ api, model }) {
-  const [mesaj, bildir] = useState('')
-  const [bekle, beklet] = useState(false)
-  const istek = useRef(null)
-  useEffect(() => {
-    bildir('')
-    beklet(false)
-    return () => istek.current?.abort()
-  }, [api, model.yollar])
-
-  async function indir(bicim) {
-    if (!bicim || bekle) return
-    const kontrol = new AbortController()
-    istek.current = kontrol
-    beklet(true)
-    bildir('')
-    try {
-      const dosya = await api('/disa-aktar' + model.yollar + '&bicim=' + bicim, kontrol.signal)
-      if (kontrol.signal.aborted) return
-      const a = document.createElement('a')
-      a.href = URL.createObjectURL(dosya)
-      a.download = 'arizalar.' + bicim
-      a.click()
-      setTimeout(() => URL.revokeObjectURL(a.href), 30000)
-    } catch (e) {
-      if (!kontrol.signal.aborted) bildir(e instanceof TypeError ? 'Dosya indirilemedi.' : e.message)
-    } finally {
-      if (!kontrol.signal.aborted) beklet(false)
-    }
-  }
-  return <section className="ariza-aktar">
-    <select aria-label="Dışa Aktar" disabled={bekle || !model.liste?.toplam} value="" onChange={e => indir(e.target.value)}>
-      <option value="" disabled>{bekle ? 'Hazırlanıyor…' : model.liste?.toplam === 0 ? 'Aktarılacak kayıt yok' : '⇩ Dışa Aktar'}</option>
-      <option value="xlsx">Excel (.xlsx)</option><option value="csv">CSV</option><option value="pdf">PDF</option>
-    </select>
-    {mesaj && <small role="alert">{mesaj}</small>}
   </section>
 }
 
@@ -240,7 +201,7 @@ export default function ArizaYonetimiSayfasi({ token, sirket, mesaj, yeniArizaId
     </div>}
     <div className="bm-baslik">
       <div><h1>Arıza Yönetimi</h1><p>Arıza bildirimlerini, teknik müdahaleleri ve çözüm kayıtlarını takip edin.</p></div>
-      <DisaAktar api={api} model={model} />
+      <DisaAktar dosyaAdi="arizalar" api={api} model={model} />
       <button type="button" onClick={() => { window.location.hash = '#/arizalar/yeni' }}>＋　Yeni Arıza Kaydı</button>
     </div>
     {!ozet ? <Bekleme sonuc={sonuc} /> : <>

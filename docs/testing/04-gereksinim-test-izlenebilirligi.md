@@ -130,3 +130,23 @@ Bakım planlama ve güncellemede açık arıza çakışmalarının sorgulanması
 | A–B | Chrome 1440/390 px, PostgreSQL 17 V15, PUT 400/403/404/409 ve geçmiş |
 | C–D | Kritik öncelik, personel gerekçesi, müsaitlik, çakışma, PNG ve boyut sınırı |
 | E–F | Geri al, ayrılma iptali, farklar, 409 sonrası form, detay ve geçmiş. Stitch karşılaştırması bekliyor |
+
+## [PDD-046-A](../reports/046-A-denetim-listesi-raporu.md) · PDD-046 açık
+
+[Listeleme gereksinimi](../prompts/046-A-denetim-listesi.md) → DenetimListesi.jsx → #/denetimler. Tarih bazlı özetler ve filtreler, ayrı durum ve teknik sonuç sütunları. Frontend build başarılı. Tarayıcı doğrulaması ve unit test yapılmadı.
+
+## [PDD-046-B](../reports/046-B-denetim-entegrasyonu-raporu.md) · FR-09 · PDD-046 AÇIK
+
+[Prompt](../prompts/046-B-denetim-entegrasyonu.md) → V16 → DenetimRepository → DenetimServisi → DenetimController → DenetimListesi.jsx. Backend compile ve frontend build başarılı. Canlı şirket izolasyonu, kritik bulgu sayımı, filtreleme ve sayfalama doğrulanmadı. Unit test çalıştırılmadı.
+
+## [PDD-046-C](../reports/046-C-canli-dogrulama-raporu.md) · FR-09 · PASS
+
+[Prompt](../prompts/046-C-canli-dogrulama.md) → V16 → izole PostgreSQL, API ve Chrome → geliştirme veritabanı V16. Şirket izolasyonu, rol erişimi, boş ve dolu liste, istatistikler, grafikler, filtreler, sekmeler, uyarılar ve sayfalama geçti. PDD-045 PARTIAL · PDD-046 AÇIK.
+
+## [PDD-046-D](../reports/046-D-tablo-islemleri-raporu.md) · FR-09 · PDD-046 AÇIK
+
+[Prompt](../prompts/046-D-tablo-islemleri.md) → SatirIslemleri ve DisaAktar → DenetimController → DenetimServisi → DenetimRepository. Yetki, salt okunur durumlar, iptal ve kritik bulgu kuralları kod üzerinden incelendi. Compile ve build başarılı. Canlı doğrulama yapılmadı. PDD-045 PARTIAL.
+
+## [PDD-046-E](../reports/046-E-kapanis-raporu.md) · FR-09 · PASS
+
+[Prompt](../prompts/046-E-kapanis.md) → DenetimListesi, SatirIslemleri ve DisaAktar → şirket kapsamlı API → Chrome, CSV, XLSX ve PDF doğrulandı. İptal ve durum geçişi API’leri kapsam dışıdır. PDD-046 listeleme CLOSED · PDD-045 PARTIAL.

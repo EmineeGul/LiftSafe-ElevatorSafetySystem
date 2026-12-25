@@ -8,6 +8,7 @@ import ArizaDuzenlemeSayfasi from '../pages/ArizaDuzenlemeSayfasi.jsx'
 import ArizaMudahaleSayfasi from '../pages/ArizaMudahaleSayfasi.jsx'
 import ArizaDetaySayfasi from '../pages/ArizaDetaySayfasi.jsx'
 import YeniArizaSayfasi from '../pages/YeniArizaSayfasi.jsx'
+import DenetimListesi from '../pages/DenetimListesi.jsx'
 import ArizaYonetimiSayfasi from '../pages/ArizaYonetimiSayfasi.jsx'
 import { useVeri } from '../hooks/useBakimListeleme.js'
 import BakimDuzenlemeSayfasi from '../pages/BakimDuzenlemeSayfasi.jsx'
@@ -28,6 +29,7 @@ function adresHedefi() {
   const ariza = /^#\/arizalar\/([1-9]\d*)(\/mudahale|\/rapor|\/duzenle)?$/.exec(window.location.hash)
   if (ariza) return { sayfa: 'ariza', arizaId: ariza[1], arizaDuzenle: ariza[2] === '/duzenle', mudahale: ariza[2] === '/mudahale', rapor: ariza[2] === '/rapor' }
   if (window.location.hash === '#/arizalar/yeni') return { sayfa: 'ariza', yeniAriza: true }
+  if (window.location.hash === '#/denetimler') return { sayfa: 'denetim' }
   if (window.location.hash === '#/arizalar') return { sayfa: 'ariza' }
   if (window.location.hash === '#/bakimlar/yeni') return { sayfa: 'bakim', plan: true }
   if (window.location.hash === '#/bakimlar') return { sayfa: 'bakim' }
@@ -123,7 +125,8 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
     ayril(() => {
       if (sayfa === 'bakim') history.replaceState(null, '', '#/bakimlar')
       else if (sayfa === 'ariza') history.replaceState(null, '', '#/arizalar')
-      else if (hedef.detay || hedef.sayfa === 'bakim' || hedef.sayfa === 'ariza') history.replaceState(null, '', window.location.pathname)
+      else if (sayfa === 'denetim') history.replaceState(null, '', '#/denetimler')
+      else if (hedef.sayfa === 'denetim' || hedef.detay || hedef.sayfa === 'bakim' || hedef.sayfa === 'ariza') history.replaceState(null, '', window.location.pathname)
       hedefAyarla({ sayfa, islem })
       menuAcikAyarla(false)
     })
@@ -200,6 +203,7 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
         hedefAyarla({ sayfa:'ariza', yeniArizaId:id, mesaj:numara + ' numaralı arıza kaydedildi.' })
         window.scrollTo(0, 0)
       }} />
+    if (hedef.sayfa === 'denetim') return <DenetimListesi yonetici={yonetici} token={token} cikisYap={cikisYap} sirket={kullanici.sirket.ad} />
     if (hedef.sayfa === 'ariza') return <ArizaYonetimiSayfasi yeniArizaId={hedef.yeniArizaId} mesaj={hedef.mesaj} token={token} sirket={kullanici.sirket.ad} />
     if (hedef.sayfa === 'bakim') return <BakimYonetimiSayfasi numara={hedef.numara} api={bakimApi} sirket={kullanici.sirket.ad} />
     if (hedef.sayfa === anaSayfa) {

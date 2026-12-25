@@ -1,0 +1,34 @@
+﻿.denetim .bm-paneller > section { min-width:0 }
+.denetim .bm-grafik { overflow:auto }
+.denetim .ariza-halka { background:#e2e8f0; margin:0 12px 12px }
+.denetim .bm-kartlar button:nth-child(5), .denetim .denetim-uyari { border:1px solid #fecaca; background:#fffafa }
+.denetim .bm-kartlar button:nth-child(5) b, .denetim-uyari h2 { color:#b91c1c }
+.denetim .bm-kartlar button[aria-pressed=true] { border-color:#008c83 }
+.denetim-uyari .bm-kimlik { padding-top:0 }
+.denetim-uyari .bm-kimlik > div { background:white; padding:12px; border:1px solid #fee2e2; border-radius:8px }
+.denetim summary { cursor:pointer; padding:8px }
+.denetim details button, .denetim-uyari button { display:block; padding:6px 0; color:var(--panel-turkuaz) }
+.denetim .bm-filtre input, .denetim .bm-filtre select { max-width:100% }
+.denetim .bm-filtre input[type=search] { flex:1 1 210px }
+@media(max-width:600px) {
+  .denetim .bm-filtre label, .denetim .bm-filtre input, .denetim .bm-filtre select { width:100% }
+}
+
+.denetim-menu > div { display:grid; gap:3px; padding:8px; border:1px solid #e2e8f0; border-radius:8px; background:white; white-space:nowrap }
+.denetim .denetim-menu button, .denetim-menu a { text-align:left; padding:5px; color:var(--panel-turkuaz); font:inherit }
+.denetim .denetim-menu button:disabled { color:#64748b }
+.denetim-menu button:enabled:hover, .denetim-menu a:hover { background:#f0fdfa }
+
+.denetim td:last-child .denetim-menu button { width:auto; font:inherit; color:var(--panel-turkuaz) }
+.denetim td:last-child .denetim-menu button:disabled { color:#64748b }
+.denetim-menu summary { list-style:none }
+.denetim .bm-grafik .planlanan { background:#2563eb }
+.denetim .bm-aciklama { justify-content:flex-start }
+.denetim .bm-kartlar button:nth-child(2) b { color:#2563eb }
+.denetim .bm-kartlar button:nth-child(3) b { color:#00756e }
+.denetim .ariza-tur > div { display:flex; align-items:baseline; gap:6px; overflow-wrap:anywhere }
+.denetim .ariza-tur b { margin-left:auto; white-space:nowrap }
+.denetim-simge { float:left; margin:2px 9px 0 0; padding:7px; border-radius:50%; background:#fff7ed; color:#c2410c }
+.denetim .bm-kimlik > div:nth-child(2) .denetim-simge { background:#fef2f2; color:#b91c1c }
+.denetim .bm-kimlik > div:nth-child(3) .denetim-simge { background:#eff6ff; color:#1d4ed8 }
+.denetim .bm-kimlik > div:nth-child(4) .denetim-simge { background:#ecfdf5; color:#00756e }
