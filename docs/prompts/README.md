@@ -120,3 +120,4 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-051-D | Kullanıcı listesi ve dışa aktarma | 2026-12-26 | Şirket yönetimi | [Prompt](051-D-kullanici-listesi.md) | [Rapor](../reports/051-D-kullanici-listesi-raporu.md) | PDD-051 PARTIAL |
 | PDD-051-E | Hesap durumu ve denetim geçmişi | 2026-12-26 | Şirket yönetimi | [Prompt](051-E-hesap-durumu.md) | [Rapor](../reports/051-E-hesap-durumu-raporu.md) | PDD-051 PARTIAL |
 | PDD-052 | Raporlar menüsünün kaldırılması | 2026-12-26 | Şirket yönetimi | [Prompt](052-raporlar-menusu.md) | [Rapor](../reports/052-raporlar-menusu-raporu.md) | CLOSED |
+| PDD-053 | Kullanıcı yönetimi JUnit ve JaCoCo | 2026-12-26 | Backend | [Prompt](053-junit-jacoco.md) | [Rapor](../reports/053-junit-jacoco-raporu.md) | CLOSED |
