@@ -18,6 +18,7 @@ import YeniBakimPlanlamaSayfasi from '../pages/YeniBakimPlanlamaSayfasi.jsx'
 import { bakimServisi } from '../services/BakimServisi.js'
 import DashboardSayfasi from '../pages/DashboardSayfasi.jsx'
 import AyarlarSayfasi from '../pages/AyarlarSayfasi.jsx'
+import KullaniciYonetimiSayfasi from '../pages/KullaniciYonetimiSayfasi.jsx'
 import AsansorYonetimiSayfasi from '../pages/AsansorYonetimiSayfasi.jsx'
 import YeniAsansorEkleSayfasi from '../pages/YeniAsansorEkleSayfasi.jsx'
 import { asansorServisiOlustur } from '../services/AsansorServisi.js'
@@ -210,6 +211,8 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap, profilGu
     if (hedef.sayfa === 'denetim') return <DenetimListesi key={hedef.yeniDenetim ? 'plan' : 'liste'} bakimApi={bakimApi} asansorApi={api} planlama={hedef.yeniDenetim} yonetici={yonetici} token={token} cikisYap={cikisYap} sirket={kullanici.sirket.ad} />
     if (hedef.sayfa === 'ariza') return <ArizaYonetimiSayfasi yeniArizaId={hedef.yeniArizaId} mesaj={hedef.mesaj} token={token} sirket={kullanici.sirket.ad} />
     if (hedef.sayfa === 'bakim') return <BakimYonetimiSayfasi numara={hedef.numara} api={bakimApi} sirket={kullanici.sirket.ad} />
+    if (hedef.sayfa === 'kullanicilar' && yonetici && kullanici.sirket?.id != null)
+      return <KullaniciYonetimiSayfasi kullanici={kullanici} adSoyad={kullaniciAdi} token={token} cikisYap={cikisYap} />
     if (hedef.sayfa === 'ayarlar') return <AyarlarSayfasi kullanici={kullanici} token={token}
       bakimApi={bakimApi} cikisYap={cikisYap} saklamaGun={istatistikler?.saklamaGun}
       profilGuncelle={profilGuncelle} degisiklik={degisiklik} islemSuruyor={islemSuruyor} />

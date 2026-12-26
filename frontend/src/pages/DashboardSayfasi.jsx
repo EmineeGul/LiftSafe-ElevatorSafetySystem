@@ -38,9 +38,6 @@ export default function DashboardSayfasi({ bakimApi, sayfaAc, sayilar, istatisti
           <select aria-label="Performans grafiği tarih aralığı" value={6} disabled data-testid="dashboard-tarih-araligi">
             {[3, 6, 12].map((ay) => <option key={ay} value={ay}>Son {ay} Ay</option>)}
           </select>
-          <button type="button" className="panel-ana-dugme" onClick={() => sayfaAc('raporlar')} data-testid="dashboard-rapor">
-            <span aria-hidden="true">▤</span> Rapor Görüntüle
-          </button>
         </div>
       </section>
 

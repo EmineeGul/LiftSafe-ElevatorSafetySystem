@@ -148,3 +148,27 @@ Tasarım 17 A–F [işlev kontrolleri](../testing/04-gereksinim-test-izlenebilir
 ## PDD-050 — JUnit ve JaCoCo
 
 [Prompt](../prompts/050-junit-jacoco.md) → PDD-044/045 arıza, PDD-046/047 denetim, PDD-049 profil ve giriş → 34 yeni senaryo, 419 başarılı, 0 başarısız → [Test sınıfları ve JaCoCo karşılaştırması](../reports/050-junit-jacoco-raporu.md). PDD-048 frontend kapsamındadır.
+
+## PDD-051-A — Kullanıcı Yönetimi
+
+[Prompt](../prompts/051-A-kullanici-yonetimi.md) → SirketAdminLayout → KullaniciYonetimiSayfasi.jsx → IstatistikKarti, Sayfalama, kullanici-yonetimi.css → [Rapor](../reports/051-A-kullanici-yonetimi-raporu.md). Frontend build başarılı. PDD-051 PARTIAL.
+
+## PDD-051-B — Kullanıcı Yönetimi API
+
+[Prompt](../prompts/051-B-kullanici-api.md) → GuvenlikYapilandirmasi → KullaniciYonetimiController → KullaniciYonetimiServisi → KullaniciYonetimiRepository → kullanicilar, kullanici_rolleri, roller, bakimlar, arizalar, guvenlik_denetimleri → [Rapor](../reports/051-B-kullanici-api-raporu.md). Compile başarılı. Test çalıştırılmadı.
+
+## PDD-051-C — Kullanıcı özetleri
+
+[Prompt](../prompts/051-C-kullanici-ozetleri.md) → KullaniciYonetimiSayfasi.jsx → KullaniciYonetimiServisi.js → KullaniciYonetimiController → KullaniciYonetimiServisi → KullaniciYonetimiRepository → [Rapor](../reports/051-C-kullanici-ozetleri-raporu.md). Frontend build başarılı.
+
+## PDD-051-D — Kullanıcı listesi ve dışa aktarma
+
+[Prompt](../prompts/051-D-kullanici-listesi.md) → KullaniciYonetimiSayfasi.jsx → DisaAktar → GET /filtre-secenekleri ve /disa-aktar → ArizaAktarimi.tablo → [Rapor](../reports/051-D-kullanici-listesi-raporu.md). PDD-051 PARTIAL.
+
+## PDD-051-E — Hesap durumu ve denetim geçmişi
+
+[Prompt](../prompts/051-E-hesap-durumu.md) → KullaniciYonetimiSayfasi.jsx → SatirIslemleri → KullaniciYonetimiServisi.hesapDegistir → KullaniciYonetimiRepository.kilitle → hesap_hareketleri → [Rapor](../reports/051-E-hesap-durumu-raporu.md). PDD-051 PARTIAL.
+
+## PDD-052 — Raporlar menüsünün kaldırılması
+
+[Prompt](../prompts/052-raporlar-menusu.md) → sirketAdminMenusu.js ve DashboardSayfasi.jsx → [Rapor](../reports/052-raporlar-menusu-raporu.md). PDD-052 CLOSED · PDD-051 PARTIAL.

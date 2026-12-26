@@ -15,7 +15,6 @@ export const menuGruplari = [
     ad: 'Yönetim',
     sayfalar: [
       { id: 'kullanicilar', ad: 'Kullanıcı Yönetimi', simge: '♙' },
-      { id: 'raporlar', ad: 'Raporlar', simge: '▤' },
       { id: 'ayarlar', ad: 'Ayarlar', simge: '⚙' },
     ],
   },

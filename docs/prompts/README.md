@@ -114,3 +114,9 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-049-E-1 | Ayarlar iç navigasyonu | 2026-12-26 | Şirket yönetimi | [Prompt](049-E-1-navigasyon.md) | [Rapor](../reports/049-E-1-navigasyon-raporu.md) | PDD-049 PARTIAL |
 | PDD-049-E-2 | Ayarlar menüsü | 2026-12-26 | Şirket yönetimi | [Prompt](049-E-2-ayar-menusu.md) | [Rapor](../reports/049-E-2-ayar-menusu-raporu.md) | PDD-049 PARTIAL |
 | PDD-050 | JUnit ve JaCoCo | 2026-12-26 | Backend birim testleri | [Prompt](050-junit-jacoco.md) | [Rapor](../reports/050-junit-jacoco-raporu.md) | CLOSED |
+| PDD-051-A | Kullanıcı Yönetimi iskeleti | 2026-12-26 | Şirket yönetimi | [Prompt](051-A-kullanici-yonetimi.md) | [Rapor](../reports/051-A-kullanici-yonetimi-raporu.md) | PDD-051 PARTIAL |
+| PDD-051-B | Kullanıcı Yönetimi API | 2026-12-26 | Şirket yönetimi | [Prompt](051-B-kullanici-api.md) | [Rapor](../reports/051-B-kullanici-api-raporu.md) | PDD-051 PARTIAL |
+| PDD-051-C | Kullanıcı özetleri | 2026-12-26 | Şirket yönetimi | [Prompt](051-C-kullanici-ozetleri.md) | [Rapor](../reports/051-C-kullanici-ozetleri-raporu.md) | PDD-051 PARTIAL |
+| PDD-051-D | Kullanıcı listesi ve dışa aktarma | 2026-12-26 | Şirket yönetimi | [Prompt](051-D-kullanici-listesi.md) | [Rapor](../reports/051-D-kullanici-listesi-raporu.md) | PDD-051 PARTIAL |
+| PDD-051-E | Hesap durumu ve denetim geçmişi | 2026-12-26 | Şirket yönetimi | [Prompt](051-E-hesap-durumu.md) | [Rapor](../reports/051-E-hesap-durumu-raporu.md) | PDD-051 PARTIAL |
+| PDD-052 | Raporlar menüsünün kaldırılması | 2026-12-26 | Şirket yönetimi | [Prompt](052-raporlar-menusu.md) | [Rapor](../reports/052-raporlar-menusu-raporu.md) | CLOSED |
