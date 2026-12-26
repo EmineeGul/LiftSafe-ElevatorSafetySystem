@@ -2,8 +2,7 @@
 .yp h1,.yp h2,.yp p,.yp dl { margin:0 }
 .yp h1 { font-size:27px; letter-spacing:-.6px }
 .yp h2 { display:flex; align-items:center; gap:5px; font-size:16px; padding-bottom:13px; border-bottom:1px solid #eef2f6; margin-bottom:4px }
-.yp h2 small,.yp h2 button,.yp summary small { margin-left:auto; font-size:11px; font-weight:500 }
-.yp h2 button { padding:0; border:0 }
+.yp h2 small,.yp summary small { margin-left:auto; font-size:11px; font-weight:500 }
 .yp p,.yp small,.yp dt,.yp-alt { color:#64748b }
 .yp p { margin-top:4px }
 .yp-bas p { font-size:14px }

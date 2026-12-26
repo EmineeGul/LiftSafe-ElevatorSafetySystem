@@ -190,4 +190,16 @@ public class DenetimRepository {
             }
         });
     }
+
+    public boolean aktifAsansor(long sirket, long id) {
+        return Boolean.TRUE.equals(db.queryForObject("""
+            select exists(select 1 from asansorler where sirket_id=:s and id=:a
+                and kayit_durumu='AKTIF' and arsiv_tarihi is null)
+            """, java.util.Map.of("s",sirket,"a",id), Boolean.class));
+    }
+
+    public void belge(long sirket, long id, String ad, String mime, byte[] veri) {
+        db.getJdbcTemplate().update("insert into denetim_belgeleri(sirket_id,denetim_id,ad,mime,icerik) values (?,?,?,?,?)",
+                sirket,id,ad,mime,veri);
+    }
 }

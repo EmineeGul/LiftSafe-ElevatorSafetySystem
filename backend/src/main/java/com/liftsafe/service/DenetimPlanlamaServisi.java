@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.*;
 import java.util.Map;
+import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 import java.util.HashSet;
 
@@ -92,5 +93,44 @@ public class DenetimPlanlamaServisi {
 
     private AsansorApiException sablonHatasi(String alan, String mesaj) {
         return new AsansorApiException(HttpStatus.BAD_REQUEST,mesaj,Map.of(alan,mesaj));
+    }
+
+    public int dogrula(OturumBilgisi oturum, long asansor, List<MultipartFile> belgeler) {
+        if (!repo.aktifAsansor(AsansorServisi.sirketKimligi(oturum), asansor))
+            throw AsansorServisi.bulunamadi();
+        return oku(belgeler).size();
+    }
+
+    @Transactional(isolation=Isolation.READ_COMMITTED)
+    public Yanit belgeliPlanla(OturumBilgisi oturum, Istek p, List<MultipartFile> belgeler) {
+        long sirket = AsansorServisi.sirketKimligi(oturum);
+        var dosyalar = oku(belgeler);
+        var sonuc = planla(oturum,p);
+        for (var b : dosyalar) repo.belge(sirket,sonuc.id(),b.ad(),b.mime(),b.veri());
+        return sonuc;
+    }
+
+    private record Belge(String ad, String mime, byte[] veri) {}
+
+    private List<Belge> oku(List<MultipartFile> belgeler) {
+        if (belgeler.isEmpty() || belgeler.size()>5 ||
+                belgeler.stream().mapToLong(MultipartFile::getSize).sum()>10L*1024*1024)
+            throw belgeHatasi("En fazla 5 belge ve toplam 10 MB yükleyin.");
+        return belgeler.stream().map(d -> {
+            try {
+                String ad = DosyaBicimi.temizAd(d.getOriginalFilename());
+                byte[] veri = d.getBytes();
+                String mime = DosyaBicimi.dogrula(ad,veri,false);
+                if (!mime.equalsIgnoreCase(d.getContentType()))
+                    throw belgeHatasi("Dosya türü içeriğiyle uyuşmuyor.");
+                return new Belge(ad,mime,veri);
+            } catch (java.io.IOException e) {
+                throw belgeHatasi("Belge okunamadı.");
+            }
+        }).toList();
+    }
+
+    private AsansorApiException belgeHatasi(String mesaj) {
+        return new AsansorApiException(HttpStatus.BAD_REQUEST,mesaj,Map.of("belgeler",mesaj));
     }
 }

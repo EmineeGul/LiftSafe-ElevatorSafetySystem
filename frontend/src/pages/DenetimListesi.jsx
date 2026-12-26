@@ -41,15 +41,21 @@ function Dagilim({ dagilim }) {
 import YeniDenetimPlanlamaSayfasi from './YeniDenetimPlanlamaSayfasi.jsx'
 
 export default function DenetimListesi({ bakimApi, asansorApi, planlama, token, cikisYap, sirket, yonetici }) {
-  const api = useMemo(() => async (yol, signal, aralik) => {
+  const api = useMemo(() => async (yol, signal, govde) => {
+    const belge = govde instanceof FormData
     const yanit = await fetch(apiAdresi+'/api/denetimler'+yol, {
-      method:aralik ? 'POST' : 'GET', body:JSON.stringify(aralik),
-      headers:{ Authorization:'Bearer '+token, ...(aralik ? {'Content-Type':'application/json'} : {}) }, signal:AbortSignal.any([signal,AbortSignal.timeout(25000)])
+      method:govde ? 'POST' : 'GET', body:belge ? govde : JSON.stringify(govde),
+      headers:{ Authorization:'Bearer '+token, ...(govde && !belge ? {'Content-Type':'application/json'} : {}) }, signal:AbortSignal.any([signal,AbortSignal.timeout(25000)])
     })
     if (yanit.status === 401) cikisYap()
-    if (!yanit.ok && aralik) {
+    if (!yanit.ok && govde) {
       const hata = await yanit.json().catch(()=>null)
-      throw Error(hata?.mesaj || 'Müsaitlik doğrulanamadı. Seçimleri kontrol edin.')
+      if (yol==='') {
+        const mesaj = Object.values(hata?.alanlar || {}).join(' ') || hata?.mesaj ||
+          (yanit.status===403 ? 'Denetim planlama yetkiniz yok.' : 'Denetim kaydedilemedi.')
+        throw Object.assign(Error(mesaj), { durum:yanit.status })
+      }
+      throw Error(hata?.mesaj || (belge ? 'Belge doğrulanamadı. Dosyayı ve erişim yetkinizi kontrol edin.' : 'Müsaitlik doğrulanamadı. Seçimleri kontrol edin.'))
     }
     if (!yanit.ok) throw Error(yanit.status === 403 ? 'Denetimleri görüntüleme yetkiniz yok.' : 'Denetimler alınamadı.')
     if (yanit.status === 204) throw Error('Aktarılacak kayıt yok.')
@@ -64,7 +70,7 @@ export default function DenetimListesi({ bakimApi, asansorApi, planlama, token, 
     <div className="bm-baslik"><div><h1>Güvenlik Denetimleri</h1>
       <p>Denetimlerin durumunu, teknik sonuçlarını ve açık bulgularını takip edin.</p></div>
       <DisaAktar api={api} model={model} dosyaAdi={model.q.durum==='TARIHLER' ? 'asansor-tarihleri' : 'denetimler'} />
-      <button disabled>Takvimi Görüntüle</button><button onClick={() => { window.location.hash = '#/denetimler/yeni' }}>＋ Yeni Denetim Planla</button>
+      <button onClick={() => { window.location.hash = '#/denetimler/yeni' }}>＋ Yeni Denetim Planla</button>
     </div>
     {ozet ? <Liste {...{ ozet, model, sirket, yonetici }} /> : <Bekleme sonuc={sonuc} />}
   </div>

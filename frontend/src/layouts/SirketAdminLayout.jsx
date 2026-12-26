@@ -204,7 +204,7 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
         hedefAyarla({ sayfa:'ariza', yeniArizaId:id, mesaj:numara + ' numaralı arıza kaydedildi.' })
         window.scrollTo(0, 0)
       }} />
-    if (hedef.sayfa === 'denetim') return <DenetimListesi bakimApi={bakimApi} asansorApi={api} planlama={hedef.yeniDenetim} yonetici={yonetici} token={token} cikisYap={cikisYap} sirket={kullanici.sirket.ad} />
+    if (hedef.sayfa === 'denetim') return <DenetimListesi key={hedef.yeniDenetim ? 'plan' : 'liste'} bakimApi={bakimApi} asansorApi={api} planlama={hedef.yeniDenetim} yonetici={yonetici} token={token} cikisYap={cikisYap} sirket={kullanici.sirket.ad} />
     if (hedef.sayfa === 'ariza') return <ArizaYonetimiSayfasi yeniArizaId={hedef.yeniArizaId} mesaj={hedef.mesaj} token={token} sirket={kullanici.sirket.ad} />
     if (hedef.sayfa === 'bakim') return <BakimYonetimiSayfasi numara={hedef.numara} api={bakimApi} sirket={kullanici.sirket.ad} />
     if (hedef.sayfa === anaSayfa) {

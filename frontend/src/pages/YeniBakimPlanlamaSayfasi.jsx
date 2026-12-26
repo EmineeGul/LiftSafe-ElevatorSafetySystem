@@ -31,7 +31,7 @@ export function Genel({ m, numara }) {
 
 export function TarihSaat({ m }) {
   return <section className="panel-kutu">
-    <h2>Bakım Tarihi ve Saat Planlaması<button type="button" disabled title="Takvim henüz kullanılamıyor">Takvimi Görüntüle</button></h2>
+    <h2>Bakım Tarihi ve Saat Planlaması</h2>
     <div className="yp-dort">
       {[['tarih','Planlanan Tarih','planlanan-tarih'],['baslangic','Başlangıç Saati','baslangic-saati'],['bitis','Tahmini Bitiş Saati','bitis-saati']].map(([ad,baslik,test])=>
         <label key={ad}>{baslik} <em>*</em><input required type={ad==='tarih'?'date':'time'} min={ad==='tarih'?m.bugun:undefined} {...alan(m,ad,test)} />

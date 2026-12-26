@@ -19,6 +19,7 @@ import java.util.Map;
         com.liftsafe.controller.ArizaController.class,
         com.liftsafe.controller.ArizaMudahaleController.class,
         com.liftsafe.controller.ArizaKayitController.class,
+        com.liftsafe.controller.DenetimPlanlamaController.class,
         com.liftsafe.controller.BakimPlanlamaController.class})
 public class AsansorHataYonetimi {
     public record HataYaniti(String mesaj, Map<String, String> alanlar) {}

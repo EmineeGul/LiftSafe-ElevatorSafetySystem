@@ -9,8 +9,6 @@ export const menuGruplari = [
       { id: 'bakim', ad: 'Bakım Yönetimi', simge: '⚒' },
       { id: 'ariza', ad: 'Arıza Yönetimi', simge: '⚠' },
       { id: 'denetim', ad: 'Güvenlik Denetimleri', simge: '◇' },
-      { id: 'uygunluk', ad: 'Uygunluk Değerlendirmesi', simge: '✓' },
-      { id: 'takvim', ad: 'Takvim', simge: '▣' },
     ],
   },
   {

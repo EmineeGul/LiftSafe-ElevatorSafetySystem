@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useRef, useEffect, useState } from 'react'
 import DenetimKontrolListesi from '../components/DenetimKontrolListesi.jsx'
 import { useVeri } from '../hooks/useBakimListeleme.js'
 import { gun, saat, dakika, zamanHatalari, useMusaitlik } from '../hooks/useBakimPlanlama.js'
@@ -20,9 +20,43 @@ function Ozet({ bilgiler }) {
 }
 
 export default function YeniDenetimPlanlamaSayfasi({ api, bakimApi, asansorApi, ozet }) {
-  // Liste seçenekleri yalnızca yerel ön izleme içindir.
+  const kilit = useRef(false)
+  const [kayit, kaydediliyor] = useState(false)
+  const [hata, bildir] = useState('')
   const [plan, ata] = useState({})
   const [belgeler, guncelle] = useState([])
+  const [belgeHata, hataAta] = useState('')
+  const [yukleniyor, yukle] = useState(false)
+  const istek = useRef(null)
+  useEffect(()=>()=>istek.current?.abort(),[])
+
+  async function ekle(dosyalar) {
+    if (!plan.asansor || istek.current || !dosyalar.length) return
+    const liste = [...belgeler,...dosyalar]
+    if (liste.length>5 || liste.reduce((n,d)=>n+d.size,0)>10*1024*1024)
+      return hataAta('En fazla 5 dosya ve toplam 10 MB eklenebilir.')
+    const mime = { jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png', pdf:'application/pdf' }
+    if (liste.some(d=>!d.size || !d.name.includes('.') || mime[d.name.split('.').pop().toLowerCase()]!==d.type))
+      return hataAta('Boş olmayan PDF, JPG, JPEG veya PNG dosyası seçin.')
+    const veri = new FormData()
+    liste.forEach(d=>veri.append('belgeler',d))
+    const kontrol = new AbortController()
+    istek.current = kontrol
+    yukle(true)
+    hataAta('')
+    try {
+      await api('/planlama/belgeler/dogrula?asansor='+plan.asansor,kontrol.signal,veri)
+      if (!kontrol.signal.aborted) guncelle(liste)
+    } catch (e) {
+      if (!kontrol.signal.aborted) hataAta(e.message)
+    } finally {
+      if (istek.current===kontrol) {
+        istek.current = null
+        yukle(false)
+      }
+    }
+  }
+
   const kaynak = useVeri(bakimApi, '/planlama/asansorler')
   const ekip = useVeri(bakimApi, '/planlama/personeller')
   const personeller = ekip.veri?.[0] || []
@@ -52,11 +86,22 @@ export default function YeniDenetimPlanlamaSayfasi({ api, bakimApi, asansorApi, 
   const onceki = detay?.onceki
   const bekleme = a ? <Bekleme sonuc={sonuc} /> : <p>Önce asansör seçin.</p>
   // Seçim değiştiğinde eski asansörün ilişkilerini taşıma.
-  const sec = ad => deger => ata(eski=>({...eski,[ad]:deger,
+  const sec = ad => deger => {
+    if (ad==='asansor' && deger!==plan.asansor) {
+      istek.current?.abort()
+      istek.current = null
+      yukle(false)
+      guncelle([])
+      hataAta('')
+    }
+    ata(eski=>({...eski,[ad]:deger,
     ...(['asansor','tur'].includes(ad) ? {arizaId:'',bakimId:'',sablonId:undefined,sablonSurumu:undefined,kategoriKodlari:[]} : {})}))
+  }
   const alan = ad => ({value:plan[ad] || '',onChange:e=>sec(ad)(e.target.value)})
   const zaman = zamanHatalari(plan)
   const gecerli = !Object.keys(zaman).length
+  const metin = id => <><textarea maxLength={2000} {...alan(id)} />
+    <small>{alan(id).value.length}/2000</small></>
   const fark = dakika(plan.bitis)-dakika(plan.baslangic)
   const sure = fark>0 ? fark+' dk' : '—'
   const kontrol = useMusaitlik(api, a && gecerli && {asansor:a.id,personel:kisi?.id,
@@ -69,15 +114,43 @@ export default function YeniDenetimPlanlamaSayfasi({ api, bakimApi, asansorApi, 
   const durum = !a || !gecerli ? 'Asansör ve geçerli bir zaman aralığı seçin.'
     : kontrol.hata ? 'Müsaitlik doğrulanamadı.' : !veri ? 'Kontrol ediliyor…'
     : !kisi ? 'Teknisyen seçin.' : dolu ? 'Çakışma var' : gorevler.some(g=>!g.baslangic) ? 'Zamanı belirsiz görev var. Planlı çakışma yok.' : 'Müsait'
-  const kontroller = {Asansör:a,'Denetim türü':plan.tur,Başlık:plan.baslik?.trim(),
+  const kontroller = {Asansör:a,'Denetim türü':plan.tur?.trim(),Başlık:plan.baslik?.trim(),
     Öncelik:plan.oncelik,Tarih:plan.tarih && !zaman.tarih,'Saat aralığı':gecerli,Personel:kisi,
     'Asansör müsait':veri && !veri.asansorDolu,'Personel müsait':kisi && veri && !dolu,
     'Kontrol listesi seçildi':maddeSayisi>0}
-  return <div className="yp yd">
+  const eksik = Object.keys(kontroller).filter(ad=>!kontroller[ad])
+  const engel = kayit || yukleniyor || eksik.length>0
+
+  async function kaydet() {
+    if (engel || kilit.current || istek.current) return
+    kilit.current = true
+    kaydediliyor(true)
+    bildir('')
+    try {
+      const istekPlani = {...plan, baslik:plan.baslik.trim(),
+        arizaId:Number(plan.arizaId) || null, bakimId:Number(plan.bakimId) || null,
+        kategoriKodlari:secilen.map(k=>k.kod)}
+      let govde = istekPlani
+      if (belgeler.length) {
+        govde = new FormData()
+        govde.append('plan',new Blob([JSON.stringify(istekPlani)],{type:'application/json'}))
+        belgeler.forEach(d=>govde.append('belgeler',d))
+      }
+      await api('',new AbortController().signal,govde)
+      window.location.hash = '#/denetimler'
+    } catch (e) {
+      kilit.current = false
+      kaydediliyor(false)
+      bildir(e.durum ? e.message : 'Kayıt sonucu alınamadı. Tekrar denemeden önce listeyi kontrol edin.')
+      if (e.durum===409 || !e.durum) kontrol.tekrar()
+    }
+  }
+
+  return <div className="yp yd" aria-busy={kayit}>
     <div className="yp-bas"><div><h1>Yeni Güvenlik Denetimi Planla</h1>
       <p>Asansörü seçin, denetim kapsamını belirleyin ve sorumlu personeli atayın.</p></div>
-      <a href="#/denetimler">← Denetim listesine dön</a></div>
-    <div className="yp-icerik">
+      {!kayit && <a href="#/denetimler">← Denetim listesine dön</a>}</div>
+    <div className="yp-icerik" inert={kayit ? true : undefined} onChange={()=>bildir('')} onClick={()=>bildir('')}>
       <div className="duzenleme-alanlari">
         {kaynak.veri ? <AsansorSecimi denetim m={{asansorler,a,bugun,kaynak,hatalar:{},
           degistir:(ad,id)=>sec(ad)(id)}} /> : <Bekleme sonuc={kaynak} />}
@@ -85,12 +158,12 @@ export default function YeniDenetimPlanlamaSayfasi({ api, bakimApi, asansorApi, 
           <div className="yp-iki"><label>Denetim numarası<input disabled placeholder="Henüz atanmadı" /></label>
             <label>Denetim türü *<input list="denetim-turleri" maxLength={100} placeholder="Tür seçin veya yazın" {...alan('tur')} />
               <datalist id="denetim-turleri">{ozet.turler.map(t=><option key={t} value={t} />)}</datalist></label></div>
-          <label>Denetim başlığı *<input placeholder="Denetim başlığını yazın" {...alan('baslik')} /></label>
+          <label>Denetim başlığı *<input maxLength={160} placeholder="Denetim başlığını yazın" {...alan('baslik')} /></label>
           Öncelik seviyesi *
-          <div className="yp-dort">{Object.values(oncelikler).map((ad,i)=>
-            <button key={ad} aria-pressed={plan.oncelik===ad} onClick={()=>sec('oncelik')(ad)}>
+          <div className="yp-dort">{Object.entries(oncelikler).map(([kod,ad],i)=>
+            <button key={ad} aria-pressed={plan.oncelik===kod} onClick={()=>sec('oncelik')(kod)}>
               <span style={{color:['#64748b','#008c83','#d97706','#dc2626'][i]}}>● </span>{ad}</button>)}</div>
-          <label>Denetim kapsamı<textarea {...alan('kapsam')} /></label>
+          <label>Denetim kapsamı{metin('kapsam')}</label>
         </Bolum>
         <Bolum ad="3. Denetim Gerekçesi ve İlişkili Kayıtlar">
           {!plan.tur ? <p>İlişkili kayıtlar için denetim türünü seçin.</p>
@@ -100,7 +173,7 @@ export default function YeniDenetimPlanlamaSayfasi({ api, bakimApi, asansorApi, 
                 <option value="">{liste.length?'Kayıt seçin':'Kayıt bulunamadı'}</option>
                 {liste.map(r=><option key={r.id} value={r.id}>{[r.numara,r.baslik].filter(Boolean).join(' · ')}</option>)}
               </select></label>)}</div>}
-          <label>Denetim gerekçesi<textarea {...alan('gerekce')} /></label>
+          <label>Denetim gerekçesi{metin('gerekce')}</label>
         </Bolum>
         <Bolum ad="4. Tarih ve Saat Planlaması">
           <div className="yp-dort">
@@ -125,17 +198,25 @@ export default function YeniDenetimPlanlamaSayfasi({ api, bakimApi, asansorApi, 
               <tbody>{detay.bulgular.map(b=><tr key={b.id}><td>{b.numara}</td><td>{b.aciklama}</td>
                 <td>{b.kritik ? <em>Kritik</em> : 'Kritik değil'}</td><td>{gun(b.gerceklesen)}</td></tr>)}</tbody></table></div>}</Bolum>
         <Bolum ad="8. İlişkili Belgeler">
-          <label className="yp-birak">Belge seçin · Dosyalar yalnızca bu sayfada ön izlenir.
-            <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png" onChange={e=>{
-              const yeni = Array.from(e.target.files).filter(d=>['application/pdf','image/jpeg','image/png'].includes(d.type))
-              guncelle([...belgeler,...yeni])
-              e.target.value=''
-            }} /></label>
-          {belgeler.map((dosya,i)=><Belge key={i} belge={{dosya}} kaldir={()=>guncelle(belgeler.filter((_,j)=>i!==j))} />)}
+          <label className="yp-birak" onDragOver={e=>e.preventDefault()}
+            onDrop={e=>{e.preventDefault(); if (a) ekle(e.dataTransfer.files)}}>
+            <input type="file" multiple disabled={!a || yukleniyor} accept=".pdf,.jpg,.jpeg,.png"
+              onChange={e=>{ekle(e.target.files);e.target.value=''}} />
+            {!a ? 'Önce asansör seçin' : yukleniyor ? 'Belgeler doğrulanıyor…' : '＋ Dosya seçin veya buraya bırakın'}
+            <small>PDF, JPG, JPEG, PNG · En fazla 5 dosya · Toplam 10 MB</small>
+          </label>
+          <Hata metin={belgeHata} />
+          {belgeler.map((dosya,i)=><Belge key={i} belge={{dosya}} kaldir={()=>{
+            istek.current?.abort()
+            istek.current = null
+            yukle(false)
+            hataAta('')
+            guncelle(belgeler.filter((_,j)=>i!==j))
+          }} />)}
         </Bolum>
         <Bolum ad="9. Ek Bilgiler ve Teknik Talimatlar">
-          {['Teknik talimatlar','Özel güvenlik önlemleri','Ek notlar'].map(ad=>
-            <label key={ad}>{ad}<textarea {...alan(ad)} /></label>)}
+          {Object.entries({talimat:'Teknik talimatlar',onlemler:'Özel güvenlik önlemleri',notlar:'Ek açıklamalar'})
+            .map(([id,ad])=><label key={id}>{ad}{metin(id)}</label>)}
         </Bolum>
       </div>
       <aside>
@@ -160,14 +241,18 @@ export default function YeniDenetimPlanlamaSayfasi({ api, bakimApi, asansorApi, 
             </p>
           })}</div>}
         </Bolum>
-        <Bolum ad="Denetim Plan Özeti"><Ozet bilgiler={{Tür:plan.tur,Öncelik:plan.oncelik,Tarih:plan.tarih,
+        <Bolum ad="Denetim Plan Özeti"><Ozet bilgiler={{Asansör:a?.kod,Başlık:plan.baslik,Tür:plan.tur,Öncelik:oncelikler[plan.oncelik],Tarih:gun(plan.tarih),
           Başlangıç:plan.baslangic,Bitiş:plan.bitis,Süre:sure,Personel:kisi?.ad,
           Şablon:sablon?.ad,'Kontrol listesi':kapsamOzeti,Belgeler:String(belgeler.length)}} /></Bolum>
         <Bolum ad="Planlama Kontrolleri">{Object.entries(kontroller).map(([ad,tamam])=>
           <p key={ad} className={tamam?'yp-ok':''}>{tamam?'✓':'○'} {ad}</p>)}</Bolum>
       </aside>
     </div>
-    <div className="yp-alt"><div>Bu ön izlemede bilgiler kaydedilmez.</div>
-      <a href="#/denetimler">Vazgeç</a><button type="submit" disabled>Denetimi Planla</button></div>
+    <form className="yp-alt" onSubmit={e=>{e.preventDefault(); kaydet()}}><div role={hata?'alert':'status'} className={hata?'yp-hata':''}>
+      {hata || (kayit ? 'Kaydediliyor…' : yukleniyor ? 'Belgeler doğrulanıyor…' :
+        eksik.length ? 'Bekleyen kontroller · '+eksik.join(', ') : 'Plan kayda hazır')}
+      </div>
+      {!kayit && <a href="#/denetimler">Vazgeç</a>}
+      <button type="submit" disabled={engel}>Denetimi Planla</button></form>
   </div>
 }

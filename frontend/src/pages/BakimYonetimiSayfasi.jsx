@@ -10,7 +10,7 @@ const aciklama = ['Tüm bakım kayıtları','Planlı bakım görevi','Sahada akt
 
 function YaklasanBakimlar({ kayitlar }) {
   return <section className="panel-kutu">
-    <div className="bm-satir"><h2>Yaklaşan Bakımlar</h2><button className="bm-sag" disabled title={pasif}>Takvimi Görüntüle</button></div>
+    <div className="bm-satir"><h2>Yaklaşan Bakımlar</h2></div>
     <div className="bm-yakin">
       {!kayitlar.length && <p>Önümüzdeki yedi gün için planlanmış bakım yok.</p>}
       {kayitlar.map(r => <div key={r.id}><div><b>{r.kod} · {r.bina}</b><small>{r.personel || 'Atanmadı'} · {tarih(r.tarih)}</small></div>
@@ -29,7 +29,7 @@ export default function BakimYonetimiSayfasi({ api, sirket, numara }) {
     {numara && <div className="panel-kutu" role="status">Bakım planı başarıyla oluşturuldu. <b>{numara}</b></div>}
     <div className="bm-baslik">
       <div><h1>Bakım Yönetimi</h1><p>Asansörlerin bakım planlarını, teknik personel görevlerini, tamamlanan bakım kayıtlarını ve geciken bakım işlemlerini tek bir ekrandan yönetin.</p></div>
-      <button disabled title={pasif}>⇩　Dışa Aktar</button><button disabled title={pasif}>▣　Takvimi Görüntüle</button>
+      <button disabled title={pasif}>⇩　Dışa Aktar</button>
       <button onClick={() => { window.location.hash = '/bakimlar/yeni' }} data-testid="bakim-yeni-planla-button">＋　Yeni Bakım Planla</button>
     </div>
     {hata ? <p role="alert">{hata} <button onClick={tekrar}>Yeniden Dene</button></p> : !ozet ? <p role="status">Bakımlar yükleniyor…</p> : <>
