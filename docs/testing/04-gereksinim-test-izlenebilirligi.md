@@ -234,3 +234,16 @@ Beş giriş senaryosu da aynı geçici HTTP sunucularında çalışır.
 | Arıza oluştur ve kaydı doğrula | arizaOlusturma |
 | Rol ve geçici parola ile kullanıcı oluştur | kullaniciOlusturma |
 | Seçilen teknisyenin kimliğini detayda doğrula | kullaniciDetayi |
+
+## PDD-059-F
+
+[İstek](../prompts/059-F-sirket-yonetimi.md) → [Sonuçlar](../reports/059-F-sirket-yonetimi.md)
+
+| Gereksinim | Test |
+|---|---|
+| Gerekçe ve sütun doğrulama | PlatformSirketTest |
+| Rol ve şirket sınırı | LiftSafeIT.platformRolSiniri, teknikSirketKorunur, kritikArizaVeKendiSirketiEngeli |
+| KPI girdileri, aylık büyüme ve kota eşikleri | LiftSafeIT.platformKotaVeAylikDagilim, kotaEsikleriVeLimitsizSirket |
+| Türkçe arama, durum filtresi, sıralama, ikinci sayfa ve CSV | LiftSafeIT.ikinciSayfaVeTamFiltreliCsv |
+| Durum geçişleri, sürüm, oturum ve audit | LiftSafeIT.durumGecmisiVeOturumIzolasyonu |
+| V26/V27 geçişi ve audit koruması | LiftSafeIT.migrations, Pdd044MigrationIT |

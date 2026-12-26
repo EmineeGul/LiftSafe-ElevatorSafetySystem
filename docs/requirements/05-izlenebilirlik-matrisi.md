@@ -184,3 +184,7 @@ Tasarım 17 A–F [işlev kontrolleri](../testing/04-gereksinim-test-izlenebilir
 ## PDD-056 · CLOSED
 
 [A–G kayıtları](../prompts/README.md) → kullanıcı detayı, işlemler ve şirket kapsamı → [test eşlemesi](../testing/04-gereksinim-test-izlenebilirligi.md#pdd-056) → [Chrome, Flyway ve JUnit sonuçları](../reports/056-G-kullanici-detay.md).
+
+## PDD-058 ve PDD-059 · OPEN
+
+Platform özeti ve şirket yönetimi → [PDD-059-F test eşlemesi](../testing/04-gereksinim-test-izlenebilirligi.md#pdd-059-f) → [API doğrulaması ve açık görsel kontrol](../reports/059-F-sirket-yonetimi.md).

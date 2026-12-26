@@ -58,6 +58,20 @@ class Pdd044MigrationIT {
                 assertEquals(1,v25.migrate().migrationsExecuted);
                 v25.validate();
                 assertEquals(0,v25.migrate().migrationsExecuted);
+                var v26 = ayar.target("26").load();
+                assertEquals(1,v26.migrate().migrationsExecuted);
+                v26.validate();
+                assertEquals("23514",assertThrows(java.sql.SQLException.class, () ->
+                    sql.execute("insert into platform_sirket_profili(sirket_id,kullanici_limiti) values(1,0)")).getSQLState());
+                var v27 = ayar.target("27").load();
+                assertEquals(1,v27.migrate().migrationsExecuted);
+                v27.validate();
+                assertEquals(0,v27.migrate().migrationsExecuted);
+                sql.execute("insert into sirket_durum_audit(sirket_id,eski_durum,yeni_durum,gerekce,islem_sahibi) values(1,'Aktif','Pasif','Test',1)");
+                for (String komut : java.util.List.of("update sirket_durum_audit set gerekce='X'",
+                        "delete from sirket_durum_audit","truncate sirket_durum_audit")) {
+                    assertEquals("P0001",assertThrows(java.sql.SQLException.class, () -> sql.execute(komut)).getSQLState());
+                }
                 try (var r = sql.executeQuery("""
                     select count(*) from kullanicilar where id=1 and sirket_id=1 and
                     profil_fotografi=decode('010203','hex') and kayit_istegi is null and dogum_tarihi is null and ilk_basarili_giris is null and oturum_surumu=0

@@ -144,3 +144,6 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-059-C | Şirket Yönetimi entegrasyonu | 2026-12-26 | Frontend | [Prompt](059-C-sirket-yonetimi.md) | [Rapor](../reports/059-C-sirket-yonetimi.md) | CLOSED |
 | PDD-059-D | Şirket listesi ve aktarım | 2026-12-26 | Backend ve frontend | [Prompt](059-D-sirket-yonetimi.md) | [Rapor](../reports/059-D-sirket-yonetimi.md) | CLOSED |
 | PDD-059-E | Şirket durumu ve denetim geçmişi | 2026-12-26 | Backend ve frontend | [Prompt](059-E-sirket-yonetimi.md) | [Rapor](../reports/059-E-sirket-yonetimi.md) | CLOSED |
+| PDD-059-F | Platform testleri ve canlı kontrol | 2026-12-27 | Backend | [Prompt](059-F-sirket-yonetimi.md) | [Rapor](../reports/059-F-sirket-yonetimi.md) | OPEN |
+
+PDD-058 ve PDD-059 açık. PDD-059 için canlı ekranın Stitch görseliyle karşılaştırılması bekleniyor.

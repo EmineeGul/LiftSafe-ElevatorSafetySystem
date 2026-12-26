@@ -46,3 +46,7 @@ python backend/quality.py
 ```
 
 E2E anahtarı yalnız GirisE2E sınıfını çalıştırır. Her senaryo yeni bir Chrome oturumu ve rastgele hesap kullanır. Vite 5176 üzerinden API isteklerini Spring Boot'un seçtiği geçici porta iletir. PostgreSQL kümesi geçicidir. İkinci komut statik HTML dosyasını son XML verileriyle yeniden üretir. Açık sekmeyi yenileyin. [Rapor](docs/reports/057-B1-selenium.md)
+
+## PDD-059-F · Platform testleri
+
+[Doğrulama raporu](docs/reports/059-F-sirket-yonetimi.md) · PDD-058 ve PDD-059 açık. Şirket yönetimi ekranının Stitch karşılaştırması bekleniyor.

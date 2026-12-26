@@ -43,6 +43,7 @@ class LiftSafeIT {
     @Autowired JdbcTemplate db;
     @Autowired PasswordEncoder encoder;
     @Autowired Flyway flyway;
+    @Autowired jakarta.persistence.EntityManager entityManager;
     static final String PASS = UUID.randomUUID().toString();
     static final String USERS = "/api/sirket-admin/kullanicilar";
     static final String ACTION = "/api/arizalar/1/mudahale";
@@ -86,6 +87,138 @@ class LiftSafeIT {
 
     String value(String sql) { return db.queryForObject(sql,String.class); }
 
+    static final String PLATFORM = "/api/super-admin/sirketler";
+    static final String DURUM = PLATFORM + "/LS-2/durum";
+    static final String LISTE = """
+        {"ara":"İZMİR","durum":"Aktif","alan":"ad","yon":-1,"sayfa":2,"boyut":10,"sutunlar":["ad"]}
+        """;
+
+    String platformToken() throws Exception {
+        db.update("update kullanici_rolleri set rol_id=(select id from roller where ad='SUPER_ADMIN') where kullanici_id=1");
+        entityManager.clear();
+        return login("a",PASS,200);
+    }
+
+    @Test void platformRolSiniri() throws Exception {
+        String teknisyen = login("t",PASS,200);
+        db.update("update kullanici_rolleri set rol_id=(select id from roller where ad='DENETCI') where kullanici_id=4");
+        for (String token : List.of(admin,teknisyen,login("u",PASS,200))) {
+            call(get(PLATFORM),token,null,403);
+            call(post(PLATFORM+"/liste"),token,LISTE,403);
+            call(post(PLATFORM+"/aktar/csv"),token,LISTE,403);
+            call(post(PLATFORM+"/sutunlar"),token,"[\"ad\"]",403);
+            call(patch(DURUM),token,degisim("Aktif","Pasif","0"),403);
+        }
+    }
+
+    @Test void platformKotaVeAylikDagilim() throws Exception {
+        String token = platformToken();
+        db.execute("""
+            insert into platform_sirket_profili(sirket_id,kullanici_limiti,asansor_limiti) values(1,2,5);
+            update sirketler set aktif=false where id=2;
+            insert into sirketler(ad,vergi_no,olusturma_tarihi) values('Eski','3',now()-interval '7 months');
+            """);
+        var ozet = mapper.readTree(call(get(PLATFORM),token,null,200));
+        assertEquals("[2,1,1]",ozet.at("/aylar/5").toString());
+        assertEquals(3,ozet.get("sirketler").size());
+        for (var row : ozet.get("sirketler")) {
+            if ("LS-1".equals(row.get("kod").asText())) {
+                assertEquals(2,row.get("teknisyen").asInt());
+                assertEquals(2,row.at("/kullanici/kullanim").asInt());
+                assertEquals(2,row.at("/kullanici/limit").asInt());
+                assertEquals(1,row.at("/asansor/kullanim").asInt());
+                assertEquals(5,row.at("/asansor/limit").asInt());
+                return;
+            }
+        }
+        fail("LS-1");
+    }
+
+    @Test void ikinciSayfaVeTamFiltreliCsv() throws Exception {
+        String token = platformToken();
+        db.execute("""
+            insert into sirketler(ad,vergi_no,aktif)
+            select 'izmir-'||n,n::text,n<>22 from generate_series(10,22) n;
+            insert into platform_sirket_profili(sirket_id,teknik_kayit)
+            select id,true from sirketler where ad='izmir-21';
+            """);
+        var sonuc = mapper.readTree(call(post(PLATFORM+"/liste"),token,LISTE,200));
+        assertEquals(11,sonuc.get("toplam").asInt());
+        assertEquals(1,sonuc.get("kayitlar").size());
+        assertEquals("izmir-10",sonuc.at("/kayitlar/0/ad").asText());
+        String csv = call(post(PLATFORM+"/aktar/csv"),token,LISTE,200);
+        assertEquals(11,csv.lines().filter(l -> l.contains("izmir-")).count());
+        assertTrue(csv.contains("izmir-10") && csv.contains("izmir-20"));
+        assertFalse(csv.contains("izmir-21") || csv.contains("izmir-22"));
+    }
+
+    String degisim(String eski,String yeni,String surum) throws Exception {
+        return mapper.writeValueAsString(Map.of("eski",eski,"yeni",yeni,"surum",Long.parseLong(surum),
+                "onay",true,"gerekce","  Talep  "));
+    }
+
+    @Test void durumGecmisiVeOturumIzolasyonu() throws Exception {
+        String token = platformToken();
+        String eskiToken = login("b",PASS,200);
+        String once = value("select oturum_surumu from kullanicilar where id=3");
+        String eski = "Aktif";
+        for (String yeni : List.of("Pasif","Aktif","Askıya alındı","Aktif")) {
+            String surum = value("select coalesce(max(id),0) from sirket_durum_audit where sirket_id=2");
+            call(patch(DURUM),token,degisim(eski,yeni,surum),204);
+            assertEquals(eski+"/"+yeni+"/Talep/1",value("""
+                select concat_ws('/',eski_durum,yeni_durum,gerekce,islem_sahibi)
+                from sirket_durum_audit where sirket_id=2 order by id desc limit 1
+                """));
+            assertEquals(yeni.equals("Aktif"),db.queryForObject("select aktif from sirketler where id=2",Boolean.class));
+            eski = yeni;
+        }
+        call(patch(DURUM),token,degisim("Aktif","Pasif","0"),409);
+        assertEquals("4",value("select count(*) from sirket_durum_audit where sirket_id=2"));
+        assertEquals(once,value("select oturum_surumu from kullanicilar where id=3"));
+        entityManager.clear();
+        call(get("/api/profil"),eskiToken,null,401);
+    }
+
+    @Test void kotaEsikleriVeLimitsizSirket() throws Exception {
+        String token = platformToken();
+        db.update("insert into platform_sirket_profili(sirket_id,asansor_limiti) values(1,10)");
+        for (int adet : List.of(7,8,9,10)) {
+            db.update("""
+                insert into asansorler(sirket_id,olusturan_id,istek_id,kod,ad,marka,model,bina,adres)
+                select 1,1,gen_random_uuid(),'K'||n,'A','A','A','A','A'
+                from generate_series((select count(*) from asansorler where sirket_id=1)+1,?::bigint) n
+                """,adet);
+            String renk = List.of("yesil","sari","turuncu","kirmizi").get(adet-7);
+            String body = mapper.writeValueAsString(Map.of("kota",renk,"alan","ad","yon",1,
+                    "sayfa",1,"boyut",10,"sutunlar",List.of("ad")));
+            var sayfa = mapper.readTree(call(post(PLATFORM+"/liste"),token,body,200));
+            assertEquals(1,sayfa.get("toplam").asInt());
+            assertEquals(adet,sayfa.at("/kayitlar/0/asansor/kullanim").asInt());
+        }
+    }
+
+    @Test void kritikArizaVeKendiSirketiEngeli() throws Exception {
+        String token = platformToken();
+        String istek = degisim("Aktif","Pasif","0");
+        call(patch(PLATFORM+"/LS-1/durum"),token,istek,409);
+        db.update("""
+            insert into arizalar(sirket_id,asansor_id,ariza_numarasi,baslik,aciklama,ariza_turu,
+                bildirim_kaynagi,oncelik,olusturan_kullanici_id,bildirim_zamani)
+            values(2,2,'AR-K','Risk','Risk','DIGER','Test','KRITIK',2,now())
+            """);
+        call(patch(DURUM),token,istek,409);
+        assertEquals("2",value("select count(*) from sirketler where aktif"));
+        assertEquals("0",value("select count(*) from sirket_durum_audit"));
+    }
+
+    @Test void teknikSirketKorunur() throws Exception {
+        String token = platformToken();
+        db.update("insert into platform_sirket_profili(sirket_id,teknik_kayit) values(2,true)");
+        assertFalse(call(get(PLATFORM),token,null,200).contains("LS-2"));
+        call(patch(DURUM),token,degisim("Aktif","Pasif","0"),404);
+        assertEquals("0",value("select count(*) from sirket_durum_audit"));
+    }
+
     String call(MockHttpServletRequestBuilder req, String jwt, String body, int expected) throws Exception {
         if (jwt != null) req.header("Authorization","Bearer "+jwt);
         if (body != null) req.contentType("application/json").content(body);
@@ -106,8 +239,8 @@ class LiftSafeIT {
         flyway.validate();
         var versions = Arrays.stream(flyway.info().applied())
                 .map(m -> m.getVersion().toString()).toList();
-        assertTrue(versions.containsAll(List.of("22", "23", "24", "25")));
-        assertEquals("25",flyway.info().current().getVersion().toString());
+        assertTrue(versions.containsAll(List.of("22", "23", "24", "25","26","27")));
+        assertEquals("27",flyway.info().current().getVersion().toString());
         assertEquals(0,flyway.info().pending().length);
     }
     @Test void session() throws Exception { assertTrue(read("auth/oturum").contains("a@example.org")); }
