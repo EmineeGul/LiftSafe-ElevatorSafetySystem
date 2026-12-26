@@ -29,3 +29,20 @@ Fotoğraf için JPEG/PNG, teknisyen belgeleri için ayrıca PDF kabul edilir. Do
 Kullanıcı Yönetimi → İşlemler → Detay yolundan şirket yöneticisi kendi şirketindeki kullanıcıları görüntüler. V25 ile yönetici notları, belge doğrulama zamanı, ilk giriş ve oturum sürümü saklanır. Belge yüklemek doğrulama sağlamaz. PDF ön izlemesi ilk sayfayı gösterir.
 
 Üç nokta menüsünden aktif teknisyen için bakım planlanabilir. Geçici parola tanımlama ve zorunlu değişiklik işlemleri açık oturumları geçersiz kılar. Yönetici kendi hesabına bu işlemleri uygulayamaz. Başka kullanıcıyı düzenleme ve rol yönetimi pasiftir. [A–G doğrulaması](docs/reports/056-G-kullanici-detay.md)
+
+## Test ve kod kalitesi (PDD-057-D1)
+
+Proje kökünde Python 3 ile `python backend/quality.py` çalıştırın. [Bağımsız HTML raporunu](backend/target/site/quality-dashboard/index.html) tarayıcıda açın. Kaynak bağlantıları için yanındaki jacoco klasörünü koruyun.
+
+Komut test çalıştırmadan mevcut Surefire, Failsafe ve JaCoCo raporlarını okur. JUnit tarihleri XML dosya zamanıdır. Kaynağı bulunmayan sınıflar toplama girmez. Düşük kapsam eşiği seçilen ölçütte %80’dir. [Doğrulama](docs/reports/057-D1-dashboard.md)
+
+## Selenium ile uçtan uca testler (PDD-057-A ve PDD-057-B1)
+
+Java 17, Maven, Chrome, PostgreSQL 17 araçları (gerekirse PG_BIN), Node.js ve kurulu frontend bağımlılıkları gerekir. 5176 portu boşken proje kökünde çalıştırın.
+
+```powershell
+powershell.exe -NoProfile -File backend/integration.ps1 -E2E
+python backend/quality.py
+```
+
+E2E anahtarı yalnız GirisE2E sınıfını çalıştırır. Her senaryo yeni bir Chrome oturumu ve rastgele hesap kullanır. Vite 5176 üzerinden API isteklerini Spring Boot'un seçtiği geçici porta iletir. PostgreSQL kümesi geçicidir. İkinci komut statik HTML dosyasını son XML verileriyle yeniden üretir. Açık sekmeyi yenileyin. [Rapor](docs/reports/057-B1-selenium.md)

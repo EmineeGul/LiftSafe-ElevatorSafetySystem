@@ -135,3 +135,6 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-056-E | Kullanıcı Detayı | 2026-12-26 | Frontend | [Prompt](056-E-kullanici-detay.md) | [Rapor](../reports/056-E-kullanici-detay.md) | CLOSED |
 | PDD-056-F | Kullanıcı işlemleri | 2026-12-26 | Backend ve frontend | [Prompt](056-F-kullanici-detay.md) | [Rapor](../reports/056-F-kullanici-detay.md) | CLOSED |
 | PDD-056-G | A–G doğrulaması | 2026-12-26 | Backend ve frontend | [Prompt](056-G-kullanici-detay.md) | [Rapor](../reports/056-G-kullanici-detay.md) | CLOSED |
+| PDD-057-A | Selenium giriş testleri | 2026-12-26 | E2E | [Prompt](057-A-selenium.md) | [Rapor](../reports/057-A-selenium.md) | CLOSED |
+| PDD-057-D1 | Test ve kod kalitesi | 2026-12-26 | Dashboard | [Prompt](057-D1-dashboard.md) | [Rapor](../reports/057-D1-dashboard.md) | CLOSED |
+| PDD-057-B1 | Gerçek HTTP ile 10 Selenium senaryosu | 2026-12-26 | E2E | [Prompt](057-B1-selenium.md) | [Rapor](../reports/057-B1-selenium.md) | CLOSED |

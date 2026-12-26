@@ -17,6 +17,7 @@
 
     <properties>
         <java.version>17</java.version>
+        <test.sources>src/test/java</test.sources>
     </properties>
 
     <dependencies>
@@ -71,7 +72,30 @@
         </dependency>
     </dependencies>
 
+    <profiles>
+        <profile>
+            <id>e2e</id>
+            <properties>
+                <test.sources>src/e2e/java</test.sources>
+                <selenium.version>4.27.0</selenium.version>
+                <test>GirisE2E</test>
+            </properties>
+            <dependencies>
+                <dependency>
+                    <groupId>org.seleniumhq.selenium</groupId>
+                    <artifactId>selenium-chrome-driver</artifactId>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.seleniumhq.selenium</groupId>
+                    <artifactId>selenium-support</artifactId>
+                    <scope>test</scope>
+                </dependency>
+            </dependencies>
+        </profile>
+    </profiles>
     <build>
+        <testSourceDirectory>${test.sources}</testSourceDirectory>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>

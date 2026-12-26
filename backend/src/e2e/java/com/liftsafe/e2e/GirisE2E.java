@@ -1,0 +1,294 @@
+package com.liftsafe.e2e;
+
+import java.util.*;
+import java.time.Duration;
+import org.junit.jupiter.api.*;
+import org.openqa.selenium.*;
+import org.openqa.selenium.chrome.*;
+import org.openqa.selenium.support.ui.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+@SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT, properties={"server.address=127.0.0.1","liftsafe.test-admin.etkin=false"})
+@org.springframework.test.annotation.DirtiesContext
+class GirisE2E {
+    @DynamicPropertySource
+    static void database(DynamicPropertyRegistry r) {
+        int port = Integer.parseInt(System.getenv("PDD_IZOLE_PORT"));
+        if (port < 10000) throw new IllegalArgumentException();
+        String url = "jdbc:postgresql://127.0.0.1:" + port + "/pdd044_test";
+        String password = Objects.requireNonNull(System.getenv("PDD_IZOLE_PAROLA"));
+        for (String key : List.of("spring.datasource.", "spring.flyway.")) {
+            r.add(key+"url", () -> url);
+            r.add(key+"password", () -> password);
+            r.add(key+"username", () -> "pdd044");
+        }
+        r.add("spring.flyway.user", () -> "pdd044");
+        r.add("spring.datasource.hikari.jdbc-url", () -> url);
+        String secret = Base64.getEncoder().encodeToString(new java.security.SecureRandom().generateSeed(32));
+        r.add("LIFTSAFE_JWT_SECRET", () -> secret);
+    }
+
+
+    @org.springframework.boot.test.web.server.LocalServerPort int port;
+    static Process vite;
+    static final String BASE = "http://127.0.0.1:5176";
+
+    void frontend() throws Exception {
+        if (vite != null) return;
+        var log = new java.io.File("target/e2e-vite.log").getAbsoluteFile();
+        vite = new ProcessBuilder("node","e2e.mjs",String.valueOf(port))
+                .directory(new java.io.File("../frontend")).redirectErrorStream(true).redirectOutput(log).start();
+        for (var proc : List.of(ProcessHandle.current(),vite.toHandle()))
+            System.out.println("E2E pid="+proc.pid()+" parent="+proc.parent().orElseThrow().pid()
+                    +" start="+proc.info().startInstant()+" command="+proc.info().command()+" port="+port);
+        new FluentWait<>(vite).withTimeout(Duration.ofSeconds(30)).until(proc -> {
+            if (!proc.isAlive()) throw new IllegalStateException("See target/e2e-vite.log");
+            try { return java.nio.file.Files.readString(log.toPath()).contains("VITE_READY"); }
+            catch (java.io.IOException ex) { throw new java.io.UncheckedIOException(ex); }
+        });
+    }
+
+    @AfterAll static void shutdown() throws Exception {
+        if (vite != null && vite.isAlive()) {
+            vite.getOutputStream().close();
+            if (!vite.waitFor(12,java.util.concurrent.TimeUnit.SECONDS)) {
+                vite.destroyForcibly().waitFor();
+                fail("Vite shutdown timeout");
+            }
+        }
+    }
+    @Autowired JdbcTemplate db;
+    @Autowired PasswordEncoder encoder;
+    ChromeDriver browser;
+    GirisPage page;
+    final String name = UUID.randomUUID().toString();
+    final String email = name + "@example.org";
+    final String password = UUID.randomUUID().toString();
+
+    @BeforeEach void start() throws Exception {
+        frontend();
+        assertEquals("pdd044_test", db.queryForObject("select current_database()", String.class));
+        id = db.queryForObject("""
+            insert into kullanicilar(ad,soyad,eposta,parola,parola_degistirilmeli)
+            values (?,?,?,?,false) returning id
+            """, Long.class, name, name, email, encoder.encode(password));
+        assertEquals(1, db.update("insert into kullanici_rolleri select ?,id from roller where ad='SUPER_ADMIN'", id));
+        browser = new ChromeDriver(new ChromeOptions().addArguments("--headless=new","--window-size=1440,960"));
+        page = new GirisPage(browser);
+    }
+
+    @AfterEach void stop() {
+        if (browser != null) browser.quit();
+    }
+
+    Long id, company;
+    final String tech = UUID.randomUUID()+"@example.org";
+
+    void admin(String hash) throws Exception {
+        company = db.queryForObject("insert into sirketler(ad,vergi_no) values (?,?) returning id",
+                Long.class,"Lift "+id,id.toString());
+        db.update("update kullanicilar set sirket_id=? where id=?",company,id);
+        db.update("update kullanici_rolleri set rol_id=(select id from roller where ad='SIRKET_ADMIN') where kullanici_id=?",id);
+        Long worker = db.queryForObject("""
+            insert into kullanicilar(sirket_id,ad,soyad,eposta,parola,parola_degistirilmeli)
+            values (?,'Teknik','Personel',?,?,false) returning id
+            """,Long.class,company,tech,encoder.encode(UUID.randomUUID().toString()));
+        db.update("insert into kullanici_rolleri select ?,id from roller where ad='TEKNISYEN'",worker);
+        for (String code : List.of("KULE","BLOK"))
+            db.update("""
+                insert into asansorler(sirket_id,olusturan_id,istek_id,kod,ad,marka,model,bina,adres)
+                values (?,?,gen_random_uuid(),?,?,?,?,?,?)
+                """,company,id,code,code,code,code,code,code);
+        page.open(hash);
+        page.login(email,password);
+        page.css("#panel-sidebar");
+    }
+
+    @Test void asansorFiltreleme() throws Exception {
+        admin("");
+        page.testId("menu-asansorler").click();
+        page.testId("asansor-satir-BLOK");
+        page.testId("asansor-satir-KULE");
+        page.testId("asansor-arama").sendKeys("KULE");
+        page.wait.until(ExpectedConditions.numberOfElementsToBe(By.cssSelector(".asansor-kod"),1));
+        assertEquals("KULE",page.css(".asansor-kod").getText());
+        page.testId("asansor-filtreleri-temizle").click();
+        page.testId("asansor-satir-BLOK");
+    }
+
+    @Test void bakimPlanlama() throws Exception {
+        admin("#/bakimlar/yeni");
+        page.css("[data-testid=bakim-asansor-secimi] button").click();
+        new Select(page.testId("bakim-turu-select")).selectByValue("PERIYODIK");
+        page.testId("bakim-basligi-input").sendKeys(name);
+        page.firstOption("[data-testid=bakim-kontrol-listesi-secimi]");
+        page.set(page.testId("bakim-planlanan-tarih"),java.time.LocalDate.now().plusDays(2).toString());
+        page.set(page.testId("bakim-baslangic-saati"),"10:00");
+        page.set(page.testId("bakim-bitis-saati"),"11:00");
+        page.css("[data-testid=bakim-personel-secimi] button").click();
+        page.css("[data-testid=bakim-musaitlik-durumu] .yp-ok");
+        page.testId("bakim-planla-button").click();
+        page.wait.until(ExpectedConditions.urlMatches(".*/#/bakimlar/[0-9]+$"));
+        page.wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//h2[text()='"+name+"']")));
+        assertEquals(name,db.queryForObject("select bakim_basligi from bakimlar where sirket_id=? and bakim_durumu='PLANLANDI'",String.class,company));
+    }
+
+    @Test void arizaOlusturma() throws Exception {
+        admin("#/arizalar/yeni");
+        page.firstOption("[name=asansor]");
+        page.firstOption("[name=tur]");
+        page.css("[name=baslik]").sendKeys(name);
+        page.set(page.css("[name=tespitGun]"),java.time.LocalDate.now().minusDays(1).toString());
+        page.set(page.css("[name=tespitSaat]"),"12:00");
+        page.css("[name=aciklama]").sendKeys("Kabin kapısı kapanmıyor");
+        page.css("[name=kaynak]").sendKeys("Telefon");
+        page.css("[name=oncelik][value=Normal]").click();
+        page.css("form button[type=submit]").click();
+        page.text("Arıza detayına git");
+        assertEquals(name,db.queryForObject("select baslik from arizalar where sirket_id=?",String.class,company));
+    }
+
+    @Test void kullaniciOlusturma() throws Exception {
+        admin("");
+        page.testId("menu-kullanicilar").click();
+        page.button("Yeni Kullanıcı Ekle");
+        var fields = page.wait.until(ExpectedConditions.visibilityOfAllElementsLocatedBy(By.cssSelector("input[required][maxlength='100']")));
+        fields.get(0).sendKeys("Deniz");
+        fields.get(1).sendKeys("Yalın");
+        page.css(".yk-rol").click();
+        page.button("Güvenli parola üret");
+        page.wait.until(ExpectedConditions.elementToBeClickable(By.cssSelector("form button[type=submit]"))).click();
+        page.text("oluşturuldu ·");
+        assertEquals(1,db.queryForObject("select count(*) from kullanicilar where sirket_id=? and ad='Deniz' and soyad='Yalın'",Integer.class,company));
+    }
+
+    @Test void kullaniciDetayi() throws Exception {
+        admin("");
+        page.testId("menu-kullanicilar").click();
+        page.wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//tr[contains(.,'"+tech+"')]//summary"))).click();
+        page.wait.until(ExpectedConditions.elementToBeClickable(
+                By.xpath("//details[@open and @class='ky-satir']//button[text()='Detay']"))).click();
+        page.css(".kd-ust");
+        page.text(tech);
+        page.text("Teknik Personel");
+    }
+
+    @Test void basariliGiris() throws Exception {
+        page.open("");
+        page.login(email,password);
+        assertEquals(name+" "+name,page.visible("oturum-kullanici").getText());
+    }
+
+    @Test void hataliGiris() throws Exception {
+        page.open("");
+        page.login(email,UUID.randomUUID().toString());
+        assertEquals("E-posta veya şifre hatalı.",page.visible("giris-istek-hatasi").getText());
+        page.noSession();
+    }
+
+    @Test void cikis() throws Exception {
+        page.open("");
+        page.login(email,password);
+        page.logout();
+        page.noSession();
+    }
+
+    @Test void yetkisizErisim() throws Exception {
+        page.open("#/arizalar");
+        page.noSession();
+        assertEquals(401L,browser.executeAsyncScript("const done=arguments[0]; fetch('/api/arizalar').then(r=>done(r.status))"));
+    }
+
+    @Test void zorunluParola() throws Exception {
+        db.update("update kullanicilar set parola_degistirilmeli=true where eposta=?",email);
+        page.open("");
+        page.login(email,password);
+        String next = UUID.randomUUID().toString();
+        page.change(next);
+        page.logout();
+        page.login(email,password);
+        page.visible("giris-istek-hatasi");
+        page.open("");
+        page.login(email,next);
+        assertEquals(name+" "+name,page.visible("oturum-kullanici").getText());
+    }
+}
+
+class GirisPage {
+    private final ChromeDriver driver;
+    final WebDriverWait wait;
+
+    WebElement css(String selector) {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(selector)));
+    }
+
+    WebElement testId(String key) { return css("[data-testid='"+key+"']"); }
+
+    void text(String value) {
+        wait.until(ExpectedConditions.textToBePresentInElementLocated(By.tagName("body"),value));
+    }
+
+    void button(String label) {
+        wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//button[contains(.,'"+label+"')]"))).click();
+    }
+
+    void firstOption(String selector) {
+        wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector(selector+" option:nth-child(2)")));
+        new Select(css(selector)).selectByIndex(1);
+    }
+
+    void set(WebElement input,String value) {
+        driver.executeScript("""
+            const field=arguments[0];
+            Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(field,arguments[1]);
+            field.dispatchEvent(new Event('input',{bubbles:true}));
+            field.dispatchEvent(new Event('change',{bubbles:true}));
+            """,input,value);
+    }
+
+
+    GirisPage(ChromeDriver driver) {
+        this.driver = driver;
+        wait = new WebDriverWait(driver, Duration.ofSeconds(12));
+    }
+
+    void open(String hash) {
+        driver.get(GirisE2E.BASE+"/"+hash);
+        visible("giris-formu");
+    }
+
+    WebElement visible(String id) {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(By.id(id)));
+    }
+
+    void login(String email,String password) throws Exception {
+        visible("giris-eposta").sendKeys(email);
+        visible("giris-parola").sendKeys(password);
+        submit();
+    }
+
+    void change(String next) throws Exception {
+        visible("yeniParola").sendKeys(next);
+        visible("tekrar").sendKeys(next);
+        submit();
+    }
+
+    private void submit() throws Exception {
+        visible("giris-gonder").click();
+    }
+
+    void logout() {
+        visible("oturum-cikis").click();
+        visible("giris-formu");
+    }
+
+    void noSession() {
+        visible("giris-formu");
+        assertTrue(driver.findElements(By.cssSelector("#oturum-kullanici,[data-testid=panel-profil]")).isEmpty());
+    }
+}

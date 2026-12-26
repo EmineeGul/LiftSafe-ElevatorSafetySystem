@@ -1,0 +1,98 @@
+<!doctype html><html lang="tr"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LiftSafe • Test ve Kod Kalitesi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6fa;color:#102b46;font:14px/1.5 'Segoe UI',sans-serif}
+header{background:linear-gradient(110deg,#0a203b,#103755 65%,#075354);color:white;padding:22px 0 54px}
+main,.wrap{width:min(1190px,94%);margin:auto}main{margin-top:-34px;padding-bottom:42px}
+.flex,nav,summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.between,summary{justify-content:space-between}
+.brand{font-size:21px;font-weight:700;letter-spacing:-.6px}.brand span{color:#67e2cc}
+svg{width:33px;height:36px;vertical-align:middle;margin-right:8px}h1{font-size:clamp(23px,3vw,32px);letter-spacing:-1px;margin:22px 0 2px}
+header small{color:#c3dce9}small{font-size:13px;color:#526982}h2{font-size:17px;margin:0 0 14px}
+section,.card{background:white;border:1px solid #dde7ee;border-radius:16px;padding:21px;box-shadow:0 4px 14px #12355006;min-width:0}
+.grid,.split,.rings{display:grid;gap:16px;grid-template-columns:repeat(4,1fr)}.split{grid-template-columns:4fr 6fr;margin:16px 0}.rings{grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}
+.card{border-top:4px solid var(--color);color:#496078;font-weight:600}.card b{display:block;color:var(--color);font-size:32px;line-height:1.2;margin-top:7px}
+.ring{background:conic-gradient(var(--color) var(--value),#e8eff4 0);border-radius:50%;padding:9%;margin:8px auto;max-width:104px;aspect-ratio:1}
+.ring b{border-radius:50%;background:white;display:grid;place-items:center;height:100%;font-size:16px}
+.row{padding:9px 0;border-top:1px solid #eef2f6}.badge{background:#e3f6f2;color:#056658;padding:4px 10px;border-radius:9px;font-size:13px}
+.warn{background:#fff5dc;color:#895409}.bad{background:#ffecef;color:#ac2945}
+button,select,input,a{font:inherit;color:#18465b;background:white;border:1px solid #cfdee7;padding:8px 13px;border-radius:9px;text-decoration:none;max-width:100%}
+button,select,summary,a{cursor:pointer}a{color:#006c67}header a{background:#ffffff12;color:white;border-color:#ffffff55}
+button:hover,a:hover,summary:hover{color:#008a80;background:#edf9f8}.active{background:#076c68;color:white;border-color:#076c68}
+input{flex:1;min-width:135px}nav{margin-bottom:18px}.bar{display:inline-block;width:95px;height:8px;background:#e9eff4;border-radius:10px;overflow:hidden;margin-right:10px}.bar i{display:block;background:#079587;height:100%}.low i{background:#e39a35}
+details{border-top:1px solid #e4ecf2}summary{padding:13px 5px;font-weight:600;overflow-wrap:anywhere}summary:before{content:'›';color:#087971;font-size:18px}details[open]>summary:before{transform:rotate(90deg)}summary>span:first-child{flex:1}
+details details{margin-left:14px}pre{white-space:pre-wrap;overflow-wrap:anywhere}.scroll{overflow:auto;max-height:380px}table{border-collapse:collapse;width:100%;white-space:nowrap}th,td{padding:10px;text-align:left;border-bottom:1px solid #edf2f5}th{background:#eff6f9;position:sticky;top:0}td a{padding:2px 6px}
+#notes{margin:14px 0;padding:0 12px;border-radius:10px}#results{margin-top:14px;overflow-wrap:anywhere}.muted{color:#536b81;margin:12px 0}
+@media(max-width:950px){.split{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.bar{width:52px}}
+@media(max-width:600px){.rings{grid-template-columns:repeat(3,1fr)}section,.card{padding:13px}.grid,.flex,nav{gap:8px}.ring b{font-size:14px}summary{gap:6px}summary>span:first-child{flex-basis:74%}.bar{width:72px}details details{margin-left:4px}button,select,input{padding:8px}.card b{font-size:26px}}
+</style>
+<header><div class="wrap"><div class="flex between"><div class="brand"><svg viewBox="0 0 32 36" fill="none" stroke="#67e2cc" stroke-width="2.5"><path d="M2 3H30V22Q30 28 16 34Q2 28 2 22Z M10 23V10M5 15L10 10L15 15M22 10V23M17 18L22 23L27 18"/></svg>Lift<span>Safe</span></div><div id="original"></div></div>
+<h1>Test ve Kod Kalitesi</h1><small id="generated"></small></div></header>
+<main><div class="grid" id="cards"></div>
+<div class="split"><section><h2>Test grupları</h2><div id="groups"></div><small>Farklı çalıştırmaların XML sonuçları birleştirildi.</small></section>
+<section><div class="flex between"><h2>Kod kapsamı</h2><small id="stamp"></small></div><div class="rings" id="rings"></div><small>JaCoCo oturumu • Kapsanan / ölçülen • Test grubu XML’de belirtilmiyor.</small></section></div>
+<div id="notes" class="warn"></div>
+<section><nav id="tabs"></nav><div class="flex"><input type="search" id="query" aria-label="Ara"><select id="filter" aria-label="Filtre"></select><select id="sort" aria-label="Sıralama"></select></div>
+<div id="results"></div></section></main>
+<script>
+const data=__DATA__;
+const el=id=>document.getElementById(id), put=(id,v)=>el(id).innerHTML=v;
+const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const link=(url,title)=>url?'<a target="_blank" rel="noopener" href="'+esc(encodeURI(url))+'">'+title+'</a>':title;
+const colors=['#173c61','#008578','#c23e57','#aa670b','#3372b4'];
+const labels=['Toplam test','Başarılı','Başarısız','Atlanan'];
+const tests=data.suites.flatMap(s=>s.tests.map(([name,status,detail])=>({...s,name:s.name+'.'+name,status,detail})));
+const total=tests.length, count=i=>tests.filter(t=>t.status===i).length;
+put('original',data.index?link(data.index,'JaCoCo raporu ↗'):'');
+put('generated','Oluşturulma '+data.generated+' · Yerel zaman · Arşiv görünümü');
+put('cards',labels.map((l,i)=>`<div class="card" style="--color:${colors[i]}">${l}<b>${total?(i?count(i):total):'—'}</b></div>`).join(''));
+const groups=['Birim','Entegrasyon','Selenium'];
+put('groups',groups.map(g=>{
+ const rows=tests.filter(t=>t.group===g).sort((a,b)=>a.time-b.time), ok=rows.filter(t=>t.status===1).length;
+ const end=rows.at(-1)?.date, start=rows[0]?.date;
+ const range=end!==start?' – '+(end.slice(0,10)===start.slice(0,10)?end.slice(11):end):'';
+ return `<div class="row flex between"><div><b>${g}</b><br><small>${start||'Rapor yok'}${range}</small></div><span class="badge ${ok!==rows.length?'warn':''}">${rows.length?ok+' / '+rows.length+' başarılı':'—'}</span></div>`
+}).join(''));
+const ratio=([c,m])=>c+m?100*c/(c+m):-1, pct=v=>ratio(v)<0?'—':'%'+ratio(v).toLocaleString('tr',{maximumFractionDigits:1});
+const metrics=['Satır','Dal','Metot','Sınıf','Komut'];
+put('stamp','Oturum sonu '+data.date);
+put('rings',data.counts.map((v,i)=>`<div><div class="ring" style="--value:${Math.max(0,ratio(v))}%;--color:${['#00897d','#286399','#14516a','#13977e','#327cb3'][i]}"><b>${pct(v)}</b></div><b>${metrics[i]}</b><br><small>${v[0]} / ${v[0]+v[1]}</small></div>`).join(''));
+if(data.suites.some(s=>s.old))data.notes.push('Bazı test raporları kaynak değişikliklerinden eski. Test listesinde işaretlendi.');
+if(data.notes.length)put('notes','<details><summary><span>Rapor uyarıları ('+data.notes.length+')</span></summary>'+data.notes.map(n=>'<div class="row">'+esc(n)+'</div>').join('')+'</details>');
+const q=el('query'),filter=el('filter'),sort=el('sort');
+let tab=0;
+function select(i){
+ tab=i;q.value='';
+ put('tabs',['Paketler','Düşük kapsam < %80','Testler','Başarısız ('+count(2)+')'].map((l,j)=>`<button class="${i===j?'active':''}" onclick="select(${j})">${l}</button>`).join(''));
+ q.placeholder=i<2?'Paket, sınıf veya metot ara':'Test adı ara';
+ const options=a=>a.map(t=>'<option>'+esc(t)+'</option>').join('');
+ put('filter',options(i<2?metrics:['Tüm gruplar',...groups]));
+ put('sort',options(i<2?['Kapsam artan','Kapsam azalan','Ad A–Z']:['Ad A–Z','En yeni','Başarısız önce']));
+ render();
+}
+function bar(v){return `<span><span class="bar ${ratio(v)<80?'low':''}"><i style="width:${ratio(v)}%"></i></span>${pct(v)}</span>`}
+function table(head,rows){return '<div class="scroll"><table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'}
+function detail(p,c){
+ const [name,file,counts,methods]=c,[url,lines]=p.files[file]||['',[]];
+ const source=n=>link(url&&url+'#L'+n,n);
+ return '<p>'+link(url,esc(file||name)+' ↗')+'</p>'+table(['Metot','İlk satır','Satır','Dal','Komut'],methods.map(([m,d,n,v])=>`<tr><td title="${esc(d)}">${esc(m)}</td><td>${n?source(n):'—'}</td><td>${pct(v[0])}</td><td>${pct(v[1])}</td><td>${pct(v[4])}</td></tr>`))+
+ '<details><summary>Kaynak dosyası · '+lines.length+' yürütülebilir satır</summary>'+table(['Satır','Durum','Kapsanan komut','Kaçan komut','Dal'],lines.map(([n,a,b,x,y])=>`<tr><td>${source(n)}</td><td class="${!a?'bad':b||y?'warn':'badge'}">${!a?'Kapsanmadı':b||y?'Kısmi':'Tam'}</td><td>${a}</td><td>${b}</td><td>${pct([x,y])}</td></tr>`))+'</details>';
+}
+function render(){
+ const key=q.value.trim().toLowerCase(), matches=s=>s.toLowerCase().includes(key), k=filter.selectedIndex, order=sort.selectedIndex;
+ if(tab>=2){
+  const rows=tests.filter(t=>(tab===2||t.status===2)&&(!k||t.group===filter.value)&&matches(t.name));
+  rows.sort((a,b)=>order===1?b.time-a.time:order===2?(b.status===2)-(a.status===2):a.name.localeCompare(b.name));
+  put('results','<p>'+rows.length+' sonuç</p>'+rows.map(t=>{
+   const body=`<span>${esc(t.name)}<br><small>${t.group} · ${t.date}${t.old?' · Eski':''}</small></span><span class="badge ${['','','bad','warn'][t.status]}">${labels[t.status]}</span>`;
+   return t.status===2?'<details><summary>'+body+'</summary><pre>'+esc(t.detail)+'</pre></details>':'<div class="row flex between">'+body+'</div>';
+  }).join(''));return;
+ }
+ const score=p=>ratio(p.counts[k]);
+ const rows=data.packages.map(p=>({...p,classes:p.classes.filter(c=>matches(p.name)||matches(c[0])||c[3].some(m=>matches(m[0])))})).filter(p=>p.classes.length&&(!tab||score(p)>=0&&score(p)<80));
+ rows.sort((a,b)=>order===2?a.name.localeCompare(b.name):(score(a)-score(b))*(order?-1:1));
+ put('results','<div class="muted">'+rows.length+' paket · '+metrics[k]+' kapsamı · Sınıfları görmek için paketi açın</div>'+rows.map((p,i)=>`<details><summary><span>${esc(p.name)}</span><small>${p.classes.length} sınıf · ${p.counts[k][1]} eksik</small>${bar(p.counts[k])}</summary>${p.classes.map((c,j)=>`<details data-p="${i}" data-c="${j}"><summary><span>${esc(c[0])}</span>${bar(c[2][k])}</summary></details>`).join('')}</details>`).join(''));
+ document.querySelectorAll('[data-c]').forEach(d=>d.ontoggle=()=>{if(d.open&&d.children.length===1){const p=rows[d.dataset.p];d.insertAdjacentHTML('beforeend',detail(p,p.classes[d.dataset.c]))}});
+}
+q.oninput=filter.onchange=sort.onchange=render;select(0);
+</script></html>

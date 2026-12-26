@@ -1,3 +1,4 @@
+param([switch]$E2E)
 $ErrorActionPreference = 'Stop'
 $bin = if ($env:PG_BIN) { $env:PG_BIN } else { 'C:\Program Files\PostgreSQL\17\bin' }
 $root = Join-Path $env:TEMP ("liftsafe-" + [guid]::NewGuid())
@@ -24,6 +25,11 @@ try {
     } finally { $socket.Stop() }
     Invoke-Checked "$bin\pg_ctl.exe" -D $data -l "$root\pg.log" -o "-h 127.0.0.1 -p $env:PDD_IZOLE_PORT" -w start
     Invoke-Checked "$bin\createdb.exe" -h 127.0.0.1 -p $env:PDD_IZOLE_PORT -U pdd044 pdd044_test
+    if ($E2E) {
+        $env:PDD_IZOLE_TEMP = $root
+        Invoke-Checked mvn.cmd test -B -Pe2e '-Dtest=GirisE2E'
+        return
+    }
     Invoke-Checked mvn.cmd test -B '-Dtest=*IT'
     $count = 0
     foreach ($suite in 'LiftSafeIT','Pdd044MigrationIT') {

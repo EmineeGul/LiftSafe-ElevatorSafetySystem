@@ -208,3 +208,29 @@ Bakım planlama ve güncellemede açık arıza çakışmalarının sorgulanması
 | D/E · Belge erişimi, notlar ve hareketler | LiftSafeIT.belgeIcerigiVeSahipligi, notYazariVeGecmis, KullaniciYonetimiServisiTest.gecersizNotKaydaGirmez |
 | F · Yönetici sınırları ve hesap güvenliği | KullaniciYonetimiServisiTest.yoneticilikGeriAlinmissaProfilOkunmaz, kendiParolasiniYoneticiOlarakSifirlayamaz, LiftSafeIT.zorunluDegisimVeSifirlama, selfProtection, activeTask, foreignAccount, disableIdleUser |
 | G · V25 ve veri koruma | Pdd044MigrationIT, LiftSafeIT.migrations, geliştirme veritabanı tablo sayımları |
+
+## PDD-057-A — Kimlik doğrulama
+
+[Prompt](../prompts/057-A-selenium.md) → [GirisE2E](../../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) → [Rapor](../reports/057-A-selenium.md)
+
+| Gereksinim | JUnit 5 metodu |
+|---|---|
+| Geçerli hesapla kullanıcı adını göster | basariliGiris |
+| Yanlış parolayı reddet | hataliGiris |
+| Çıkışta oturumu kapat | cikis |
+| Oturumsuz arıza sayfasını engelle ve API için 401 döndür | yetkisizErisim |
+| İlk parolayı değiştir, eskiyi reddet ve yeniyi kabul et | zorunluParola |
+
+## PDD-057-B1 — Gerçek HTTP üzerinden Selenium
+
+[Prompt](../prompts/057-B1-selenium.md) · [GirisE2E](../../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) · [Rapor](../reports/057-B1-selenium.md)
+
+Beş giriş senaryosu da aynı geçici HTTP sunucularında çalışır.
+
+| Gereksinim | JUnit 5 metodu |
+|---|---|
+| Asansörleri listele, koda göre filtrele ve filtreyi kaldır | asansorFiltreleme |
+| Teknisyen ve şablon seçerek bakım planla | bakimPlanlama |
+| Arıza oluştur ve kaydı doğrula | arizaOlusturma |
+| Rol ve geçici parola ile kullanıcı oluştur | kullaniciOlusturma |
+| Seçilen teknisyenin kimliğini detayda doğrula | kullaniciDetayi |
