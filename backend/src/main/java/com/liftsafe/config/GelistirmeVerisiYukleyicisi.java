@@ -25,8 +25,8 @@ import java.util.List;
 public class GelistirmeVerisiYukleyicisi implements ApplicationRunner {
 
     private static final String TEST_EPOSTASI = "jwt-test@crm.example.invalid";
-    private static final String TEST_SIRKETI = "CRM JWT Test Organizatio";
-    private static final String TEST_VERGI_NO = "0000000001";
+    public static final String TEST_SIRKETI = "CRM JWT Test Organizatio";
+    public static final String TEST_VERGI_NO = "0000000001";
 
     private final SirketRepository sirketRepository;
     private final KullaniciRepository kullaniciRepository;

@@ -1,0 +1,102 @@
+.sa main.sy { width: 96%; gap: 16px }
+.sa .sy .sa-kpi { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 10px }
+.sa .sy .sa-kpi section { padding: 14px; background: linear-gradient(125deg,#142338,#181f39) }
+.sa .sy .sa-kpi section:last-child { background: linear-gradient(125deg,#12293c,#103c46); --ton: var(--turkuaz) }
+.sa .sy .sa-kpi section::after { display: none }
+.sa .sy .sa-kpi .sa-satir { flex-wrap: nowrap; gap: 4px; min-height: 40px; font-weight: 600 }
+.sa .sy .sa-kpi i { flex: none; width: 25px; height: 25px; font-size: 16px }
+.sa .sy .sa-kpi section:nth-child(4) { --ton: #f89a45 }
+.sa .sy .sa-kpi section:nth-child(5) { --ton: #a1b0c5 }
+.sa .sy .sa-iki { grid-template-columns: minmax(0,1.5fr) minmax(0,1fr) }
+.sa .sy-buyume .sa-lejant { justify-content: flex-start }
+.sa .sy-buyume .sa-grafik { display: flex; justify-content: space-around; padding: 10px 0 0 }
+.sy-buyume .sa-grafik div { height: 100%; display: flex; align-items: end; gap: 2px }
+.sy-buyume .sa-grafik i { width: clamp(4px,.65vw,12px); background: var(--turkuaz); border-radius: 2px 2px 0 0 }
+.sy-buyume .sa-grafik i:nth-child(2) { background: #569cff }
+.sy-buyume .sa-grafik i:nth-child(3) { background: #fca842 }
+.sy-buyume .sa-aylar { justify-content: space-around; gap: 0 }
+.sy-dagilim { display: flex; align-items: center; justify-content: space-evenly; gap: 16px; flex-wrap: wrap; padding: 30px 0 8px }
+.sy-dagilim > div { width: 155px; aspect-ratio: 1; padding: 18px; border-radius: 50%; background: #263951 }
+.sy-dagilim strong { background: var(--kart); height: 100%; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-direction: column; font-size: 24px }
+.sy-dagilim small { font-size: 12px }
+.sy-dagilim ul { padding: 0; max-width: 100%; overflow-wrap: anywhere }
+.sa .sy-dagilim li { background: #192941; border-left: 3px solid #485d77; margin: 7px 0; padding: 9px; border-radius: 4px; color: #c2d6ee }
+.sa .sy-dagilim li::before { display: none }
+.sa .sy .sy-ozet, .sa main.sy > section > .sa-olcumler { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 10px }
+.sa .sy .sy-ozet { background: linear-gradient(110deg,#111f34,#152b40) }
+.sy-ozet div { border-left: 3px solid #37c9bd; padding-left: 12px; color: var(--soluk); font-size: 12px }
+.sy-ozet div:nth-child(n+4) { border-color: #f3a446 }
+.sy-ozet strong { display: block; color: white; font-size: 20px }
+.sy .sa-olcumler > div { border: 1px solid #2b3d56; border-top: 2px solid #edac4a }
+.sy .sa-olcumler > div:nth-child(n+3) { border-top-color: #fb727e }
+.sy .sa-olcumler > div:last-child { border-top-color: #5a99ee }
+.sa .sy .sa-vurgu:disabled { background: #12585e; color: #a3d8d8 }
+.sa .sy .sy-liste { padding: 0; font-size: 12px }
+.sy-sekmeler, .sy-filtre, .sy-alt nav, .sy-ad { display: flex; align-items: center; gap: 6px }
+.sy-sekmeler { border-bottom: 1px solid var(--cizgi); overflow-x: auto; padding: 4px 14px 0 }
+.sa .sy-sekmeler button { background: transparent; color: var(--soluk); border: 0; padding: 14px 10px; white-space: nowrap; border-radius: 0 }
+.sa .sy-sekmeler button[aria-pressed=true] { color: var(--turkuaz); box-shadow: inset 0 -2px var(--turkuaz) }
+.sy-filtre { flex-wrap: wrap; padding: 16px; background: linear-gradient(100deg,#101d2e,#1e2643) }
+.sy input, .sy select { background: #091427; color: #d4e2f4; border: 1px solid #2e405b; padding: 9px; border-radius: 6px; font: inherit; max-width: 100% }
+.sy input { flex: 2 1 215px; min-width: 0 }
+.sy input::placeholder { color: #91a7c1 }
+.sy-filtre select { flex: 1 1 108px; min-width: 0 }
+.sa .sy-filtre button { color: var(--turkuaz); background: transparent; font-size: 12px }
+.sy-liste > .sa-satir { padding: 16px }
+.sa .sy-liste h2 small { display: inline-block; font-size: 12px; padding-left: 6px }
+.sa .sy-liste table { margin: 0; font-size: 12px }
+.sa .sy-liste th, .sa .sy-liste td { padding: 12px 8px; text-align: left; border-bottom: 1px solid var(--cizgi); font-size: inherit }
+.sa .sy-liste tbody th { background: transparent; white-space: normal }
+.sa .sy-liste thead button { padding: 0; font-size: inherit; background: none; border: 0; text-align: left; max-width: 90px; white-space: normal }
+.sa .sy-liste th[aria-sort=ascending] button, .sa .sy-liste th[aria-sort=descending] button { color: var(--turkuaz) }
+.sy-liste tbody tr:hover { background: #172941 }
+.sy-ad { min-width: 120px; overflow-wrap: anywhere }
+.sy-ad b { padding: 6px; border-radius: 8px; color: #4ee2cd; background: #12383e }
+.sy [data-renk=yesil] { --ton: #37db9c }
+.sy [data-renk=sari] { --ton: #ffda55 }
+.sy [data-renk=turuncu] { --ton: #ff923b }
+.sy [data-renk=kirmizi] { --ton: #ff606e }
+.sy [data-renk=mavi] { --ton: #66a6ff }
+.sy [data-renk=gri] { --ton: #a3b6cf }
+.sy-kota { min-width: 105px; white-space: nowrap }
+.sy-kota span { color: var(--ton) }
+.sy-kota div { margin-top: 6px; border-radius: 6px; background: #2a3b54; overflow: hidden }
+.sy-kota i { display: block; height: 5px; background: var(--ton) }
+.sy-etiket { color: var(--ton,#cba3ff); background: color-mix(in srgb,currentColor 12%,transparent); display: inline-block; padding: 3px 6px; border-radius: 5px; white-space: nowrap }
+.sy-liste summary { cursor: pointer; list-style: none; padding: 8px; text-align: center }
+.sy-liste details[open] > div { display: grid; gap: 4px }
+.sa .sy-liste > p { padding: 16px 12px; text-align: center; font-size: 14px }
+.sy-liste td details[open] { min-width: 150px }
+.sy-liste td summary, .sy-aktar summary { background: #18263c; border: 1px solid var(--cizgi); color: var(--turkuaz); border-radius: 7px }
+.sy-liste td summary { letter-spacing: 2px }
+.sy-aktar { position: relative; font-size: 13px }
+.sy-aktar > div { position: absolute; right: 0; z-index: 3; width: min(255px,78vw); padding: 12px; border: 1px solid #374f6c; background: #101e31; border-radius: 10px; box-shadow: 0 12px 25px #02091180 }
+.sy-sutun { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(255px,100%),1fr)); gap: 8px; padding: 14px; background: #0c1729 }
+.sy-sutun > div { display: flex; align-items: center; gap: 4px; padding: 6px; background: var(--kart); border-radius: 7px }
+.sy-sutun label { flex: 1; cursor: pointer }
+.sa .sy-sutun button { padding: 6px 9px }
+.sy input[type=checkbox] { accent-color: var(--turkuaz); vertical-align: middle }
+.sa .sy dialog.sy-onay { margin: auto; width: min(460px,92vw); max-height: 90dvh; border: 1px solid #365069; border-radius: 14px; background: var(--kart); padding: 22px; font-size: 14px; overflow-wrap: anywhere }
+.sy-onay form { display: grid; gap: 14px }
+.sy-onay strong { color: var(--turkuaz) }
+.sy-onay textarea { display: block; width: 100%; margin-top: 6px; padding: 10px; border-radius: 7px; color: white; font: inherit; background: #0a1426; border: 1px solid #3a526e; resize: vertical }
+.sy-onay .sa-islemler { justify-content: flex-end }
+.sy-alt { color: var(--soluk); border-top: 1px solid var(--cizgi) }
+.sy-alt nav { flex-wrap: wrap }
+.sa .sy-alt button { padding: 7px 10px; font-size: 12px }
+.sa .sy-alt button[aria-current] { background: #057e75 }
+@media(max-width:1250px) {
+  .sa .sy .sa-kpi { grid-template-columns: repeat(3,minmax(0,1fr)) }
+}
+@media(max-width:800px) {
+  .sa .sy .sa-iki { grid-template-columns: minmax(0,1fr) }
+  .sa .sy .sy-ozet, .sa main.sy > section > .sa-olcumler { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .sa main.sy { width: 94% }
+}
+@media(max-width:540px) {
+  .sa .sy .sa-kpi { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .sa .sy .sa-kpi section { padding: 10px }
+  .sa .sy .sa-olcumler div { display: block }
+  .sa .sy .sa-islemler button { font-size: 12px; padding: 8px }
+  .sy-filtre input { flex-basis: 100% }
+}

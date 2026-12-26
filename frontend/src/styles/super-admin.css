@@ -1,0 +1,165 @@
+.sa {
+  --zemin: #0a1120;
+  --kart: #111d31;
+  --cizgi: #21324a;
+  --soluk: #a3b6cf;
+  --turkuaz: #38d7c5;
+  min-height: 100svh;
+  background: var(--zemin);
+  color: #eff6ff;
+  font: 14px/1.5 Inter, Arial, sans-serif;
+  display: grid;
+  grid-template-columns: 222px minmax(0, 1fr);
+  color-scheme: dark;
+}
+.sa button, .sa-islemler > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 9px 13px;
+  border: 1px solid var(--cizgi);
+  background: #18263c;
+  color: #dbeafa;
+  border-radius: 7px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.sa button:disabled { cursor: not-allowed; color: #8fa3bf }
+.sa button:enabled:hover { background: #16444d; color: white }
+.sa :focus-visible { outline: 2px solid var(--turkuaz); outline-offset: 2px }
+.sa svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
+.sa small, .sa p { color: var(--soluk); margin: 0; display: block }
+.sa h1, .sa h2 { margin: 0; line-height: 1.3; letter-spacing: -.025em }
+.sa h1 { font-size: clamp(24px, 2.3vw, 32px); margin: 5px 0 }
+.sa h2 { font-size: 17px }
+.sa-nav {
+  background: #081321;
+  padding: 16px 12px;
+  border-right: 1px solid var(--cizgi);
+  height: 100dvh;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+.sa-logo { background: white; border-radius: 6px; padding: 4px; margin: 0 7px; text-align: center }
+.sa-logo img { display: block; width: 106px; margin: auto }
+.sa-nav > small, .sa main > .sa-satir small { color: var(--turkuaz); font-size: 11px; letter-spacing: .12em; font-weight: 700 }
+.sa-nav > small { text-align: center; margin: 9px 0 28px }
+.sa-nav nav { display: grid; gap: 5px; margin-bottom: auto; padding-bottom: 32px }
+.sa-nav button { background: none; border-color: transparent; justify-content: flex-start; text-align: left; padding: 11px }
+.sa-nav button[aria-current] { background: #0b333c; color: #69ebda; box-shadow: inset 3px 0 var(--turkuaz); font-weight: 600 }
+.sa-hesap { display: flex; align-items: center; gap: 10px; min-width: 0 }
+.sa-nav .sa-hesap { border-top: 1px solid var(--cizgi); padding: 18px 10px }
+.sa-hesap b { display: grid; place-items: center; border-radius: 50%; width: 34px; height: 34px; background: #0d766f; flex: none }
+.sa-hesap strong { display: block; overflow-wrap: anywhere; max-width: 24ch }
+.sa-ust, .sa-satir, .sa-islemler, .sa-durum, .sa-lejant, .sa-aylar, .sa dl div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sa-ust { background: #0b1526; border-bottom: 1px solid var(--cizgi); padding: 14px 3%; color: var(--soluk); font-size: 13px }
+.sa-ust strong { color: #e7f1ff }
+.sa-ust .sa-zil { margin-left: auto; background: transparent; border: none }
+.sa-ust .sa-menu { display: none }
+.sa dialog { padding: 0; margin: 0; border: 0; max-height: none; width: min(290px,90vw); color: inherit }
+.sa dialog::backdrop { background: #020812bd }
+.sa dialog .sa-logo { margin-right: 45px }
+.sa .sa-kapat { position: absolute; right: 10px; top: 8px; font-size: 24px }
+.sa main, .sa-kolon { display: grid; gap: 18px; align-content: start; grid-template-columns: minmax(0,1fr) }
+.sa main { width: min(94%, 1480px); margin: 28px auto 52px }
+.sa-satir, .sa-aylar, .sa dl div { justify-content: space-between }
+.sa-islemler { gap: 8px }
+.sa .sa-vurgu { background: #0b8179; color: white; border-color: #14988f }
+.sa-durum, .sa main section {
+  background: var(--kart);
+  border: 1px solid var(--cizgi);
+  border-radius: 12px;
+  min-width: 0;
+  padding: 20px;
+}
+.sa-durum { padding: 14px 18px; gap: 14px 28px; color: var(--soluk); font-size: 13px }
+.sa-durum strong { color: #e5efff }
+.sa-durum b { color: var(--turkuaz) }
+.sa .sa-sari, .sa [role=alert] { color: #ffc067 }
+.sa-durum span:last-child { margin-left: auto }
+.sa-kpi, .sa-iki, .sa-olcumler { display: grid; gap: 14px; grid-template-columns: repeat(4,minmax(0,1fr)) }
+.sa-kpi section { --ton: var(--turkuaz); color: #bdd0e6; font-size: 13px; position: relative }
+.sa-kpi section:nth-child(3n) { --ton: #65a5ff }
+.sa-kpi section:nth-child(7) { --ton: #ff828d }
+.sa-kpi section:last-child { --ton: #ffc067 }
+.sa-kpi i { display: grid; place-items: center; font: 19px Arial; color: var(--ton); width: 32px; height: 32px; background: color-mix(in srgb,var(--ton) 12%,transparent); border-radius: 9px }
+.sa-kpi strong { display: block; font-size: 28px; color: white }
+.sa-kpi section::after { content: ''; position: absolute; right: 22px; left: 58%; bottom: 30px; border-bottom: 1px dashed color-mix(in srgb,var(--ton) 48%,transparent) }
+.sa-iki { grid-template-columns: minmax(0, 2.15fr) minmax(260px,1fr); gap: 18px }
+.sa-lejant { justify-content: flex-end; margin: 20px 0; font-size: 12px; color: var(--soluk) }
+.sa-lejant span::before, .sa li::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--turkuaz) }
+.sa-lejant span:nth-child(2)::before { background: #569cff }
+.sa-lejant span:nth-child(3)::before { background: #fca842 }
+.sa-grafik {
+  height: 188px;
+  display: grid;
+  place-items: center;
+  background: repeating-linear-gradient(0deg,#0c1729 0 36px,#1c2d43 36px 37px);
+  border: 1px solid var(--cizgi);
+  border-radius: 6px;
+}
+.sa-grafik span { padding: 8px 14px; background: var(--kart); border-radius: 8px; color: var(--soluk); font-size: 13px }
+.sa-aylar { color: var(--soluk); font-size: 12px; margin-top: 10px }
+.sa-halka { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 158px; height: 158px; border-radius: 50%; border: 17px solid #263951; font-size: 26px; margin: 30px auto 20px }
+.sa-halka small { font-size: 12px }
+.sa-abone p, .sa td { text-align: center; color: var(--soluk); font-size: 13px }
+.sa-olcumler { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; margin-top: 18px }
+.sa main > section > .sa-olcumler { grid-template-columns: repeat(6,minmax(0,1fr)) }
+.sa-olcumler div { padding: 13px; background: #17263c; border-radius: 8px; font-size: 12px; color: #b1c4db; overflow-wrap: anywhere }
+.sa-olcumler b { display: block; font-size: 21px; color: var(--turkuaz); margin-top: 6px }
+.sa-olcumler div:nth-child(3n) b { color: #ffc067 }
+.sa-olcumler div:nth-child(n+5) b { color: #ff828d }
+.sa-tablo { overflow-x: auto }
+.sa table { width: 100%; border-collapse: collapse; margin-top: 18px }
+.sa th { font-size: 12px; text-align: left; white-space: nowrap; padding: 10px 9px; background: #0d192c; color: #adc1db }
+.sa td { padding: 46px 0 }
+.sa-kolon h2 { margin-bottom: 14px }
+.sa-kolon p { background: #18263b; padding: 14px; border-left: 3px solid #629af5; border-radius: 5px; font-size: 13px }
+.sa dl, .sa ol { margin: 0; padding: 0; font-size: 13px }
+.sa dl div, .sa li { padding: 12px 0; border-bottom: 1px solid var(--cizgi) }
+.sa dt { color: var(--soluk) }
+.sa dd { margin: 0 }
+.sa li { list-style: none }
+.sa li small { margin: 4px 0 0 14px }
+@media (max-width: 1200px) {
+  .sa-kpi { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .sa main > section > .sa-olcumler { grid-template-columns: repeat(3,minmax(0,1fr)) }
+}
+@media (max-width: 1000px) {
+  .sa { display: block }
+  .sa > aside { display: none }
+  .sa-ust .sa-menu { display: flex }
+  .sa main { margin-bottom: 0; padding-bottom: 36px }
+}
+@media (max-width: 760px) {
+  .sa-iki { grid-template-columns: minmax(0,1fr) }
+  .sa-ust > span, .sa-ust .sa-hesap b { display: none }
+  .sa-ust .sa-hesap { flex: 1 }
+  .sa-ust .sa-zil { margin-left: 0 }
+  .sa-ust { gap: 7px }
+  .sa main, .sa-kpi, .sa-iki, .sa-kolon { gap: 12px }
+  .sa main section { padding: 14px }
+  .sa-durum { display: grid; gap: 6px }
+  .sa-durum span:last-child { margin-left: 0 }
+  .sa main > section > .sa-olcumler { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .sa-olcumler div { padding: 9px }
+  .sa-kpi .sa-satir { flex-wrap: nowrap; gap: 4px }
+  .sa-kpi i { background: none; width: auto; font-size: 16px }
+  .sa-islemler > span { padding: 7px }
+}
+@media (max-width: 480px) {
+  .sa-olcumler { grid-template-columns: 1fr }
+  .sa-olcumler div { display: flex; justify-content: space-between; align-items: center }
+  .sa-olcumler b { margin: 0 }
+  .sa-ust button { padding: 7px }
+  .sa-kpi i { display: none }
+}

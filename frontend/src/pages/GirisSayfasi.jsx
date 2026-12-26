@@ -3,6 +3,7 @@ import GirisFormu from '../components/giris/GirisFormu.jsx'
 import GirisTanitimAlani from '../components/giris/GirisTanitimAlani.jsx'
 import OturumDogrulamaSayfasi from './OturumDogrulamaSayfasi.jsx'
 import SirketAdminLayout from '../layouts/SirketAdminLayout.jsx'
+import SuperAdminLayout from '../layouts/SuperAdminLayout.jsx'
 import liftSafeLogosu from '../assets/images/LiftSafe logo.png'
 import '../styles/giris.css'
 
@@ -13,6 +14,10 @@ export default function GirisSayfasi() {
 
   if (oturum) {
     const { kullanici } = oturum
+
+    if (kullanici.roller.includes('SUPER_ADMIN')) {
+      return <SuperAdminLayout kullanici={kullanici} token={oturum.token} cikisYap={cikisYap} />
+    }
 
     if (kullanici.sirket && kullanici.roller.some(r => ['SIRKET_ADMIN','TEKNISYEN'].includes(r))) {
       return <SirketAdminLayout kullanici={kullanici} token={oturum.token} cikisYap={cikisYap}
