@@ -5,11 +5,9 @@ import java.sql.SQLException;
 import java.util.UUID;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import static org.junit.jupiter.api.Assertions.*;
 
-@EnabledIfEnvironmentVariable(named = "PDD_IZOLE_PORT", matches = "[0-9]{5}")
-class Pdd044MigrationTest {
+class Pdd044MigrationIT {
     @Test
     void eskiBulguZamaniVeSirketSiniriKorunur() throws Exception {
         String adres = "jdbc:postgresql://127.0.0.1:" + System.getenv("PDD_IZOLE_PORT") + "/pdd044_test";
@@ -58,3 +56,4 @@ class Pdd044MigrationTest {
         }
     }
 }
+

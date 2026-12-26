@@ -174,3 +174,17 @@ Bakım planlama ve güncellemede açık arıza çakışmalarının sorgulanması
 ## PDD-050 — JUnit ve JaCoCo
 
 [Prompt](../prompts/050-junit-jacoco.md) → PDD-044/045 arıza, PDD-046/047 denetim, PDD-049 profil ve giriş → 34 yeni senaryo, 419 başarılı, 0 başarısız → [Test sınıfları ve JaCoCo karşılaştırması](../reports/050-junit-jacoco-raporu.md). PDD-048 frontend kapsamındadır.
+
+## PDD-054
+
+[LiftSafeIT](../../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) gerçek JWT, Spring Security, MockMvc ve PostgreSQL kullanır. [Rapor](../reports/054-entegrasyon.md)
+
+| Gereksinim | Testler |
+|---|---|
+| JWT, giriş, rol | session, wrongPassword, disabled, anonymous, corruptSignature, technicianCannotManageUsers |
+| Şirket ve kullanıcı yönetimi | companyUsers, selfProtection, foreignAccount, activeTask, disableIdleUser |
+| Profil ve ayarlar | profile, invalidEmail, pageSize, mandatoryNotification |
+| Asansör ve bakım | lift, foreignLift, assignedWork, startWork, unassigned |
+| Arıza ve müdahale | fault, foreignFault, emptyAction, staleAction, draft |
+| Denetim ve kontrol listesi | checklist, inactiveChecklist, snapshot, obsoleteVersion, duplicateCategory |
+| Flyway | migrations ve [Pdd044MigrationIT](../../backend/src/test/java/com/liftsafe/integration/Pdd044MigrationIT.java) |

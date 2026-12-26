@@ -121,3 +121,4 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-051-E | Hesap durumu ve denetim geçmişi | 2026-12-26 | Şirket yönetimi | [Prompt](051-E-hesap-durumu.md) | [Rapor](../reports/051-E-hesap-durumu-raporu.md) | PDD-051 PARTIAL |
 | PDD-052 | Raporlar menüsünün kaldırılması | 2026-12-26 | Şirket yönetimi | [Prompt](052-raporlar-menusu.md) | [Rapor](../reports/052-raporlar-menusu-raporu.md) | CLOSED |
 | PDD-053 | Kullanıcı yönetimi JUnit ve JaCoCo | 2026-12-26 | Backend | [Prompt](053-junit-jacoco.md) | [Rapor](../reports/053-junit-jacoco-raporu.md) | CLOSED |
+| PDD-054 | İzole PostgreSQL entegrasyon testleri | 2026-12-26 | Backend ve Jenkins | [Prompt](054-entegrasyon.md) | [Rapor](../reports/054-entegrasyon.md) | Yerel PASS |

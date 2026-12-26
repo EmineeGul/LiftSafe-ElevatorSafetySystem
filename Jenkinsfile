@@ -55,6 +55,20 @@ if errorlevel 1 (
             }
         }
 
+        stage('Backend Integration Test') {
+            steps {
+                dir('backend/target/surefire-reports') {
+                    deleteDir()
+                }
+                bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File backend/integration.ps1'
+            }
+            post {
+                always {
+                    junit 'backend/target/surefire-reports/TEST-*IT.xml'
+                }
+            }
+        }
+
         stage('Backend paketini oluştur') {
             steps {
                 dir('backend') {

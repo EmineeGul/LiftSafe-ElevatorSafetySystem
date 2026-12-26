@@ -1,0 +1,191 @@
+package com.liftsafe.integration;
+
+import com.fasterxml.jackson.databind.*;
+import java.time.*;
+import java.util.*;
+import org.flywaydb.core.Flyway;
+import org.junit.jupiter.api.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.*;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+
+@SpringBootTest(properties="liftsafe.test-admin.etkin=false")
+@AutoConfigureMockMvc(printOnlyOnFailure=false, print=org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrint.NONE)
+@org.springframework.transaction.annotation.Transactional
+class LiftSafeIT {
+    @DynamicPropertySource
+    static void database(DynamicPropertyRegistry r) {
+        int port = Integer.parseInt(System.getenv("PDD_IZOLE_PORT"));
+        if (port < 10000) throw new IllegalArgumentException();
+        String url = "jdbc:postgresql://127.0.0.1:" + port + "/pdd044_test";
+        String password = Objects.requireNonNull(System.getenv("PDD_IZOLE_PAROLA"));
+        for (String key : List.of("spring.datasource.", "spring.flyway.")) {
+            r.add(key+"url", () -> url);
+            r.add(key+"password", () -> password);
+            r.add(key+"username", () -> "pdd044");
+        }
+        r.add("spring.flyway.user", () -> "pdd044");
+        r.add("spring.datasource.hikari.jdbc-url", () -> url);
+        String secret = Base64.getEncoder().encodeToString(new java.security.SecureRandom().generateSeed(32));
+        r.add("LIFTSAFE_JWT_SECRET", () -> secret);
+    }
+
+    @Autowired MockMvc mvc;
+    @Autowired ObjectMapper mapper;
+    @Autowired JdbcTemplate db;
+    @Autowired PasswordEncoder encoder;
+    @Autowired Flyway flyway;
+    static final String PASS = UUID.randomUUID().toString();
+    static final String USERS = "/api/sirket-admin/kullanicilar";
+    static final String ACTION = "/api/arizalar/1/mudahale";
+    static final String PROFILE = """
+        {"ad":"Deniz","soyad":"Test","eposta":"a@example.org"}
+        """;
+    String admin;
+
+    @BeforeEach void seed() throws Exception {
+        assertEquals("pdd044_test", value("select current_database()"));
+        db.execute("""
+            alter table sirketler alter column id restart with 1;
+            alter table kullanicilar alter column id restart with 1;
+            alter table asansorler alter column id restart with 1;
+            alter table arizalar alter column id restart with 1;
+            alter table bakimlar alter column id restart with 1;
+            alter table denetim_sablonlari alter column id restart with 1;
+            insert into sirketler(ad,vergi_no) values ('A','1'),('B','2');
+            insert into kullanicilar(sirket_id,ad,soyad,eposta,parola,parola_degistirilmeli)
+            select s,n,'Test',n||'@example.org','x',false from
+            (values (1,'a'),(2,'b'),(1,'t'),(1,'u')) v(s,n) order by n;
+            insert into kullanici_rolleri select k.id,r.id from kullanicilar k join roller r
+            on r.ad=case when k.id<3 then 'SIRKET_ADMIN' else 'TEKNISYEN' end;
+            insert into asansorler(sirket_id,olusturan_id,istek_id,kod,ad,marka,model,bina,adres)
+            select id,id,gen_random_uuid(),ad,ad,ad,ad,ad,ad from sirketler order by id;
+            insert into arizalar(sirket_id,asansor_id,ariza_numarasi,baslik,aciklama,ariza_turu,
+                bildirim_kaynagi,oncelik,olusturan_kullanici_id,bildirim_zamani)
+            select id,id,'AR-'||ad,ad,ad,'DIGER','Test','NORMAL',id,now()-interval '1 hour' from sirketler order by id;
+            insert into bakimlar(sirket_id,asansor_id,bakim_numarasi,bakim_turu,bakim_durumu,oncelik,
+                planlanan_tarih,sorumlu_personel_id,olusturan_kullanici_id,istek_id,bakim_basligi,
+                planlanan_baslangic_saati,tahmini_bitis_saati,tahmini_sure_dakika,sablon_id,sablon_kopyasi)
+            select 1,1,'BK-1',tur,'PLANLANDI','NORMAL',current_date,3,1,gen_random_uuid(),'Bakim',
+                '10:00','11:00',60,id,to_jsonb(s) from bakim_sablonlari s where id=1;
+            insert into denetim_sablonlari(sirket_id,ad,surum,denetim_turu,aktif,kategoriler)
+            values(1,'Test',1,'Genel',true,'[{"kod":"K","ad":"Kabin","zorunlu":true,"maddeler":["Kapi"]}]');
+            """);
+        db.update("update kullanicilar set parola=?", encoder.encode(PASS));
+        admin = login("a", PASS, 200);
+    }
+
+    String value(String sql) { return db.queryForObject(sql,String.class); }
+
+    String call(MockHttpServletRequestBuilder req, String jwt, String body, int expected) throws Exception {
+        if (jwt != null) req.header("Authorization","Bearer "+jwt);
+        if (body != null) req.contentType("application/json").content(body);
+        var res = mvc.perform(req).andReturn().getResponse();
+        assertEquals(expected,res.getStatus(), res.getStatus() >= 400 ? res.getContentAsString() : "Unexpected success");
+        return res.getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    String login(String name,String password,int status) throws Exception {
+        String json = mapper.writeValueAsString(Map.of("eposta",name+"@example.org","parola",password));
+        String result = call(post("/api/auth/giris"),null,json,status);
+        return status==200 ? mapper.readTree(result).required("token").asText() : result;
+    }
+
+    String read(String path) throws Exception { return call(get("/api/"+path),admin,null,200); }
+
+    @Test void migrations() {
+        flyway.validate();
+        assertEquals("22",flyway.info().current().getVersion().toString());
+        assertEquals(0,flyway.info().pending().length);
+    }
+    @Test void session() throws Exception { assertTrue(read("auth/oturum").contains("a@example.org")); }
+    @Test void wrongPassword() throws Exception { login("a","invalid",401); }
+    @Test void disabled() throws Exception {
+        db.update("update kullanicilar set aktif=false where id=3");
+        login("t",PASS,401);
+    }
+    @Test void anonymous() throws Exception { call(get("/api/profil"),null,null,401); }
+    @Test void corruptSignature() throws Exception {
+        int i=admin.lastIndexOf('.')+1;
+        call(get("/api/profil"),admin.substring(0,i)+(admin.charAt(i)=='A'?"B":"A")+admin.substring(i+1),null,401);
+    }
+    @Test void technicianCannotManageUsers() throws Exception { call(get(USERS),login("t",PASS,200),null,403); }
+    @Test void companyUsers() throws Exception {
+        String list=call(get(USERS),admin,null,200);
+        assertTrue(list.contains("t@example.org"));
+        assertFalse(list.contains("b@example.org"));
+    }
+    void disable(int id,int status) throws Exception {
+        call(patch(USERS+"/"+id+"/hesap"),admin,"{\"hesap\":\"PASIF\"}",status);
+        assertEquals(status==204?"f":"t",value("select aktif from kullanicilar where id="+id));
+    }
+    @Test void selfProtection() throws Exception { disable(1,403); }
+    @Test void foreignAccount() throws Exception { disable(2,404); }
+    @Test void activeTask() throws Exception { disable(3,409); }
+    @Test void disableIdleUser() throws Exception { disable(4,204); }
+    @Test void profile() throws Exception {
+        call(put("/api/profil"),admin,PROFILE,200);
+        assertEquals("Deniz",value("select ad from kullanicilar where id=1"));
+    }
+    @Test void invalidEmail() throws Exception { call(put("/api/profil"),admin,PROFILE.replace("@",""),400); }
+    void settings(boolean critical,int status) throws Exception {
+        var profile=mapper.readTree(read("profil"));
+        var prefs=(com.fasterxml.jackson.databind.node.ObjectNode)profile.required("tercihler");
+        prefs.put("kritikAriza",critical).put("boyut",20);
+        var request=(com.fasterxml.jackson.databind.node.ObjectNode)mapper.readTree(PROFILE);
+        request.set("tercihler",prefs);
+        call(put("/api/profil"),admin,request.toString(),status);
+        assertEquals(critical?"20":"10",value("select boyut from kullanicilar where id=1"));
+    }
+    @Test void pageSize() throws Exception { settings(true,200); }
+    @Test void mandatoryNotification() throws Exception { settings(false,400); }
+    @Test void lift() throws Exception { assertTrue(read("asansorler/1").contains("\"kod\":\"A\"")); }
+    @Test void foreignLift() throws Exception { call(get("/api/asansorler/2"),admin,null,404); }
+    @Test void assignedWork() throws Exception {
+        assertTrue(call(get("/api/bakimlar/gorevlerim"),login("t",PASS,200),null,200).contains("BK-1"));
+    }
+    @Test void startWork() throws Exception {
+        call(post("/api/bakimlar/1/baslat"),login("t",PASS,200),null,200);
+        assertEquals("DEVAM_EDIYOR",value("select bakim_durumu from bakimlar"));
+    }
+    @Test void unassigned() throws Exception { call(post("/api/bakimlar/1/baslat"),login("u",PASS,200),null,404); }
+    @Test void fault() throws Exception { assertTrue(read("arizalar/1").contains("AR-A")); }
+    @Test void foreignFault() throws Exception { call(get("/api/arizalar/2"),admin,null,404); }
+    @Test void emptyAction() throws Exception { call(post(ACTION),admin,"{\"surum\":0}",400); }
+    @Test void staleAction() throws Exception { call(post(ACTION),admin,"{\"surum\":7}",409); }
+    @Test void draft() throws Exception {
+        call(post(ACTION),admin,"""
+            {"surum":0,"islem":{"islemZamani":"%s","aciklama":"Kontrol","sonucNotu":"Test"}}
+            """.formatted(OffsetDateTime.now().minusMinutes(1)),200);
+        assertEquals("TASLAK",value("select sonuc from ariza_mudahaleleri"));
+        assertTrue(read("arizalar/1/mudahale").contains("Kontrol"));
+    }
+    String templates() throws Exception { return read("denetimler/planlama/kontrol-listeleri?asansor=1&tur=Genel"); }
+    @Test void checklist() throws Exception { assertTrue(templates().contains("Kapi")); }
+    @Test void inactiveChecklist() throws Exception {
+        db.update("update denetim_sablonlari set aktif=false");
+        assertEquals("[]",templates());
+    }
+    void plan(int version,String codes,int status) throws Exception {
+        String body="""
+            {"asansor":1,"tur":"Genel","baslik":"Kontrol","oncelik":"NORMAL","tarih":"%s",
+            "baslangic":"10:00","bitis":"11:00","personel":3,"sablonId":1,"sablonSurumu":%d,"kategoriKodlari":%s}
+            """.formatted(LocalDate.now().plusDays(3),version,codes);
+        call(post("/api/denetimler"),admin,body,status);
+        assertEquals(status==201?"1":"0",value("select count(*) from guvenlik_denetimleri"));
+    }
+    @Test void snapshot() throws Exception {
+        plan(1,"[\"K\"]",201);
+        assertTrue(value("select sablon_kopyasi from guvenlik_denetimleri").contains("Kapi"));
+    }
+    @Test void obsoleteVersion() throws Exception { plan(2,"[\"K\"]",400); }
+    @Test void duplicateCategory() throws Exception { plan(1,"[\"K\",\"K\"]",400); }
+}
