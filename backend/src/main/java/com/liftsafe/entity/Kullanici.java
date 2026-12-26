@@ -40,6 +40,14 @@ public class Kullanici {
     @Column(name = "soyad", nullable = false, length = 100)
     private String soyad;
 
+    @Column(name="acilis", insertable=false, updatable=false, columnDefinition="text")
+    private String acilis;
+    @Column(name="boyut", insertable=false, updatable=false)
+    private Integer boyut;
+
+    public String getAcilis() { return acilis; }
+    public Integer getBoyut() { return boyut; }
+
     // Harf duyarsiz benzersizligi Flyway ile olusturulan LOWER(eposta) indeksi saglar.
     @Column(name = "eposta", nullable = false, length = 254)
     private String eposta;

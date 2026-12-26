@@ -7,12 +7,12 @@ import AsansorTablosu from '../components/asansor/AsansorTablosu.jsx'
 import Sayfalama from '../components/asansor/Sayfalama.jsx'
 import '../styles/asansor-yonetimi.css'
 
-export default function AsansorYonetimiSayfasi({ arsiv, geri, sirketAdi, api, sayilar, istatistikHatasi, istatistikleriYenile, yeniKod, ilkMesaj, yeniAsansorAc }) {
+export default function AsansorYonetimiSayfasi({ arsiv, geri, sirketAdi, api, sayilar, istatistikHatasi, istatistikleriYenile, yeniKod, ilkMesaj, yeniAsansorAc, boyut = 10 }) {
   const [modal, ac] = useState(null)
   const [filtreler, filtreleriAyarla] = useState({ arama: yeniKod ?? '' })
   const [siralama, siralamaAyarla] = useState(arsiv ? { alan: 'arsivTarihi', yon: -1 } : { alan: 'kod', yon: 1 })
   const [sayfa, sayfaAyarla] = useState(1)
-  const [sayfaBoyutu, sayfaBoyutuAyarla] = useState(10)
+  const [sayfaBoyutu, sayfaBoyutuAyarla] = useState(boyut)
   const [mesaj, mesajAyarla] = useState(ilkMesaj ?? '')
   const [sonuc, sonucuAyarla] = useState(null)
   const [hata, hatayiAyarla] = useState('')

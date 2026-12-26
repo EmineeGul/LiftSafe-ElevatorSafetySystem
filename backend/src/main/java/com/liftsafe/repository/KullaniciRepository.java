@@ -3,11 +3,20 @@ package com.liftsafe.repository;
 import com.liftsafe.entity.Kullanici;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
 import java.util.Optional;
 
 public interface KullaniciRepository extends JpaRepository<Kullanici, Long> {
+
+    @Modifying
+    @Query(value = """
+            UPDATE kullanicilar SET son_basarili_giris = clock_timestamp()
+            WHERE id = ?1 AND sirket_id IS NOT DISTINCT FROM ?2 AND aktif
+            """, nativeQuery = true)
+    int girisiKaydet(Long kullaniciId, Long sirketId);
 
     // E-posta adresine gore harf farki gozetmeden kullaniciyi bulur.
     Optional<Kullanici> findByEpostaIgnoreCase(String eposta);

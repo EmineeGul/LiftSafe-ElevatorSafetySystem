@@ -17,6 +17,7 @@ import BakimGerceklestirmeSayfasi from '../pages/BakimGerceklestirmeSayfasi.jsx'
 import YeniBakimPlanlamaSayfasi from '../pages/YeniBakimPlanlamaSayfasi.jsx'
 import { bakimServisi } from '../services/BakimServisi.js'
 import DashboardSayfasi from '../pages/DashboardSayfasi.jsx'
+import AyarlarSayfasi from '../pages/AyarlarSayfasi.jsx'
 import AsansorYonetimiSayfasi from '../pages/AsansorYonetimiSayfasi.jsx'
 import YeniAsansorEkleSayfasi from '../pages/YeniAsansorEkleSayfasi.jsx'
 import { asansorServisiOlustur } from '../services/AsansorServisi.js'
@@ -45,8 +46,10 @@ function adresHedefi() {
 }
 
 // Panel gezinmesini ve mobil menünün açık/kapalı durumunu ortak yerleşim yönetir.
-export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
-  const [hedef, hedefAyarla] = useState(adresHedefi)
+export default function SirketAdminLayout({ kullanici, token, cikisYap, profilGuncelle, acilis, boyut }) {
+  const [hedef, hedefAyarla] = useState(() =>
+    !window.location.hash && kullanici.roller.includes('SIRKET_ADMIN') && ['asansorler', 'ayarlar'].includes(acilis)
+      ? { sayfa: acilis } : adresHedefi())
   useEffect(() => {
     function adresDegisti() {
       const yeni = adresHedefi()
@@ -111,7 +114,7 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
 
   function ayril(islem) {
     if (islemSuruyor.current) return
-    if ((hedef.gerceklestir || hedef.mudahale || hedef.arizaDuzenle) && degisiklik.current &&
+    if ((hedef.sayfa === 'ayarlar' || hedef.gerceklestir || hedef.mudahale || hedef.arizaDuzenle) && degisiklik.current &&
         !window.confirm('Kaydedilmemiş değişiklikler silinecek. Ayrılmak istiyor musunuz?')) return
     if ((hedef.bakimDuzenle || hedef.plan || eklemeAcik || hedef.duzenle) && degisiklik.current) {
       bekleyenIslem.current = islem
@@ -207,12 +210,14 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
     if (hedef.sayfa === 'denetim') return <DenetimListesi key={hedef.yeniDenetim ? 'plan' : 'liste'} bakimApi={bakimApi} asansorApi={api} planlama={hedef.yeniDenetim} yonetici={yonetici} token={token} cikisYap={cikisYap} sirket={kullanici.sirket.ad} />
     if (hedef.sayfa === 'ariza') return <ArizaYonetimiSayfasi yeniArizaId={hedef.yeniArizaId} mesaj={hedef.mesaj} token={token} sirket={kullanici.sirket.ad} />
     if (hedef.sayfa === 'bakim') return <BakimYonetimiSayfasi numara={hedef.numara} api={bakimApi} sirket={kullanici.sirket.ad} />
+    if (hedef.sayfa === 'ayarlar') return <AyarlarSayfasi kullanici={kullanici} token={token}
+      profilGuncelle={profilGuncelle} degisiklik={degisiklik} islemSuruyor={islemSuruyor} />
     if (hedef.sayfa === anaSayfa) {
       return <DashboardSayfasi bakimApi={bakimApi} sayfaAc={sayfaAc} sayilar={istatistikler}
         istatistikHatasi={istatistikHatasi} istatistikleriYenile={istatistikleriYenile} />
     }
     if (hedef.sayfa === 'asansorler') {
-      if (hedef.detay === 'arsiv') return <AsansorYonetimiSayfasi key="arsiv" arsiv api={api}
+      if (hedef.detay === 'arsiv') return <AsansorYonetimiSayfasi key="arsiv" arsiv api={api} boyut={boyut}
         sirketAdi={kullanici.sirket.ad} istatistikleriYenile={istatistikleriYenile}
         geri={() => sayfaAc('asansorler')} />
       if (hedef.duzenle) return <AsansorDuzenlemeSayfasi key={hedef.detay} api={api} id={hedef.detay}
@@ -226,7 +231,7 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap }) {
           tamamlandi={({ kod }) => listeyeDon(kod, `${kod} asansörü kaydedildi.`)}
           listeyeDon={(kod) => ayril(() => listeyeDon(kod, kod ? `${kod} kaydedildi. Bekleyen dosya yüklemeleri iptal edildi.` : ''))} />
       }
-      return <AsansorYonetimiSayfasi sirketAdi={kullanici.sirket.ad} api={api}
+      return <AsansorYonetimiSayfasi sirketAdi={kullanici.sirket.ad} api={api} boyut={boyut}
         sayilar={istatistikler} istatistikHatasi={istatistikHatasi} istatistikleriYenile={istatistikleriYenile}
         yeniKod={hedef.yeniKod} ilkMesaj={hedef.mesaj}
         yeniAsansorAc={() => sayfaAc('asansorler', yeniAsansorIslemi)} />

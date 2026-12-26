@@ -15,7 +15,10 @@ export default function GirisSayfasi() {
     const { kullanici } = oturum
 
     if (kullanici.sirket && kullanici.roller.some(r => ['SIRKET_ADMIN','TEKNISYEN'].includes(r))) {
-      return <SirketAdminLayout kullanici={kullanici} token={oturum.token} cikisYap={cikisYap} />
+      return <SirketAdminLayout kullanici={kullanici} token={oturum.token} cikisYap={cikisYap}
+        acilis={oturum.acilis} boyut={oturum.boyut}
+        profilGuncelle={({ ad, soyad, eposta, tercihler }) => oturumAyarla(eski => eski?.token === oturum.token
+          ? { ...eski, boyut: tercihler.boyut, kullanici: { ...eski.kullanici, ad, soyad, eposta } } : eski)} />
     }
 
     return <OturumDogrulamaSayfasi kullanici={kullanici} cikisYap={cikisYap} />

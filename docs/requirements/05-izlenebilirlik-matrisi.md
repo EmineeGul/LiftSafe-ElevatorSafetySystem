@@ -116,3 +116,23 @@ Tasarım 17 A–F [işlev kontrolleri](../testing/04-gereksinim-test-izlenebilir
 ## PDD-047-E — Denetim kontrol listesi
 
 [Prompt](../prompts/047-E-kontrol-listesi.md) → DenetimKontrolListesi, YeniDenetimPlanlamaSayfasi → DenetimPlanlamaController → DenetimPlanlamaServisi → DenetimRepository → V18 → [Rapor](../reports/047-E-kontrol-listesi-raporu.md). Compile ve build başarılı. Test çalıştırılmadı, V18 uygulanmadı. PDD-045 PARTIAL · PDD-046 CLOSED · PDD-047 AÇIK.
+
+## PDD-049-A — Ayarlar iskeleti
+
+[Prompt](../prompts/049-A-ayarlar.md) → SirketAdminLayout → AyarlarSayfasi.jsx → ayarlar.css → [Rapor](../reports/049-A-ayarlar-raporu.md). Frontend build başarılı. Test çalıştırılmadı. PDD-049 PARTIAL.
+
+## PDD-049-B — Profil ve fotoğraf
+
+[Prompt](../prompts/049-B-profil.md) → AyarlarSayfasi.jsx → ProfilServisi.js → ProfilController → ProfilServisi → ArizaDosyaServisi.oku / kullanicilar → V20__profil.sql → [Rapor](../reports/049-B-profil-raporu.md). Compile ve build başarılı. Test çalıştırılmadı, V20 uygulanmadı. PDD-049 PARTIAL.
+
+## PDD-049-C — Güvenlik özeti
+
+[Prompt](../prompts/049-C-guvenlik.md) → AyarlarSayfasi.jsx → ProfilServisi.js → ProfilController → ProfilServisi → OturumZamanlari / kullanicilar. KimlikDogrulamaServisi → KullaniciServisi → KullaniciRepository → V21__profil_guvenlik.sql → [Rapor](../reports/049-C-guvenlik-raporu.md). Compile ve build başarılı. Test çalıştırılmadı, V21 uygulanmadı. PDD-049 PARTIAL.
+
+## PDD-049-D — Kullanıcı ve bildirim tercihleri
+
+[Prompt](../prompts/049-D-tercihler.md) → AyarlarSayfasi.jsx → ProfilController → ProfilServisi.Tercihler → kullanicilar → V22__tercihler_ve_hareketler.sql → [Rapor](../reports/049-D-tercihler-raporu.md). V22 uygulanmadı. PDD-049 PARTIAL.
+
+## PDD-049-E — Hesap özeti ve hareketler
+
+[Prompt](../prompts/049-E-ozet.md) → AyarlarSayfasi.jsx → ProfilController → ProfilServisi → SirketOzeti / hesap_hareketleri → V22__tercihler_ve_hareketler.sql → [Rapor](../reports/049-E-ozet-raporu.md). V22 uygulanmadı. PDD-049 PARTIAL.

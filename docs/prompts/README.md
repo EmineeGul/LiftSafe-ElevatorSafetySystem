@@ -106,3 +106,8 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-047-G | Denetim planı kaydı | 2026-12-26 | Güvenlik Denetimleri | [Prompt](047-G-plan-kaydi.md) | [Rapor](../reports/047-G-plan-kaydi-raporu.md) | PDD-047 PARTIAL |
 | PDD-047-H | Denetim planlama doğrulaması | 2026-12-26 | Güvenlik Denetimleri | [Prompt](047-H-dogrulama.md) | [Rapor](../reports/047-H-dogrulama-raporu.md) | PDD-047 PARTIAL |
 | PDD-048 | Sol menü temizliği | 2026-12-26 | Şirket yönetimi | [Prompt](048-menu-temizligi.md) | [Rapor](../reports/048-menu-temizligi-raporu.md) | CLOSED |
+| PDD-049-A | Ayarlar iskeleti | 2026-12-26 | Şirket yönetimi | [Prompt](049-A-ayarlar.md) | [Rapor](../reports/049-A-ayarlar-raporu.md) | PDD-049 PARTIAL |
+| PDD-049-B | Profil ve fotoğraf | 2026-12-26 | Şirket yönetimi | [Prompt](049-B-profil.md) | [Rapor](../reports/049-B-profil-raporu.md) | PDD-049 PARTIAL |
+| PDD-049-C | Güvenlik özeti | 2026-12-26 | Şirket yönetimi | [Prompt](049-C-guvenlik.md) | [Rapor](../reports/049-C-guvenlik-raporu.md) | PDD-049 PARTIAL |
+| PDD-049-D | Kullanıcı ve bildirim tercihleri | 2026-12-26 | Şirket yönetimi | [Prompt](049-D-tercihler.md) | [Rapor](../reports/049-D-tercihler-raporu.md) | PDD-049 PARTIAL |
+| PDD-049-E | Hesap özeti ve hareketler | 2026-12-26 | Şirket yönetimi | [Prompt](049-E-ozet.md) | [Rapor](../reports/049-E-ozet-raporu.md) | PDD-049 PARTIAL |

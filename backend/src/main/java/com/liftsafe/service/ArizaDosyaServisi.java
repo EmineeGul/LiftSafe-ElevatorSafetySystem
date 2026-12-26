@@ -31,7 +31,7 @@ public class ArizaDosyaServisi {
 
     private static final long SINIR = 10L * 1024 * 1024;
 
-    private static Icerik oku(MultipartFile dosya) {
+    static Icerik oku(MultipartFile dosya) {
         if (dosya.isEmpty() || dosya.getSize() > SINIR)
             throw new AsansorApiException(HttpStatus.BAD_REQUEST, "Dosya boş olamaz ve 10 MB sınırını aşamaz.");
         String ad = DosyaBicimi.temizAd(dosya.getOriginalFilename());

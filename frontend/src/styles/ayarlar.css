@@ -1,0 +1,77 @@
+﻿.ayarlar { overflow-wrap: anywhere; }
+.ayar-icerik { display: grid; grid-template-columns: minmax(180px, 21%) minmax(0, 1fr) minmax(210px, 24%); align-items: start; gap: 18px; margin: 20px 0; }
+.ayar-kolon { display: grid; gap: 16px; min-width: 0; }
+.ayar-icerik .panel-kutu { padding: 18px; }
+.ayarlar h2 { margin: 0 0 14px; font-size: 17px; }
+.ayarlar p { margin: 6px 0 0; color: var(--panel-soluk); }
+.ayarlar nav.panel-kutu { padding: 12px; }
+.ayarlar nav section + section { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--panel-kenar); }
+.ayarlar nav h2 { margin: 6px 8px; font-size: 11px; color: var(--panel-soluk); text-transform: uppercase; }
+.ayar-icerik button, .ayarlar nav [aria-current] { display: block; width: 100%; padding: 10px; text-align: left; background: none; color: var(--panel-soluk); border: 0; }
+.ayarlar nav [aria-current] { box-sizing: border-box; border-radius: 7px; font-weight: 600; text-decoration: none; color: var(--panel-turkuaz); background: #e4f2ef; }
+.ayar-profil { display: flex; align-items: center; gap: 14px; }
+.ayar-profil .panel-avatar { width: 64px; height: 64px; border-radius: 12px; font-size: 22px; flex-shrink: 0; }
+.ayar-profil h2 { font-size: 21px; margin-bottom: 6px; }
+.ayar-profil strong { color: var(--panel-turkuaz); }
+.ayar-alanlar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.ayar-alanlar input, .ayar-alanlar select { display: block; box-sizing: border-box; width: 100%; padding: 10px; margin-top: 6px; border: 1px solid var(--panel-kenar); border-radius: 7px; color: inherit; font: inherit; }
+.ayar-alanlar input:read-only, .ayar-alanlar select { background: #f6f9fb; }
+.ayar-satir { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--panel-kenar); }
+.ayar-satir strong { text-align: right; }
+.ayarlar footer { position: sticky; bottom: 0; z-index: 2; background: white; border-top: 1px solid var(--panel-kenar); display: flex; align-items: center; gap: 8px; padding: 12px; }
+.ayarlar footer small { margin-right: auto; color: var(--panel-soluk); }
+.ayarlar footer button { padding: 9px 12px; }
+.ayarlar :disabled { cursor: default; }
+.ayarlar footer :disabled { opacity: .55; }
+@media (max-width: 1250px) {
+  .ayar-icerik { grid-template-columns: 190px minmax(0, 1fr); }
+  .ayar-icerik aside { grid-column: 2; }
+}
+@media (max-width: 740px) {
+  .ayar-icerik, .ayar-alanlar { grid-template-columns: minmax(0, 1fr); }
+  .ayar-icerik aside { grid-column: 1; }
+  .ayarlar nav.panel-kutu { display: flex; overflow-x: auto; gap: 14px; }
+  .ayarlar nav section { display: flex; white-space: nowrap; align-items: center; }
+  .ayarlar nav section + section { margin: 0; padding: 0; border: 0; }
+  .ayarlar footer { flex-wrap: wrap; justify-content: end; }
+  .ayarlar footer small { width: 100%; }
+}
+
+
+.ayar-durum { padding: 20px; }
+.ayar-profil { flex-wrap: wrap; }
+.ayar-profil img { object-fit: cover; }
+.ayar-foto { margin-left: auto; }
+.ayar-foto button { color: var(--panel-turkuaz); padding: 5px 0; font-weight: 600; }
+.ayar-foto small { color: var(--panel-soluk); }
+.ayarlar [role="alert"] { color: #a62c27; }
+
+.ayarlar select:enabled { background: white; }
+.ayarlar .ayar-satir { align-items: center; }
+.ayar-satir [role="switch"] {
+  appearance: none;
+  margin: 0;
+  width: 36px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #758693;
+  cursor: pointer;
+}
+.ayar-satir [role="switch"]::before {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin: 3px;
+  border-radius: 50%;
+  background: white;
+}
+.ayar-satir [role="switch"]:checked { background: var(--panel-turkuaz); }
+.ayar-satir [role="switch"]:checked::before { transform: translateX(16px); }
+.ayar-satir [role="switch"]:disabled { opacity: .6; cursor: default; }
+.ayar-satir small, .ayar-gecmis time { color: var(--panel-soluk); }
+.ayar-gecmis { margin: 0; padding-left: 16px; }
+.ayar-gecmis li::marker { color: var(--panel-turkuaz); }
+.ayar-gecmis li + li { margin-top: 12px; }
+.ayar-gecmis time { display: block; margin-top: 3px; font-size: 12px; }

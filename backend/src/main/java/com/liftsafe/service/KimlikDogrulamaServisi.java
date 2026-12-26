@@ -55,6 +55,7 @@ public class KimlikDogrulamaServisi {
     }
 
     // Hesap bulunmadiginda da BCrypt karsilastirmasi yapilir.
+    @Transactional
     public GirisYaniti girisYap(GirisIstegi istek) {
         if (istek == null || istek.eposta() == null || istek.eposta().isBlank()
                 || istek.eposta().length() > 254 || istek.parola() == null
@@ -84,7 +85,11 @@ public class KimlikDogrulamaServisi {
         String token = jwtKodlayici.encode(
                 JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), talepler)
         ).getTokenValue();
-        return new GirisYaniti(token, oturum);
+        if (!kullaniciServisi.girisiKaydet(oturum.kullaniciId(),
+                oturum.sirket() == null ? null : oturum.sirket().id())) {
+            throw new BadCredentialsException(GIRIS_HATASI);
+        }
+        return new GirisYaniti(token, oturum, kullanici.getAcilis(), kullanici.getBoyut());
     }
 
     // Rolleri ve sirketi her korumali istekte guncel kayittan al.

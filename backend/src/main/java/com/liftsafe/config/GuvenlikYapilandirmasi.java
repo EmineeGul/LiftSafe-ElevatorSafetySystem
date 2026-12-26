@@ -1,6 +1,7 @@
 package com.liftsafe.config;
 
 import com.liftsafe.dto.OturumBilgisi;
+import com.liftsafe.dto.OturumZamanlari;
 import com.liftsafe.service.KimlikDogrulamaServisi;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import org.springframework.beans.factory.annotation.Value;
@@ -119,7 +120,9 @@ public class GuvenlikYapilandirmasi {
                     }
                     var yetkiler = oturum.roller().stream()
                             .map(rol -> new SimpleGrantedAuthority("ROLE_" + rol)).toList();
-                    return UsernamePasswordAuthenticationToken.authenticated(oturum, null, yetkiler);
+                    var kimlik = UsernamePasswordAuthenticationToken.authenticated(oturum, null, yetkiler);
+                    kimlik.setDetails(new OturumZamanlari(token.getIssuedAt(), token.getExpiresAt()));
+                    return kimlik;
                 })))
                 .build();
     }

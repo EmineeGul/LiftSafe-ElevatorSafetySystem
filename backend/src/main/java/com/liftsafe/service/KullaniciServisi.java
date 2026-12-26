@@ -20,6 +20,11 @@ public class KullaniciServisi {
         this.kullaniciRepository = kullaniciRepository;
     }
 
+    @Transactional
+    public boolean girisiKaydet(Long kullaniciId, Long sirketId) {
+        return kullaniciRepository.girisiKaydet(kullaniciId, sirketId) == 1;
+    }
+
     // Kullaniciyi kimligine gore bulur.
     public Kullanici idIleBul(Long kullaniciId) {
         return kullaniciRepository.findById(kullaniciId)
