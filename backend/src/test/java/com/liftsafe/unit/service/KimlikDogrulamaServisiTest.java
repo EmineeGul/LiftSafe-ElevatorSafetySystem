@@ -83,6 +83,7 @@ class KimlikDogrulamaServisiTest {
         Jwt kodlanmisToken = Jwt.withTokenValue("sahte-test-tokeni")
                 .header("alg", "HS256").subject("7").build();
         when(jwtKodlayici.encode(any(JwtEncoderParameters.class))).thenReturn(kodlanmisToken);
+        when(kullaniciServisi.girisiKaydet(KULLANICI_ID, 8L)).thenReturn(true);
 
         // Act: Giriş isteğini işle. Servis aramada e-posta çevresindeki boşlukları temizler.
         var yanit = servis.girisYap(new GirisIstegi("  " + EPOSTA + "  ", PAROLA));
@@ -90,6 +91,7 @@ class KimlikDogrulamaServisiTest {
         // Assert: İmzalama talebini, DTO içeriğini ve JSON'da parola bilgilerinin bulunmadığını doğrula.
         var imzalama = ArgumentCaptor.forClass(JwtEncoderParameters.class);
         verify(jwtKodlayici).encode(imzalama.capture());
+        verify(kullaniciServisi).girisiKaydet(KULLANICI_ID, 8L);
         var parametreler = imzalama.getValue();
         var talepler = parametreler.getClaims();
         assertAll(
@@ -119,6 +121,7 @@ class KimlikDogrulamaServisiTest {
         // Act ve Assert: Giriş reddini ve imzalayıcının çağrılmadığını doğrula.
         var hata = assertThrows(BadCredentialsException.class, () -> servis.girisYap(istek));
         assertEquals(GIRIS_HATASI, hata.getMessage());
+        verify(kullaniciServisi, never()).girisiKaydet(any(), any());
         verifyNoInteractions(jwtKodlayici);
     }
 

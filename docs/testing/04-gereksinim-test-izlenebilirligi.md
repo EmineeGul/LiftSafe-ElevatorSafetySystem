@@ -170,3 +170,7 @@ Bakım planlama ve güncellemede açık arıza çakışmalarının sorgulanması
 ## PDD-047-E — Denetim kontrol listesi
 
 [Prompt](../prompts/047-E-kontrol-listesi.md) → DenetimKontrolListesi, YeniDenetimPlanlamaSayfasi → DenetimPlanlamaController → DenetimPlanlamaServisi → DenetimRepository → V18 → [Rapor](../reports/047-E-kontrol-listesi-raporu.md). Compile ve build başarılı. Test çalıştırılmadı, V18 uygulanmadı. PDD-045 PARTIAL · PDD-046 CLOSED · PDD-047 AÇIK.
+
+## PDD-050 — JUnit ve JaCoCo
+
+[Prompt](../prompts/050-junit-jacoco.md) → PDD-044/045 arıza, PDD-046/047 denetim, PDD-049 profil ve giriş → 34 yeni senaryo, 419 başarılı, 0 başarısız → [Test sınıfları ve JaCoCo karşılaştırması](../reports/050-junit-jacoco-raporu.md). PDD-048 frontend kapsamındadır.

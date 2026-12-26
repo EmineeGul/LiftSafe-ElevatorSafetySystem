@@ -136,3 +136,15 @@ Tasarım 17 A–F [işlev kontrolleri](../testing/04-gereksinim-test-izlenebilir
 ## PDD-049-E — Hesap özeti ve hareketler
 
 [Prompt](../prompts/049-E-ozet.md) → AyarlarSayfasi.jsx → ProfilController → ProfilServisi → SirketOzeti / hesap_hareketleri → V22__tercihler_ve_hareketler.sql → [Rapor](../reports/049-E-ozet-raporu.md). V22 uygulanmadı. PDD-049 PARTIAL.
+
+## PDD-049-E-1 — Ayarlar iç navigasyonu
+
+[Prompt](../prompts/049-E-1-navigasyon.md) → AyarlarSayfasi.jsx → AyarMenusu → ayarlar.css → [Chrome doğrulaması ve rapor](../reports/049-E-1-navigasyon-raporu.md).
+
+## PDD-049-E-2 — Ayarlar menüsü
+
+[Prompt](../prompts/049-E-2-ayar-menusu.md) → AyarlarSayfasi.jsx → ProfilServisi.SirketOzeti, BakimPlanlamaController, DenetimPlanlamaController, AsansorIstatistikYaniti ve frontend/package.json → [Rapor](../reports/049-E-2-ayar-menusu-raporu.md).
+
+## PDD-050 — JUnit ve JaCoCo
+
+[Prompt](../prompts/050-junit-jacoco.md) → PDD-044/045 arıza, PDD-046/047 denetim, PDD-049 profil ve giriş → 34 yeni senaryo, 419 başarılı, 0 başarısız → [Test sınıfları ve JaCoCo karşılaştırması](../reports/050-junit-jacoco-raporu.md). PDD-048 frontend kapsamındadır.

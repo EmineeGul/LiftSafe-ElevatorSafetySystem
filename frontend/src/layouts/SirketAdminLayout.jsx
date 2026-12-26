@@ -211,6 +211,7 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap, profilGu
     if (hedef.sayfa === 'ariza') return <ArizaYonetimiSayfasi yeniArizaId={hedef.yeniArizaId} mesaj={hedef.mesaj} token={token} sirket={kullanici.sirket.ad} />
     if (hedef.sayfa === 'bakim') return <BakimYonetimiSayfasi numara={hedef.numara} api={bakimApi} sirket={kullanici.sirket.ad} />
     if (hedef.sayfa === 'ayarlar') return <AyarlarSayfasi kullanici={kullanici} token={token}
+      bakimApi={bakimApi} cikisYap={cikisYap} saklamaGun={istatistikler?.saklamaGun}
       profilGuncelle={profilGuncelle} degisiklik={degisiklik} islemSuruyor={islemSuruyor} />
     if (hedef.sayfa === anaSayfa) {
       return <DashboardSayfasi bakimApi={bakimApi} sayfaAc={sayfaAc} sayilar={istatistikler}

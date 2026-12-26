@@ -111,3 +111,6 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-049-C | Güvenlik özeti | 2026-12-26 | Şirket yönetimi | [Prompt](049-C-guvenlik.md) | [Rapor](../reports/049-C-guvenlik-raporu.md) | PDD-049 PARTIAL |
 | PDD-049-D | Kullanıcı ve bildirim tercihleri | 2026-12-26 | Şirket yönetimi | [Prompt](049-D-tercihler.md) | [Rapor](../reports/049-D-tercihler-raporu.md) | PDD-049 PARTIAL |
 | PDD-049-E | Hesap özeti ve hareketler | 2026-12-26 | Şirket yönetimi | [Prompt](049-E-ozet.md) | [Rapor](../reports/049-E-ozet-raporu.md) | PDD-049 PARTIAL |
+| PDD-049-E-1 | Ayarlar iç navigasyonu | 2026-12-26 | Şirket yönetimi | [Prompt](049-E-1-navigasyon.md) | [Rapor](../reports/049-E-1-navigasyon-raporu.md) | PDD-049 PARTIAL |
+| PDD-049-E-2 | Ayarlar menüsü | 2026-12-26 | Şirket yönetimi | [Prompt](049-E-2-ayar-menusu.md) | [Rapor](../reports/049-E-2-ayar-menusu-raporu.md) | PDD-049 PARTIAL |
+| PDD-050 | JUnit ve JaCoCo | 2026-12-26 | Backend birim testleri | [Prompt](050-junit-jacoco.md) | [Rapor](../reports/050-junit-jacoco-raporu.md) | CLOSED |

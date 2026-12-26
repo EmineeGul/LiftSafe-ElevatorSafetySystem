@@ -40,8 +40,8 @@ function Dagilim({ dagilim }) {
 
 import YeniDenetimPlanlamaSayfasi from './YeniDenetimPlanlamaSayfasi.jsx'
 
-export default function DenetimListesi({ bakimApi, asansorApi, planlama, token, cikisYap, sirket, yonetici }) {
-  const api = useMemo(() => async (yol, signal, govde) => {
+export function useDenetimApi(token, cikisYap) {
+  return useMemo(() => async (yol, signal, govde) => {
     const belge = govde instanceof FormData
     const yanit = await fetch(apiAdresi+'/api/denetimler'+yol, {
       method:govde ? 'POST' : 'GET', body:belge ? govde : JSON.stringify(govde),
@@ -61,6 +61,10 @@ export default function DenetimListesi({ bakimApi, asansorApi, planlama, token, 
     if (yanit.status === 204) throw Error('Aktarılacak kayıt yok.')
     return yol.startsWith('/disa-aktar?') ? yanit.blob() : yanit.json()
   }, [token,cikisYap])
+}
+
+export default function DenetimListesi({ bakimApi, asansorApi, planlama, token, cikisYap, sirket, yonetici }) {
+  const api = useDenetimApi(token, cikisYap)
   const sonuc = useVeri(api,yonetici && '/ozet')
   const ozet = sonuc.veri?.[0]
   const model = useListeleme(api,!!ozet && !planlama,ilk)

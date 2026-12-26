@@ -1,11 +1,15 @@
 ﻿import { useEffect, useRef, useState } from 'react'
 import { guvenlikOzeti, profilIstegi } from '../services/ProfilServisi.js'
+import { useVeri } from '../hooks/useBakimListeleme.js'
+import { turler } from '../components/bakim/BakimFiltreleri.jsx'
+import { useDenetimApi } from './DenetimListesi.jsx'
+import { version } from '../../package.json'
 import '../styles/ayarlar.css'
 
 const gruplar = {
-  'Hesap Ayarları': ['Profil Bilgileri', 'Hesap ve Güvenlik', 'Bildirim Tercihleri', 'Oturum Yönetimi'],
-  'Şirket ve Operasyon': ['Şirket Bilgileri', 'Bakım Ayarları', 'Arıza Ayarları', 'Güvenlik Denetimi Ayarları', 'Kontrol Listesi Şablonları'],
-  'Sistem Ayarları': ['Rapor ve Belge Ayarları', 'Veri Yönetimi', 'Erişim ve Güvenlik Ayarları', 'Sistem Bilgileri'],
+  'Hesap Ayarları': ['Profil Bilgileri', 'Hesap ve Güvenlik', 'Kullanıcı Tercihleri', 'Bildirim Tercihleri'],
+  'Şirket ve Operasyon': ['Şirket Bilgileri', 'Kontrol Listesi Şablonları'],
+  'Sistem Ayarları': ['Sistem Bilgileri'],
 }
 const tercihler = [
   ['dil', 'Arayüz Dili', { tr: 'Türkçe' }],
@@ -21,8 +25,131 @@ const bildirimler = [
   ['kritikBulgu', 'Kritik teknik bulgu', true], ['uygunluk', 'Uygunluk değerlendirmesi'], ['sistem', 'Sistem'],
 ]
 
-function Kart({ baslik, children }) {
-  return <section className="panel-kutu"><h2>{baslik}</h2>{children}</section>
+const bolumler = {
+  'Profil Bilgileri': 'ayar-profil',
+  'Hesap ve Güvenlik': 'ayar-guvenlik',
+  'Kullanıcı Tercihleri': 'ayar-tercihler',
+  'Bildirim Tercihleri': 'ayar-bildirim',
+  'Şirket Bilgileri': 'ayar-sirket',
+  'Kontrol Listesi Şablonları': 'ayar-sablon',
+  'Sistem Bilgileri': 'ayar-sistem',
+}
+
+function AyarMenusu() {
+  const menu = useRef(null)
+  const [aktif, aktifAyarla] = useState('ayar-profil')
+
+  function konumlar() {
+    const nav = menu.current
+    const ust = parseFloat(getComputedStyle(nav).top) +
+      (matchMedia('(max-width: 740px)').matches ? nav.offsetHeight + 8 : 0)
+    const son = document.documentElement.scrollHeight - innerHeight
+    const ids = Object.values(bolumler)
+    // Sayfa sonunda üst kenara ulaşamayan kartlara ayrı kaydırma konumları ayır.
+    const aralik = Math.min(100, Math.max(0, son) / ids.length)
+    return ids.map((id, i) => ({
+      id, top: Math.max(0, Math.min(document.getElementById(id).getBoundingClientRect().top + scrollY - ust,
+        son - (ids.length - 1 - i) * aralik)),
+    }))
+  }
+
+  useEffect(() => {
+    function izle() {
+      const hedef = konumlar().findLast(b => b.top <= scrollY + 2)
+      aktifAyarla(hedef?.id ?? 'ayar-profil')
+    }
+    const boyut = new ResizeObserver(izle)
+    boyut.observe(menu.current.parentElement)
+    window.addEventListener('scroll', izle, { passive: true })
+    window.addEventListener('resize', izle)
+    return () => {
+      boyut.disconnect()
+      window.removeEventListener('scroll', izle)
+      window.removeEventListener('resize', izle)
+    }
+  }, [])
+
+  useEffect(() => {
+    const nav = menu.current
+    const dugme = nav.querySelector('[aria-current]')
+    const alan = nav.getBoundingClientRect()
+    const kutu = dugme.getBoundingClientRect()
+    nav.scrollBy({ left: Math.min(0, kutu.left - alan.left) + Math.max(0, kutu.right - alan.right),
+      top: Math.min(0, kutu.top - alan.top) + Math.max(0, kutu.bottom - alan.bottom) })
+  }, [aktif])
+
+  return <nav ref={menu} className="panel-kutu" aria-label="Ayar kategorileri">
+    {Object.entries(gruplar).map(([ad, liste]) => <section key={ad}>
+      <h2>{ad}</h2>
+      {liste.map(item => <button key={item} type="button"
+        aria-controls={bolumler[item]} aria-current={aktif === bolumler[item] ? 'location' : undefined}
+        onClick={() => window.scrollTo({
+          top: konumlar().find(b => b.id === bolumler[item]).top,
+          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        })}>{item}</button>)}
+    </section>)}
+  </nav>
+}
+
+function Kart({ baslik, children, id }) {
+  return <section id={id} className="panel-kutu"><h2>{baslik}</h2>{children}</section>
+}
+
+function Yukleme({ sonuc }) {
+  return sonuc.hata ? <p role="alert">{sonuc.hata}
+    <button type="button" onClick={sonuc.tekrar}>Tekrar dene</button>
+  </p> : <p role="status">Yükleniyor…</p>
+}
+
+function Sablonlar({ bakimApi, token, cikisYap }) {
+  const denetimApi = useDenetimApi(token, cikisYap)
+  const [asansor, asansorSec] = useState('')
+  const [alan, alanSec] = useState('bakim')
+  const [tur, turSec] = useState('')
+  const [arama, ara] = useState('')
+  const denetim = alan === 'denetim'
+  const kaynak = useVeri(bakimApi, '/planlama/asansorler')
+  const ozet = useVeri(denetimApi, denetim && '/ozet')
+  useEffect(() => {
+    const sure = setTimeout(() => ara(tur.trim()), 300)
+    return () => clearTimeout(sure)
+  }, [tur])
+  const sorgu = asansor && tur.trim() && (!denetim || arama === tur.trim()) &&
+    '/planlama/kontrol-listeleri?' + new URLSearchParams({ asansor, tur: tur.trim() })
+  const sonuc = useVeri(denetim ? denetimApi : bakimApi, sorgu)
+  return <Kart id="ayar-sablon" baslik="Kontrol Listesi Şablonları">
+    {!kaynak.veri ? <Yukleme sonuc={kaynak} /> : !kaynak.veri[0].length ?
+      <p>Planlamaya uygun asansör bulunamadı.</p> : <>
+      <div className="ayar-alanlar">
+        <label>Asansör<select value={asansor} onChange={e => asansorSec(e.target.value)}>
+          <option value="">Asansör seçin</option>
+          {kaynak.veri[0].map(a => <option key={a.id} value={a.id}>{a.kod} · {a.ad}</option>)}
+        </select></label>
+        <label>İşlem<select value={alan} onChange={e => { alanSec(e.target.value); turSec('') }}>
+          <option value="bakim">Bakım</option><option value="denetim">Güvenlik denetimi</option>
+        </select></label>
+        {denetim ? <label>Denetim türü
+          <input list="ayar-denetim-turleri" maxLength={100} placeholder="Tür seçin veya yazın"
+            value={tur} onChange={e => turSec(e.target.value)}
+            onKeyDown={e => { if (e.key === 'Enter') e.preventDefault() }} />
+          <datalist id="ayar-denetim-turleri">{ozet.veri?.[0].turler.map(t => <option key={t} value={t} />)}</datalist>
+        </label> : <label>Bakım türü<select value={tur} onChange={e => turSec(e.target.value)}>
+          <option value="">Tür seçin</option>
+          {Object.entries(turler).map(([kod, ad]) => <option key={kod} value={kod}>{ad}</option>)}
+        </select></label>}
+      </div>
+      {denetim && ozet.hata && <Yukleme sonuc={ozet} />}
+      {sorgu && (!sonuc.veri ? <Yukleme sonuc={sonuc} /> : !sonuc.veri[0].length ?
+        <p>Seçime uygun şablon bulunamadı.</p> : sonuc.veri[0].map(s =>
+          <details className="ayar-sablon" key={s.id}>
+            <summary>{s.ad} · v{s.surum} · {s.kategoriler.length} kategori</summary>
+            {s.kategoriler.map((k, i) => <div key={i}>
+              <strong>{k.ad}{k.zorunlu && ' · Zorunlu'}</strong>
+              <ul>{k.maddeler.map((m, j) => <li key={j}>{m.ad ?? m}</li>)}</ul>
+            </div>)}
+          </details>))}
+    </>}
+  </Kart>
 }
 
 function tarihMetni(deger, t, saat = true) {
@@ -48,7 +175,7 @@ function GuvenlikOzeti({ token, tarih }) {
     return () => iptal.abort()
   }, [token, deneme])
 
-  return <Kart baslik="Hesap ve Güvenlik Özeti">
+  return <Kart id="ayar-guvenlik" baslik="Hesap ve Güvenlik Özeti">
     {hata ? <div role="alert">Güvenlik özeti alınamadı.
       <button type="button" onClick={() => yenile(n => n + 1)}>Tekrar dene</button>
     </div> : !ozet ? <p role="status">Güvenlik özeti yükleniyor…</p> :
@@ -74,7 +201,7 @@ const alanlar = [
   ['unvan', 'Görev / Ünvan', 100, 'text'], ['departman', 'Departman', 100, 'text'],
 ]
 
-export default function AyarlarSayfasi({ kullanici, token, profilGuncelle, degisiklik, islemSuruyor }) {
+export default function AyarlarSayfasi({ kullanici, token, profilGuncelle, degisiklik, islemSuruyor, bakimApi, cikisYap, saklamaGun }) {
   const [profil, profilAyarla] = useState(null)
   const [taslak, taslakAyarla] = useState({})
   const [hata, hataAyarla] = useState(null)
@@ -161,19 +288,12 @@ export default function AyarlarSayfasi({ kullanici, token, profilGuncelle, degis
   }}>
     <div className="dashboard-ust"><div>
       <h1>Ayarlar</h1>
-      <p>Hesap bilgilerinizi, güvenlik tercihlerinizi ve sistem ayarlarınızı yönetin.</p>
+      <p>Profilinizi ve tercihlerinizi yönetin, şirket ve sistem bilgilerini inceleyin.</p>
     </div></div>
     <div className="ayar-icerik">
-      <nav className="panel-kutu" aria-label="Ayar kategorileri">
-        {Object.entries(gruplar).map(([ad, liste]) => <section key={ad}>
-          <h2>{ad}</h2>
-          {liste.map(item => item === 'Profil Bilgileri'
-            ? <span key={item} aria-current="page">{item}</span>
-            : <button key={item} type="button" disabled>{item}</button>)}
-        </section>)}
-      </nav>
+      <AyarMenusu />
       <div className="ayar-kolon">
-        <section className="panel-kutu ayar-profil">
+        <section id="ayar-profil" className="panel-kutu ayar-profil">
           {profil.fotograf ? <img className="panel-avatar" src={profil.fotograf} alt="Profil fotoğrafı" />
             : <span className="panel-avatar" aria-hidden="true">{basHarfler}</span>}
           <div><h2>{adSoyad}</h2><strong>{rol}</strong><p>{sirket}</p></div>
@@ -209,7 +329,7 @@ export default function AyarlarSayfasi({ kullanici, token, profilGuncelle, degis
           </div>
         </Kart>
         <GuvenlikOzeti token={token} tarih={tarih} />
-        <Kart baslik="Kullanıcı Tercihleri">
+        <Kart id="ayar-tercihler" baslik="Kullanıcı Tercihleri">
           <div className="ayar-alanlar">
             {tercihler.map(([key, ad, liste]) => <label key={key}>{ad}
               <select disabled={bekle || key === 'dil'} value={secimler[key]}
@@ -220,12 +340,27 @@ export default function AyarlarSayfasi({ kullanici, token, profilGuncelle, degis
             </label>)}
           </div>
         </Kart>
-        <Kart baslik="Bildirim Tercihleri Özeti">
+        <Kart id="ayar-bildirim" baslik="Bildirim Tercihleri Özeti">
           {bildirimler.map(([key, ad, zorunlu]) => <label className="ayar-satir" key={key}>
             <span>{ad} bildirimleri{zorunlu && <small> · Zorunlu</small>}</span>
             <input type="checkbox" role="switch" checked={secimler[key]} disabled={bekle || zorunlu}
               onChange={e => sec(key, e.target.checked)} />
           </label>)}
+        </Kart>
+        <Kart id="ayar-sirket" baslik="Şirket Bilgileri">
+          <div className="ayar-satir">Şirket<strong>{sirket}</strong></div>
+          {profil.sirket && <>
+            <div className="ayar-satir">E-posta<strong>{profil.sirket.eposta || '—'}</strong></div>
+            <div className="ayar-satir">Telefon<strong>{profil.sirket.telefon || '—'}</strong></div>
+            <div className="ayar-satir">Adres<strong>{profil.sirket.adres || '—'}</strong></div>
+            <div className="ayar-satir">Kayıt tarihi<strong>{tarih(profil.sirket.olusturmaTarihi, false)}</strong></div>
+          </>}
+        </Kart>
+        <Sablonlar bakimApi={bakimApi} token={token} cikisYap={cikisYap} />
+        <Kart id="ayar-sistem" baslik="Sistem Bilgileri">
+          <div className="ayar-satir">Arayüz sürümü<strong>{version}</strong></div>
+          <div className="ayar-satir">Tarayıcı saat dilimi<strong>{Intl.DateTimeFormat().resolvedOptions().timeZone}</strong></div>
+          {saklamaGun != null && <div className="ayar-satir">Asansör arşivi saklama süresi<strong>{saklamaGun} gün</strong></div>}
         </Kart>
       </div>
       <aside className="ayar-kolon">
@@ -248,10 +383,6 @@ export default function AyarlarSayfasi({ kullanici, token, profilGuncelle, degis
               {islem}<time dateTime={zaman}>{tarih(zaman)}</time>
             </li>)}
           </ul> : <p>Kayıtlı hareket yok.</p>}
-        </Kart>
-        <Kart baslik="Yardım ve Destek">
-          {['Kullanım Kılavuzu', 'Sistem Hakkında', 'Teknik Destek'].map(ad =>
-            <button type="button" key={ad} disabled>{ad}</button>)}
         </Kart>
       </aside>
     </div>

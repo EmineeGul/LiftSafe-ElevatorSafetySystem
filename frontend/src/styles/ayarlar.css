@@ -4,7 +4,23 @@
 .ayar-icerik .panel-kutu { padding: 18px; }
 .ayarlar h2 { margin: 0 0 14px; font-size: 17px; }
 .ayarlar p { margin: 6px 0 0; color: var(--panel-soluk); }
-.ayarlar nav.panel-kutu { padding: 12px; }
+.ayarlar nav.panel-kutu {
+  --ust: 12px;
+  position: sticky;
+  top: var(--ust);
+  z-index: 1;
+  max-height: calc(100dvh - var(--ust) - 86px);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 12px;
+}
+.ayarlar nav button:enabled:hover { background: #eef7f6; border-radius: 7px; }
+.ayar-sablon { margin-top: 14px; border-top: 1px solid var(--panel-kenar); }
+.ayar-sablon summary { padding: 12px 0; font-weight: 600; color: var(--panel-turkuaz); }
+.ayar-sablon ul { padding-left: 20px; line-height: 1.6; color: var(--panel-soluk); }
+@media (max-width: 700px) {
+  .ayarlar nav.panel-kutu { --ust: 66px; }
+}
 .ayarlar nav section + section { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--panel-kenar); }
 .ayarlar nav h2 { margin: 6px 8px; font-size: 11px; color: var(--panel-soluk); text-transform: uppercase; }
 .ayar-icerik button, .ayarlar nav [aria-current] { display: block; width: 100%; padding: 10px; text-align: left; background: none; color: var(--panel-soluk); border: 0; }

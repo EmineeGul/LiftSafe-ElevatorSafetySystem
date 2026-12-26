@@ -47,7 +47,8 @@ public class ProfilServisi {
             @NotNull Boolean uygunluk, @NotNull Boolean sistem) {}
 
     public record Hareket(String islem, OffsetDateTime zaman) {}
-    public record SirketOzeti(String ad, boolean aktif, long aktifAsansor, long aktifKullanici) {}
+    public record SirketOzeti(String ad, boolean aktif, long aktifAsansor, long aktifKullanici,
+                              String eposta, String telefon, String adres, OffsetDateTime olusturmaTarihi) {}
 
     public record Profil(String ad, String soyad, String eposta, String telefon, String unvan,
                          String departman, OffsetDateTime olusturmaTarihi, String fotograf,
@@ -86,7 +87,7 @@ public class ProfilServisi {
                 """, new DataClassRowMapper<>(Hareket.class), o.kullaniciId(), sirket(o));
         SirketOzeti ozet = sirket(o) != null && o.roller().contains("SIRKET_ADMIN")
                 ? db.queryForObject("""
-                    SELECT s.ad,s.aktif,
+                    SELECT s.ad,s.aktif,s.eposta,s.telefon,s.adres,s.olusturma_tarihi,
                       (SELECT count(*) FROM asansorler WHERE sirket_id=s.id AND kayit_durumu='AKTIF') AS aktif_asansor,
                       (SELECT count(*) FROM kullanicilar WHERE sirket_id=s.id AND aktif) AS aktif_kullanici
                     FROM sirketler s WHERE s.id=? AND s.aktif
