@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly=true, isolation=Isolation.REPEATABLE_READ)
 public class KullaniciYonetimiServisi {
-    private static final Set<String> ROLLER = Set.of("SIRKET_ADMIN", "TEKNISYEN", "DENETCI");
+    static final Set<String> ROLLER = Set.of("SIRKET_ADMIN", "TEKNISYEN", "DENETCI");
     private final KullaniciYonetimiRepository repo;
     private final Clock saat;
     private final ArizaAktarimi aktarim;

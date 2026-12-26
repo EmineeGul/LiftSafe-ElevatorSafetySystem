@@ -1,11 +1,12 @@
 import { yeniAsansorIslemi } from '../../routes/sirketAdminMenusu.js'
+import { yeniKullaniciIslemi } from '../../utils/kullaniciAlanlari.js'
 
 const islemler = [
   ['asansorler', 'Yeni Asansör Ekle', '▥', yeniAsansorIslemi],
   ['bakim', 'Bakım Kaydı Oluştur', '⚒'],
   ['ariza', 'Arıza Kaydı Oluştur', '⚠'],
   ['denetim', 'Güvenlik Denetimi Başlat', '◇'],
-  ['kullanicilar', 'Yeni Kullanıcı Oluştur', '♙'],
+  ['kullanicilar', 'Yeni Kullanıcı Oluştur', '♙', yeniKullaniciIslemi],
 ]
 
 // İşlem butonları ilgili modülü ve varsa alt ekranını açar.

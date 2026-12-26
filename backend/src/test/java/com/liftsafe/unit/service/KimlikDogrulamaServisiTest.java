@@ -66,7 +66,39 @@ class KimlikDogrulamaServisiTest {
         when(parolaKodlayici.encode(anyString())).thenReturn(KARSILASTIRMA_OZETI);
         servis = new KimlikDogrulamaServisi(kullaniciServisi, parolaKodlayici, jwtKodlayici, TOKEN_SURESI);
         kullanici = new Kullanici("Test", "Kullanıcı", EPOSTA, PAROLA_OZETI);
+        kullanici.setParolaDegistirilmeli(false);
         istek = new GirisIstegi(EPOSTA, PAROLA);
+    }
+
+    @Test
+    void zorunluDegisimEskiOturumuDaEngeller() {
+        kullanici.setParolaDegistirilmeli(true);
+        when(kullaniciServisi.girisIcinIdIleBul(KULLANICI_ID)).thenReturn(kullanici);
+        assertThrows(BadCredentialsException.class, () -> servis.oturumuDogrula("7"));
+    }
+
+    @Test
+    void geciciParolaYenidenKullanilamaz() {
+        kullanici.setParolaDegistirilmeli(true);
+        kullanici.setRoller(Set.of(new Rol("TEKNISYEN")));
+        when(kullaniciServisi.girisIcinBul(EPOSTA)).thenReturn(kullanici);
+        when(parolaKodlayici.matches(PAROLA,PAROLA_OZETI)).thenReturn(true);
+        assertThrows(KimlikDogrulamaServisi.ParolaDegisimiGerekli.class,
+                () -> servis.girisYap(new GirisIstegi(EPOSTA,PAROLA,PAROLA,PAROLA)));
+        verify(kullaniciServisi,never()).ilkParola(any(),any());
+        verifyNoInteractions(jwtKodlayici);
+    }
+
+    @Test
+    void yeniParolaBaytSiniriniAsamaz() {
+        kullanici.setParolaDegistirilmeli(true);
+        kullanici.setRoller(Set.of(new Rol("TEKNISYEN")));
+        when(kullaniciServisi.girisIcinBul(EPOSTA)).thenReturn(kullanici);
+        when(parolaKodlayici.matches(PAROLA,PAROLA_OZETI)).thenReturn(true);
+        String uzun = "ş".repeat(37);
+        assertThrows(KimlikDogrulamaServisi.ParolaDegisimiGerekli.class,
+                () -> servis.girisYap(new GirisIstegi(EPOSTA,PAROLA,uzun,uzun)));
+        verifyNoInteractions(jwtKodlayici);
     }
 
     @Test

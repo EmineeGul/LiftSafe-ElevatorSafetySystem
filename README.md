@@ -17,3 +17,9 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File backend/integratio
 ```
 
 Betik geçici bir dizinde rastgele port ve parola ile yalnızca localhost üzerinde PostgreSQL başlatır. Flyway ve MockMvc testlerinden sonra kümeyi kapatır ve dizini temizler. Jenkins aynı komutu birim testlerinden sonra, paketlemeden önce çalıştırır. Hata, atlanan test veya 30 altı senaryo sonraki aşamaları engeller. [Sonuçlar](docs/reports/054-entegrasyon.md)
+
+## PDD-055 · Yeni Kullanıcı Ekle
+
+V23 ve V24 ile şirket yöneticisi Kullanıcı Yönetimi → Yeni Kullanıcı Ekle yolundan kendi şirketine kullanıcı ekleyebilir. Ön izleme e-posta adresini ayırmaz. Kayıt sırasında çakışan adresler 2, 3… eki alır. Başarı mesajı kesin adresi ve kullanıcı numarasını gösterir. Aynı formun yeniden gönderimi aynı kullanıcıya döner.
+
+Fotoğraf için JPEG/PNG, teknisyen belgeleri için ayrıca PDF kabul edilir. Dosya başına 5 MB ve en fazla beş belge yüklenebilir. İlk girişte değişim etkinse yeni parola belirlenene kadar oturum açılmaz. [Doğrulama raporu](docs/reports/055-F-dogrulama.md)

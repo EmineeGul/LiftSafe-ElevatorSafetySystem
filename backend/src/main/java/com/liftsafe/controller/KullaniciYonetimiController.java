@@ -16,7 +16,37 @@ import org.springframework.web.bind.annotation.*;
 public class KullaniciYonetimiController {
     private final KullaniciYonetimiServisi servis;
 
-    public KullaniciYonetimiController(KullaniciYonetimiServisi servis) { this.servis = servis; }
+    private final com.liftsafe.service.KullaniciEklemeServisi ekleme;
+
+    public KullaniciYonetimiController(KullaniciYonetimiServisi servis, com.liftsafe.service.KullaniciEklemeServisi ekleme) {
+        this.servis = servis;
+        this.ekleme = ekleme;
+    }
+
+    @GetMapping("/yeni")
+    public Form form(@AuthenticationPrincipal OturumBilgisi oturum) {
+        return ekleme.form(oturum);
+    }
+
+    @PostMapping("/onizleme")
+    public Onizleme onizleme(@AuthenticationPrincipal OturumBilgisi oturum, @Valid @RequestBody Bilgiler bilgiler) {
+        return ekleme.onizleme(oturum,bilgiler);
+    }
+
+    @PostMapping(consumes=MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    public Olusturulan olustur(@AuthenticationPrincipal OturumBilgisi oturum, @Valid @RequestBody Yeni istek) {
+        return ekleme.olustur(oturum,istek,null,java.util.List.of());
+    }
+
+    @PostMapping(consumes=MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    public Olusturulan dosyali(@AuthenticationPrincipal OturumBilgisi oturum,
+            @Valid @RequestPart("kayit") Yeni kayit,
+            @RequestPart(value="fotograf",required=false) org.springframework.web.multipart.MultipartFile fotograf,
+            @RequestPart(value="belgeler",required=false) java.util.List<org.springframework.web.multipart.MultipartFile> belgeler) {
+        return ekleme.olustur(oturum,kayit,fotograf,belgeler==null ? java.util.List.of() : belgeler);
+    }
 
     @GetMapping
     public Liste liste(@AuthenticationPrincipal OturumBilgisi oturum, @Valid @ModelAttribute Sorgu sorgu) {

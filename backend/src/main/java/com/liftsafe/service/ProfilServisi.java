@@ -141,8 +141,8 @@ public class ProfilServisi {
         byte[] veri = null;
         String mime = null;
         if (dosya != null) {
-            if (dosya.isEmpty() || dosya.getSize() > 2097152)
-                throw new AsansorApiException(HttpStatus.BAD_REQUEST, "Fotoğraf boş olamaz ve 2 MB sınırını aşamaz.");
+            if (dosya.isEmpty() || dosya.getSize() > 5242880)
+                throw new AsansorApiException(HttpStatus.BAD_REQUEST, "Fotoğraf boş olamaz ve 5 MB sınırını aşamaz.");
             if (!"image/jpeg".equals(dosya.getContentType()) && !"image/png".equals(dosya.getContentType()))
                 throw new AsansorApiException(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "JPEG veya PNG fotoğraf seçin.");
             var icerik = ArizaDosyaServisi.oku(dosya);

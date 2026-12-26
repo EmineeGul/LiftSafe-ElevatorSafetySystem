@@ -1,19 +1,20 @@
 export const apiAdresi = (import.meta.env.VITE_LIFTSAFE_API_URL || 'http://localhost:8085').replace(/\/+$/, '')
 
 // Kimlik bilgileri yalnizca istek govdesinde gonderilir.
-export async function girisYap(eposta, parola) {
+export async function girisYap(eposta, parola, degisim) {
   let yanit
   try {
     yanit = await fetch(`${apiAdresi}/api/auth/giris`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ eposta, parola }),
+      body: JSON.stringify({ eposta, parola, ...degisim }),
       signal: AbortSignal.timeout(10_000),
     })
   } catch {
     throw new Error('Giriş servisine ulaşılamadı. Lütfen tekrar deneyin.')
   }
 
+  if (yanit.status === 409) return { degisim: true }
   if (yanit.status === 401) {
     throw new Error('E-posta veya şifre hatalı.')
   }

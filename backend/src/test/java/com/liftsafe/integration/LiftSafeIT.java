@@ -53,6 +53,7 @@ class LiftSafeIT {
 
     @BeforeEach void seed() throws Exception {
         assertEquals("pdd044_test", value("select current_database()"));
+        if (!org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive()) return;
         db.execute("""
             alter table sirketler alter column id restart with 1;
             alter table kullanicilar alter column id restart with 1;
@@ -103,11 +104,140 @@ class LiftSafeIT {
 
     @Test void migrations() {
         flyway.validate();
-        assertEquals("22",flyway.info().current().getVersion().toString());
+        var versions = Arrays.stream(flyway.info().applied())
+                .map(m -> m.getVersion().toString()).toList();
+        assertTrue(versions.containsAll(List.of("22", "23", "24")));
+        assertEquals("24",flyway.info().current().getVersion().toString());
         assertEquals(0,flyway.info().pending().length);
     }
     @Test void session() throws Exception { assertTrue(read("auth/oturum").contains("a@example.org")); }
     @Test void wrongPassword() throws Exception { login("a","invalid",401); }
+    @Test void firstLoginRequiresNewPassword() throws Exception {
+        db.update("update kullanicilar set parola_degistirilmeli=true where id=3");
+        assertFalse(login("t",PASS,409).contains("token"));
+        String next = UUID.randomUUID().toString();
+        String body = mapper.writeValueAsString(Map.of("eposta","t@example.org","parola",PASS,
+                "yeniParola",next,"tekrar",next));
+        assertTrue(mapper.readTree(call(post("/api/auth/giris"),null,body,200)).hasNonNull("token"));
+        assertEquals("f",value("select parola_degistirilmeli from kullanicilar where id=3"));
+        login("t",PASS,401);
+        login("t",next,200);
+    }
+
+    @Test void repeatedCreationReturnsSameUser() throws Exception {
+        var request = Map.of("istekId",UUID.randomUUID(),"parola",PASS,"parolaTekrari",PASS,
+                "bilgiler",Map.of("ad","Emine","soyad","Gül","roller",List.of("TEKNISYEN")));
+        String body = mapper.writeValueAsString(request);
+        var first = mapper.readTree(call(post(USERS),admin,body,201));
+        assertEquals("eg.a@gmail.com",first.required("eposta").asText());
+        assertEquals(first,mapper.readTree(call(post(USERS),admin,body,201)));
+        assertEquals("1",value("select count(*) from kullanicilar where kayit_istegi is not null"));
+        String hash = value("select parola from kullanicilar where kayit_istegi is not null");
+        assertTrue(hash.startsWith("$2") && encoder.matches(PASS,hash));
+        assertEquals("TEKNISYEN",value("select r.ad from roller r join kullanici_rolleri kr on r.id=kr.rol_id join kullanicilar k on kr.kullanici_id=k.id where kayit_istegi is not null"));
+        assertEquals("2",value("select count(*) from hesap_hareketleri where kullanici_id="+first.get("kullaniciNo").asLong()));
+    }
+
+    String yeni(UUID id, String rol) throws Exception {
+        return mapper.writeValueAsString(Map.of("istekId",id,"parola",PASS,"parolaTekrari",PASS,
+                "bilgiler",Map.of("ad","İpek","soyad","Şen","roller",List.of(rol))));
+    }
+
+    @Test void yetkisizKayit() throws Exception {
+        call(post(USERS),login("t",PASS,200),yeni(UUID.randomUUID(),"SIRKET_ADMIN"),403);
+        assertEquals("4",value("select count(*) from kullanicilar"));
+    }
+
+    @Test void platformRoluAtanamaz() throws Exception {
+        call(post(USERS),admin,yeni(UUID.randomUUID(),"SUPER_ADMIN"),400);
+        assertEquals("4",value("select count(*) from kullanicilar"));
+    }
+
+    @Test void sirketVeAdresIstekteDegistirilemez() throws Exception {
+        var istek = (com.fasterxml.jackson.databind.node.ObjectNode) mapper.readTree(yeni(UUID.randomUUID(),"DENETCI"));
+        istek.put("sirketId",2).put("eposta","b@example.org");
+        var id = mapper.readTree(call(post(USERS),admin,istek.toString(),201)).required("kullaniciNo").asLong();
+        assertEquals("1:is.a@gmail.com",value("select sirket_id||':'||eposta from kullanicilar where id="+id));
+        assertFalse(call(get(USERS),login("b",PASS,200),null,200).contains("is.a@gmail.com"));
+    }
+
+    @Test void sahteFotografReddedilir() throws Exception {
+        var kayit = yeni(UUID.randomUUID(),"TEKNISYEN");
+        call(multipart(USERS).file(new org.springframework.mock.web.MockMultipartFile("fotograf","fake.png","image/png",new byte[]{1,2,3}))
+                .file(new org.springframework.mock.web.MockMultipartFile("kayit","kayit.json","application/json",
+                    kayit.getBytes(java.nio.charset.StandardCharsets.UTF_8))),admin,null,415);
+        assertEquals("4",value("select count(*) from kullanicilar"));
+    }
+
+    MockHttpServletRequestBuilder belgeIstegi(int adet) throws Exception {
+        var json = (com.fasterxml.jackson.databind.node.ObjectNode) mapper.readTree(yeni(UUID.randomUUID(),"TEKNISYEN"));
+        json.withObject("/bilgiler/teknik").putArray("uzmanliklar").add("Elektrik");
+        var belgeler = json.putArray("belgeler");
+        var req = multipart(USERS);
+        try (var pdf = new org.apache.pdfbox.pdmodel.PDDocument();
+             var bytes = new java.io.ByteArrayOutputStream()) {
+            pdf.addPage(new org.apache.pdfbox.pdmodel.PDPage());
+            pdf.save(bytes);
+            for (int i=0;i<adet;i++) {
+                belgeler.addObject().put("tur","SERTIFIKA").put("gecerlilik","2030-01-01");
+                req.file(new org.springframework.mock.web.MockMultipartFile("belgeler","../belge"+i+".pdf",
+                        "application/pdf",bytes.toByteArray()));
+            }
+        }
+        return req.file(new org.springframework.mock.web.MockMultipartFile("kayit","kayit.json",
+                "application/json",mapper.writeValueAsBytes(json)));
+    }
+
+    @Test void belgeYoluTemizlenirVeTeknikPersonelleEslesir() throws Exception {
+        long id = mapper.readTree(call(belgeIstegi(1),admin,null,201)).required("kullaniciNo").asLong();
+        assertEquals("1:belge0.pdf:SERTIFIKA:2030-01-01:Elektrik",db.queryForObject("""
+            select concat_ws(':',sirket_id,ad,tur,gecerlilik,uzmanliklar[1])
+            from teknik_yeterlilik_belgeleri join teknik_personel_bilgileri using(sirket_id,kullanici_id)
+            where kullanici_id=? and mime='application/pdf' and octet_length(icerik)>0
+            """,String.class,id));
+    }
+
+    @Test void farkliAdlaAyniBelgeKaydiEngeller() throws Exception {
+        call(belgeIstegi(2),admin,null,400);
+        assertEquals("0",value("select count(*) from kullanicilar where kayit_istegi is not null"));
+        assertEquals("0",value("select count(*) from teknik_yeterlilik_belgeleri"));
+    }
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional(propagation=org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
+    void eszamanliKayitlar() throws Exception {
+        // Ayrı HTTP işlemleri aynı geçici şirketi görebilmeli.
+        long s = db.queryForObject("insert into sirketler(ad,vergi_no) values ('Yazılım A.Ş.','555') returning id",Long.class);
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(4);
+        try {
+            long k = db.queryForObject("""
+                insert into kullanicilar(sirket_id,ad,soyad,eposta,parola,parola_degistirilmeli)
+                values (?,'Y','Z','race@example.org',?,false) returning id
+                """,Long.class,s,encoder.encode(PASS));
+            db.update("insert into kullanici_rolleri select ?,id from roller where ad='SIRKET_ADMIN'",k);
+            String token = login("race",PASS,200);
+            var start = new java.util.concurrent.CyclicBarrier(4);
+            var futures = new ArrayList<java.util.concurrent.Future<String>>();
+            var ortak = UUID.randomUUID();
+            for (int i=0;i<4;i++) {
+                String body = yeni(i<2 ? ortak : UUID.randomUUID(),"TEKNISYEN");
+                futures.add(pool.submit(() -> {
+                    start.await(10,java.util.concurrent.TimeUnit.SECONDS);
+                    return call(post(USERS),token,body,201);
+                }));
+            }
+            var adresler = new HashSet<String>();
+            for (var f : futures) adresler.add(mapper.readTree(f.get(30,java.util.concurrent.TimeUnit.SECONDS)).required("eposta").asText());
+            assertEquals(futures.get(0).get(),futures.get(1).get());
+            assertEquals(Set.of("is.yazilimas@gmail.com","is.yazilimas2@gmail.com","is.yazilimas3@gmail.com"),adresler);
+        } finally {
+            pool.shutdownNow();
+            pool.awaitTermination(10,java.util.concurrent.TimeUnit.SECONDS);
+            db.update("delete from kullanici_rolleri where kullanici_id in (select id from kullanicilar where sirket_id=?)",s);
+            db.update("delete from kullanicilar where sirket_id=?",s);
+            db.update("delete from sirketler where id=?",s);
+        }
+    }
     @Test void disabled() throws Exception {
         db.update("update kullanicilar set aktif=false where id=3");
         login("t",PASS,401);

@@ -4,6 +4,7 @@ import { girisYap } from '../../services/KimlikDogrulamaServisi.js'
 export default function GirisFormu({ girisBasarili }) {
   const [eposta, epostaAyarla] = useState('')
   const [parola, parolaAyarla] = useState('')
+  const [degisim, degisimSec] = useState(false)
   const [parolaGorunur, parolaGorunurAyarla] = useState(false)
   const [beniHatirla, beniHatirlaAyarla] = useState(false)
   const [hatalar, hatalariAyarla] = useState({})
@@ -44,7 +45,14 @@ export default function GirisFormu({ girisBasarili }) {
     yukleniyorAyarla(true)
     bilgiAyarla('')
     try {
-      const oturum = await girisYap(eposta.trim(), parola)
+      const oturum = await girisYap(eposta.trim(), parola, degisim ? {
+        yeniParola: form.elements.yeniParola.value, tekrar: form.elements.tekrar.value,
+      } : undefined)
+      if (oturum.degisim) {
+        if (degisim) girisHatasiAyarla('Yeni şifreler eşleşmeli ve geçici şifreden farklı olmalıdır. Uzunluk sınırını kontrol edin.')
+        degisimSec(true)
+        return
+      }
       girisBasarili(oturum)
     } catch (hata) {
       girisHatasiAyarla(hata.message)
@@ -56,6 +64,7 @@ export default function GirisFormu({ girisBasarili }) {
 
   // Alan duzenlendiginde eski dogrulama mesajini temizle.
   function alanHatasiniTemizle(alan) {
+    if (alan === 'eposta') degisimSec(false)
     hatalariAyarla(oncekiHatalar => ({ ...oncekiHatalar, [alan]: undefined }))
     bilgiAyarla('')
     girisHatasiAyarla('')
@@ -127,6 +136,14 @@ export default function GirisFormu({ girisBasarili }) {
         </div>
         {hatalar.parola && <p id="giris-parola-hata" className="giris-hata" role="alert">{hatalar.parola}</p>}
       </div>
+      {degisim && <>
+        <p role="status">İlk girişte şifrenizi değiştirin. En az 12 karakter, en fazla 72 bayt kullanın.</p>
+        {['yeniParola', 'tekrar'].map(ad => <div className="giris-alani" key={ad}>
+          <label htmlFor={ad}>{ad === 'tekrar' ? 'Yeni şifre tekrarı' : 'Yeni şifre'}</label>
+          <div className="giris-kontrol"><input type="password" id={ad} name={ad}
+            autoComplete="new-password" required minLength={12} /></div>
+        </div>)}
+      </>}
       <div className="giris-secenekleri">
         <label htmlFor="giris-beni-hatirla">
           <input
@@ -148,7 +165,7 @@ export default function GirisFormu({ girisBasarili }) {
         </button>
       </div>
       <button id="giris-gonder" className="giris-gonder" type="submit" disabled={yukleniyor}>
-        {yukleniyor ? 'Giriş yapılıyor…' : 'Giriş Yap'}
+        {yukleniyor ? 'Giriş yapılıyor…' : degisim ? 'Şifreyi Değiştir ve Giriş Yap' : 'Giriş Yap'}
       </button>
       {girisHatasi && <p id="giris-istek-hatasi" className="giris-hata" role="alert">{girisHatasi}</p>}
       <p id="giris-bilgi" className="giris-bilgi" role="status">{bilgi}</p>

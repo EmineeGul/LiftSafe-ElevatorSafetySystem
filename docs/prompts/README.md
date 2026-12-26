@@ -122,3 +122,9 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-052 | Raporlar menüsünün kaldırılması | 2026-12-26 | Şirket yönetimi | [Prompt](052-raporlar-menusu.md) | [Rapor](../reports/052-raporlar-menusu-raporu.md) | CLOSED |
 | PDD-053 | Kullanıcı yönetimi JUnit ve JaCoCo | 2026-12-26 | Backend | [Prompt](053-junit-jacoco.md) | [Rapor](../reports/053-junit-jacoco-raporu.md) | CLOSED |
 | PDD-054 | İzole PostgreSQL entegrasyon testleri | 2026-12-26 | Backend ve Jenkins | [Prompt](054-entegrasyon.md) | [Rapor](../reports/054-entegrasyon.md) | Yerel PASS |
+| PDD-055-A | Yeni Kullanıcı Ekle | 2026-12-26 | Frontend | [Prompt](055-A-yeni-kullanici.md) | [Rapor](../reports/055-A-yeni-kullanici-raporu.md) | CLOSED |
+| PDD-055-B | Kullanıcı oluşturma API’si | 2026-12-26 | Backend | [Prompt](055-B-yeni-kullanici.md) | [Rapor](../reports/055-B-yeni-kullanici-raporu.md) | CLOSED |
+| PDD-055-C | Yeni kullanıcı form entegrasyonu | 2026-12-26 | Frontend | [Prompt](055-C-yeni-kullanici.md) | [Rapor](../reports/055-C-yeni-kullanici-raporu.md) | CLOSED |
+| PDD-055-D | Fotoğraf ve teknik yeterlilik belgeleri | 2026-12-26 | Backend ve frontend | [Prompt](055-D-yeni-kullanici.md) | [Rapor](../reports/055-D-yeni-kullanici-raporu.md) | CLOSED |
+| PDD-055-E | Kayıt ve ilk giriş | 2026-12-26 | Backend ve frontend | [Prompt](055-E-yeni-kullanici.md) | [Rapor](../reports/055-E-yeni-kullanici-raporu.md) | CLOSED |
+| PDD-055-F | Yeni Kullanıcı Ekle doğrulaması | 2026-12-26 | Backend ve frontend | [Prompt](055-F-dogrulama.md) | [Rapor](../reports/055-F-dogrulama.md) | PDD-055 CLOSED |

@@ -1,0 +1,146 @@
+package com.liftsafe.service;
+
+import com.liftsafe.dto.KullaniciYonetimi.*;
+import com.liftsafe.dto.OturumBilgisi;
+import com.liftsafe.exception.AsansorApiException;
+import com.liftsafe.repository.KullaniciYonetimiRepository;
+import java.nio.charset.StandardCharsets;
+import java.text.Normalizer;
+import java.util.List;
+import org.springframework.web.multipart.MultipartFile;
+import java.util.Locale;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
+
+import static com.liftsafe.service.KullaniciYonetimiServisi.ROLLER;
+
+@Service
+@Transactional(readOnly=true)
+public class KullaniciEklemeServisi {
+    private static final List<String> UZMANLIKLAR = List.of(
+            "Elektrik", "Mekanik", "Hidrolik", "Otomasyon", "Bakım", "Arıza tespiti");
+    private final KullaniciYonetimiRepository repo;
+    private final PasswordEncoder encoder;
+
+    public KullaniciEklemeServisi(KullaniciYonetimiRepository repo, PasswordEncoder encoder) {
+        this.repo = repo;
+        this.encoder = encoder;
+    }
+
+    public Form form(OturumBilgisi o) {
+        long sirket = AsansorServisi.sirketKimligi(o);
+        sirketAdi(o,sirket,false);
+        var admin = List.of("SIRKET_ADMIN");
+        var teknik = List.of("TEKNISYEN");
+        var ortak = List.of("SIRKET_ADMIN","TEKNISYEN");
+        var roller = repo.roller(ROLLER);
+        List<String> yok = List.of();
+        return new Form(roller,repo.secenekler(sirket),UZMANLIKLAR,List.of(
+                new YetkiSatiri("Asansör Yönetimi",admin,admin,admin,yok),
+                new YetkiSatiri("Bakım Yönetimi",ortak,admin,admin,yok),
+                new YetkiSatiri("Bakım Gerçekleştirme",teknik,teknik,teknik,yok),
+                new YetkiSatiri("Arıza Yönetimi",admin,admin,admin,admin),
+                new YetkiSatiri("Güvenlik Denetimleri",admin,admin,yok,admin),
+                new YetkiSatiri("Kullanıcı Yönetimi",admin,admin,admin,admin),
+                new YetkiSatiri("Profil ve Ayarlar",roller,yok,roller,yok)));
+    }
+
+    private String sirketAdi(OturumBilgisi o, long sirket, boolean kilitle) {
+        return repo.yoneticiSirketi(sirket,o.kullaniciId(),kilitle).orElseThrow(() ->
+                new AsansorApiException(HttpStatus.FORBIDDEN,"Aktif şirket yöneticisi gerekli."));
+    }
+
+    private static String sade(String ad) {
+        return Normalizer.normalize(ad.toLowerCase(Locale.ROOT).replace('ı','i'), Normalizer.Form.NFD)
+                .replaceAll("[^a-z0-9]","");
+    }
+
+    private String kok(Bilgiler b, String sirket) {
+        if (!ROLLER.containsAll(b.roller()) || !repo.roller(ROLLER).containsAll(b.roller()))
+            throw hata("Geçersiz kullanıcı rolü.");
+        if (b.teknik()!=null && (!b.roller().contains("TEKNISYEN")
+                || !UZMANLIKLAR.containsAll(b.teknik().uzmanliklar())))
+            throw hata("Teknik bilgileri ve teknisyen rolünü kontrol edin.");
+        String ad = sade(b.ad()), soyad = sade(b.soyad()), firma = sade(sirket);
+        if (ad.isEmpty() || soyad.isEmpty() || firma.isEmpty())
+            throw hata("Ad, soyad veya şirket adından e-posta oluşturulamadı.");
+        return ad.substring(0,1) + soyad.substring(0,1) + "." + firma;
+    }
+
+    private String adres(String kok, int sira) {
+        String ek = sira == 1 ? "" : Integer.toString(sira);
+        return kok.substring(0,Math.min(kok.length(),64-ek.length())) + ek + "@gmail.com";
+    }
+
+    public Onizleme onizleme(OturumBilgisi o, Bilgiler b) {
+        var kok = kok(b,sirketAdi(o,AsansorServisi.sirketKimligi(o),false));
+        int i = 1;
+        String aday;
+        do { aday = adres(kok,i++); } while (repo.dolu(aday));
+        return new Onizleme(aday,b.departman()==null ? null : b.departman().strip(),b.teknik());
+    }
+
+    @Transactional(isolation=Isolation.READ_COMMITTED)
+    public Olusturulan olustur(OturumBilgisi o, Yeni istek, MultipartFile fotograf, List<MultipartFile> belgeler) {
+        long sirket = AsansorServisi.sirketKimligi(o);
+        var b = istek.bilgiler();
+        if (b.roller().isEmpty()) throw hata("En az bir rol seçin.");
+        String p = istek.parola();
+        if (p==null || p.isBlank() || p.length()<12 || p.getBytes(StandardCharsets.UTF_8).length>72
+                || !p.equals(istek.parolaTekrari()))
+            throw hata("Parolalar eşleşmeli, en az 12 karakter ve en fazla 72 bayt olmalıdır.");
+        String kok = kok(b,sirketAdi(o,sirket,true));
+        int adet = istek.belgeler()==null ? 0 : istek.belgeler().size();
+        if (adet!=belgeler.size() || adet>5 || (adet>0 && b.teknik()==null))
+            throw hata("Belge bilgileri ve teknisyen rolünü kontrol edin.");
+        var onceki = repo.onceki(sirket,o.kullaniciId(),istek.istekId());
+        if (onceki.isPresent()) return onceki.get();
+        var foto = fotograf==null ? null : oku(fotograf,true);
+        var dosyalar = belgeler.stream().map(d -> oku(d,false)).toList();
+        for (int j=0;j<adet;j++)
+            for (int k=0;k<j;k++)
+                if (java.util.Arrays.equals(dosyalar.get(j).veri(),dosyalar.get(k).veri()))
+                    throw hata("Aynı belge birden fazla eklenemez.");
+        String ozet = encoder.encode(p);
+        // Ön izleme rezervasyon yapmaz. Son kararı V1 benzersiz indeksi verir.
+        for (int i=1; ; i++) {
+            String aday = adres(kok,i);
+            var sonuc = repo.ekle(sirket,o.kullaniciId(),istek,aday,ozet,
+                    foto==null ? null : foto.veri(),foto==null ? null : foto.mime());
+            if (sonuc.isEmpty()) {
+                // Eşzamanlı tekrar aynı sonucu alır. Yalnız adres çakışmasında sonraki eki dene.
+                var tekrar = repo.onceki(sirket,o.kullaniciId(),istek.istekId());
+                if (tekrar.isPresent()) return tekrar.get();
+                continue;
+            }
+            long id = sonuc.get();
+            if (repo.rolAta(id,b.roller()) != b.roller().size()) throw hata("Rol ataması yapılamadı.");
+            if (b.teknik()!=null) repo.teknikEkle(sirket,id,b.teknik());
+            for (int j=0;j<adet;j++) {
+                var d = dosyalar.get(j);
+                repo.belgeEkle(sirket,id,istek.belgeler().get(j),d.ad(),d.mime(),d.veri());
+            }
+            String yapan = " · Yönetici #" + o.kullaniciId();
+            String atama = "Roller atandı: " + String.join(", ",b.roller());
+            repo.hareket(sirket,id,"Kullanıcı oluşturuldu" + yapan);
+            repo.hareket(sirket,id,atama + yapan);
+            repo.hareket(sirket,o.kullaniciId(),"Kullanıcı #" + id + " oluşturuldu · " + atama);
+            return new Olusturulan(id,aday);
+        }
+    }
+
+    private ArizaDosyaServisi.Icerik oku(MultipartFile dosya, boolean foto) {
+        if (dosya.isEmpty() || dosya.getSize()>5242880) throw hata("Dosya boş veya 5 MB sınırını aşıyor.");
+        var dosyaVerisi = ArizaDosyaServisi.oku(dosya);
+        if (foto && !List.of("image/jpeg","image/png").contains(dosyaVerisi.mime()))
+            throw hata("Fotoğraf için JPG veya PNG seçin.");
+        return dosyaVerisi;
+    }
+
+    private AsansorApiException hata(String mesaj) {
+        return new AsansorApiException(HttpStatus.BAD_REQUEST,mesaj);
+    }
+}

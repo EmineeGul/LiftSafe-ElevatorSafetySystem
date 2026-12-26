@@ -75,6 +75,14 @@ public class KimlikDogrulamaServisi {
         }
 
         OturumBilgisi oturum = oturumBilgisiniOlustur(kullanici);
+        if (kullanici.isParolaDegistirilmeli()) {
+            String yeni = istek.yeniParola();
+            if (yeni==null || yeni.isBlank() || yeni.length()<12 || yeni.getBytes(StandardCharsets.UTF_8).length>72
+                    || !yeni.equals(istek.tekrar()) || parolaKodlayici.matches(yeni,kullanici.getParola()))
+                throw new ParolaDegisimiGerekli();
+            if (!kullaniciServisi.ilkParola(kullanici,parolaKodlayici.encode(yeni)))
+                throw new BadCredentialsException(GIRIS_HATASI);
+        }
         Instant simdi = Instant.now();
         JwtClaimsSet talepler = JwtClaimsSet.builder()
                 .issuer(TOKEN_YAYIMCISI)
@@ -96,11 +104,15 @@ public class KimlikDogrulamaServisi {
     public OturumBilgisi oturumuDogrula(String konu) {
         try {
             Long kullaniciId = Long.valueOf(konu);
-            return oturumBilgisiniOlustur(kullaniciServisi.girisIcinIdIleBul(kullaniciId));
+            var kullanici = kullaniciServisi.girisIcinIdIleBul(kullaniciId);
+            if (kullanici.isParolaDegistirilmeli()) throw new BadCredentialsException(GIRIS_HATASI);
+            return oturumBilgisiniOlustur(kullanici);
         } catch (NumberFormatException | KayitBulunamadiException | IsKuraliException hata) {
             throw new BadCredentialsException("Oturum geçersiz.");
         }
     }
+
+    public static final class ParolaDegisimiGerekli extends RuntimeException {}
 
     private OturumBilgisi oturumBilgisiniOlustur(Kullanici kullanici) {
         List<String> roller = kullanici.getRoller().stream().map(Rol::getAd)

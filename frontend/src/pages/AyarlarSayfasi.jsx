@@ -19,11 +19,7 @@ const tercihler = [
   ['acilis', 'Varsayılan Açılış Sayfası', { 'ana-sayfa': 'Ana Sayfa', asansorler: 'Asansörler', ayarlar: 'Ayarlar' }],
   ['boyut', 'Tablo Sayfa Kayıt Sayısı', { 5: 5, 10: 10, 20: 20, 50: 50 }],
 ]
-const bildirimler = [
-  ['yaklasanBakim', 'Yaklaşan bakım'], ['gecikenBakim', 'Geciken bakım'], ['yeniAriza', 'Yeni arıza'],
-  ['kritikAriza', 'Kritik arıza', true], ['denetim', 'Yaklaşan güvenlik denetimi'],
-  ['kritikBulgu', 'Kritik teknik bulgu', true], ['uygunluk', 'Uygunluk değerlendirmesi'], ['sistem', 'Sistem'],
-]
+import { bildirimler } from '../utils/kullaniciAlanlari.js'
 
 const bolumler = {
   'Profil Bilgileri': 'ayar-profil',
@@ -309,7 +305,7 @@ export default function AyarlarSayfasi({ kullanici, token, profilGuncelle, degis
             {profil.fotograf && <button type="button" disabled={bekle} onClick={() => {
               if (window.confirm('Profil fotoğrafı kaldırılsın mı?')) gonder('DELETE')
             }}>Fotoğrafı kaldır</button>}
-            <small>JPEG, PNG · En fazla 2 MB<br />Fotoğraf anında kaydedilir.</small>
+            <small>JPEG, PNG · En fazla 5 MB<br />Fotoğraf anında kaydedilir.</small>
           </div>
         </section>
         <Kart baslik="Kişisel Bilgiler">

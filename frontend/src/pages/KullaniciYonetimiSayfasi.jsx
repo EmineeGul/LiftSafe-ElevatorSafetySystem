@@ -7,7 +7,7 @@ import Sayfalama from '../components/asansor/Sayfalama.jsx'
 import '../styles/asansor-yonetimi.css'
 import '../styles/kullanici-yonetimi.css'
 
-const roller = { SIRKET_ADMIN: 'Şirket Yöneticisi', TEKNISYEN: 'Teknisyen', DENETCI: 'Denetçi' }
+import { roller } from '../utils/kullaniciAlanlari.js'
 const kartlar = [
   ['toplam', 'Toplam Kullanıcı', 'Şirket hesabı', 'slate', '♙'],
   ['aktif', 'Aktif Kullanıcı', 'Hesabı aktif', 'yesil', '✓'],
@@ -223,7 +223,7 @@ function Kayitlar({ sonuc, liste, benimId, veri, bekle, hesapDegistir, sayfaSec,
   </section>
 }
 
-export default function KullaniciYonetimiSayfasi({ kullanici, adSoyad, token, cikisYap }) {
+export default function KullaniciYonetimiSayfasi({ kullanici, adSoyad, token, cikisYap, yeniAc, sonucKayit }) {
   const api = useMemo(() => kullaniciYonetimiServisi(token, cikisYap), [token, cikisYap])
   const istatistik = useVeri(api, '/istatistikler')
   const gorev = useVeri(api, '/gorev-durumu')
@@ -291,12 +291,14 @@ export default function KullaniciYonetimiSayfasi({ kullanici, adSoyad, token, ci
     }
   }
   return <div className="dashboard ky">
+    {sonucKayit && <p className="panel-kutu ky-kutu" role="status">
+      Kullanıcı #{sonucKayit.kullaniciNo} oluşturuldu · {sonucKayit.eposta}</p>}
     <div className="dashboard-ust">
       <div><h1>Kullanıcı Yönetimi</h1><p>Şirketinizin kullanıcıları, teknik personeli ve erişim yetkileri</p></div>
       <div className="ky-islemler">
         <DisaAktar api={api} model={{ yollar, liste: bekle || arama.trim() !== (q.arama ?? '') ? null : liste }} dosyaAdi="kullanicilar" />
         <button type="button" className="panel-kutu" disabled>Rol ve Yetkiler</button>
-        <button type="button" className="panel-ana-dugme" disabled>＋ Yeni Kullanıcı Ekle</button>
+        <button type="button" className="panel-ana-dugme" onClick={yeniAc}>＋ Yeni Kullanıcı Ekle</button>
       </div>
     </div>
     <section className="panel-kutu ky-kutu ky-kapsam">

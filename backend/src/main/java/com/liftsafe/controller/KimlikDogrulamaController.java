@@ -43,4 +43,10 @@ public class KimlikDogrulamaController {
     public ResponseEntity<Map<String, String>> girisHatasi() {
         return ResponseEntity.status(401).body(Map.of("mesaj", "E-posta veya şifre hatalı."));
     }
+
+    @ExceptionHandler(KimlikDogrulamaServisi.ParolaDegisimiGerekli.class)
+    public ResponseEntity<Map<String, String>> ilkParola() {
+        return ResponseEntity.status(409).cacheControl(CacheControl.noStore())
+                .body(Map.of("kod","PAROLA_DEGISIMI_GEREKLI"));
+    }
 }

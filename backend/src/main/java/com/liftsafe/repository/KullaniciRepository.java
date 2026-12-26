@@ -18,6 +18,13 @@ public interface KullaniciRepository extends JpaRepository<Kullanici, Long> {
             """, nativeQuery = true)
     int girisiKaydet(Long kullaniciId, Long sirketId);
 
+    @Modifying(clearAutomatically=true, flushAutomatically=true)
+    @Query(value = """
+            UPDATE kullanicilar SET parola=?3, parola_degistirilmeli=false
+            WHERE id=?1 AND aktif AND parola_degistirilmeli AND parola=?2
+            """, nativeQuery = true)
+    int ilkParola(Long id, String onceki, String yeni);
+
     // E-posta adresine gore harf farki gozetmeden kullaniciyi bulur.
     Optional<Kullanici> findByEpostaIgnoreCase(String eposta);
 

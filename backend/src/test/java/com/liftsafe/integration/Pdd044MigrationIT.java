@@ -49,6 +49,18 @@ class Pdd044MigrationIT {
                         mime_turu,boyut_bayt,yukleyen_kullanici_id,mudahale_id,kategori,bulgu_id)
                     values (2,2,'BELGE','test.pdf','test','application/pdf',1,2,1,'TEST',1)
                     """)).getSQLState());
+                ayar.target("22").load().migrate();
+                sql.execute("update kullanicilar set profil_fotografi=decode('010203','hex'), profil_mime='image/png' where id=1");
+                var yeni = ayar.target("24").load();
+                assertEquals(2, yeni.migrate().migrationsExecuted);
+                yeni.validate();
+                try (var r = sql.executeQuery("""
+                    select count(*) from kullanicilar where id=1 and sirket_id=1 and
+                    profil_fotografi=decode('010203','hex') and kayit_istegi is null and dogum_tarihi is null
+                    """)) {
+                    assertTrue(r.next());
+                    assertEquals(1,r.getInt(1));
+                }
             } finally {
                 // Yalnız bu çalıştırmanın oluşturduğu rastgele şemayı kaldır.
                 sql.execute("drop schema " + sema + " cascade");

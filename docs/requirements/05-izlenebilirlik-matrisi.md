@@ -176,3 +176,7 @@ Tasarım 17 A–F [işlev kontrolleri](../testing/04-gereksinim-test-izlenebilir
 ## PDD-054
 
 [En az 30 entegrasyon senaryosu ve izole Flyway doğrulaması](../prompts/054-entegrasyon.md) → [Test eşlemesi](../testing/04-gereksinim-test-izlenebilirligi.md#pdd-054) → Jenkins Backend Integration Test → [Yerel sonuçlar](../reports/054-entegrasyon.md).
+
+## PDD-055 · CLOSED
+
+[A–F kayıtları](../prompts/README.md) → kullanıcı oluşturma, yetkilendirme, belgeler ve ilk giriş → [test eşlemesi](../testing/04-gereksinim-test-izlenebilirligi.md#pdd-055) → [Chrome, Flyway ve JUnit sonuçları](../reports/055-F-dogrulama.md).

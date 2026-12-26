@@ -121,7 +121,7 @@ class ProfilServisiTest {
     @Test
     void buyukFotografBellegeAlinmadanReddedilir() throws Exception {
         var dosya = mock(MultipartFile.class);
-        when(dosya.getSize()).thenReturn(2097153L);
+        when(dosya.getSize()).thenReturn(5242881L);
         assertEquals(BAD_REQUEST, assertThrows(AsansorApiException.class,
                 () -> servis.fotograf(hesap,dosya)).getDurum());
         verify(dosya,never()).getBytes();

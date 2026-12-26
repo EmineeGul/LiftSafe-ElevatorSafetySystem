@@ -1,13 +1,47 @@
 package com.liftsafe.dto;
 
-import jakarta.validation.constraints.Positive;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+import java.util.Set;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 
 public final class KullaniciYonetimi {
     private KullaniciYonetimi() {}
+
+    public record Teknik(@NotNull Set<@NotBlank String> uzmanliklar, @PositiveOrZero Integer deneyim,
+                         @Size(max=160) String yeterlilik, @Size(max=100) String sertifikaNo,
+                         LocalDate gecerlilik) {}
+
+    public record Bilgiler(@NotBlank @Size(max=100) String ad, @NotBlank @Size(max=100) String soyad,
+                           @Size(max=32) String telefon, @PastOrPresent LocalDate dogum,
+                           @Size(max=100) String departman, @Size(max=100) String unvan,
+                           @Size(max=100) String bolge, LocalDate baslangic,
+                           @NotNull @Size(max=3) Set<@NotBlank String> roller, @Valid Teknik teknik,
+                           @Size(max=500) String aciklama) {}
+
+    public record Belge(@NotBlank @Pattern(regexp="YETERLILIK|SERTIFIKA|DIPLOMA") String tur,
+                        LocalDate gecerlilik) {}
+    public record Bildirim(boolean yaklasanBakim, boolean gecikenBakim, boolean yeniAriza,
+                           boolean denetim, boolean uygunluk, boolean sistem) {}
+    public record Yeni(@NotNull java.util.UUID istekId, @NotNull @Valid Bilgiler bilgiler,
+                       Bildirim bildirim, @Size(max=5) List<@NotNull @Valid Belge> belgeler,
+                       @JsonProperty(access=JsonProperty.Access.WRITE_ONLY) String parola,
+                       @JsonProperty(access=JsonProperty.Access.WRITE_ONLY) String parolaTekrari,
+                       Boolean parolaDegistirilmeli, Boolean aktif) {
+        @Override public String toString() { return "Yeni"; }
+    }
+
+    public record YetkiSatiri(String modul, List<String> okuma, List<String> ekleme,
+                              List<String> duzenleme, List<String> aktarim) {}
+    public record Form(List<String> roller, Secenekler secenekler, List<String> uzmanliklar,
+                       List<YetkiSatiri> yetkiler) {}
+    public record Onizleme(String eposta, String departman, Teknik teknik) {}
+    public record Olusturulan(long kullaniciNo, String eposta) {}
+
 
     public enum Hesap { AKTIF, PASIF }
     public enum Gorev { GOREVSIZ, PLANLI, BAKIM, ARIZA, DENETIM, BIRDEN_FAZLA }

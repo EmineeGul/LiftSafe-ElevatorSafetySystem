@@ -1,13 +1,15 @@
 import { apiAdresi } from './KimlikDogrulamaServisi.js'
 
 export function kullaniciYonetimiServisi(token, cikisYap) {
-  return async (yol, signal, hesap) => {
+  return async (yol, signal, veri) => {
+    const onizleme = yol === '/onizleme'
+    const kayit = yol === '' && veri instanceof FormData
     const aktar = yol.startsWith('/disa-aktar?')
     const yanit = await fetch(apiAdresi + '/api/sirket-admin/kullanicilar' + yol, {
-      method: hesap ? 'PATCH' : 'GET',
-      headers: { Authorization: 'Bearer ' + token, ...(hesap && { 'Content-Type': 'application/json' }) },
-      body: hesap ? JSON.stringify({ hesap }) : undefined,
-      signal: AbortSignal.any([signal, AbortSignal.timeout(aktar ? 60000 : 20000)]),
+      method: kayit || onizleme ? 'POST' : veri ? 'PATCH' : 'GET',
+      headers: { Authorization: 'Bearer ' + token, ...(veri && !kayit && { 'Content-Type': 'application/json' }) },
+      body: kayit ? veri : veri ? JSON.stringify(onizleme ? veri : { hesap: veri }) : undefined,
+      signal: AbortSignal.any([signal, AbortSignal.timeout(aktar || kayit ? 60000 : 20000)]),
     })
     if (yanit.status === 401) {
       cikisYap()

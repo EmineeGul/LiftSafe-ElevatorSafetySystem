@@ -188,3 +188,13 @@ Bakım planlama ve güncellemede açık arıza çakışmalarının sorgulanması
 | Arıza ve müdahale | fault, foreignFault, emptyAction, staleAction, draft |
 | Denetim ve kontrol listesi | checklist, inactiveChecklist, snapshot, obsoleteVersion, duplicateCategory |
 | Flyway | migrations ve [Pdd044MigrationIT](../../backend/src/test/java/com/liftsafe/integration/Pdd044MigrationIT.java) |
+
+## PDD-055
+
+| Gereksinim | Doğrulama |
+|---|---|
+| A ve C · Stitch, responsive form ve ön izleme | [Chrome kontrolü](../reports/055-F-dogrulama.md) |
+| B · Şirket, roller, BCrypt ve çakışmalar | LiftSafeIT.yetkisizKayit, platformRoluAtanamaz, sirketVeAdresIstekteDegistirilemez, repeatedCreationReturnsSameUser, eszamanliKayitlar |
+| D · Yükleme güvenliği | KullaniciEklemeServisiTest, LiftSafeIT.sahteFotografReddedilir, belgeYoluTemizlenirVeTeknikPersonelleEslesir, farkliAdlaAyniBelgeKaydiEngeller |
+| E · İlk giriş, pasif hesap | KimlikDogrulamaServisiTest, LiftSafeIT.firstLoginRequiresNewPassword, disabled |
+| F · Veri koruma ve şema | Pdd044MigrationIT V22 → V24, LiftSafeIT.migrations ve geliştirme DB satır sayıları |

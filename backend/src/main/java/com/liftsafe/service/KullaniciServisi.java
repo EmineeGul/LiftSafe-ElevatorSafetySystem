@@ -21,6 +21,11 @@ public class KullaniciServisi {
     }
 
     @Transactional
+    public boolean ilkParola(Kullanici k, String yeniOzet) {
+        return kullaniciRepository.ilkParola(k.getId(),k.getParola(),yeniOzet)==1;
+    }
+
+    @Transactional
     public boolean girisiKaydet(Long kullaniciId, Long sirketId) {
         return kullaniciRepository.girisiKaydet(kullaniciId, sirketId) == 1;
     }
