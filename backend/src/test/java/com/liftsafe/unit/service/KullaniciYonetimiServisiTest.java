@@ -113,4 +113,24 @@ class KullaniciYonetimiServisiTest {
         verify(repo).hareket(7, 11, "Kullanıcı #22 " + eylem);
         verifyNoMoreInteractions(repo);
     }
+
+    @Test void yoneticilikGeriAlinmissaProfilOkunmaz() {
+        reddedilir(FORBIDDEN,()->servis.detay(admin,22));
+        verify(repo).yoneticiSirketi(7,11,false);
+        verifyNoMoreInteractions(repo);
+    }
+
+    @Test void gecersizNotKaydaGirmez() {
+        when(repo.yoneticiSirketi(7,11,true)).thenReturn(Optional.of("A"));
+        when(repo.uye(7,22)).thenReturn(true);
+        reddedilir(BAD_REQUEST,()->servis.notEkle(admin,22,new YeniNot("x".repeat(1001))));
+        verify(repo,never()).notEkle(anyLong(),anyLong(),anyLong(),anyString());
+    }
+
+    @Test void kendiParolasiniYoneticiOlarakSifirlayamaz() {
+        var s = new com.liftsafe.service.KullaniciEklemeServisi(repo,null);
+        reddedilir(FORBIDDEN,()->s.parolaIslemi(admin,11,null));
+        reddedilir(BAD_REQUEST,()->s.parolaIslemi(admin,22,"ş".repeat(37)));
+        verifyNoInteractions(repo);
+    }
 }

@@ -1,4 +1,4 @@
-# PDD indeksi
+﻿# PDD indeksi
 
 Her prompta kronolojik sırayla benzersiz bir numara verin ve özgün metni özetlemeden, kısaltmadan veya yeniden yazmadan ayrı bir Markdown dosyasında saklayın. Örnek eşleştirme `PDD-001` → `001-proje-baslangici.md`. Revizyonları ayrı dosyalarda tutun.
 
@@ -128,3 +128,10 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-055-D | Fotoğraf ve teknik yeterlilik belgeleri | 2026-12-26 | Backend ve frontend | [Prompt](055-D-yeni-kullanici.md) | [Rapor](../reports/055-D-yeni-kullanici-raporu.md) | CLOSED |
 | PDD-055-E | Kayıt ve ilk giriş | 2026-12-26 | Backend ve frontend | [Prompt](055-E-yeni-kullanici.md) | [Rapor](../reports/055-E-yeni-kullanici-raporu.md) | CLOSED |
 | PDD-055-F | Yeni Kullanıcı Ekle doğrulaması | 2026-12-26 | Backend ve frontend | [Prompt](055-F-dogrulama.md) | [Rapor](../reports/055-F-dogrulama.md) | PDD-055 CLOSED |
+| PDD-056-A | Kullanıcı Detayı | 2026-12-26 | Frontend | [Prompt](056-A-kullanici-detay.md) | [Rapor](../reports/056-A-kullanici-detay.md) | CLOSED |
+| PDD-056-B | Kullanıcı Detayı | 2026-12-26 | Backend | [Prompt](056-B-kullanici-detay.md) | [Rapor](../reports/056-B-kullanici-detay.md) | CLOSED |
+| PDD-056-C | Kullanıcı Detayı | 2026-12-26 | Frontend | [Prompt](056-C-kullanici-detay.md) | [Rapor](../reports/056-C-kullanici-detay.md) | CLOSED |
+| PDD-056-D | Kullanıcı Detayı | 2026-12-26 | Backend | [Prompt](056-D-kullanici-detay.md) | [Rapor](../reports/056-D-kullanici-detay.md) | CLOSED |
+| PDD-056-E | Kullanıcı Detayı | 2026-12-26 | Frontend | [Prompt](056-E-kullanici-detay.md) | [Rapor](../reports/056-E-kullanici-detay.md) | CLOSED |
+| PDD-056-F | Kullanıcı işlemleri | 2026-12-26 | Backend ve frontend | [Prompt](056-F-kullanici-detay.md) | [Rapor](../reports/056-F-kullanici-detay.md) | CLOSED |
+| PDD-056-G | A–G doğrulaması | 2026-12-26 | Backend ve frontend | [Prompt](056-G-kullanici-detay.md) | [Rapor](../reports/056-G-kullanici-detay.md) | CLOSED |

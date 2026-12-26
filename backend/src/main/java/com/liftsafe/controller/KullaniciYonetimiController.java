@@ -86,4 +86,47 @@ public class KullaniciYonetimiController {
     public GorevOzeti gorevDurumu(@AuthenticationPrincipal OturumBilgisi oturum) {
         return servis.gorevDurumu(oturum);
     }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Detay> detay(@AuthenticationPrincipal OturumBilgisi oturum, @PathVariable long id) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(servis.detay(oturum,id));
+    }
+
+    @PostMapping("/{id}/notlar")
+    public ResponseEntity<java.util.List<YoneticiNotu>> notEkle(@AuthenticationPrincipal OturumBilgisi oturum,
+            @PathVariable long id, @Valid @RequestBody YeniNot istek) {
+        return ResponseEntity.status(HttpStatus.CREATED).cacheControl(CacheControl.noStore())
+                .body(servis.notEkle(oturum,id,istek));
+    }
+
+    @GetMapping("/{id}/belgeler/{belge}")
+    public ResponseEntity<byte[]> belge(@AuthenticationPrincipal OturumBilgisi oturum,
+            @PathVariable long id, @PathVariable long belge, @RequestParam(defaultValue="false") boolean indir) {
+        var veri = servis.belge(oturum,id,belge,indir);
+        var sunum = indir ? ContentDisposition.attachment() : ContentDisposition.inline();
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .header("X-Content-Type-Options","nosniff")
+                .header("Content-Security-Policy","default-src 'none'; sandbox")
+                .header(HttpHeaders.CONTENT_DISPOSITION,sunum.filename(veri.ad(),java.nio.charset.StandardCharsets.UTF_8).build().toString())
+                .contentType(MediaType.parseMediaType(veri.mime())).body(veri.veri());
+    }
+
+    public record Sifirlama(@jakarta.validation.constraints.NotBlank
+            @com.fasterxml.jackson.annotation.JsonProperty(access=com.fasterxml.jackson.annotation.JsonProperty.Access.WRITE_ONLY)
+            String gecici) {
+        @Override public String toString() { return "Sifirlama"; }
+    }
+
+    @PostMapping("/{id}/parola-sifirla")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void sifirla(@AuthenticationPrincipal OturumBilgisi oturum,@PathVariable long id,
+                        @Valid @RequestBody Sifirlama istek) {
+        ekleme.parolaIslemi(oturum,id,istek.gecici());
+    }
+
+    @PostMapping("/{id}/degisim-zorla")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void zorla(@AuthenticationPrincipal OturumBilgisi oturum,@PathVariable long id) {
+        ekleme.parolaIslemi(oturum,id,null);
+    }
 }

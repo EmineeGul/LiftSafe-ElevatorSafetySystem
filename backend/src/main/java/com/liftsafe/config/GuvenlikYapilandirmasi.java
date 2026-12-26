@@ -114,7 +114,7 @@ public class GuvenlikYapilandirmasi {
                 .oauth2ResourceServer(kaynak -> kaynak.jwt(jwt -> jwt.jwtAuthenticationConverter(token -> {
                     OturumBilgisi oturum;
                     try {
-                        oturum = kimlikDogrulamaServisi.oturumuDogrula(token.getSubject());
+                        oturum = kimlikDogrulamaServisi.oturumuDogrula(token.getSubject(),(Number)token.getHeaders().get("surum"));
                     } catch (BadCredentialsException hata) {
                         throw new InvalidBearerTokenException("Oturum geçersiz.");
                     }

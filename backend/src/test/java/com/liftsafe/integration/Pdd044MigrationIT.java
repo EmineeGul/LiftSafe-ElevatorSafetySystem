@@ -54,9 +54,13 @@ class Pdd044MigrationIT {
                 var yeni = ayar.target("24").load();
                 assertEquals(2, yeni.migrate().migrationsExecuted);
                 yeni.validate();
+                var v25 = ayar.target("25").load();
+                assertEquals(1,v25.migrate().migrationsExecuted);
+                v25.validate();
+                assertEquals(0,v25.migrate().migrationsExecuted);
                 try (var r = sql.executeQuery("""
                     select count(*) from kullanicilar where id=1 and sirket_id=1 and
-                    profil_fotografi=decode('010203','hex') and kayit_istegi is null and dogum_tarihi is null
+                    profil_fotografi=decode('010203','hex') and kayit_istegi is null and dogum_tarihi is null and ilk_basarili_giris is null and oturum_surumu=0
                     """)) {
                     assertTrue(r.next());
                     assertEquals(1,r.getInt(1));

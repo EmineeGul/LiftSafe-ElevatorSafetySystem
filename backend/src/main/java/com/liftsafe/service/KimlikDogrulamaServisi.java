@@ -55,7 +55,11 @@ public class KimlikDogrulamaServisi {
     }
 
     // Hesap bulunmadiginda da BCrypt karsilastirmasi yapilir.
-    @Transactional
+    private static final class YanlisParola extends BadCredentialsException {
+        YanlisParola() { super(GIRIS_HATASI); }
+    }
+
+    @Transactional(noRollbackFor=YanlisParola.class)
     public GirisYaniti girisYap(GirisIstegi istek) {
         if (istek == null || istek.eposta() == null || istek.eposta().isBlank()
                 || istek.eposta().length() > 254 || istek.parola() == null
@@ -71,7 +75,9 @@ public class KimlikDogrulamaServisi {
             throw new BadCredentialsException(GIRIS_HATASI);
         }
         if (!parolaKodlayici.matches(istek.parola(), kullanici.getParola())) {
-            throw new BadCredentialsException(GIRIS_HATASI);
+            if (kullanici.getSirket()!=null)
+                kullaniciServisi.basarisizGiris(kullanici.getId(),kullanici.getSirket().getId());
+            throw new YanlisParola();
         }
 
         OturumBilgisi oturum = oturumBilgisiniOlustur(kullanici);
@@ -91,7 +97,7 @@ public class KimlikDogrulamaServisi {
                 .expiresAt(simdi.plus(tokenSuresi))
                 .build();
         String token = jwtKodlayici.encode(
-                JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), talepler)
+                JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).header("surum",kullanici.getOturumSurumu()).build(), talepler)
         ).getTokenValue();
         if (!kullaniciServisi.girisiKaydet(oturum.kullaniciId(),
                 oturum.sirket() == null ? null : oturum.sirket().id())) {
@@ -102,10 +108,14 @@ public class KimlikDogrulamaServisi {
 
     // Rolleri ve sirketi her korumali istekte guncel kayittan al.
     public OturumBilgisi oturumuDogrula(String konu) {
+        return oturumuDogrula(konu,0L);
+    }
+
+    public OturumBilgisi oturumuDogrula(String konu, Number surum) {
         try {
             Long kullaniciId = Long.valueOf(konu);
             var kullanici = kullaniciServisi.girisIcinIdIleBul(kullaniciId);
-            if (kullanici.isParolaDegistirilmeli()) throw new BadCredentialsException(GIRIS_HATASI);
+            if (kullanici.getOturumSurumu() != (surum==null ? 0L : surum.longValue()) || kullanici.isParolaDegistirilmeli()) throw new BadCredentialsException(GIRIS_HATASI);
             return oturumBilgisiniOlustur(kullanici);
         } catch (NumberFormatException | KayitBulunamadiException | IsKuraliException hata) {
             throw new BadCredentialsException("Oturum geçersiz.");

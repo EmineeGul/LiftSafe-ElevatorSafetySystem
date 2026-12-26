@@ -106,8 +106,8 @@ class LiftSafeIT {
         flyway.validate();
         var versions = Arrays.stream(flyway.info().applied())
                 .map(m -> m.getVersion().toString()).toList();
-        assertTrue(versions.containsAll(List.of("22", "23", "24")));
-        assertEquals("24",flyway.info().current().getVersion().toString());
+        assertTrue(versions.containsAll(List.of("22", "23", "24", "25")));
+        assertEquals("25",flyway.info().current().getVersion().toString());
         assertEquals(0,flyway.info().pending().length);
     }
     @Test void session() throws Exception { assertTrue(read("auth/oturum").contains("a@example.org")); }
@@ -318,4 +318,85 @@ class LiftSafeIT {
     }
     @Test void obsoleteVersion() throws Exception { plan(2,"[\"K\"]",400); }
     @Test void duplicateCategory() throws Exception { plan(1,"[\"K\",\"K\"]",400); }
+
+    @Test void detaySirketVeRolSiniri() throws Exception {
+        String t=login("t",PASS,200);
+        for (String path:List.of("/3","/3/belgeler/1")) {
+            call(get(USERS+path),t,null,403);
+            call(get(USERS+path),null,null,401);
+        }
+        call(get(USERS+"/2"),admin,null,404);
+        call(post(USERS+"/2/notlar"),admin,"{\"metin\":\"test\"}",404);
+        call(post(USERS+"/3/notlar"),t,"{\"metin\":\"test\"}",403);
+        call(post(USERS+"/2/degisim-zorla"),admin,null,404);
+        call(post(USERS+"/3/degisim-zorla"),t,null,403);
+        call(post(USERS+"/1/degisim-zorla"),admin,null,403);
+    }
+
+    @Test void notYazariVeGecmis() throws Exception {
+        call(post(USERS+"/4/notlar"),admin,"{\"metin\":\"  \"}",400);
+        call(post(USERS+"/4/notlar"),admin,"{\"metin\":\"  Deneme  \"}",201);
+        login("u","invalid",401);
+        String json=call(get(USERS+"/4"),admin,null,200);
+        var d=mapper.readTree(json);
+        assertEquals("Deneme",d.at("/notlar/0/metin").asText());
+        assertEquals("a Test",d.at("/notlar/0/yazar").asText());
+        assertTrue(d.get("guvenlik").hasNonNull("sonHata"));
+        assertEquals("Başarısız giriş",d.at("/hareketler/0/islem").asText());
+        assertFalse(json.contains("\"parola\"") || json.contains("\"token\"") || json.contains("$2a$"));
+        assertEquals(0,mapper.readTree(call(get(USERS+"/3"),admin,null,200)).get("notlar").size());
+    }
+
+    @Test void belgeIcerigiVeSahipligi() throws Exception {
+        long id=mapper.readTree(call(belgeIstegi(1),admin,null,201)).get("kullaniciNo").asLong();
+        var b=mapper.readTree(call(get(USERS+"/"+id),admin,null,200)).at("/belgeler/0");
+        assertFalse(b.hasNonNull("dogrulamaZamani"));
+        String yol="/belgeler/"+b.required("id").asLong();
+        call(get(USERS+"/3"+yol),admin,null,404);
+        call(get(USERS+"/"+id+yol),login("b",PASS,200),null,404);
+        for(boolean indir:List.of(true,false)) {
+            var r=mvc.perform(get(USERS+"/"+id+yol+"?indir="+indir).header("Authorization","Bearer "+admin))
+                    .andReturn().getResponse();
+            assertEquals(200,r.getStatus());
+            assertEquals(indir?"application/pdf":"image/png",r.getContentType());
+            assertTrue(r.getHeader("Content-Disposition").startsWith(indir?"attachment":"inline"));
+            assertTrue(r.getHeader("Cache-Control").contains("no-store"));
+        }
+    }
+
+    @Test void istatistikKaynaklariTekilVeGecikmeAyrik() throws Exception {
+        db.execute("""
+            insert into kullanici_rolleri select 3,id from roller where ad='DENETCI';
+            update arizalar set sorumlu_personel_id=3,guncelleyen_kullanici_id=1,guncelleme_tarihi=now() where sirket_id=1;
+            insert into guvenlik_denetimleri(sirket_id,asansor_id,numara,tur,personel_id,planlanan,gerceklesen,durum)
+            values(1,1,'D1','Test',3,current_date-2,null,'DEVAM_EDIYOR'),
+                  (1,1,'D2','Test',3,current_date-1,current_date,'TAMAMLANDI'),
+                  (1,1,'D3','Test',3,current_date,current_date,'TAMAMLANDI'),
+                  (1,1,'D4','Test',3,current_date,null,'IPTAL_EDILDI')
+            """);
+        var isler=mapper.readTree(call(get(USERS+"/3"),admin,null,200)).required("gorevler");
+        assertEquals(5,isler.size());
+        int olculen=0,zamaninda=0,gec=0;
+        for(var g:isler) {
+            if(g.hasNonNull("zamaninda")) { olculen++; if(g.get("zamaninda").asBoolean()) zamaninda++; }
+            if(g.get("durum").asText().equals("Geciken") && g.get("devam").asBoolean()) gec++;
+        }
+        assertEquals(2,olculen);
+        assertEquals(1,zamaninda);
+        assertEquals(1,gec);
+    }
+
+    @Test void zorunluDegisimVeSifirlama() throws Exception {
+        call(post(USERS+"/4/degisim-zorla"),admin,null,204);
+        assertEquals("t",value("select parola_degistirilmeli from kullanicilar where id=4"));
+        String yeni=UUID.randomUUID().toString();
+        String body=mapper.writeValueAsString(Map.of("gecici",yeni));
+        call(post(USERS+"/2/parola-sifirla"),admin,body,404);
+        call(post(USERS+"/4/parola-sifirla"),admin,body,204);
+        assertTrue(encoder.matches(yeni,value("select parola from kullanicilar where id=4")));
+        assertEquals("2",value("select oturum_surumu from kullanicilar where id=4"));
+        String json=call(get(USERS+"/4"),admin,null,200);
+        assertTrue(json.contains("Geçici parola tanımlandı"));
+        assertFalse(json.contains(yeni));
+    }
 }

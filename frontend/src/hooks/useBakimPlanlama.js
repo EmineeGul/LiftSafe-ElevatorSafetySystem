@@ -35,8 +35,8 @@ export function useMusaitlik(api, aralik, bakimId) {
     tekrar: () => yenile(n => n+1) }
 }
 
-export default function useBakimPlanlama({ api, tamam, degisiklik, islemSuruyor }) {
-  const [p, yaz] = useState(ilk)
+export default function useBakimPlanlama({ personel, api, tamam, degisiklik, islemSuruyor }) {
+  const [p, yaz] = useState({ ...ilk, personel })
   const [denendi, dene] = useState(false)
   const [hata, bildir] = useState(null)
   const [kayit, kilitle] = useState(false)

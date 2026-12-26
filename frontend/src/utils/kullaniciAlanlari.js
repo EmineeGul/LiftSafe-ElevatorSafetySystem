@@ -7,3 +7,9 @@ export const bildirimler = [
 ]
 
 export const yeniKullaniciIslemi = 'yeni-kullanici'
+
+export const hesaplar = { AKTIF: 'Aktif', PASIF: 'Pasif' }
+export const durumlar = {
+  GOREVSIZ: 'Açık görev yok', PLANLI: 'Planlı / bekleyen', BAKIM: 'Bakım', ARIZA: 'Arıza',
+  DENETIM: 'Denetim', BIRDEN_FAZLA: 'Birden fazla görev',
+}

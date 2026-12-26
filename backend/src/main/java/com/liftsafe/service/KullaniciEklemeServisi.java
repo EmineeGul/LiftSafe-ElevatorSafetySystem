@@ -143,4 +143,20 @@ public class KullaniciEklemeServisi {
     private AsansorApiException hata(String mesaj) {
         return new AsansorApiException(HttpStatus.BAD_REQUEST,mesaj);
     }
+
+    @Transactional
+    public void parolaIslemi(OturumBilgisi o, long id, String gecici) {
+        long sirket = AsansorServisi.sirketKimligi(o);
+        if (o.kullaniciId()==id)
+            throw new AsansorApiException(HttpStatus.FORBIDDEN,"Kendi hesabınız için profil ayarlarını kullanın.");
+        if (gecici!=null && (gecici.isBlank() || gecici.length()<12 || gecici.getBytes(StandardCharsets.UTF_8).length>72))
+            throw new AsansorApiException(HttpStatus.BAD_REQUEST,"Geçici parola en az 12 karakter, en fazla 72 bayt olmalıdır.");
+        sirketAdi(o,sirket,false);
+        repo.kilitle(sirket,o.kullaniciId(),id).orElseThrow(() ->
+                new AsansorApiException(HttpStatus.NOT_FOUND,"Kullanıcı bulunamadı."));
+        repo.parolaIslemi(sirket,id,gecici==null ? null : encoder.encode(gecici));
+        String islem = gecici==null ? "Parola değişikliği zorunlu kılındı" : "Geçici parola tanımlandı";
+        repo.hareket(sirket,id,islem+" · Yönetici #"+o.kullaniciId());
+        repo.hareket(sirket,o.kullaniciId(),"Kullanıcı #"+id+" · "+islem);
+    }
 }

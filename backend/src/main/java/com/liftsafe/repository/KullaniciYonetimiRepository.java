@@ -268,12 +268,137 @@ public class KullaniciYonetimiRepository {
     }
 
     public boolean durumYaz(long sirket, long hedef, boolean aktif) {
-        return db.update("UPDATE kullanicilar SET aktif=:aktif WHERE sirket_id=:sirket AND id=:hedef AND aktif<>:aktif",
+        return db.update("UPDATE kullanicilar SET aktif=:aktif,oturum_surumu=oturum_surumu+1 WHERE sirket_id=:sirket AND id=:hedef AND aktif<>:aktif",
                 new MapSqlParameterSource("sirket",sirket).addValue("hedef",hedef).addValue("aktif",aktif)) == 1;
     }
 
     public void hareket(long sirket, long kullanici, String islem) {
         db.update("INSERT INTO hesap_hareketleri(sirket_id,kullanici_id,islem) VALUES (:sirket,:kisi,:islem)",
                 new MapSqlParameterSource("sirket",sirket).addValue("kisi",kullanici).addValue("islem",islem));
+    }
+
+    private MapSqlParameterSource hedef(long sirket, long id) {
+        return new MapSqlParameterSource("sirket",sirket).addValue("id",id);
+    }
+
+    public java.util.Optional<Profil> profil(long sirket, long id) {
+        return db.query(HESAPLAR + """
+            SELECT u.id,u.ad,u.soyad,u.eposta,u.telefon,u.departman,u.unvan,u.aktif,u.giris,
+                array_to_string(u.roller,',') roller,k.dogum_tarihi dogum,k.calisma_bolgesi bolge,
+                k.ise_baslama_tarihi baslangic,k.aciklama,
+                CASE WHEN k.profil_mime IN ('image/png','image/jpeg') THEN
+                    'data:' || k.profil_mime || ';base64,' || translate(encode(k.profil_fotografi,'base64'),chr(10),'')
+                END fotograf,array_to_string(t.uzmanliklar,', ') uzmanliklar,t.deneyim_yil deneyim,
+                t.yeterlilik,t.sertifika_no sertifika,t.sertifika_gecerlilik gecerlilik
+            FROM uyeler u JOIN kullanicilar k ON k.id=u.id AND k.sirket_id=:sirket
+            LEFT JOIN teknik_personel_bilgileri t ON t.sirket_id=:sirket AND t.kullanici_id=u.id
+            WHERE u.id=:id
+            """,hedef(sirket,id),new DataClassRowMapper<>(Profil.class)).stream().findFirst();
+    }
+
+    public List<BelgeOzeti> belgeler(long sirket, long id) {
+        return db.query("""
+            SELECT id,ad,tur,gecerlilik,dogrulama_zamani FROM teknik_yeterlilik_belgeleri
+            WHERE sirket_id=:sirket AND kullanici_id=:id ORDER BY gecerlilik,ad
+            """,hedef(sirket,id),new DataClassRowMapper<>(BelgeOzeti.class));
+    }
+
+    // Bir satır bir (tür, id) çiftidir. Gecikme devam bilgisini silmez.
+    public List<Is> isler(long sirket, long id, OffsetDateTime an) {
+        return db.query("""
+            WITH isler(id,tur,numara,baslik,asansor_id,plan,bitis,devam,tamam,gec,zamaninda) AS (
+                SELECT id,'Bakım',bakim_numarasi,bakim_basligi,asansor_id,planlanan_tarih,tamamlanma_tarihi,
+                    bakim_durumu='DEVAM_EDIYOR',bakim_durumu='TAMAMLANDI',planlanan_tarih<:bugun,
+                    tamamlanma_tarihi<=planlanan_tarih
+                FROM bakimlar WHERE sirket_id=:sirket AND sorumlu_personel_id=:id AND bakim_durumu<>'IPTAL_EDILDI'
+                UNION ALL
+                SELECT id,'Arıza',ariza_numarasi,baslik,asansor_id,
+                    cast(planlanan_mudahale_zamani AT TIME ZONE 'Europe/Istanbul' as date),
+                    cast(cozum_zamani AT TIME ZONE 'Europe/Istanbul' as date),
+                    durum='MUDAHALE_EDILIYOR',durum='COZUMLENDI',
+                    CASE WHEN durum='MUDAHALE_BEKLIYOR' THEN planlanan_mudahale_zamani<:an
+                         ELSE planlanan_mudahale_zamani+tahmini_sure_dakika*interval '1 minute'<:an END,
+                    cozum_zamani<=planlanan_mudahale_zamani+tahmini_sure_dakika*interval '1 minute'
+                FROM arizalar WHERE sirket_id=:sirket AND sorumlu_personel_id=:id AND durum<>'IPTAL_EDILDI'
+                UNION ALL
+                SELECT id,'Denetim',numara,baslik,asansor_id,planlanan,gerceklesen,
+                    durum='DEVAM_EDIYOR',durum='TAMAMLANDI',planlanan<:bugun,gerceklesen<=planlanan
+                FROM guvenlik_denetimleri WHERE sirket_id=:sirket AND personel_id=:id AND durum<>'IPTAL_EDILDI'
+            )
+            SELECT i.id,i.tur,i.numara,i.baslik,a.kod,a.bina,i.plan,i.bitis,i.devam,
+                CASE WHEN i.tamam THEN 'Tamamlanan' WHEN gec THEN 'Geciken'
+                     WHEN devam THEN 'Aktif' ELSE 'Bekleyen' END durum,
+                CASE WHEN i.tamam THEN i.zamaninda END zamaninda,i.asansor_id,d.tur denetim_turu,d.teknik_sonuc
+            FROM isler i JOIN asansorler a ON a.id=i.asansor_id AND a.sirket_id=:sirket
+            LEFT JOIN guvenlik_denetimleri d ON i.tur='Denetim' AND d.sirket_id=:sirket AND d.id=i.id AND d.personel_id=:id
+            ORDER BY coalesce(i.bitis,i.plan) DESC NULLS LAST,i.tur,i.id DESC
+            """,hedef(sirket,id).addValue("bugun",an.toLocalDate()).addValue("an",an),
+                new DataClassRowMapper<>(Is.class));
+    }
+
+    public boolean uye(long sirket, long id) {
+        return Boolean.TRUE.equals(db.queryForObject(HESAPLAR +
+                "SELECT EXISTS(SELECT 1 FROM uyeler WHERE id=:id)", hedef(sirket,id),Boolean.class));
+    }
+
+    public HesapBilgisi guvenlik(long sirket, long id) {
+        return db.queryForObject("""
+            SELECT ilk_basarili_giris ilk_giris,son_parola_degisimi degisim,parola_degistirilmeli degisim_gerekli,
+                (SELECT max(zaman) FROM hesap_hareketleri WHERE sirket_id=:sirket AND kullanici_id=:id
+                    AND islem='Başarısız giriş') son_hata
+            FROM kullanicilar WHERE sirket_id=:sirket AND id=:id
+            """,hedef(sirket,id),new DataClassRowMapper<>(HesapBilgisi.class));
+    }
+
+    public List<Hareket> gecmis(long sirket, long id) {
+        return db.query("""
+            SELECT tur,islem,zaman FROM (
+                SELECT id,CASE WHEN islem LIKE '%Roller atandı%' OR islem LIKE 'Rol %' THEN 'Rol'
+                    WHEN islem LIKE 'Denetim planlandı%' THEN 'Denetim'
+                    WHEN islem LIKE 'Hesap %' OR islem LIKE 'Kullanıcı %' THEN 'Hesap'
+                    WHEN islem LIKE 'Parola %' OR islem LIKE 'Geçici parola %' OR islem IN ('Başarılı giriş','Başarısız giriş','Parola değiştirildi') THEN 'Güvenlik'
+                    ELSE 'Profil' END tur,islem,zaman
+                FROM hesap_hareketleri WHERE sirket_id=:sirket AND kullanici_id=:id
+                UNION ALL
+                SELECT h.id,'Bakım',b.bakim_numarasi || ' · ' || h.islem_turu,h.islem_tarihi
+                FROM bakim_islem_gecmisi h JOIN bakimlar b ON b.sirket_id=h.sirket_id AND b.id=h.bakim_id
+                WHERE h.sirket_id=:sirket AND h.kullanici_id=:id
+                UNION ALL
+                SELECT h.id,'Arıza',a.ariza_numarasi || ' · ' || h.islem_turu,h.islem_tarihi
+                FROM ariza_islem_gecmisi h JOIN arizalar a ON a.sirket_id=h.sirket_id AND a.id=h.ariza_id
+                WHERE h.sirket_id=:sirket AND h.kullanici_id=:id
+            ) olay ORDER BY zaman DESC,tur,id DESC
+            """,hedef(sirket,id),new DataClassRowMapper<>(Hareket.class));
+    }
+
+    public List<YoneticiNotu> notlar(long sirket, long id) {
+        return db.query("""
+            SELECT n.id,k.ad || ' ' || k.soyad yazar,n.metin,n.zaman
+            FROM kullanici_yonetici_notlari n JOIN kullanicilar k ON k.sirket_id=n.sirket_id AND k.id=n.yonetici_id
+            WHERE n.sirket_id=:sirket AND n.kullanici_id=:id ORDER BY n.zaman DESC,n.id DESC
+            """,hedef(sirket,id),new DataClassRowMapper<>(YoneticiNotu.class));
+    }
+
+    public void notEkle(long sirket, long id, long yapan, String metin) {
+        db.update("""
+            INSERT INTO kullanici_yonetici_notlari(sirket_id,kullanici_id,yonetici_id,metin)
+            VALUES (:sirket,:id,:yapan,:metin)
+            """,hedef(sirket,id).addValue("yapan",yapan).addValue("metin",metin));
+    }
+
+    public record Dosya(String ad, String mime, byte[] icerik) {}
+    public java.util.Optional<Dosya> belge(long sirket, long id, long belge) {
+        return db.query("""
+            SELECT ad,mime,icerik FROM teknik_yeterlilik_belgeleri
+            WHERE sirket_id=:sirket AND kullanici_id=:id AND id=:belge
+            """,hedef(sirket,id).addValue("belge",belge),new DataClassRowMapper<>(Dosya.class))
+            .stream().findFirst();
+    }
+
+    public void parolaIslemi(long sirket,long id,String ozet) {
+        db.update("""
+            UPDATE kullanicilar SET parola=coalesce(:ozet,parola),parola_degistirilmeli=true,
+                oturum_surumu=oturum_surumu+1 WHERE sirket_id=:sirket AND id=:id
+            """,hedef(sirket,id).addValue("ozet",ozet,java.sql.Types.VARCHAR));
     }
 }

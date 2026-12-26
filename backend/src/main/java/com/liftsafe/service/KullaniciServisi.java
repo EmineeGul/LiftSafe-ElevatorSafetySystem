@@ -102,4 +102,9 @@ public class KullaniciServisi {
             throw new IsKuraliException("Kullanicinin sirketi aktif degil.");
         }
     }
+
+    @Transactional
+    public void basarisizGiris(Long id, Long sirket) {
+        kullaniciRepository.basarisizGiris(id,sirket);
+    }
 }

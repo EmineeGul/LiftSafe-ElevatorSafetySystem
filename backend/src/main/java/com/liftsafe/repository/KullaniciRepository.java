@@ -46,4 +46,11 @@ public interface KullaniciRepository extends JpaRepository<Kullanici, Long> {
     // Giris icin kullaniciyi harf farki gozetmeden bulur ve rollerini yukler.
     @EntityGraph(attributePaths = "roller")
     Optional<Kullanici> findGirisIcinByEpostaIgnoreCase(String eposta);
+
+    @Modifying
+    @Query(value = """
+            INSERT INTO hesap_hareketleri(kullanici_id,sirket_id,islem)
+            SELECT id,sirket_id,'Başarısız giriş' FROM kullanicilar WHERE id=?1 AND sirket_id=?2
+            """, nativeQuery=true)
+    void basarisizGiris(Long id, Long sirket);
 }

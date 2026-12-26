@@ -101,4 +101,61 @@ public class KullaniciYonetimiServisi {
     public GorevOzeti gorevDurumu(OturumBilgisi oturum) {
         return repo.gorevDurumu(AsansorServisi.sirketKimligi(oturum));
     }
+
+    public Detay detay(OturumBilgisi oturum, long id) {
+        long sirket = AsansorServisi.sirketKimligi(oturum);
+        var ad = repo.yoneticiSirketi(sirket,oturum.kullaniciId(),false).orElseThrow(() ->
+                new AsansorApiException(HttpStatus.FORBIDDEN,"Şirket yöneticisi yetkisi gerekir."));
+        var kisi = repo.profil(sirket,id).orElseThrow(() ->
+                new AsansorApiException(HttpStatus.NOT_FOUND,"Kullanıcı bulunamadı."));
+        var an = OffsetDateTime.now(saat.withZone(java.time.ZoneId.of("Europe/Istanbul")));
+        return new Detay(kisi,ad,an.toLocalDate(),repo.isler(sirket,id,an),repo.belgeler(sirket,id),
+                repo.guvenlik(sirket,id),repo.gecmis(sirket,id),repo.notlar(sirket,id));
+    }
+
+    private long hedefSirket(OturumBilgisi oturum, long id, boolean yazma) {
+        long sirket = AsansorServisi.sirketKimligi(oturum);
+        if (repo.yoneticiSirketi(sirket,oturum.kullaniciId(),yazma).isEmpty())
+            throw new AsansorApiException(HttpStatus.FORBIDDEN,"Şirket yöneticisi yetkisi gerekir.");
+        if (!repo.uye(sirket,id))
+            throw new AsansorApiException(HttpStatus.NOT_FOUND,"Kullanıcı bulunamadı.");
+        return sirket;
+    }
+
+    @Transactional(isolation=Isolation.REPEATABLE_READ)
+    public java.util.List<YoneticiNotu> notEkle(OturumBilgisi oturum, long id, YeniNot istek) {
+        long sirket = hedefSirket(oturum,id,true);
+        String metin = istek.metin().strip();
+        if (metin.isBlank() || metin.length()>1000 || metin.indexOf(0)>=0)
+            throw new AsansorApiException(HttpStatus.BAD_REQUEST,"Not 1–1000 karakter olmalıdır.");
+        repo.notEkle(sirket,id,oturum.kullaniciId(),metin);
+        return repo.notlar(sirket,id);
+    }
+
+    public ArizaDosyaServisi.Icerik belge(OturumBilgisi oturum, long id, long belge, boolean indir) {
+        long sirket = hedefSirket(oturum,id,false);
+        var dosya = repo.belge(sirket,id,belge).orElseThrow(() ->
+                new AsansorApiException(HttpStatus.NOT_FOUND,"Belge bulunamadı."));
+        String ad = DosyaBicimi.temizAd(dosya.ad());
+        String mime = DosyaBicimi.dogrula(ad,dosya.icerik(),false);
+        if (!mime.equals(dosya.mime()))
+            throw new AsansorApiException(HttpStatus.UNSUPPORTED_MEDIA_TYPE,"Belge türü uyuşmuyor.");
+        if (indir || !mime.equals("application/pdf"))
+            return new ArizaDosyaServisi.Icerik(ad,mime,dosya.icerik());
+
+        // PDF içeriğini tarayıcıda çalıştırmadan ilk sayfayı göster.
+        try (var pdf = org.apache.pdfbox.Loader.loadPDF(dosya.icerik());
+             var cikti = new java.io.ByteArrayOutputStream()) {
+            var alan = pdf.getPage(0).getCropBox();
+            float boyut = Math.max(alan.getWidth(),alan.getHeight());
+            if (!Float.isFinite(boyut) || boyut<=0) throw new java.io.IOException();
+            var renderer = new org.apache.pdfbox.rendering.PDFRenderer(pdf);
+            renderer.setSubsamplingAllowed(true);
+            var resim = renderer.renderImage(0,Math.min(2f,1400f/boyut));
+            javax.imageio.ImageIO.write(resim,"png",cikti);
+            return new ArizaDosyaServisi.Icerik("ilk-sayfa.png","image/png",cikti.toByteArray());
+        } catch (java.io.IOException | RuntimeException e) {
+            throw new AsansorApiException(HttpStatus.UNPROCESSABLE_ENTITY,"Belge ön izlenemedi.");
+        }
+    }
 }

@@ -23,3 +23,9 @@ Betik geçici bir dizinde rastgele port ve parola ile yalnızca localhost üzeri
 V23 ve V24 ile şirket yöneticisi Kullanıcı Yönetimi → Yeni Kullanıcı Ekle yolundan kendi şirketine kullanıcı ekleyebilir. Ön izleme e-posta adresini ayırmaz. Kayıt sırasında çakışan adresler 2, 3… eki alır. Başarı mesajı kesin adresi ve kullanıcı numarasını gösterir. Aynı formun yeniden gönderimi aynı kullanıcıya döner.
 
 Fotoğraf için JPEG/PNG, teknisyen belgeleri için ayrıca PDF kabul edilir. Dosya başına 5 MB ve en fazla beş belge yüklenebilir. İlk girişte değişim etkinse yeni parola belirlenene kadar oturum açılmaz. [Doğrulama raporu](docs/reports/055-F-dogrulama.md)
+
+## PDD-056 · Kullanıcı Detayı
+
+Kullanıcı Yönetimi → İşlemler → Detay yolundan şirket yöneticisi kendi şirketindeki kullanıcıları görüntüler. V25 ile yönetici notları, belge doğrulama zamanı, ilk giriş ve oturum sürümü saklanır. Belge yüklemek doğrulama sağlamaz. PDF ön izlemesi ilk sayfayı gösterir.
+
+Üç nokta menüsünden aktif teknisyen için bakım planlanabilir. Geçici parola tanımlama ve zorunlu değişiklik işlemleri açık oturumları geçersiz kılar. Yönetici kendi hesabına bu işlemleri uygulayamaz. Başka kullanıcıyı düzenleme ve rol yönetimi pasiftir. [A–G doğrulaması](docs/reports/056-G-kullanici-detay.md)

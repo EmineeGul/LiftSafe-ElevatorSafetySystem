@@ -168,4 +168,11 @@ public class Kullanici {
     public void setRoller(Set<Rol> roller) {
         this.roller = roller;
     }
+
+    @JsonIgnore
+    @Column(name="oturum_surumu",insertable=false,updatable=false)
+    private long oturumSurumu;
+
+    @JsonIgnore
+    public long getOturumSurumu() { return oturumSurumu; }
 }

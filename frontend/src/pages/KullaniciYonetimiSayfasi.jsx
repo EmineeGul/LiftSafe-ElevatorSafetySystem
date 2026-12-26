@@ -7,7 +7,7 @@ import Sayfalama from '../components/asansor/Sayfalama.jsx'
 import '../styles/asansor-yonetimi.css'
 import '../styles/kullanici-yonetimi.css'
 
-import { roller } from '../utils/kullaniciAlanlari.js'
+import { roller, hesaplar, durumlar } from '../utils/kullaniciAlanlari.js'
 const kartlar = [
   ['toplam', 'Toplam Kullanıcı', 'Şirket hesabı', 'slate', '♙'],
   ['aktif', 'Aktif Kullanıcı', 'Hesabı aktif', 'yesil', '✓'],
@@ -105,11 +105,6 @@ function Ozetler({ veri, gorev, sec }) {
   </>
 }
 
-const hesaplar = { AKTIF: 'Aktif', PASIF: 'Pasif' }
-const durumlar = {
-  GOREVSIZ: 'Açık görev yok', PLANLI: 'Planlı / bekleyen', BAKIM: 'Bakım', ARIZA: 'Arıza',
-  DENETIM: 'Denetim', BIRDEN_FAZLA: 'Birden fazla görev',
-}
 const devam = { HERHANGI: 'Aktif görevde', BAKIM: 'Bakımda', ARIZA: 'Arıza müdahalesinde', DENETIM: 'Denetimde' }
 const guvenlik = { true: 'Parola değişikliği gerekli', false: 'Parola değişikliği gerekmiyor' }
 
@@ -171,7 +166,7 @@ function Filtreler({ sirket, veri, sec, hedef, q, degistir, secenekler, arama, a
   </>
 }
 
-function SatirIslemleri({ kisi, benimId, veri, bekle, degistir }) {
+function SatirIslemleri({ kisi, benimId, veri, bekle, detayAc, degistir }) {
   const aktif = kisi.hesap === 'AKTIF'
   const yonetici = kisi.roller.includes('SIRKET_ADMIN')
   const engel = kisi.kullaniciId === benimId ? 'Kendi hesabınızın durumu değiştirilemez.'
@@ -188,11 +183,12 @@ function SatirIslemleri({ kisi, benimId, veri, bekle, degistir }) {
     <button type="button" disabled={bekle || !!engel}
       onClick={() => degistir(kisi)}>{aktif ? 'Pasifleştir' : 'Etkinleştir'}</button>
     {engel && <small>{engel}</small>}
-    {['Detay', 'Düzenle', 'Rol ve Yetkiler'].map(ad => <button key={ad} type="button" disabled>{ad}</button>)}
+    <button type="button" disabled={bekle} onClick={() => detayAc(kisi)}>Detay</button>
+    {['Düzenle', 'Rol ve Yetkiler'].map(ad => <button key={ad} type="button" disabled>{ad}</button>)}
   </details>
 }
 
-function Kayitlar({ sonuc, liste, benimId, veri, bekle, hesapDegistir, sayfaSec, boyutSec }) {
+function Kayitlar({ sonuc, liste, benimId, veri, bekle, detayAc, hesapDegistir, sayfaSec, boyutSec }) {
   return <section className="panel-kutu panel-tablo asansor-kayitlar">
     <div className="panel-bolum-baslik">
       <h2>Kullanıcı Kayıtları</h2>
@@ -215,7 +211,7 @@ function Kayitlar({ sonuc, liste, benimId, veri, bekle, hesapDegistir, sayfaSec,
           <td>{[kullanici.departman, kullanici.unvan].filter(Boolean).join(' / ') || '—'}</td><td>{kullanici.telefon || '—'}</td>
           <td>{hesaplar[kullanici.hesap]}</td>
           <td>{kullanici.gorev.devamEdenBakim + kullanici.gorev.devamEdenAriza + kullanici.gorev.devamEdenDenetim}<small>{durumlar[kullanici.gorev.durum]}</small></td>
-          <td><SatirIslemleri kisi={kullanici} {...{ benimId, veri, bekle }} degistir={hesapDegistir} /></td>
+          <td><SatirIslemleri kisi={kullanici} {...{ benimId, veri, bekle, detayAc }} degistir={hesapDegistir} /></td>
         </tr>)}</tbody>
       </table>
     </div>
@@ -223,7 +219,7 @@ function Kayitlar({ sonuc, liste, benimId, veri, bekle, hesapDegistir, sayfaSec,
   </section>
 }
 
-export default function KullaniciYonetimiSayfasi({ kullanici, adSoyad, token, cikisYap, yeniAc, sonucKayit }) {
+export default function KullaniciYonetimiSayfasi({ kullanici, adSoyad, token, cikisYap, yeniAc, detayAc, sonucKayit }) {
   const api = useMemo(() => kullaniciYonetimiServisi(token, cikisYap), [token, cikisYap])
   const istatistik = useVeri(api, '/istatistikler')
   const gorev = useVeri(api, '/gorev-durumu')
@@ -310,7 +306,7 @@ export default function KullaniciYonetimiSayfasi({ kullanici, adSoyad, token, ci
     <Ozetler {...{ veri, gorev, sec }} />
     <Filtreler sirket={kullanici.sirket.ad} {...{ veri, sec, hedef, q, degistir, secenekler, arama, ara }} />
     {mesaj && <div className="panel-kutu ky-durum" role={mesaj.hata ? 'alert' : 'status'}>{mesaj.metin}</div>}
-    <Kayitlar benimId={kullanici.kullaniciId} {...{ sonuc, liste, veri, bekle, hesapDegistir, sayfaSec }}
+    <Kayitlar benimId={kullanici.kullaniciId} {...{ sonuc, liste, veri, bekle, detayAc, hesapDegistir, sayfaSec }}
       boyutSec={n => { boyutSec(n); sayfaSec(1) }} />
   </div>
 }

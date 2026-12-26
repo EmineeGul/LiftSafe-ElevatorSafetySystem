@@ -67,4 +67,20 @@ public final class KullaniciYonetimi {
     public record Secenekler(List<String> departmanlar, List<String> unvanlar) {}
     public record GorevOzeti(long aktifTeknisyen, long gorevsiz, long yalnizPlanli,
                              long aktifGorevde, long bakimda, long arizada, long denetimde) {}
+
+    public record Profil(long id, String ad, String soyad, String eposta, String telefon,
+            String departman, String unvan, boolean aktif, OffsetDateTime giris, String roller,
+            LocalDate dogum, String bolge, LocalDate baslangic, String aciklama, String fotograf,
+            String uzmanliklar, Integer deneyim, String yeterlilik, String sertifika, LocalDate gecerlilik) {}
+    public record Is(long id, String tur, String numara, String baslik, String kod, String bina,
+            LocalDate plan, LocalDate bitis, String durum, boolean devam, Boolean zamaninda, long asansorId, String denetimTuru, String teknikSonuc) {}
+    public record BelgeOzeti(long id, String ad, String tur, LocalDate gecerlilik, OffsetDateTime dogrulamaZamani) {}
+    public record Detay(Profil kisi, String sirket, LocalDate bugun, List<Is> gorevler, List<BelgeOzeti> belgeler,
+            HesapBilgisi guvenlik, List<Hareket> hareketler, List<YoneticiNotu> notlar) {}
+
+    public record HesapBilgisi(OffsetDateTime ilkGiris, OffsetDateTime sonHata, OffsetDateTime degisim,
+            boolean degisimGerekli) {}
+    public record Hareket(String tur, String islem, OffsetDateTime zaman) {}
+    public record YoneticiNotu(long id, String yazar, String metin, OffsetDateTime zaman) {}
+    public record YeniNot(@NotBlank @Size(max=1000) String metin) {}
 }

@@ -198,3 +198,13 @@ Bakım planlama ve güncellemede açık arıza çakışmalarının sorgulanması
 | D · Yükleme güvenliği | KullaniciEklemeServisiTest, LiftSafeIT.sahteFotografReddedilir, belgeYoluTemizlenirVeTeknikPersonelleEslesir, farkliAdlaAyniBelgeKaydiEngeller |
 | E · İlk giriş, pasif hesap | KimlikDogrulamaServisiTest, LiftSafeIT.firstLoginRequiresNewPassword, disabled |
 | F · Veri koruma ve şema | Pdd044MigrationIT V22 → V24, LiftSafeIT.migrations ve geliştirme DB satır sayıları |
+
+## PDD-056
+
+| Gereksinim | Doğrulama |
+|---|---|
+| A/C · Stitch, sekmeler, filtreler, bağlantılar | [Chrome doğrulaması](../reports/056-G-kullanici-detay.md) |
+| B · Şirket izolasyonu ve istatistikler | LiftSafeIT.detaySirketVeRolSiniri, istatistikKaynaklariTekilVeGecikmeAyrik |
+| D/E · Belge erişimi, notlar ve hareketler | LiftSafeIT.belgeIcerigiVeSahipligi, notYazariVeGecmis, KullaniciYonetimiServisiTest.gecersizNotKaydaGirmez |
+| F · Yönetici sınırları ve hesap güvenliği | KullaniciYonetimiServisiTest.yoneticilikGeriAlinmissaProfilOkunmaz, kendiParolasiniYoneticiOlarakSifirlayamaz, LiftSafeIT.zorunluDegisimVeSifirlama, selfProtection, activeTask, foreignAccount, disableIdleUser |
+| G · V25 ve veri koruma | Pdd044MigrationIT, LiftSafeIT.migrations, geliştirme veritabanı tablo sayımları |

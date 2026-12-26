@@ -19,6 +19,7 @@ import { bakimServisi } from '../services/BakimServisi.js'
 import DashboardSayfasi from '../pages/DashboardSayfasi.jsx'
 import AyarlarSayfasi from '../pages/AyarlarSayfasi.jsx'
 import KullaniciYonetimiSayfasi from '../pages/KullaniciYonetimiSayfasi.jsx'
+import KullaniciDetaySayfasi from '../pages/KullaniciDetaySayfasi.jsx'
 import YeniKullaniciSayfasi from '../pages/YeniKullaniciSayfasi.jsx'
 import { yeniKullaniciIslemi } from '../utils/kullaniciAlanlari.js'
 import AsansorYonetimiSayfasi from '../pages/AsansorYonetimiSayfasi.jsx'
@@ -189,7 +190,7 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap, profilGu
           {g.numara} · {g.baslik} · {g.tarih}
         </a>)}
     </section>
-    if (hedef.plan) return <YeniBakimPlanlamaSayfasi api={bakimApi} asansorApi={api}
+    if (hedef.plan) return <YeniBakimPlanlamaSayfasi personel={hedef.personel} api={bakimApi} asansorApi={api}
       degisiklik={degisiklik} islemSuruyor={islemSuruyor} geri={() => sayfaAc('bakim')}
       tamam={id => {
         history.replaceState(null, '', '#/bakimlar/' + id)
@@ -219,7 +220,13 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap, profilGu
         ? <YeniKullaniciSayfasi sirket={kullanici.sirket} token={token} cikisYap={cikisYap}
             degisiklik={degisiklik} islemSuruyor={islemSuruyor} geri={() => sayfaAc('kullanicilar')}
             tamam={sonuc => hedefAyarla({ sayfa: 'kullanicilar', sonuc })} />
-        : <KullaniciYonetimiSayfasi sonucKayit={hedef.sonuc} kullanici={kullanici} adSoyad={kullaniciAdi} token={token} cikisYap={cikisYap} yeniAc={() => sayfaAc('kullanicilar', yeniKullaniciIslemi)} />
+        : hedef.kisi
+          ? <KullaniciDetaySayfasi benimId={kullanici.kullaniciId} planla={personel => ayril(() => {
+              history.replaceState(null,'','#/bakimlar/yeni')
+              hedefAyarla({ sayfa:'bakim', plan:true, personel })
+            })} id={hedef.kisi.kullaniciId} token={token} cikisYap={cikisYap}
+              geri={() => sayfaAc('kullanicilar')} />
+          : <KullaniciYonetimiSayfasi detayAc={kisi => hedefAyarla({ sayfa: 'kullanicilar', kisi })} sonucKayit={hedef.sonuc} kullanici={kullanici} adSoyad={kullaniciAdi} token={token} cikisYap={cikisYap} yeniAc={() => sayfaAc('kullanicilar', yeniKullaniciIslemi)} />
     if (hedef.sayfa === 'ayarlar') return <AyarlarSayfasi kullanici={kullanici} token={token}
       bakimApi={bakimApi} cikisYap={cikisYap} saklamaGun={istatistikler?.saklamaGun}
       profilGuncelle={profilGuncelle} degisiklik={degisiklik} islemSuruyor={islemSuruyor} />
@@ -274,8 +281,8 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap, profilGu
       <Sidebar aktifSayfa={hedef.sayfa} sayfaAc={sayfaAc} kullaniciAdi={kullaniciAdi}
         basHarfler={basHarfler} cikisYap={() => ayril(cikisYap)} menuAcik={menuAcik} />
       <div className="panel-govde">
-        <Header sayfa={kullaniciEkle ? 'Yeni Kullanıcı Ekle' : hedef.yeniDenetim ? 'Yeni Güvenlik Denetimi Planla' : hedef.arizaDuzenle ? 'Arıza Bilgilerini Düzenle' : hedef.mudahale ? 'Arıza Müdahale ve Çözüm İşlemleri' : hedef.arizaId ? 'Arıza Detayı' : hedef.yeniAriza ? 'Yeni Arıza Kaydı Oluştur' : hedef.bakimDuzenle ? 'Bakım Bilgilerini Düzenle' : hedef.gerceklestir ? 'Bakım Gerçekleştirme' : hedef.bakimId ? (bakimNo || 'Bakım Detay') : hedef.plan ? 'Yeni Bakım Planla' : hedef.detay === 'arsiv' ? 'Arşivlenmiş Asansörler' : hedef.duzenle ? 'Asansör Bilgilerini Düzenle' : hedef.detay ? 'Asansör Detay' : eklemeAcik ? 'Yeni Asansör Ekle' : hedef.sayfa === anaSayfa ? 'Genel Bakış' : sayfaAdi}
-          ustSayfa={kullaniciEkle ? { id: 'kullanicilar', ad: 'Kullanıcı Yönetimi' } : hedef.yeniDenetim ? { id: 'denetim', ad: 'Güvenlik Denetimleri' } : hedef.arizaId || hedef.yeniAriza ? { id: 'ariza', ad: 'Arıza Yönetimi' } : hedef.plan || hedef.bakimId ? { id: 'bakim', ad: 'Bakım Yönetimi' } : hedef.detay || eklemeAcik ? { id: 'asansorler', ad: 'Asansör Yönetimi' } : undefined} sayfaAc={sayfaAc}
+        <Header sayfa={hedef.kisi ? 'Kullanıcı Detayı' : kullaniciEkle ? 'Yeni Kullanıcı Ekle' : hedef.yeniDenetim ? 'Yeni Güvenlik Denetimi Planla' : hedef.arizaDuzenle ? 'Arıza Bilgilerini Düzenle' : hedef.mudahale ? 'Arıza Müdahale ve Çözüm İşlemleri' : hedef.arizaId ? 'Arıza Detayı' : hedef.yeniAriza ? 'Yeni Arıza Kaydı Oluştur' : hedef.bakimDuzenle ? 'Bakım Bilgilerini Düzenle' : hedef.gerceklestir ? 'Bakım Gerçekleştirme' : hedef.bakimId ? (bakimNo || 'Bakım Detay') : hedef.plan ? 'Yeni Bakım Planla' : hedef.detay === 'arsiv' ? 'Arşivlenmiş Asansörler' : hedef.duzenle ? 'Asansör Bilgilerini Düzenle' : hedef.detay ? 'Asansör Detay' : eklemeAcik ? 'Yeni Asansör Ekle' : hedef.sayfa === anaSayfa ? 'Genel Bakış' : sayfaAdi}
+          ustSayfa={hedef.kisi || kullaniciEkle ? { id: 'kullanicilar', ad: 'Kullanıcı Yönetimi' } : hedef.yeniDenetim ? { id: 'denetim', ad: 'Güvenlik Denetimleri' } : hedef.arizaId || hedef.yeniAriza ? { id: 'ariza', ad: 'Arıza Yönetimi' } : hedef.plan || hedef.bakimId ? { id: 'bakim', ad: 'Bakım Yönetimi' } : hedef.detay || eklemeAcik ? { id: 'asansorler', ad: 'Asansör Yönetimi' } : undefined} sayfaAc={sayfaAc}
           sirketAdi={kullanici.sirket.ad} kullaniciAdi={kullaniciAdi} basHarfler={basHarfler}
           cikisYap={() => ayril(cikisYap)} menuAcik={menuAcik} menuDegistir={() => menuAcikAyarla((acik) => !acik)} />
         <main className="panel-icerik">
@@ -301,3 +308,4 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap, profilGu
     </div>
   )
 }
+
