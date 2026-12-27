@@ -3,6 +3,7 @@ import logo from '../assets/images/LiftSafe logo.png'
 import { apiAdresi } from '../services/KimlikDogrulamaServisi.js'
 import PlatformGenelBakis from '../pages/PlatformGenelBakis.jsx'
 import SirketYonetimi from '../pages/SirketYonetimi.jsx'
+import YeniSirket from '../pages/YeniSirket.jsx'
 import { usePlatformSirketleri } from '../hooks/usePlatformSirketleri.js'
 import '../styles/super-admin.css'
 
@@ -18,7 +19,7 @@ const menu = [
 ]
 
 const yollar = ['#/super-admin', '#/super-admin/sirketler']
-const aktifSayfa = () => window.location.hash === yollar[1] ? 1 : 0
+const aktifSayfa = () => window.location.hash === yollar[1] + '/yeni' ? 'yeni' : window.location.hash === yollar[1] ? 1 : 0
 
 function Navigasyon({ kapat, cikisYap, harfler, sayfa }) {
   return <>
@@ -36,7 +37,9 @@ function Navigasyon({ kapat, cikisYap, harfler, sayfa }) {
 }
 
 export default function SuperAdminLayout({ kullanici, token, cikisYap }) {
-  const [sayfa, sayfaSec] = useState(aktifSayfa)
+  const [rota, sayfaSec] = useState(aktifSayfa)
+  const yeni = rota === 'yeni'
+  const sayfa = yeni ? 1 : rota
   const platform = usePlatformSirketleri(token, cikisYap)
   useEffect(() => {
     const degistir = () => sayfaSec(aktifSayfa())
@@ -91,7 +94,7 @@ export default function SuperAdminLayout({ kullanici, token, cikisYap }) {
     <div className="sa-govde">
       <header className="sa-ust">
         <button className="sa-menu" aria-label="Menüyü aç" onClick={() => mobil.current.showModal()}>☰</button>
-        <span>Super Admin　 /　 <strong>{menu[sayfa][0]}</strong></span>
+        <span>Super Admin　 /　 <strong>{menu[sayfa][0]}{yeni && ' / Yeni Şirket'}</strong></span>
         <button className="sa-zil" aria-label="Uyarılara git" onClick={() => document.getElementById('sa-uyari').focus()}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0v5l2 3H3l2-3zM10 21h4" /></svg>
         </button>
@@ -100,7 +103,7 @@ export default function SuperAdminLayout({ kullanici, token, cikisYap }) {
       </header>
       {platform.hata && <div role="alert" className="sa-durum">{platform.hata}
         <button onClick={platform.yenile}>Tekrar dene</button></div>}
-      {sayfa === 1 ? <SirketYonetimi {...platform.veri} istek={platform.istek} surum={platform.surum}
+      {yeni ? <YeniSirket istek={platform.istek} yenile={platform.yenile} /> : sayfa === 1 ? <SirketYonetimi {...platform.veri} istek={platform.istek} surum={platform.surum}
         kendiSirket={kullanici.sirket && 'LS-' + kullanici.sirket.id} yenile={platform.yenile} yukleniyor={platform.yukleniyor} />
         : <PlatformGenelBakis {...{ kontrol, bekle, kayitlar }} platform={platform.veri} />}
     </div>

@@ -50,3 +50,15 @@ E2E anahtarı yalnız GirisE2E sınıfını çalıştırır. Her senaryo yeni bi
 ## PDD-059-F · Platform testleri
 
 [Doğrulama raporu](docs/reports/059-F-sirket-yonetimi.md) · PDD-058 ve PDD-059 açık. Şirket yönetimi ekranının Stitch karşılaştırması bekleniyor.
+
+## PDD-060 · Yeni Şirket
+
+[Form](docs/reports/060-E-yeni-sirket.md) ve [atomik kayıt](docs/reports/060-F-yeni-sirket.md) doğrulandı. Kayıt için V29 ve etkin paket gerekir. [Chrome ve kapsam raporunda](docs/reports/060-G-yeni-sirket.md) Stitch karşılaştırması açık.
+
+Birleşik kapsam için backend dizininde sırasıyla çalıştırın.
+
+```powershell
+mvn.cmd -B org.jacoco:jacoco-maven-plugin:0.8.13:prepare-agent test '-Djacoco.append=false' org.jacoco:jacoco-maven-plugin:0.8.13:report
+.\integration.ps1 -Coverage
+python quality.py
+```

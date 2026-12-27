@@ -88,6 +88,115 @@ class LiftSafeIT {
     String value(String sql) { return db.queryForObject(sql,String.class); }
 
     static final String PLATFORM = "/api/super-admin/sirketler";
+    private static final String YENI = PLATFORM+"/yeni";
+    private static final String FIRMA = """
+        {"unvan":"Yazılım AŞ","kisa":"Yazılım","tur":"Anonim","vergi":"1234567890","daire":"Merkez",
+        "il":"İzmir","ilce":"Konak","adres":"Sokak","mail":"firma@example.org","tel":"05555555555",
+        "sektor":"Montaj","ad":"Emine","soyad":"Gül","rol":"SIRKET_ADMIN"}
+        """;
+    private static final String GECICI = "Aa!" + UUID.randomUUID() + "1";
+
+    private String ayarlar060() {
+        String paket = value("""
+            insert into platform_paket(ad,aktif,aylik,kdv,kullanici,asansor,depolama_gb,deneme_gun)
+            values('IT',true,100.05,20,5,10,2,7) returning id
+            """);
+        return """
+            {"paket":%s,"donem":"Aylık","basla":"2026-12-01","deneme":7,"indirim":10,"ozel":true,
+            "kullanici":6,"asansor":10,"depolama":2,"gerekce":"Ek ekip","moduller":["GUVENLIK","AUDIT"],
+            "roller":["SIRKET_ADMIN"],"listeler":[],"fatura":"Test","no":"1234567890","fadres":"İzmir",
+            "fm":"f@example.org","ft":"E-Fatura","yontem":"Kredi kartı","kontrol":true}
+            """.formatted(paket);
+    }
+
+    private MockHttpServletRequestBuilder kayit060(String id,String ayar) {
+        return multipart(YENI)
+            .file("parola",GECICI.getBytes())
+            .file(new org.springframework.mock.web.MockMultipartFile("sirket","s.json","application/json",FIRMA.getBytes(java.nio.charset.StandardCharsets.UTF_8)))
+            .file(new org.springframework.mock.web.MockMultipartFile("ayar","a.json","application/json",ayar.getBytes(java.nio.charset.StandardCharsets.UTF_8)))
+            .param("istekId",id);
+    }
+
+    @Test void belgeKotaVeAbonelikAyniSirketeBaglanir() throws Exception {
+        var req = (org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder)
+                kayit060(UUID.randomUUID().toString(),ayarlar060());
+        var out = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(4,4,1),"png",out);
+        req.file(new org.springframework.mock.web.MockMultipartFile("belge","ek.png","image/png",out.toByteArray()));
+        call(req,platformToken(),null,201);
+        assertArrayEquals(out.toByteArray(),db.queryForObject("""
+            select d.icerik from sirket_kayit_dosyasi d
+            join platform_sirket_profili p using(sirket_id)
+            join sirket_yapilandirma y using(sirket_id)
+            join sirket_olusturma_audit a using(sirket_id)
+            where d.sira=1 and p.kullanici_limiti=6 and p.asansor_limiti=10
+            and p.abonelik_bitisi=y.bitis and y.bitis=date '2027-01-07'
+            """,byte[].class));
+    }
+
+    @Test void yeniSirketRolVePaketSiniri() throws Exception {
+        String ayar = ayarlar060();
+        call(kayit060(UUID.randomUUID().toString(),ayar),admin,null,403);
+        String token = platformToken();
+        var hatalar = mapper.readTree(call(post(YENI+"/ayarlar"),token,ayar.replace("Ek ekip"," ").replace("AUDIT","STOK"),200)).path("hatalar");
+        assertTrue(hatalar.has("kota") && hatalar.has("modul"));
+        assertTrue(mapper.readTree(call(post(YENI+"/onizleme"),token,FIRMA.replace("SIRKET_ADMIN","SUPER_ADMIN"),200))
+                .path("hatalar").has("rol"));
+    }
+
+    @Test void donemFinansVeDogrulanmamisOdeme() throws Exception {
+        var ozet = mapper.readTree(call(post(YENI+"/ayarlar"),platformToken(),ayarlar060(),200));
+        assertEquals("2027-01-07",ozet.path("bitis").asText());
+        assertEquals(6,ozet.path("kullanici").asInt());
+        assertEquals("Doğrulanmadı",ozet.at("/hesap/odeme").asText());
+        assertEquals(108.05,ozet.at("/hesap/toplam").asDouble(),0.0001);
+    }
+
+    @Test void yeniSirketTekrarKodParolaVeDenetim() throws Exception {
+        var token = platformToken();
+        var ayar = ayarlar060();
+        var id = UUID.randomUUID().toString();
+        db.update("update kullanicilar set eposta='EG.YAZILIM@gmail.com' where id=4");
+        var ilk = call(kayit060(id,ayar),token,null,201);
+        assertEquals(ilk,call(kayit060(id,ayar),token,null,201));
+        var sonuc = mapper.readTree(ilk);
+        assertEquals("eg.yazilim2@gmail.com",sonuc.path("eposta").asText());
+        assertEquals("LS-"+value("select sirket_id from sirket_olusturma_audit"),sonuc.path("kod").asText());
+        var hash = value("""
+            select k.parola from kullanicilar k join sirket_olusturma_audit a on a.yonetici_id=k.id
+            join kullanici_rolleri kr on kr.kullanici_id=k.id join roller r on r.id=kr.rol_id
+            join sirket_yapilandirma y on y.sirket_id=k.sirket_id
+            where a.islem_sahibi=1 and r.ad='SIRKET_ADMIN' and k.parola_degistirilmeli and y.depolama_gb=2
+            """);
+        assertTrue(hash.startsWith("$2") && encoder.matches(GECICI,hash));
+        call(kayit060(UUID.randomUUID().toString(),ayar),token,null,409);
+    }
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional(propagation=org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
+    void gecersizBelgeGercekTransactionGeriAlir() throws Exception {
+        String ayar = ayarlar060();
+        long id = db.queryForObject("""
+            insert into kullanicilar(ad,soyad,eposta,parola,parola_degistirilmeli)
+            values('IT','Test','rollback@example.org',?,false) returning id
+            """,Long.class,encoder.encode(PASS));
+        try {
+            db.update("insert into kullanici_rolleri select ?,id from roller where ad='SUPER_ADMIN'",id);
+            var req = (org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder)
+                    kayit060(UUID.randomUUID().toString(),ayar);
+            req.file(new org.springframework.mock.web.MockMultipartFile("belge","fake.pdf","application/pdf",new byte[]{1}));
+            call(req,login("rollback",PASS,200),null,415);
+            assertEquals("0",value("select count(*) from sirketler where vergi_no='1234567890'"));
+            assertEquals("0",value("select count(*) from kullanicilar where kaydeden_id="+id));
+            assertEquals("0",value("select count(*) from sirket_olusturma_audit where islem_sahibi="+id));
+            assertEquals("0",value("select count(*) from sirket_kayit_dosyasi"));
+        } finally {
+            db.update("delete from kullanici_rolleri where kullanici_id=?",id);
+            db.update("delete from kullanicilar where id=?",id);
+            db.update("delete from platform_paket where ad='IT'");
+        }
+    }
+
     static final String DURUM = PLATFORM + "/LS-2/durum";
     static final String LISTE = """
         {"ara":"İZMİR","durum":"Aktif","alan":"ad","yon":-1,"sayfa":2,"boyut":10,"sutunlar":["ad"]}
@@ -239,8 +348,8 @@ class LiftSafeIT {
         flyway.validate();
         var versions = Arrays.stream(flyway.info().applied())
                 .map(m -> m.getVersion().toString()).toList();
-        assertTrue(versions.containsAll(List.of("22", "23", "24", "25","26","27")));
-        assertEquals("27",flyway.info().current().getVersion().toString());
+        assertTrue(versions.containsAll(List.of("22", "23", "24", "25","26","27","28","29")));
+        assertEquals("29",flyway.info().current().getVersion().toString());
         assertEquals(0,flyway.info().pending().length);
     }
     @Test void session() throws Exception { assertTrue(read("auth/oturum").contains("a@example.org")); }

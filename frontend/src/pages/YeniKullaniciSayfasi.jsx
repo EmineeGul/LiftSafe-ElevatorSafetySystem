@@ -1,3 +1,4 @@
+import { parolaUret, kurallar } from '../utils/geciciParola.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import YeterlilikBelgeleri, { uygunDosya } from '../components/YeterlilikBelgeleri.jsx'
 import Yetkiler from '../components/KullaniciYetkileri.jsx'
@@ -29,20 +30,6 @@ function useOnizleme(api, bilgiler) {
     return () => { clearTimeout(id); kontrol.abort() }
   }, [api, bilgiler])
   return bilgiler && bilgiler === sonuc.bilgiler ? sonuc : {}
-}
-
-function parolaUret() {
-  const alfabe = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!#$%&*+-'
-  let sonuc
-  do {
-    sonuc = Array.from(crypto.getRandomValues(new Uint8Array(20)), n => alfabe[n % alfabe.length]).join('')
-  } while (!kurallar(sonuc).every(([, uygun]) => uygun))
-  return sonuc
-}
-
-function kurallar(p) {
-  return [['En az 12 karakter', p.length >= 12], ['Büyük ve küçük harf', /[A-Z]/.test(p) && /[a-z]/.test(p)],
-    ['Rakam', /\d/.test(p)], ['Özel karakter', /[^\p{L}\d\s]/u.test(p)]]
 }
 
 function Alan({ ad, tam, bilgi, ...props }) {

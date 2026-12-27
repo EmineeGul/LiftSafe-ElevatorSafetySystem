@@ -145,5 +145,12 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-059-D | Şirket listesi ve aktarım | 2026-12-26 | Backend ve frontend | [Prompt](059-D-sirket-yonetimi.md) | [Rapor](../reports/059-D-sirket-yonetimi.md) | CLOSED |
 | PDD-059-E | Şirket durumu ve denetim geçmişi | 2026-12-26 | Backend ve frontend | [Prompt](059-E-sirket-yonetimi.md) | [Rapor](../reports/059-E-sirket-yonetimi.md) | CLOSED |
 | PDD-059-F | Platform testleri ve canlı kontrol | 2026-12-27 | Backend | [Prompt](059-F-sirket-yonetimi.md) | [Rapor](../reports/059-F-sirket-yonetimi.md) | OPEN |
+| PDD-060-A | Super Admin Yeni Şirket Oluştur | 2026-12-27 | Frontend | [Prompt](060-A-yeni-sirket.md) | [Rapor](../reports/060-A-yeni-sirket.md) | CLOSED |
+| PDD-060-B | Yeni şirket altyapısı ve ön izleme API’si | 2026-12-27 | Backend | [Prompt](060-B-yeni-sirket.md) | [Rapor](../reports/060-B-yeni-sirket.md) | CLOSED |
+| PDD-060-C | Şirket ve ilk yönetici form entegrasyonu | 2026-12-27 | Frontend | [Prompt](060-C-yeni-sirket.md) | [Rapor](../reports/060-C-yeni-sirket.md) | CLOSED |
+| PDD-060-D | Şirket yapılandırma API’leri | 2026-12-27 | Backend | [Prompt](060-D-yeni-sirket.md) | [Rapor](../reports/060-D-yeni-sirket.md) | CLOSED |
+| PDD-060-E | Yapılandırma ve dosya entegrasyonu | 2026-12-27 | Frontend | [Prompt](060-E-yeni-sirket.md) | [Rapor](../reports/060-E-yeni-sirket.md) | CLOSED |
+| PDD-060-F | Atomik Şirket kaydı | 2026-12-27 | API | [Kurtarma promptu](060-F-yeni-sirket.md) | [Rapor](../reports/060-F-yeni-sirket.md) | CLOSED |
+| PDD-060-G | Chrome ve kapsam doğrulaması | 2026-12-27 | Test | [Ortak prompt](060-F-yeni-sirket.md) | [Rapor](../reports/060-G-yeni-sirket.md) | PARTIAL |
 
-PDD-058 ve PDD-059 açık. PDD-059 için canlı ekranın Stitch görseliyle karşılaştırılması bekleniyor.
+PDD-058 ve PDD-059 açık. PDD-059 ve PDD-060-G için Stitch karşılaştırması bekleniyor.

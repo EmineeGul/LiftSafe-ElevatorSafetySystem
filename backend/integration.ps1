@@ -1,4 +1,4 @@
-param([switch]$E2E)
+param([switch]$E2E,[switch]$Coverage)
 $ErrorActionPreference = 'Stop'
 $bin = if ($env:PG_BIN) { $env:PG_BIN } else { 'C:\Program Files\PostgreSQL\17\bin' }
 $root = Join-Path $env:TEMP ("liftsafe-" + [guid]::NewGuid())
@@ -30,7 +30,11 @@ try {
         Invoke-Checked mvn.cmd test -B -Pe2e '-Dtest=GirisE2E'
         return
     }
-    Invoke-Checked mvn.cmd test -B '-Dtest=*IT'
+    if ($Coverage) {
+        Invoke-Checked mvn.cmd -B 'org.jacoco:jacoco-maven-plugin:0.8.13:prepare-agent' test '-Dtest=*IT' '-Djacoco.append=true' 'org.jacoco:jacoco-maven-plugin:0.8.13:report'
+    } else {
+        Invoke-Checked mvn.cmd test -B '-Dtest=*IT'
+    }
     $count = 0
     foreach ($suite in 'LiftSafeIT','Pdd044MigrationIT') {
         $report = [xml](Get-Content "target/surefire-reports/TEST-com.liftsafe.integration.$suite.xml" -Raw -Encoding UTF8)

@@ -1,0 +1,52 @@
+.sa main.ys { padding-bottom: 94px; overflow-wrap: anywhere; accent-color: var(--turkuaz) }
+.ys-duzen, .ys-grid, .ys-paket, .ys-adim { display:grid; gap:14px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+.ys-duzen { grid-template-columns:minmax(0,7fr) minmax(0,3fr); gap:20px }
+.ys-duzen > * { min-width:0 }
+.ys section { scroll-margin-top:18px }
+.ys form h2 { padding-bottom:14px; border-bottom:1px solid var(--cizgi) }
+.ys form h2::first-letter, .ys .bitti, .ys a, .ys-paket b { color:var(--turkuaz) }
+.ys-adim { grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px }
+.ys-adim button { font-size:13px; padding:12px 4px }
+.ys-adim b { border-radius:50%; background:var(--zemin); padding:4px; min-width:25px }
+.ys button:is([aria-current],[aria-pressed=true]) { background:#0b333c; color:var(--turkuaz); border-color:#14988f }
+.ys label { display:grid; gap:6px; font-size:13px; color:#d3e0f1; min-width:0 }
+.ys :is(input:not([type=checkbox]),select,textarea) {
+  box-sizing:border-box; width:100%; min-width:0; background:var(--zemin); color:inherit;
+  border:1px solid var(--cizgi); padding:11px; border-radius:6px; font:inherit; resize:vertical
+}
+.ys :focus-visible { outline:2px solid var(--turkuaz); outline-offset:2px }
+.ys :is(input,textarea):user-invalid { border-color:#f38e93 }
+.ys [role=alert] { color:#f38e93 }
+.ys section > :is(label,.ys-grid,.sa-satir) { margin-top:14px }
+.ys label.ys-anahtar { display:flex; align-items:center; padding:10px; background:#16253b; border-radius:6px }
+.ys-anahtar input { width:17px; height:17px; flex-shrink:0 }
+.ys-paket { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.ys-paket button { flex-direction:column; align-items:stretch; text-align:left; padding:16px 10px; min-width:0 }
+.ys-paket small { color:var(--soluk); flex:1 }
+.ys-paket b { text-align:center; background:#081829; padding:8px; border-radius:5px }
+.ys-yukle { border:1px dashed #40717d; padding:14px; border-radius:8px; background:#0d192b }
+.ys-yukle label { cursor:pointer; color:var(--turkuaz) }
+.ys-yukle .sa-satir { margin-top:10px }
+.ys img { width:60px; height:60px; object-fit:contain; border-radius:8px; background:var(--zemin) }
+.ys aside { font-size:13px; line-height:1.9; color:var(--soluk) }
+.ys aside h2 { color:white }
+.ys-satir { display:flex; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px solid var(--cizgi) }
+.ys-satir strong { text-align:right; color:#e6efff }
+.ys progress { width:100%; margin-bottom:10px }
+.ys-islem { position:fixed; inset:auto 0 0 222px; z-index:5; background:#0d192b; border-top:1px solid var(--cizgi); display:flex; justify-content:flex-end; gap:12px; padding:14px 3%; box-shadow:0 -8px 24px #050b1840 }
+.ys-islem .sa-vurgu:disabled { color:#dcfffb; opacity:.78 }
+.ys-islem { flex-wrap:wrap; align-items:center }
+.ys-islem [role=alert] { margin-right:auto }
+@media(max-width:1100px) {
+  .ys-adim button { flex-direction:column }
+  .ys-duzen { gap:12px }
+}
+@media(max-width:1000px) { .ys-islem { left:0 } }
+@media(max-width:800px) {
+  .ys-duzen { grid-template-columns:minmax(0,1fr) }
+  .ys-adim button { font-size:11px; gap:4px; overflow-wrap:anywhere }
+}
+@media(max-width:560px) {
+  .ys-grid,.ys-paket { grid-template-columns:minmax(0,1fr) }
+  .ys-adim { grid-template-columns:repeat(3,minmax(0,1fr)) }
+}

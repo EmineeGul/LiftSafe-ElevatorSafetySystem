@@ -62,6 +62,7 @@ public class PlatformSirketServisi {
                coalesce(k.kisi,0) kisi, coalesce(k.teknisyen,0) teknisyen, coalesce(a.adet,0) adet,
                p.kullanici_limiti, p.asansor_limiti, p.paket, p.abonelik_bitisi,
                case p.abonelik_durumu when 'AKTIF' then 'Aktif' when 'DENEME' then 'Deneme'
+                    when 'PLANLANDI' then 'Planlandı'
                     when 'PASIF' then 'Pasif' when 'SURESI_DOLDU' then 'Süresi doldu'
                     when 'IPTAL' then 'İptal' end abonelik
         from sirketler s

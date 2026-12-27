@@ -67,6 +67,10 @@ class Pdd044MigrationIT {
                 assertEquals(1,v27.migrate().migrationsExecuted);
                 v27.validate();
                 assertEquals(0,v27.migrate().migrationsExecuted);
+                var v29 = ayar.target("29").load();
+                assertEquals(2,v29.migrate().migrationsExecuted);
+                v29.validate();
+                assertEquals(0,v29.migrate().migrationsExecuted);
                 sql.execute("insert into sirket_durum_audit(sirket_id,eski_durum,yeni_durum,gerekce,islem_sahibi) values(1,'Aktif','Pasif','Test',1)");
                 for (String komut : java.util.List.of("update sirket_durum_audit set gerekce='X'",
                         "delete from sirket_durum_audit","truncate sirket_durum_audit")) {

@@ -247,3 +247,13 @@ Beş giriş senaryosu da aynı geçici HTTP sunucularında çalışır.
 | Türkçe arama, durum filtresi, sıralama, ikinci sayfa ve CSV | LiftSafeIT.ikinciSayfaVeTamFiltreliCsv |
 | Durum geçişleri, sürüm, oturum ve audit | LiftSafeIT.durumGecmisiVeOturumIzolasyonu |
 | V26/V27 geçişi ve audit koruması | LiftSafeIT.migrations, Pdd044MigrationIT |
+
+## PDD-060-E/F/G
+
+| Gereksinim | Kanıt |
+|---|---|
+| JSX ve mobil form | [Build](../reports/060-E-yeni-sirket.md), [Chrome](../reports/060-G-yeni-sirket.md) |
+| Yetki, paket ve finans | LiftSafeIT.yeniSirketRolVePaketSiniri, donemFinansVeDogrulanmamisOdeme |
+| Yönetici, tekrar ve audit | LiftSafeIT.yeniSirketTekrarKodParolaVeDenetim |
+| Dosya, kota, abonelik ve rollback | YeniSirketTest.gecerliPdfBelgeOlabilirAmaLogoOlamaz, LiftSafeIT.belgeKotaVeAbonelikAyniSirketeBaglanir, gecersizBelgeGercekTransactionGeriAlir |
+| İlk giriş ve izolasyon | [Chrome API kontrolü](../reports/060-G-yeni-sirket.md) |

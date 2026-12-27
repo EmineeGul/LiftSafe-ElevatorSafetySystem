@@ -8,11 +8,12 @@ export function usePlatformSirketleri(token, cikisYap) {
   const [sonuc, ayarla] = useState({ yukleniyor: true })
   const istek = useCallback(async (yol, govde, iptal) => {
     const dosya = yol.startsWith('/aktar/')
+    const yukleme = govde instanceof FormData
     const sure = AbortSignal.timeout(dosya ? 120000 : 20000)
     const yanit = await fetch(adres + yol, {
       method: yol.endsWith('/durum') ? 'PATCH' : 'POST',
-      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-      body: JSON.stringify(govde), cache: 'no-store',
+      headers: { Authorization: 'Bearer ' + token, ...(!yukleme && { 'Content-Type': 'application/json' }) },
+      body: yukleme ? govde : JSON.stringify(govde), cache: 'no-store',
       signal: iptal ? AbortSignal.any([iptal,sure]) : sure
     }).catch(() => { throw new Error('Sunucu yanıtı alınamadı. Listeyi yenileyin.') })
     if ([401,403].includes(yanit.status)) cikisYap()

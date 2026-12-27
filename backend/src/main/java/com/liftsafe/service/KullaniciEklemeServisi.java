@@ -53,7 +53,7 @@ public class KullaniciEklemeServisi {
                 new AsansorApiException(HttpStatus.FORBIDDEN,"Aktif şirket yöneticisi gerekli."));
     }
 
-    private static String sade(String ad) {
+    static String sade(String ad) {
         return Normalizer.normalize(ad.toLowerCase(Locale.ROOT).replace('ı','i'), Normalizer.Form.NFD)
                 .replaceAll("[^a-z0-9]","");
     }
@@ -64,13 +64,17 @@ public class KullaniciEklemeServisi {
         if (b.teknik()!=null && (!b.roller().contains("TEKNISYEN")
                 || !UZMANLIKLAR.containsAll(b.teknik().uzmanliklar())))
             throw hata("Teknik bilgileri ve teknisyen rolünü kontrol edin.");
-        String ad = sade(b.ad()), soyad = sade(b.soyad()), firma = sade(sirket);
+        return epostaKoku(b.ad(), b.soyad(), sirket);
+    }
+
+    static String epostaKoku(String isim, String soyisim, String sirket) {
+        String ad = sade(isim), soyad = sade(soyisim), firma = sade(sirket);
         if (ad.isEmpty() || soyad.isEmpty() || firma.isEmpty())
             throw hata("Ad, soyad veya şirket adından e-posta oluşturulamadı.");
         return ad.substring(0,1) + soyad.substring(0,1) + "." + firma;
     }
 
-    private String adres(String kok, int sira) {
+    static String adres(String kok, int sira) {
         String ek = sira == 1 ? "" : Integer.toString(sira);
         return kok.substring(0,Math.min(kok.length(),64-ek.length())) + ek + "@gmail.com";
     }
@@ -140,7 +144,7 @@ public class KullaniciEklemeServisi {
         return dosyaVerisi;
     }
 
-    private AsansorApiException hata(String mesaj) {
+    private static AsansorApiException hata(String mesaj) {
         return new AsansorApiException(HttpStatus.BAD_REQUEST,mesaj);
     }
 

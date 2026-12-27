@@ -72,6 +72,8 @@ for suite in sorted(suites, key=lambda s: s['time']):
         notes.append(suite['name'] + ' için yalnızca son XML sayıldı.')
     latest[suite['name']] = suite
 suites = list(latest.values())
+if any(s['group'] == 'Selenium' and s['old'] for s in suites):
+    notes.append('Eski olarak işaretlenen Selenium sonuçları önceki çalışmaya aittir.')
 for p in sources:
     if ('test' in p.parts or 'e2e' in p.parts) and re.search('(Test|IT|E2E)$', p.stem):
         if not any(s['name'].endswith('.'+p.stem) for s in suites):

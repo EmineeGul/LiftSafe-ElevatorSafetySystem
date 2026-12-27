@@ -188,3 +188,5 @@ Tasarım 17 A–F [işlev kontrolleri](../testing/04-gereksinim-test-izlenebilir
 ## PDD-058 ve PDD-059 · OPEN
 
 Platform özeti ve şirket yönetimi → [PDD-059-F test eşlemesi](../testing/04-gereksinim-test-izlenebilirligi.md#pdd-059-f) → [API doğrulaması ve açık görsel kontrol](../reports/059-F-sirket-yonetimi.md).
+
+[PDD-060-E/F/G testleri](../testing/04-gereksinim-test-izlenebilirligi.md#pdd-060-efg) · [Şirket kaydı](../reports/060-F-yeni-sirket.md) · [Açık Stitch kontrolü](../reports/060-G-yeni-sirket.md)

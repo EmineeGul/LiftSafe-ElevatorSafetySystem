@@ -248,7 +248,7 @@ export default function SirketYonetimi({ sirketler, aylar, sonAy, profilDestegi,
             aktarRef.current.querySelector("summary").focus()
           }
         }}>↓　Dışa aktar</button>
-        <button disabled className="sa-vurgu">＋ Yeni şirket oluştur</button></div>
+        <button onClick={() => { window.location.hash = '#/super-admin/sirketler/yeni'; window.scrollTo(0, 0) }} className="sa-vurgu">＋ Yeni Şirket</button></div>
     </div>
     <div className="sa-kpi">{kartlar.map(([ad,n,ikon]) => <section key={ad}>
       <div className="sa-satir">{ad}<i aria-hidden="true">{ikon}</i></div>
