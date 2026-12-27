@@ -130,10 +130,11 @@ public class PlatformSirketServisi {
         if (ilk.getYear() < 1 || ilk.isAfter(son) || ilk.isBefore(son.withDayOfMonth(1).minusMonths(11)))
             throw new AsansorApiException(HttpStatus.BAD_REQUEST,"En fazla 12 takvim ayı seçin.");
         var destek = db.queryForMap("""
-                select to_regclass('sirket_fatura') is not null and to_regclass('sirket_tahsilat') is not null finans,
+                select to_regclass('finans_fatura_gecmisi') is not null duzeltme, to_regclass('sirket_fatura') is not null and to_regclass('sirket_tahsilat') is not null finans,
                        to_regclass('sirket_yonetim_audit') is not null yonetim
                 """);
-        String sql = SirketDetaySorgusu.sql(Boolean.TRUE.equals(destek.get("finans")),Boolean.TRUE.equals(destek.get("yonetim")));
+        String sql = SirketDetaySorgusu.sql(Boolean.TRUE.equals(destek.get("finans")),Boolean.TRUE.equals(destek.get("yonetim")),
+                Boolean.TRUE.equals(destek.get("duzeltme")));
         return db.queryForList(sql, String.class, id, ilk, son, bugun,
                 TEST_SIRKETI, TEST_VERGI_NO).stream().findFirst()
                 .orElseThrow(() -> new AsansorApiException(HttpStatus.NOT_FOUND,"Şirket bulunamadı."));

@@ -466,7 +466,8 @@ class LiftSafeIT {
             insert into sirket_fatura select i,n,'IT',d-3,d+f,t from
               (values (1,'X',0,999),(2,'X',0,100),(2,'Y',-1,200)) v(i,n,f,t)
               cross join (select (now() at time zone 'Europe/Istanbul')::date d) g;
-            insert into sirket_tahsilat values(2,'a','Y',now(),45.25,'Kart'),(2,'b','Y',now(),10,'Kart');
+            insert into sirket_tahsilat(sirket_id,referans,fatura_no,zaman,tutar,yontem,durum,dogrulama)
+            values(2,'a','Y',now(),45.25,'Kart','DOGRULANDI',now()),(2,'b','Y',now(),10,'Kart','DOGRULANDI',now());
             """);
         var f=detay061(jwt,2).required("finans");
         assertEquals(144.75,f.required("geciken").doubleValue(),0.001);
@@ -713,13 +714,104 @@ class LiftSafeIT {
         assertEquals(s.at("/kullanici/limit"),sozlesme(jwt).at("/kullanici/limit"));
     }
 
+    private static final String FIN=PLATFORM+"/finans";
+
+    @Test void finansYetkiVeBelgeIzolasyonu() throws Exception {
+        for(String yol:List.of("/ozet","/faturalar","/odemeler","/liste","/3/belgeler/fatura/1","/belgeler/rapor/nakit/pdf"))
+            call(get(FIN+yol),admin,null,403);
+        call(multipart(FIN+"/3/islem"),admin,null,403);
+        var jwt=kur062();
+        kopya062(2,0);
+        var no=value("insert into sirket_fatura(sirket_id,numara,donem,tarih,vade,tutar) values(3,'GIZLI','IT',current_date-2,current_date,99) returning fatura_id");
+        call(get(FIN+"/2/belgeler/fatura/"+no),jwt,null,404);
+        assertTrue(oku062(jwt,FIN+"/faturalar?sirketId=2").isEmpty());
+        call(get(FIN+"/ozet?sirketId=999999"),jwt,null,404);
+        call(get(FIN+"/ozet?ay=7"),jwt,null,400);
+    }
+
+    private String finansVerisi() throws Exception {
+        String jwt=kur062();
+        db.update("update abonelik_izleme set baslangic=now()-interval '7 months'");
+        db.update("""
+            insert into sirket_fatura(sirket_id,numara,donem,tarih,vade,tutar)
+            values(3,'F-1','IT',?::date-40,?::date-31,120.01),(3,'F-2','IT',?::date,?::date+7,50)
+            """,bugun062,bugun062,bugun062,bugun062);
+        db.execute("""
+            insert into sirket_tahsilat(sirket_id,referans,fatura_no,zaman,tutar,yontem,durum,dogrulama)
+            values(3,'MASKELENECEK','F-1',now(),20.02,'EFT','DOGRULANDI',now()),
+                  (3,'BEKLEYEN','F-2',now(),25,'Kart','BEKLIYOR',null)
+            """);
+        return jwt;
+    }
+
+    @Test void mrrFaturaVeTahsilatAyriKalir() throws Exception {
+        var jwt=finansVerisi();
+        var f=oku062(jwt,FIN+"/ozet?sirketId=3");
+        for(var e:Map.of("mrr","90.04","arr","1080.48","fatura","170.01","tahsilat","20.02",
+                "geciken","99.99","bekleyen","50","net","20.02").entrySet())
+            assertEquals(0,new java.math.BigDecimal(e.getValue()).compareTo(f.required(e.getKey()).decimalValue()),e.getKey());
+        assertEquals(6,f.required("aylar").size());
+        assertFalse(f.toString().contains("MASKELENECEK"));
+        var liste=oku062(jwt,FIN+"/liste?sirketId=3&ay=6&bolum=yas&gun=7&alan=gecikme&yon=1&sayfa=1&boyut=10");
+        assertEquals("31–60 gün",liste.at("/kayitlar/0/aralik").asText());
+        assertEquals(1,liste.required("toplam").asInt());
+    }
+
+    private byte[] finansDosya(String jwt,String yol) throws Exception {
+        var r=mvc.perform(get(FIN+yol).header("Authorization","Bearer "+jwt)).andReturn().getResponse();
+        assertEquals(200,r.getStatus(),yol);
+        assertTrue(r.getHeader("Cache-Control").contains("no-store"));
+        return r.getContentAsByteArray();
+    }
+
+    private String pdfMetin(byte[] veri) throws Exception {
+        try(var d=org.apache.pdfbox.Loader.loadPDF(veri)) {
+            assertTrue(d.getNumberOfPages()>0);
+            return new org.apache.pdfbox.text.PDFTextStripper().getText(d);
+        }
+    }
+
+    @Test void faturaMultipartVergiVePdf() throws Exception {
+        String jwt=kur062();
+        var veri=mapper.writeValueAsBytes(Map.of("tur","FATURA","istek",UUID.randomUUID(),"gerekce","Kesim",
+            "numara","IT-063","donem","Aralık","tarih",bugun062.toString(),"vade",bugun062.plusDays(2).toString(),
+            "tutar","120.05","oran","20"));
+        call(multipart(FIN+"/3/islem").file(new org.springframework.mock.web.MockMultipartFile(
+            "veri","veri.json","application/json",veri)),jwt,null,200);
+        String no=value("select fatura_id from sirket_fatura where sirket_id=3");
+        assertEquals("20.01",value("select vergi from sirket_fatura where sirket_id=3"));
+        var metin=pdfMetin(finansDosya(jwt,"/3/belgeler/fatura/"+no));
+        for (String s:List.of("IT-063","120,05 TRY","20,01 TRY","resmî e-Fatura","Aralık"))
+            assertTrue(metin.contains(s),s);
+    }
+
+    @Test void sekizRaporUcBicimdeOkunur() throws Exception {
+        var jwt=finansVerisi();
+        for(var e:Map.of("fatura","F-1","odeme","F-1","geciken","99,99","yas","31–60 gün",
+                "yaklasan","F-2","mrr","90,04","paket","90,04","nakit","20,02").entrySet()) {
+            var yol="/belgeler/rapor/"+e.getKey()+"/";
+            var filtre="?sirketId=3&gun=7";
+            String csv=new String(finansDosya(jwt,yol+"csv"+filtre),java.nio.charset.StandardCharsets.UTF_8);
+            assertTrue(csv.startsWith("\uFEFF") && csv.contains(e.getValue()),e.getKey());
+            assertFalse(csv.contains("MASKELENECEK"));
+            assertTrue(pdfMetin(finansDosya(jwt,yol+"pdf"+filtre)).contains(e.getValue()),e.getKey());
+            try (var kitap=new org.apache.poi.xssf.usermodel.XSSFWorkbook(
+                    new java.io.ByteArrayInputStream(finansDosya(jwt,yol+"xlsx"+filtre)))) {
+                var hucreler=new ArrayList<String>();
+                kitap.getSheetAt(0).forEach(r->r.forEach(c->hucreler.add(c.toString())));
+                assertTrue(hucreler.contains(e.getValue()),e.getKey());
+            }
+        }
+    }
+
     @Test void migrations() {
         flyway.validate();
         var versions = Arrays.stream(flyway.info().applied())
                 .map(m -> m.getVersion().toString()).toList();
         assertTrue(versions.containsAll(List.of("22", "23", "24", "25","26","27","28","29","30","31")));
         assertTrue(versions.containsAll(List.of("32","33","34")));
-        assertEquals("34",flyway.info().current().getVersion().toString());
+        assertTrue(versions.containsAll(List.of("35","36","37")));
+        assertEquals("37",flyway.info().current().getVersion().toString());
         assertEquals(0,flyway.info().pending().length);
     }
     @Test void session() throws Exception { assertTrue(read("auth/oturum").contains("a@example.org")); }

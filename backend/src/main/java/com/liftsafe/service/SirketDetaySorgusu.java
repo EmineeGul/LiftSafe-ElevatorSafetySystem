@@ -154,8 +154,8 @@ final class SirketDetaySorgusu {
         left join kullanicilar k on k.id=c.islem_sahibi
         """;
 
-    static String sql(boolean finans, boolean yonetim) {
-        return SQL.formatted(finans ? BELGE : "", finans, finans ? SirketFinansSorgusu.OZET : "null",
+    static String sql(boolean finans, boolean yonetim, boolean duzeltme) {
+        return SQL.formatted(finans ? BELGE : "", finans, finans ? SirketFinansSorgusu.ozet(duzeltme) : "null",
             yonetim ? "(select coalesce(max(id),0) from sirket_yonetim_audit where sirket_id=t.id)" : "null",
             yonetim ? "union all select zaman,islem,islem_sahibi from sirket_yonetim_audit where sirket_id=t.id" : "",
             yonetim ? "union all select dahili_not,zaman,islem_sahibi from sirket_yonetim_audit where sirket_id=t.id and dahili_not is not null" : "");

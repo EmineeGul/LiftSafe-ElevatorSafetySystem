@@ -36,7 +36,7 @@ try {
         Invoke-Checked mvn.cmd test -B '-Dtest=*IT'
     }
     $count = 0
-    foreach ($suite in 'LiftSafeIT','Pdd044MigrationIT') {
+    foreach ($suite in 'LiftSafeIT','Pdd044MigrationIT','FinansIT') {
         $report = [xml](Get-Content "target/surefire-reports/TEST-com.liftsafe.integration.$suite.xml" -Raw -Encoding UTF8)
         $result = $report.testsuite
         if ([int]$result.skipped + [int]$result.errors + [int]$result.failures -ne 0) {
@@ -44,7 +44,7 @@ try {
         }
         $count += [int]$result.tests
     }
-    if ($count -lt 30) { throw "Only $count integration tests ran" }
+    if ($count -lt 93) { throw "Only $count integration tests ran" }
 } finally {
     Pop-Location
     if (Test-Path "$data\postmaster.pid") {

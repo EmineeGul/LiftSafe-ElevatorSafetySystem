@@ -1,0 +1,50 @@
+.fn,.fn-grid,.fn-pair {display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.fn-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+.fn-pair {grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+.fn [id] {scroll-margin-top:90px}
+.fn h2 {font-size:16px;margin:0 0 12px}
+.fn small,.fn p {color:var(--soluk)}
+.fn-row,.fn-line {display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.fn-row+.fn-row {margin:16px 0 8px}
+.fn-row>:first-child {margin-right:auto}
+.fn-line {justify-content:space-between;border-bottom:1px solid var(--cizgi);padding:11px 0;overflow-wrap:anywhere}
+.fn select,.fn input,.fn article {background:#0c1729;color:inherit;border:1px solid var(--cizgi);border-radius:8px;padding:10px;max-width:100%;min-width:0}
+.fn input {flex:1 1 260px}
+.fn article {display:grid;gap:20px;align-content:space-between}
+.fn button[aria-pressed=true],.fn td[data-value="Ödendi"],.fn-line b {color:var(--turkuaz)}
+.fn button[aria-pressed=true] {border-color:currentColor;background:#11343e}
+.fn td[data-value="Gecikti"] {color:#ff747d}
+.fn td[data-value="Bekliyor"] {color:#ffb54d}
+.fn-grid strong {display:block;font-size:clamp(18px,1.6vw,26px);margin:12px 0;overflow-wrap:anywhere}
+.fn-scroll,.fn-chart {overflow:auto}
+.fn table {width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}
+.fn th,.fn td {text-align:left;border-bottom:1px solid var(--cizgi);padding:12px}
+.fn th {color:var(--soluk);background:#0d192c}
+.fn-chart {display:flex;margin-top:18px;text-align:center}
+.fn-chart>div {flex:1;min-width:86px}
+.fn-chart>div>div {height:150px;display:flex;align-items:end;justify-content:center;gap:3px;background:repeating-linear-gradient(0deg,var(--cizgi) 0 1px,transparent 1px 37px)}
+.fn-chart i {width:12%;max-width:26px;border-radius:3px 3px 0 0}
+.fn-chart small {display:block;font-size:11px;padding:3px}
+.fn-ring {margin:16px auto;width:155px;height:155px;border-radius:50%;display:grid;place-items:center}
+.fn-ring b {background:var(--kart);border-radius:50%;width:77%;height:77%;display:grid;place-items:center;overflow-wrap:anywhere;padding:9px}
+.fn-pair>section:nth-child(3) {grid-column:1/-1}
+@media(max-width:1120px){.fn-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fn-pair{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:540px){.fn-grid{grid-template-columns:minmax(0,1fr)}.fn-row>*{max-width:100%}}
+.fn-form {background:#0c1729;border:1px solid var(--cizgi);border-radius:10px;margin-block:14px;padding:16px;overflow-wrap:anywhere}
+.fn-form label {display:grid;gap:4px;flex:1 1 190px;min-width:0;color:var(--soluk)}
+.fn-form input {width:100%;color:white;background:var(--kart)}
+.fn-form .fn-row {margin-block:12px;align-items:flex-end}
+.fn .fn-scroll {margin-block:14px}
+.fn .fn-scroll button {font-size:12px;padding:6px 9px}
+.fn .fn-scroll th button {background:none;border:0;padding:0;color:var(--soluk)}
+.fn .fn-scroll td:first-child {display:table-cell}
+.fn .fn-scroll td .fn-row {flex-wrap:nowrap}
+.fn td[data-value="Başarısız"],.fn td[data-value="Reddedildi"] {color:#ff747d}
+.fn td[data-value="Doğrulandı"] {color:var(--turkuaz)}
+.fn input[type=date] {color-scheme:dark}
+.fn .fn-form input[type=checkbox] {width:auto;accent-color:var(--turkuaz)}
+.fn .fn-refund {margin:16px 0;padding:14px;border:1px solid var(--cizgi);border-radius:10px;background:#0c1729;max-height:380px;overflow:auto}
+.fn .fn-refund h3 {margin:0 0 6px}
+.fn #Finansal-Raporlar article button {padding:6px 9px;flex:1}
+.fn .fn-scroll td button+button {margin-left:4px}
+.fn .fn-scroll td[data-value="İptal"] {color:#ff747d}

@@ -168,5 +168,13 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-062-F | Paket yönetimi ve Audit Log | 2026-12-27 | Entegrasyon | [Prompt](062-F-paket-islemleri.md) | [Rapor](../reports/062-F-paket-islemleri.md) | CLOSED |
 | PDD-062-G | Abonelik ve talep işlemleri | 2026-12-27 | Entegrasyon | [Prompt](062-G-abonelik-islemleri.md) | [Rapor](../reports/062-G-abonelik-islemleri.md) | CLOSED |
 | PDD-062-H | Abonelik ve paket doğrulaması | 2026-12-27 | Test | [Prompt](062-H-abonelik-dogrulama.md) | [Rapor](../reports/062-H-abonelik-dogrulama.md) | PARTIAL |
+| PDD-063-A | Ödeme ve Finans Yönetimi | 2026-12-27 | Frontend | [Prompt](063-A-finans.md) | [Rapor](../reports/063-A-finans.md) | PARTIAL |
+| PDD-063-B | Finans API ve veri modeli | 2026-12-27 | Backend | [Prompt](063-B-finans-api.md) | [Rapor](../reports/063-B-finans-api.md) | PARTIAL |
+| PDD-063-C | Finansal analitik | 2026-12-27 | Entegrasyon | [Prompt](063-C-finans-analitik.md) | [Rapor](../reports/063-C-finans-analitik.md) | PARTIAL |
+| PDD-063-D | Fatura ve tahsilat kayıtları | 2026-12-27 | Entegrasyon | [Prompt](063-D-finans-kayitlari.md) | [Rapor](../reports/063-D-finans-kayitlari.md) | PARTIAL |
+| PDD-063-E | Alacak yönetimi ve ödeme inceleme | 2026-12-27 | Entegrasyon | [Prompt](063-E-alacak-yonetimi.md) | [Rapor](../reports/063-E-alacak-yonetimi.md) | PARTIAL |
+| PDD-063-F | İade ve fatura düzeltme | 2026-12-27 | Entegrasyon | [Prompt](063-F-iade-duzeltme.md) | [Rapor](../reports/063-F-iade-duzeltme.md) | PARTIAL |
+| PDD-063-G | Finansal raporlar ve PDF | 2026-12-27 | Entegrasyon | [Prompt](063-G-finans-raporlari.md) | [Rapor](../reports/063-G-finans-raporlari.md) | PARTIAL |
+| PDD-063-H | Ödeme ve Finans Yönetimi doğrulaması | 2026-12-27 | Test | [Prompt](063-H-finans-dogrulama.md) | [Rapor](../reports/063-H-finans-dogrulama.md) | PARTIAL |
 
 PDD-058 ve PDD-059 açık. PDD-059 ve PDD-060-G için Stitch karşılaştırması bekleniyor.

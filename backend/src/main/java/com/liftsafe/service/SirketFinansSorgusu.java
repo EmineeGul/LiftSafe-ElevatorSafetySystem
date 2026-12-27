@@ -4,17 +4,25 @@ package com.liftsafe.service;
 final class SirketFinansSorgusu {
     private SirketFinansSorgusu() {}
 
-    static final String OZET = """
+    static String ozet(boolean duzeltme) {
+        return OZET.formatted(duzeltme?"(select * from finans_fatura_gecmisi where iptal is null)":"sirket_fatura");
+    }
+
+    private static final String OZET = """
         (with sinir as (
             select (date_trunc('month',z.bugun::timestamp) - interval '5 months')::date ilk
         ), odemeler as (
-            select fatura_no, zaman, (zaman at time zone 'Europe/Istanbul')::date tarih,
-                   referans, tutar, yontem
-            from sirket_tahsilat where sirket_id=t.id and zaman<=current_timestamp
+            select fatura_no, an zaman, (an at time zone 'Europe/Istanbul')::date tarih,
+                   referans, tutar, case when lower(yontem) in ('havale','eft','fast','nakit','kredi kartı',
+                       'banka kartı','banka havalesi','havale/eft','kart','manuel','pos','banka','transfer') then yontem else 'Diğer' end yontem
+            from sirket_tahsilat o
+            cross join lateral (select coalesce((to_jsonb(o)->>'dogrulama')::timestamptz,o.zaman) an) d
+            where sirket_id=t.id and an<=current_timestamp
+              and coalesce(to_jsonb(o)->>'durum','DOGRULANDI')='DOGRULANDI'
         ), faturalar as (
             select f.numara,f.donem,f.tarih,f.vade,f.tutar,
                    coalesce(o.alinan,0) alinan, greatest(f.tutar-coalesce(o.alinan,0),0) kalan
-            from sirket_fatura f left join (
+            from %s f left join (
                 select fatura_no,sum(tutar) alinan from odemeler group by fatura_no
             ) o on o.fatura_no=f.numara
             where f.sirket_id=t.id and f.tarih<=z.bugun

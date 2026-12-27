@@ -174,7 +174,7 @@ public class AbonelikServisi {
         with aralik as (select ?::date ilk,?::date son),
         kapsam as (
             select s.id from sirketler s join platform_sirket_profili p on p.sirket_id=s.id
-            where not p.teknik_kayit and not (s.ad=? and s.vergi_no=?)
+            where not p.teknik_kayit and not (s.ad=? and s.vergi_no=?) and s.id=coalesce(?::bigint,s.id)
         ), donem as (
             select greatest(ilk,m::date) bas,least(son,(m+interval '1 month')::date-1) gun
             from aralik cross join lateral generate_series(date_trunc('month',ilk::timestamp),
@@ -208,7 +208,7 @@ public class AbonelikServisi {
             from hareket h left join gelir g using(gun)
         )
         select to_char(gun,'YYYY-MM') ay,yeni,yenilenen,iptal,round(tutar,2) mrr,
-               round(tutar-onceki,2) degisim
+               round(tutar-onceki,2) degisim,round(tutar*12,2) arr
         from seri,aralik where gun>=ilk and (tutar is not null or yeni+yenilenen+iptal>0)
         order by gun
         """;
@@ -219,6 +219,48 @@ public class AbonelikServisi {
             where not p.teknik_kayit and not (s.ad=? and s.vergi_no=?)
         )
         """;
+
+    List<Map<String,Object>> gelirSerisi(LocalDate ilk,LocalDate son,Long sirket) {
+        return db.queryForList(TREND,ilk,son,TEST_SIRKETI,TEST_VERGI_NO,sirket);
+    }
+
+    Map<String,Object> finansGeliri(OturumBilgisi o,Long sirket,LocalDate gun) {
+        kontrol(o);
+        Map<String,Object> sonuc=new LinkedHashMap<>();
+        boolean bugun=gun.equals(LocalDate.now(BOLGE));
+        if (!bugun && !Boolean.TRUE.equals(db.queryForObject("""
+                select exists(select 1 from abonelik_izleme
+                where baslangic < ((?::date+1)::timestamp at time zone 'Europe/Istanbul'))
+                """,Boolean.class,gun))) return sonuc;
+        String kaynak=bugun ? " join abonelik_kaynagi a on a.sirket_id=s.id " : """
+                join lateral (select * from abonelik_gecmisi g where g.sirket_id=s.id
+                    and g.zaman<((d.gun+1)::timestamp at time zone 'Europe/Istanbul')
+                    order by g.zaman desc,g.id desc limit 1) a on a.olay<>'SILINDI'
+                """;
+        var satirlar=db.queryForList(KAPSAM+"""
+                select a.paket_id,p.ad,abonelik_aylik(a.bedel,a.donem) aylik,
+                    abonelik_durumu(a.durum,a.baslangic,a.bitis,a.deneme,d.gun) abonelik
+                from kapsam s cross join (select ?::date gun) d
+                """+kaynak+"""
+                join platform_paket p on p.id=a.paket_id
+                where s.id=coalesce(?::bigint,s.id) order by p.id
+                """,TEST_SIRKETI,TEST_VERGI_NO,gun,sirket);
+        if (!bugun && satirlar.isEmpty()) return sonuc;
+        var toplam=new Toplam();
+        Map<String,Toplam> paketler=new LinkedHashMap<>();
+        for (var satir:satirlar) {
+            toplam.ekle(satir,gun);
+            paketler.computeIfAbsent((String)satir.get("ad"),k->new Toplam()).ekle(satir,gun);
+        }
+        toplam.yaz(sonuc);
+        sonuc.put("paketler",paketler.entrySet().stream().map(e->{
+            Map<String,Object> p=new LinkedHashMap<>();
+            p.put("ad",e.getKey());
+            e.getValue().yaz(p);
+            return p;
+        }).toList());
+        return sonuc;
+    }
 
     private static final String TALEPLER = KAPSAM + """
         select 'TLP-'||t.id kod,s.ad,m.ad mevcut,h.ad hedef,t.id,t.xmin::text rev,t.abonelik_no no,
@@ -312,7 +354,7 @@ public class AbonelikServisi {
         Map<String,Object> panel=new LinkedHashMap<>();
         panel.put("baslangic",ilk);
         panel.put("bitis",son);
-        panel.put("abonelikAylar",db.queryForList(TREND,ilk,son,TEST_SIRKETI,TEST_VERGI_NO));
+        panel.put("abonelikAylar",gelirSerisi(ilk,son,null));
         if (sadeceTrend) return panel;
         var paketler=paketler(null);
         var liste=liste(gun,null);

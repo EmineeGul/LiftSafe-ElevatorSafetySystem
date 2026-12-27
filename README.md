@@ -72,3 +72,7 @@ PDD-061-H **PARTIAL** · Satır kapsamı %75,48’den %76,22’ye yükseldi. V29
 ## PDD-062 · Abonelik ve Paket Yönetimi
 
 [PDD-062-H doğrulaması](docs/reports/062-H-abonelik-dogrulama.md) **PARTIAL** · 464 birim ve 81 entegrasyon testi geçti. Birleşik satır kapsamı %76,22’den %77,79’a yükseldi. V32–V34 yalnızca izole PostgreSQL’de doğrulandı. Manuel tarayıcı ve Stitch kontrolü kullanıcıya bırakıldı.
+
+## PDD-063 · Ödeme ve Finans Yönetimi
+
+[PDD-063-H doğrulaması](docs/reports/063-H-finans-dogrulama.md) **PARTIAL** · 467 birim ve 93 entegrasyon testi geçti. V35–V37 izole PostgreSQL üzerinde doğrulandı. Birleşik JaCoCo kapsamı satırda %77,79’dan %80,41’e, dalda %64,54’ten %65,34’e yükseldi. Manuel tarayıcı ve Stitch kontrolü kullanıcıya bırakıldı.

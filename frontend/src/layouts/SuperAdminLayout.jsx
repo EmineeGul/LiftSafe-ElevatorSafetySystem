@@ -1,3 +1,4 @@
+import FinansIcerigi from '../components/FinansIcerigi.jsx'
 import AbonelikYonetimi from '../pages/AbonelikYonetimi.jsx'
 import SirketDetayi from '../pages/SirketDetayi.jsx'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -20,7 +21,7 @@ const menu = [
   ['Platform Ayarları', 'M4 6h6m4 0h6M4 12h10m4 0h2M4 18h2m4 0h10M10 4v4m6 2v4M8 16v4']
 ]
 
-const yollar = ['#/super-admin', '#/super-admin/sirketler', '#/super-admin/abonelikler']
+const yollar = ['#/super-admin', '#/super-admin/sirketler', '#/super-admin/abonelikler', '#/super-admin/finans']
 const aktifSayfa = () => window.location.hash.match(/^#\/super-admin\/sirketler\/(LS-\d+)$/)?.[1] ??
   (window.location.hash === yollar[1] + '/yeni' ? 'yeni' : Math.max(0, yollar.indexOf(window.location.hash)))
 
@@ -109,6 +110,7 @@ export default function SuperAdminLayout({ kullanici, token, cikisYap }) {
         <button onClick={platform.yenile}>Tekrar dene</button></div>}
       {detay ? <SirketDetayi key={rota} kod={rota} istek={platform.istek} kendi={rota==='LS-'+kullanici.sirket?.id} /> : yeni ? <YeniSirket istek={platform.istek} yenile={platform.yenile} /> : sayfa === 1 ? <SirketYonetimi {...platform.veri} istek={platform.istek} surum={platform.surum}
         kendiSirket={kullanici.sirket && 'LS-' + kullanici.sirket.id} yenile={platform.yenile} yukleniyor={platform.yukleniyor} />
+        : sayfa === 3 ? <FinansIcerigi {...platform} kendi={'LS-'+kullanici.sirket?.id} />
         : sayfa === 2 ? <AbonelikYonetimi {...platform} /> : <PlatformGenelBakis {...{ kontrol, bekle, kayitlar }} platform={platform.veri} />}
     </div>
   </div>

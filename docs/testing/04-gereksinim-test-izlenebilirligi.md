@@ -291,3 +291,21 @@ Beş giriş senaryosu da aynı geçici HTTP sunucularında çalışır.
 | Talep, onay, uygulama, ret, izolasyon | talepOnayiUygulamadanAyridir, yabanciTalepVeReddedilenTalepUygulanamaz |
 | V31 → V34, eşzamanlı fiyat yazımı, geçmiş koruması | Pdd044MigrationIT.eskiSozlesmeKorunurVeAyniSurumuTekYazarDegistirir, migrations |
 
+## PDD-063-H
+
+[Prompt](../prompts/063-H-finans-dogrulama.md) · [Doğrulama raporu](../reports/063-H-finans-dogrulama.md) · PARTIAL
+
+| Gereksinim | Sınıf | Test |
+|---|---|---|
+| Rol kontrolü | FinansTest | yetkisizFinansErisimiDbOncesindeKesilir |
+| Kuruş hassasiyeti, yaşlandırma, 7/15/30 gün | FinansTest | yaslandirmaEsikleriVeKuruslar, yaklasanVadelerBugunuVeSonGunuIcerir |
+| HTTP yetkisi, şirket ve belge izolasyonu | LiftSafeIT | finansYetkiVeBelgeIzolasyonu |
+| MRR/ARR, fatura, tahsilat, vadeler ve maskeleme | LiftSafeIT | mrrFaturaVeTahsilatAyriKalir |
+| Vergi, PDF fatura ve sekiz raporun 24 çıktısı | LiftSafeIT | faturaMultipartVergiVePdf, sekizRaporUcBicimdeOkunur |
+| Boş şema ve V34 → V37 geçişi | LiftSafeIT, FinansIT | migrations, v34TahsilatiKorunurVeGecisTekrarlanabilir |
+| Dekont, ret, onay, şirket sınırı | FinansIT | dekontYuklemeRetVeSirketSiniri |
+| Kısmi, fazla ve mükerrer ödeme, denetim kaydı | FinansIT | kismiOdemeLimitVeAudit, auditTekrariTumYazimiGeriAlir |
+| Eşzamanlı ödeme | FinansIT | eszamanliTahsilattaBakiyeAsilamaz |
+| İade aşamaları, harici teyit ve üst sınır | FinansIT | iadeOnayRetVeHariciTeyit, kismiVeTamIadeMukkerrerReferans |
+| Fatura iptali, düzeltme ve geçmiş | FinansIT | duzeltmeVeIptalGecmisiKorur |
+

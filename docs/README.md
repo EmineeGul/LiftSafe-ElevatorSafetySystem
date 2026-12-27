@@ -32,3 +32,4 @@ PDD arşivinin başlangıç noktası [prompt indeksidir](prompts/README.md). İl
 - [PDD-036 · Bakım Gerçekleştirme Unit Testleri](reports/036-bakim-gerceklestirme-unit-testleri-raporu.md)
 - [PDD-037 · Bakım Düzenleme](reports/037-bakim-duzenleme-modulu-raporu.md) · Tamamlandı
 - [PDD-038 · Bakım düzenleme birim testleri](reports/038-bakim-duzenleme-unit-testleri-raporu.md) · Kapalı
+- [PDD-063-H · Ödeme ve Finans Yönetimi doğrulaması](reports/063-H-finans-dogrulama.md) · PARTIAL
