@@ -98,5 +98,61 @@ class Pdd044MigrationIT {
             }
         }
     }
-}
 
+    @Test void eskiSozlesmeKorunurVeAyniSurumuTekYazarDegistirir() throws Exception {
+        int port=Integer.parseInt(System.getenv("PDD_IZOLE_PORT"));
+        assertTrue(port>=10000);
+        String sema="pdd_"+UUID.randomUUID().toString().replace("-","");
+        var ds=new org.springframework.jdbc.datasource.DriverManagerDataSource(
+            "jdbc:postgresql://127.0.0.1:"+port+"/pdd044_test?currentSchema="+sema,
+            "pdd044",System.getenv("PDD_IZOLE_PAROLA"));
+        var db=new org.springframework.jdbc.core.JdbcTemplate(ds);
+        db.execute("create schema "+sema);
+        var pool=java.util.concurrent.Executors.newFixedThreadPool(2);
+        try {
+            var cfg=Flyway.configure().dataSource(ds).schemas(sema);
+            cfg.target("31").load().migrate();
+            db.execute("""
+                insert into sirketler(ad,vergi_no) values ('A','1');
+                insert into kullanicilar(ad,soyad,eposta,parola) values ('A','B','a@example.org','x');
+                insert into platform_sirket_profili(sirket_id,abonelik_durumu) values (1,'AKTIF');
+                insert into platform_paket(ad,aktif,aylik,kdv,kullanici,asansor,depolama_gb) values ('A',true,100,20,4,5,1);
+                insert into sirket_yapilandirma(sirket_id,paket_id,baslangic,bitis,depolama_gb,ayarlar,hesap)
+                values (1,1,current_date,current_date+10,1,'{"moduller":["GUVENLIK","AUDIT"],"donem":"Aylık","deneme":0}','{"matrah":75}');
+                """);
+            var v34=cfg.target("34").load();
+            assertEquals(3,v34.migrate().migrationsExecuted);
+            v34.validate();
+            assertEquals(0,v34.migrate().migrationsExecuted);
+            assertEquals(1,db.queryForObject("select count(*) from abonelik_gecmisi where abonelik_no is not null and paket_surumu is null and bedel=75 and olay='BAZ'",Integer.class));
+            var json=new com.fasterxml.jackson.databind.ObjectMapper();
+            var servis=new com.liftsafe.service.AbonelikYonetimServisi(db,null,null,null,json);
+            var o=new com.liftsafe.dto.OturumBilgisi(1L,"A","B","",java.util.List.of("SUPER_ADMIN"),null);
+            var tx=new org.springframework.transaction.support.TransactionTemplate(
+                new org.springframework.jdbc.datasource.DataSourceTransactionManager(ds));
+            var basla=new java.util.concurrent.CyclicBarrier(2);
+            var sonuc=new java.util.ArrayList<java.util.concurrent.Future<Integer>>();
+            for(int fiyat:java.util.List.of(135,150)) sonuc.add(pool.submit(()->{
+                var q=json.convertValue(java.util.Map.of("tur","FIYAT","rev",db.queryForObject("select xmin::text from platform_paket",String.class),
+                    "istek",UUID.randomUUID(),"gerekce","Yeni tarife","aylik",fiyat),com.liftsafe.service.AbonelikYonetimServisi.Istek.class);
+                basla.await(10,java.util.concurrent.TimeUnit.SECONDS);
+                try {
+                    tx.executeWithoutResult(d->servis.paketIslemi(o,1,q));
+                    return 200;
+                } catch(com.liftsafe.exception.AsansorApiException e) { return e.getDurum().value(); }
+            }));
+            var kodlar=new java.util.HashSet<Integer>();
+            for(var f:sonuc) kodlar.add(f.get(20,java.util.concurrent.TimeUnit.SECONDS));
+            assertEquals(java.util.Set.of(200,409),kodlar);
+            assertEquals(2,db.queryForObject("select count(*) from paket_fiyat_gecmisi",Integer.class));
+            assertEquals(1,db.queryForObject("select count(*) from paket_yonetim_audit where onceki<>sonraki",Integer.class));
+            assertEquals(75,db.queryForObject("select bedel from abonelik_kaynagi",Integer.class));
+            for(String tablo:java.util.List.of("paket_yonetim_audit","abonelik_gecmisi","paket_fiyat_gecmisi"))
+                assertThrows(org.springframework.dao.DataAccessException.class,()->db.execute("delete from "+tablo));
+            assertThrows(org.springframework.dao.DataIntegrityViolationException.class,()->db.execute("delete from platform_paket"));
+        } finally {
+            pool.shutdownNow();
+            db.execute("drop schema "+sema+" cascade");
+        }
+    }
+}

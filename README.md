@@ -68,3 +68,7 @@ python quality.py
 PDD-061-H **PARTIAL** · Satır kapsamı %75,48’den %76,22’ye yükseldi. V29 yedek kaydı doğrulanamadı.
 
 Şirket Yönetimi listesinden Detay işlemini seçin. Finans ve belge alanları V30, yönetim işlemleri ve dahili notlar V31 gerektirir. [A–G doğrulamasında](docs/reports/061-H-sirket-detayi-dogrulama.md) 461 birim ve 69 entegrasyon testi geçti. Birleşik satır kapsamı %76,22. Eski 10 Selenium sonucu güncel toplama dahil değildir.
+
+## PDD-062 · Abonelik ve Paket Yönetimi
+
+[PDD-062-H doğrulaması](docs/reports/062-H-abonelik-dogrulama.md) **PARTIAL** · 464 birim ve 81 entegrasyon testi geçti. Birleşik satır kapsamı %76,22’den %77,79’a yükseldi. V32–V34 yalnızca izole PostgreSQL’de doğrulandı. Manuel tarayıcı ve Stitch kontrolü kullanıcıya bırakıldı.

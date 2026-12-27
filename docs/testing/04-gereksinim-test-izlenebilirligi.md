@@ -273,3 +273,21 @@ Beş giriş senaryosu da aynı geçici HTTP sunucularında çalışır.
 | Belge ve XLSX | belgeIndirmeIzolasyonVeIcerikKoruma, xlsxYalnizSeciliSirketOzeti |
 | Chrome, yetki, yönetim ve responsive | backend/target/browser061.log ve h1440.png, h768.png, h390.png |
 | Stitch düzeni | 27.docx içindeki ilk görsel ve h1440.png, farklar doğrulama raporunda |
+
+## PDD-062-H
+
+[Abonelik ve Paket Yönetimi doğrulaması](../reports/062-H-abonelik-dogrulama.md) · Aksi belirtilmeyen metotlar LiftSafeIT içindedir.
+
+| Gereksinim | Kanıt |
+|---|---|
+| Servis yetkisi, V34 önkoşulu, tarih sınırı | AbonelikTest (3 birim) |
+| HTTP yetkisi ve şirket kapsamı | abonelikUclariSirketYoneticisineKapali, kendiSirketiVeTeknikKayitKorunur |
+| MRR, ARR, ortalama ve ücretsiz deneme | aylikYillikMatrahVeDenemeAyrimi |
+| Paket sürümü, fiyat koruması | katalogSurumuSozlesmeyiDegistirmez |
+| Dönem eşlemesi, eksik fiyat | aylikDusurmeyiYillikFiyatTersineCeviremez, yillikYukseltmeAylikFiyataBakmaz |
+| Kota ve mevcut kayıtlar | kullanimAltinaDusurmeKayitSilmez |
+| Durum, ödeme bağımsızlığı ve audit | askiAcmaVeIptalSirketIleOdemeyiDegistirmez |
+| Uzatma ve yenileme | yenilemeVeUzatmaFiyatiKorur |
+| Talep, onay, uygulama, ret, izolasyon | talepOnayiUygulamadanAyridir, yabanciTalepVeReddedilenTalepUygulanamaz |
+| V31 → V34, eşzamanlı fiyat yazımı, geçmiş koruması | Pdd044MigrationIT.eskiSozlesmeKorunurVeAyniSurumuTekYazarDegistirir, migrations |
+

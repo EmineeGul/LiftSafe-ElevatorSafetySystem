@@ -160,5 +160,13 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-061-F | Şirket güvenliği, hareketler ve dahili notlar | 2026-12-27 | Entegrasyon | [Prompt](061-F-sirket-guvenligi.md) | [Rapor](../reports/061-F-sirket-guvenligi.md) | CLOSED |
 | PDD-061-G | Şirket yönetim işlemleri ve rapor | 2026-12-27 | Entegrasyon | [Prompt](061-G-sirket-islemleri.md) | [Rapor](../reports/061-G-sirket-islemleri.md) | CLOSED |
 | PDD-061-H | Şirket detayı A–G doğrulaması | 2026-12-27 | Test | [Prompt](061-H-sirket-detayi-dogrulama.md) | [Rapor](../reports/061-H-sirket-detayi-dogrulama.md) | PARTIAL |
+| PDD-062-A | Abonelik ve Paket Yönetimi | 2026-12-27 | Frontend | [Prompt](062-A-abonelik-paket-yonetimi.md) | [Rapor](../reports/062-A-abonelik-paket-yonetimi.md) | CLOSED |
+| PDD-062-B | Abonelik altyapısı ve V32 | 2026-12-27 | Backend | [Prompt](062-B-abonelik-altyapisi.md) | [Rapor](../reports/062-B-abonelik-altyapisi.md) | CLOSED |
+| PDD-062-C | Abonelik analitiği | 2026-12-27 | Entegrasyon | [Prompt](062-C-abonelik-analitigi.md) | [Rapor](../reports/062-C-abonelik-analitigi.md) | CLOSED |
+| PDD-062-D | Paket karşılaştırma ve kapasite | 2026-12-27 | Entegrasyon | [Prompt](062-D-paket-kapasite.md) | [Rapor](../reports/062-D-paket-kapasite.md) | CLOSED |
+| PDD-062-E | Abonelik takibi ve V33 | 2026-12-27 | Entegrasyon | [Prompt](062-E-abonelik-takibi.md) | [Rapor](../reports/062-E-abonelik-takibi.md) | CLOSED |
+| PDD-062-F | Paket yönetimi ve Audit Log | 2026-12-27 | Entegrasyon | [Prompt](062-F-paket-islemleri.md) | [Rapor](../reports/062-F-paket-islemleri.md) | CLOSED |
+| PDD-062-G | Abonelik ve talep işlemleri | 2026-12-27 | Entegrasyon | [Prompt](062-G-abonelik-islemleri.md) | [Rapor](../reports/062-G-abonelik-islemleri.md) | CLOSED |
+| PDD-062-H | Abonelik ve paket doğrulaması | 2026-12-27 | Test | [Prompt](062-H-abonelik-dogrulama.md) | [Rapor](../reports/062-H-abonelik-dogrulama.md) | PARTIAL |
 
 PDD-058 ve PDD-059 açık. PDD-059 ve PDD-060-G için Stitch karşılaştırması bekleniyor.

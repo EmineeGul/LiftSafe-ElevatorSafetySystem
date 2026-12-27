@@ -27,7 +27,7 @@ public class SirketAyarServisi {
     private final KullaniciYonetimiRepository kullanicilar;
     private final Validator validator;
     private final ObjectMapper json;
-    private static final Set<String> SABIT = Set.of("GUVENLIK","AUDIT");
+    static final Set<String> SABIT = Set.of("GUVENLIK","AUDIT");
 
     public SirketAyarServisi(JdbcTemplate db, KullaniciYonetimiRepository kullanicilar,
                              Validator validator, ObjectMapper json) {

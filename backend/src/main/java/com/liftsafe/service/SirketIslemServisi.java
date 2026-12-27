@@ -111,11 +111,12 @@ public class SirketIslemServisi {
         return mesaj;
     }
 
-    private String anlik(long id) {
+    String anlik(long id) {
         return db.queryForList("""
             select jsonb_build_object('paket',y.paket_id,'ad',p.paket,'baslangic',y.baslangic,'bitis',y.bitis,
               'durum',p.abonelik_durumu,'yenile',y.ayarlar->'yenile','donem',y.ayarlar->'donem',
               'deneme',y.ayarlar->'deneme','ozel',y.ayarlar->'ozel','hesap',y.hesap,
+              'moduller',y.ayarlar->'moduller','paketSurumu',to_jsonb(y)->'paket_surumu',
               'kullanici',p.kullanici_limiti,'asansor',p.asansor_limiti,'gb',y.depolama_gb)::text
             from sirket_yapilandirma y join platform_sirket_profili p using(sirket_id)
             where y.sirket_id=? for update of y,p
@@ -153,8 +154,10 @@ public class SirketIslemServisi {
             } else {
                 db.update("""
                     update sirket_yapilandirma set paket_id=?,baslangic=?,bitis=?,depolama_gb=?,ayarlar=?::jsonb,
-                        hesap=?::jsonb where sirket_id=?
-                    """,form.paket(),form.basla(),sonuc.bitis(),sonuc.depolama(),a.toString(),json.writeValueAsString(sonuc.hesap()),id);
+                        hesap=case when paket_id=? and ayarlar->>'donem'=? then hesap else ?::jsonb end
+                        where sirket_id=?
+                    """,form.paket(),form.basla(),sonuc.bitis(),sonuc.depolama(),a.toString(),
+                    form.paket(),form.donem(),json.writeValueAsString(sonuc.hesap()),id);
                 ayar.profilYaz(id,form,sonuc);
             }
         } catch (JsonProcessingException e) { throw hata("Abonelik bilgileri okunamadı."); }

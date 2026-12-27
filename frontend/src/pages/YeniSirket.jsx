@@ -4,7 +4,7 @@ import '../styles/yeni-sirket.css'
 
 const adimlar = ['Şirket bilgileri', 'İlk yönetici', 'Abonelik', 'Yapılandırma', 'Belgeler ve kontrol']
 const kotalar = { kullanici:'Kullanıcı', asansor:'Asansör', depolama:'Depolama (GB)' }
-const moduller = { ASANSOR:'Asansör Yönetimi', BAKIM:'Bakım Yönetimi', ARIZA:'Arıza Yönetimi',
+export const moduller = { ASANSOR:'Asansör Yönetimi', BAKIM:'Bakım Yönetimi', ARIZA:'Arıza Yönetimi',
   MUSTERI:'Müşteri Yönetimi', KULLANICI:'Kullanıcı Yönetimi', STOK:'Stok Yönetimi',
   BELGE:'Belge Yönetimi', BILDIRIM:'Bildirimler' }
 const para = n => n == null ? '—' : n.toLocaleString('tr-TR',{style:'currency',currency:'TRY'})
@@ -14,7 +14,7 @@ const iletisim = ['tel','mail','web','kep']
 const yonetici = ['ad','soyad','cep','gorev','rol']
 const alanlar = [...genel,...adres,...iletisim,...yonetici]
 
-function useOnizleme(istek, yol, veri) {
+export function useOnizleme(istek, yol, veri) {
   const [sonuc, kaydet] = useState(null)
   const [surum, yenile] = useState(0)
   // Gecikmeli isteklerde yalnız güncel formun yanıtını kullan.

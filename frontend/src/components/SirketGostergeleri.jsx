@@ -16,7 +16,7 @@ export function Kota({ veri, goster = yaz }) {
 export function Etiket({ deger }) {
   if (!deger) return '—'
   const ton = { Aktif:'yesil', Ödendi:'yesil', Bekliyor:'sari', Gecikti:'kirmizi', 'Askıya alındı':'kirmizi',
-    Deneme:'mavi', Pasif:'gri', 'Süresi doldu':'turuncu' }[deger]
+    Deneme:'mavi', Pasif:'gri', 'Süresi doldu':'turuncu', Onaylandı:'mavi', Uygulandı:'yesil', Reddedildi:'kirmizi' }[deger]
   return <span className="sy-etiket" data-renk={ton}>{deger}</span>
 }
 

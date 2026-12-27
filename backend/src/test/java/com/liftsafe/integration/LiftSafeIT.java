@@ -193,7 +193,8 @@ class LiftSafeIT {
         } finally {
             db.update("delete from kullanici_rolleri where kullanici_id=?",id);
             db.update("delete from kullanicilar where id=?",id);
-            db.update("delete from platform_paket where ad='IT'");
+            // V32 fiyat geçmişi silinemez. Yalnız izole kümede kalan fikstürü katalogdan çıkar.
+            db.update("update platform_paket set aktif=false,ad='rollback-'||id where ad='IT'");
         }
     }
 
@@ -505,12 +506,220 @@ class LiftSafeIT {
         }
     }
 
+    private static final String AB=PLATFORM+"/abonelikler", PK=PLATFORM+"/paketler";
+    private final LocalDate bugun062=LocalDate.now(ZoneId.of("Europe/Istanbul"));
+
+    private JsonNode oku062(String jwt,String yol) throws Exception {
+        return mapper.readTree(call(get(yol),jwt,null,200));
+    }
+
+    private String kur062() throws Exception {
+        String jwt=platformToken();
+        String ayar=ayarlar060().replace("2026-12-01",bugun062.minusDays(10).toString());
+        call(kayit060(UUID.randomUUID().toString(),ayar),jwt,null,201);
+        return jwt;
+    }
+
+    private JsonNode sozlesme(String jwt) throws Exception {
+        return oku062(jwt,AB+"/ABN-"+value("select abonelik_no from sirket_yapilandirma where sirket_id=3"));
+    }
+
+    private void yaz062(String jwt,JsonNode s,String tur,Map<String,?> alan,int kod) throws Exception {
+        var veri=new HashMap<String,Object>(alan);
+        veri.put("tur",tur);
+        veri.put("rev",s.required("rev").asText());
+        veri.put("istek",UUID.randomUUID());
+        veri.put("gerekce","Tarife kontrolü");
+        String url=s.has("abonelikNo")?AB+"/"+s.get("abonelikNo").asText():PK+"/"+s.required("id").asLong();
+        call(post(url+"/islem"),jwt,mapper.writeValueAsString(veri),kod);
+    }
+
+    private JsonNode hedef062(String jwt,int aylik,int yillik,int limit) throws Exception {
+        Long id=db.queryForObject("""
+            insert into platform_paket(ad,aktif,aylik,yillik,kdv,kullanici,asansor,depolama_gb,deneme_gun)
+            values('Hedef',true,?,?,20,?,10,2,7) returning id
+            """,Long.class,aylik,yillik,limit);
+        return oku062(jwt,PK+"/"+id);
+    }
+
+    private void kopya062(int id,int deneme) {
+        db.update("insert into platform_sirket_profili(sirket_id,abonelik_durumu) values (?,'AKTIF')",id);
+        db.update("""
+            insert into sirket_yapilandirma(sirket_id,paket_id,baslangic,bitis,depolama_gb,ayarlar,hesap)
+            select ?,paket_id,?::date,?::date,1,ayarlar||jsonb_build_object('donem','Yıllık','deneme',?::int),
+            '{"fiyat":1500,"matrah":1200}' from sirket_yapilandirma where sirket_id=3
+            """,id,bugun062,bugun062.plusYears(1),deneme);
+    }
+
+    @Test void abonelikUclariSirketYoneticisineKapali() throws Exception {
+        for(String yol:List.of(PK,PK+"/1",AB,AB+"/panel",AB+"/ABN-1"))
+            call(get(yol),admin,null,403);
+        for(String yol:List.of(PK+"/1/islem",AB+"/ABN-1/islem"))
+            call(post(yol),admin,"{}",403);
+    }
+
+    @Test void aylikYillikMatrahVeDenemeAyrimi() throws Exception {
+        var jwt=kur062();
+        kopya062(2,0);
+        kopya062(1,7);
+        var p=oku062(jwt,AB+"/panel");
+        assertEquals(2,p.required("ucretli").intValue());
+        assertEquals(1,p.required("denemeSayisi").intValue());
+        assertEquals(190.04,p.required("mrr").doubleValue(),0.001);
+        assertEquals(2280.48,p.required("arr").doubleValue(),0.001);
+        assertEquals(95.02,p.required("ortalama").doubleValue(),0.001);
+        assertTrue(p.required("abonelikAylar").isEmpty());
+        assertEquals(3,p.required("sirketler").size());
+        assertEquals("3",value("select count(distinct abonelik_no) from sirket_yapilandirma"));
+    }
+
+    @Test void kendiSirketiVeTeknikKayitKorunur() throws Exception {
+        var jwt=kur062();
+        kopya062(1,0);
+        kopya062(2,0);
+        db.update("update platform_sirket_profili set teknik_kayit=true where sirket_id=2");
+        String no=value("select abonelik_no from sirket_yapilandirma where sirket_id=2");
+        call(get(AB+"/ABN-"+no),jwt,null,404);
+        var s=oku062(jwt,AB+"/ABN-"+value("select abonelik_no from sirket_yapilandirma where sirket_id=1"));
+        yaz062(jwt,s,"IPTAL",Map.of(),403);
+        assertEquals(2,oku062(jwt,AB).size());
+        assertEquals("0",value("select count(*) from sirket_yonetim_audit"));
+    }
+
+    @Test void katalogSurumuSozlesmeyiDegistirmez() throws Exception {
+        var jwt=kur062();
+        var s=sozlesme(jwt);
+        String url=PK+"/"+s.get("paketId").asLong();
+        yaz062(jwt,oku062(jwt,url),"FIYAT",Map.of("aylik",250),200);
+        var p=oku062(jwt,url);
+        assertEquals(2,p.required("surum").asInt());
+        assertEquals(2,p.required("fiyatGecmisi").size());
+        yaz062(jwt,p,"PASIFLESTIR",Map.of(),200);
+        assertFalse(oku062(jwt,url).get("aktif").asBoolean());
+        yaz062(jwt,oku062(jwt,url),"AKTIFLESTIR",Map.of(),200);
+        var g=sozlesme(jwt);
+        assertEquals(1,g.required("paketSurumu").asInt());
+        assertEquals(s.get("bedel"),g.get("bedel"));
+        assertEquals(3,oku062(jwt,AB+"/panel").get("hareketler").size());
+    }
+
+    @Test void aylikDusurmeyiYillikFiyatTersineCeviremez() throws Exception {
+        var jwt=kur062();
+        var p=hedef062(jwt,80,2000,4);
+        var hedef=Map.of("hedef",p.get("id"),"hedefRev",p.get("rev"));
+        var s=sozlesme(jwt);
+        yaz062(jwt,s,"YUKSELTME",hedef,400);
+        yaz062(jwt,s,"DUSURME",hedef,200);
+        var yeni=sozlesme(jwt);
+        assertEquals(72,yeni.get("bedel").asInt());
+        assertEquals("Aylık",yeni.get("donem").asText());
+        assertEquals("true",value("select (ayarlar->'moduller' @> '[\"AUDIT\",\"GUVENLIK\"]')::text from sirket_yapilandirma"));
+    }
+
+    @Test void yillikYukseltmeAylikFiyataBakmaz() throws Exception {
+        var jwt=kur062();
+        var p=hedef062(jwt,50,1800,5);
+        kopya062(2,0);
+        var s=oku062(jwt,AB+"/ABN-"+value("select abonelik_no from sirket_yapilandirma where sirket_id=2"));
+        var hedef=Map.of("hedef",p.get("id"),"hedefRev",p.get("rev"));
+        yaz062(jwt,s,"DUSURME",hedef,400);
+        db.update("update platform_paket set yillik=null where ad='Hedef'");
+        yaz062(jwt,s,"YUKSELTME",hedef,400);
+        db.update("update platform_paket set yillik=1800 where ad='Hedef'");
+        yaz062(jwt,s,"YUKSELTME",hedef,200);
+        assertEquals("1620.00",value("select (hesap->>'matrah')::numeric(14,2) from sirket_yapilandirma where sirket_id=2"));
+        assertEquals("IT",sozlesme(jwt).get("paket").asText());
+    }
+
+    @Test void kullanimAltinaDusurmeKayitSilmez() throws Exception {
+        var jwt=kur062();
+        var p=hedef062(jwt,80,900,1);
+        db.update("update kullanicilar set sirket_id=3 where id=4");
+        var s=sozlesme(jwt);
+        assertEquals(2,s.at("/kullanici/kullanim").asInt());
+        yaz062(jwt,s,"DUSURME",Map.of("hedef",p.get("id"),"hedefRev",p.get("rev")),400);
+        yaz062(jwt,s,"KOTA",Map.of("kullanici",1,"asansor",1,"depolama",1),400);
+        yaz062(jwt,s,"KOTA",Map.of("kullanici",2,"asansor",1,"depolama",1),200);
+        var g=sozlesme(jwt);
+        assertEquals(2,g.at("/kullanici/limit").asInt());
+        assertEquals(2,g.at("/kullanici/kullanim").asInt());
+        assertEquals(s.get("paketId"),g.get("paketId"));
+        assertEquals("1",value("select count(*) from sirket_yonetim_audit"));
+    }
+
+    @Test void askiAcmaVeIptalSirketIleOdemeyiDegistirmez() throws Exception {
+        var jwt=kur062();
+        var s=sozlesme(jwt);
+        yaz062(jwt,s,"OTOMATIK",Map.of("yenile",true),200);
+        yaz062(jwt,sozlesme(jwt),"ASKI",Map.of(),200);
+        var a=sozlesme(jwt);
+        assertEquals("Askıya alındı",a.get("abonelik").asText());
+        assertEquals(0,oku062(jwt,AB+"/panel").get("ucretli").asInt());
+        yaz062(jwt,a,"AC",Map.of(),200);
+        assertEquals("Aktif",sozlesme(jwt).get("abonelik").asText());
+        yaz062(jwt,sozlesme(jwt),"IPTAL",Map.of(),200);
+        var g=sozlesme(jwt);
+        assertFalse(g.get("yenile").asBoolean());
+        assertEquals("İptal",g.get("abonelik").asText());
+        assertEquals(s.get("durum"),g.get("durum"));
+        assertEquals(s.get("odeme"),g.get("odeme"));
+        yaz062(jwt,g,"AC",Map.of(),400);
+        assertEquals("4",value("select count(*) from sirket_yonetim_audit where onceki<>sonraki and islem_sahibi=1 and zaman is not null and gerekce='Tarife kontrolü'"));
+    }
+
+    @Test void yenilemeVeUzatmaFiyatiKorur() throws Exception {
+        var jwt=kur062();
+        var s=sozlesme(jwt);
+        var son=LocalDate.parse(s.get("bitis").asText());
+        yaz062(jwt,s,"UZATMA",Map.of("bitis",son.toString()),400);
+        yaz062(jwt,s,"UZATMA",Map.of("bitis",son.plusDays(3).toString()),200);
+        yaz062(jwt,sozlesme(jwt),"YENILE",Map.of(),200);
+        var g=sozlesme(jwt);
+        assertEquals(son.plusDays(4).plusMonths(1).minusDays(1).toString(),g.get("bitis").asText());
+        assertEquals(s.get("bedel"),g.get("bedel"));
+        assertEquals("1",value("select count(*) from abonelik_gecmisi where olay='YENILEME'"));
+    }
+
+    @Test void talepOnayiUygulamadanAyridir() throws Exception {
+        var jwt=kur062();
+        var s=sozlesme(jwt);
+        var p=hedef062(jwt,180,2000,4);
+        yaz062(jwt,s,"YUKSELTME",Map.of("hedef",p.get("id"),"hedefRev",p.get("rev"),"talepOlustur",true),200);
+        var t=oku062(jwt,AB+"/panel").at("/talepler/0");
+        var alan=Map.of("talep",t.required("id"),"talepRev",t.required("rev"),"hedefRev",p.get("rev"));
+        yaz062(jwt,s,"UYGULA",alan,400);
+        yaz062(jwt,s,"ONAY",alan,200);
+        assertEquals(s.get("paketId"),sozlesme(jwt).get("paketId"));
+        var onay=oku062(jwt,AB+"/panel").at("/talepler/0");
+        assertEquals("Onaylandı",onay.get("durum").asText());
+        yaz062(jwt,s,"UYGULA",Map.of("talep",t.get("id"),"talepRev",onay.get("rev"),"hedefRev",p.get("rev")),200);
+        assertEquals(p.get("id"),sozlesme(jwt).get("paketId"));
+        assertEquals("Uygulandı",oku062(jwt,AB+"/panel").at("/talepler/0/durum").asText());
+    }
+
+    @Test void yabanciTalepVeReddedilenTalepUygulanamaz() throws Exception {
+        var jwt=kur062();
+        kopya062(2,0);
+        var s=sozlesme(jwt);
+        yaz062(jwt,s,"KOTA",Map.of("kullanici",4,"asansor",6,"depolama",2,"talepOlustur",true),200);
+        var t=oku062(jwt,AB+"/panel").at("/talepler/0");
+        var alan=Map.of("talep",t.required("id"),"talepRev",t.required("rev"));
+        var b=oku062(jwt,AB+"/ABN-"+value("select abonelik_no from sirket_yapilandirma where sirket_id=2"));
+        yaz062(jwt,b,"ONAY",alan,404);
+        yaz062(jwt,s,"RET",alan,200);
+        var ret=oku062(jwt,AB+"/panel").at("/talepler/0");
+        assertEquals("Reddedildi",ret.get("durum").asText());
+        yaz062(jwt,s,"UYGULA",Map.of("talep",t.get("id"),"talepRev",ret.get("rev")),400);
+        assertEquals(s.at("/kullanici/limit"),sozlesme(jwt).at("/kullanici/limit"));
+    }
+
     @Test void migrations() {
         flyway.validate();
         var versions = Arrays.stream(flyway.info().applied())
                 .map(m -> m.getVersion().toString()).toList();
         assertTrue(versions.containsAll(List.of("22", "23", "24", "25","26","27","28","29","30","31")));
-        assertEquals("31",flyway.info().current().getVersion().toString());
+        assertTrue(versions.containsAll(List.of("32","33","34")));
+        assertEquals("34",flyway.info().current().getVersion().toString());
         assertEquals(0,flyway.info().pending().length);
     }
     @Test void session() throws Exception { assertTrue(read("auth/oturum").contains("a@example.org")); }

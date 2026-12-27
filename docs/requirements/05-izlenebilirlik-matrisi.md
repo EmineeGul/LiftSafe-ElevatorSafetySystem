@@ -192,3 +192,5 @@ Platform özeti ve şirket yönetimi → [PDD-059-F test eşlemesi](../testing/0
 [PDD-060-E/F/G testleri](../testing/04-gereksinim-test-izlenebilirligi.md#pdd-060-efg) · [Şirket kaydı](../reports/060-F-yeni-sirket.md) · [Açık Stitch kontrolü](../reports/060-G-yeni-sirket.md)
 
 Şirket Detayı A–G · [PDD-061-H test eşlemesi](../testing/04-gereksinim-test-izlenebilirligi.md#pdd-061-h) · [Doğrulama](../reports/061-H-sirket-detayi-dogrulama.md)
+
+Abonelik ve Paket Yönetimi A–G · [PDD-062-H test eşlemesi](../testing/04-gereksinim-test-izlenebilirligi.md#pdd-062-h) · [Doğrulama](../reports/062-H-abonelik-dogrulama.md) · Manuel tarayıcı ve Stitch kontrolü kullanıcıda.
