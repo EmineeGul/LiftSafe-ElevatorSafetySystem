@@ -62,3 +62,7 @@ mvn.cmd -B org.jacoco:jacoco-maven-plugin:0.8.13:prepare-agent test '-Djacoco.ap
 .\integration.ps1 -Coverage
 python quality.py
 ```
+
+## PDD-061 · Super Admin Şirket Detayı
+
+Şirket Yönetimi listesinden Detay işlemini seçin. Finans ve belge alanları V30, yönetim işlemleri ve dahili notlar V31 gerektirir. [A–G doğrulamasında](docs/reports/061-H-sirket-detayi-dogrulama.md) 461 birim ve 69 entegrasyon testi geçti. Birleşik satır kapsamı %76,22. Eski 10 Selenium sonucu güncel toplama dahil değildir.

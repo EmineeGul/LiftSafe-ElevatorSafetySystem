@@ -1,6 +1,8 @@
 package com.liftsafe.service;
 
 import com.liftsafe.dto.OturumBilgisi;
+import com.liftsafe.exception.AsansorApiException;
+import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -36,24 +38,29 @@ public class PlatformSirketServisi {
                 null::integer kullanici_limiti, null::integer asansor_limiti where false)
         """;
 
-    private static final String SORGU = """
-        with uyeler as (
-            select k.id, k.sirket_id, k.ad, k.soyad, k.aktif,
+    private static final String KAYNAK = """
+        uyeler as (
+            select k.id, k.sirket_id, k.ad, k.soyad, k.aktif, k.olusturma_tarihi, %s
                    bool_or(r.ad='SIRKET_ADMIN') yonetici, bool_or(r.ad='TEKNISYEN') teknik
             from kullanicilar k
             left join kullanici_rolleri kr on kr.kullanici_id=k.id
             left join roller r on r.id=kr.rol_id
-            where k.sirket_id is not null
+            where k.sirket_id is not null %s
             group by k.id
             having not coalesce(bool_or(r.ad='SUPER_ADMIN'),false)
         ), kisiler as (
             select sirket_id, count(*) kisi, count(*) filter (where teknik) teknisyen,
                    string_agg(ad || ' ' || soyad, ', ' order by id) filter (where aktif and yonetici) yonetim
             from uyeler group by sirket_id
+        ), envanter as (
+            select id,sirket_id,olusturma_tarihi,uygunluk from asansorler
+            where kayit_durumu <> 'ARSIVLENMIS' %s
         ), cihazlar as (
-            select sirket_id, count(*) adet from asansorler
-            where kayit_durumu <> 'ARSIVLENMIS' group by sirket_id
+            select sirket_id, count(*) adet from envanter group by sirket_id
         )
+        """;
+
+    private static final String SORGU = """
         select s.id, s.ad, p.il, k.yonetim, (s.olusturma_tarihi at time zone 'Europe/Istanbul')::date kayit,
                %s surum,
                case when s.aktif and p.durum_detayi='DENEME' then 'Deneme'
@@ -95,7 +102,14 @@ public class PlatformSirketServisi {
         String surum = profil && auditVar(db)
                 ? "(select coalesce(max(h.id),0) from sirket_durum_audit h where h.sirket_id=s.id)"
                 : "null::bigint";
-        return SORGU.formatted(surum, profil ? "platform_sirket_profili" : PROFILSIZ);
+        return "with " + KAYNAK.formatted("", "", "") + SORGU.formatted(surum, profil ? "platform_sirket_profili" : PROFILSIZ);
+    }
+
+    static String detayKaynagi() {
+        return KAYNAK.formatted("array_agg(r.ad) roller,", "and k.sirket_id=(select id from parametre)",
+                "and sirket_id=(select id from parametre)") + ", secilen as ("
+                + SORGU.formatted("(select coalesce(max(id),0) from sirket_durum_audit where sirket_id=s.id)", "platform_sirket_profili")
+                + " and s.id=(select id from parametre))";
     }
 
     static final org.springframework.jdbc.core.RowMapper<Kayit> SATIR = (r, i) -> new Kayit(
@@ -105,6 +119,44 @@ public class PlatformSirketServisi {
                 new Kota(r.getLong("adet"), r.getObject("asansor_limiti", Integer.class)),
                 r.getLong("teknisyen"), r.getString("paket"), r.getString("abonelik"),
                 r.getObject("abonelik_bitisi", LocalDate.class), r.getObject("surum",Long.class));
+
+    public String detay(OturumBilgisi oturum, long id, LocalDate baslangic, LocalDate bitis) {
+        yetki(oturum);
+        LocalDate bugun = LocalDate.now(ZoneId.of("Europe/Istanbul"));
+        LocalDate son = bitis == null ? bugun : bitis;
+        if (son.isAfter(bugun) || son.getYear() < 1)
+            throw new AsansorApiException(HttpStatus.BAD_REQUEST,"Bitiş tarihi geçersiz.");
+        LocalDate ilk = baslangic == null ? son.withDayOfMonth(1).minusMonths(5) : baslangic;
+        if (ilk.getYear() < 1 || ilk.isAfter(son) || ilk.isBefore(son.withDayOfMonth(1).minusMonths(11)))
+            throw new AsansorApiException(HttpStatus.BAD_REQUEST,"En fazla 12 takvim ayı seçin.");
+        var destek = db.queryForMap("""
+                select to_regclass('sirket_fatura') is not null and to_regclass('sirket_tahsilat') is not null finans,
+                       to_regclass('sirket_yonetim_audit') is not null yonetim
+                """);
+        String sql = SirketDetaySorgusu.sql(Boolean.TRUE.equals(destek.get("finans")),Boolean.TRUE.equals(destek.get("yonetim")));
+        return db.queryForList(sql, String.class, id, ilk, son, bugun,
+                TEST_SIRKETI, TEST_VERGI_NO).stream().findFirst()
+                .orElseThrow(() -> new AsansorApiException(HttpStatus.NOT_FOUND,"Şirket bulunamadı."));
+    }
+
+    public ArizaDosyaServisi.Icerik belge(OturumBilgisi oturum, long id, int sira) {
+        yetki(oturum);
+        return db.query("""
+            select d.ad,d.mime,d.icerik from sirket_kayit_dosyasi d
+            join sirketler s on s.id=d.sirket_id
+            join platform_sirket_profili p on p.sirket_id=s.id
+            where d.sirket_id=? and d.sira=? and d.sira>0 and not p.teknik_kayit
+              and not (s.ad=? and s.vergi_no=?)
+            """, (r,i) -> {
+                String ad = DosyaBicimi.temizAd(r.getString("ad"));
+                byte[] veri = r.getBytes("icerik");
+                String tur = DosyaBicimi.dogrula(ad,veri,false);
+                if (!r.getString("mime").equals(tur))
+                    throw new AsansorApiException(HttpStatus.UNSUPPORTED_MEDIA_TYPE,"Belge biçimi doğrulanamadı.");
+                return new ArizaDosyaServisi.Icerik(ad,tur,veri);
+            },id,sira,TEST_SIRKETI,TEST_VERGI_NO).stream().findFirst()
+            .orElseThrow(() -> new AsansorApiException(HttpStatus.NOT_FOUND,"Belge bulunamadı."));
+    }
 
     public Ozet ozet(OturumBilgisi oturum) {
         yetki(oturum);

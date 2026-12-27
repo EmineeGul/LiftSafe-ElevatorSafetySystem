@@ -13,6 +13,14 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class PlatformSirketTest {
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({"2025-02-02,2025-02-01","2024-01-31,2025-01-01","2025-01-01,9999-01-01"})
+    void hataliDetayDonemiSorguCalistirmaz(java.time.LocalDate ilk, java.time.LocalDate son) {
+        var servis = new com.liftsafe.service.PlatformSirketServisi(db);
+        assertThrows(AsansorApiException.class, () -> servis.detay(admin,2,ilk,son));
+        verifyNoInteractions(db);
+    }
+
     final JdbcTemplate db = mock(JdbcTemplate.class);
     final OturumBilgisi admin = new OturumBilgisi(1L,"A","B","",List.of("SUPER_ADMIN"),null);
 

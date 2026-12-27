@@ -1,3 +1,4 @@
+import { Kota, Etiket, yaz, tarih, oran } from '../components/SirketGostergeleri.jsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import SirketDurumOnayi from '../components/SirketDurumOnayi.jsx'
 import { Buyume, Dagilim } from '../components/PlatformGrafikleri.jsx'
@@ -11,30 +12,8 @@ const basliklar = [
   ['bitis', 'Abonelik bitişi'], ['abonelik', 'Abonelik durumu'], ['odeme', 'Ödeme durumu'], ['durum', 'Şirket durumu']
 ]
 const filtreler = [['sehir', 'İl'], ['paket', 'Paket'], ['abonelik', 'Abonelik'], ['odeme', 'Ödeme'], ['kota', 'Kota']]
-const sayi = new Intl.NumberFormat('tr-TR')
-const yaz = n => Number.isFinite(n) ? sayi.format(n) : '—'
-const oran = kota => kota?.limit > 0 && Number.isFinite(kota.kullanim) ? kota.kullanim * 100 / kota.limit : null
-const renk = n => n >= 100 ? 'kirmizi' : n >= 90 ? 'turuncu' : n >= 80 ? 'sari' : 'yesil'
 const kotaEtiketi = { yesil: '%80 altı', sari: '%80–89', turuncu: '%90–99', kirmizi: '%100 ve üzeri' }
 const karsilastir = new Intl.Collator('tr', { numeric: true, sensitivity: 'base' })
-const tarih = s => s ? s.split('-').reverse().join('.') : '—'
-
-function Kota({ veri }) {
-  const n = oran(veri)
-  if (n == null) return <span title="Kota limiti tanımlanmamış">{yaz(veri?.kullanim)} / —</span>
-  return <div className="sy-kota" data-renk={renk(n)}>
-    {yaz(veri.kullanim)} / {yaz(veri.limit)} <span>%{Math.floor(n)}</span>
-    <div><i style={{ width: Math.min(100, Math.max(0, n)) + '%' }} /></div>
-  </div>
-}
-
-function Etiket({ deger }) {
-  if (!deger) return '—'
-  const ton = { Aktif:'yesil', Ödendi:'yesil', Bekliyor:'sari', Gecikti:'kirmizi', 'Askıya alındı':'kirmizi',
-    Deneme:'mavi', Pasif:'gri', 'Süresi doldu':'turuncu' }[deger]
-  return <span className="sy-etiket" data-renk={ton}>{deger}</span>
-}
-
 const islemler = [['Aktif','Aktifleştir'], ['Pasif','Pasifleştir'], ['Askıya alındı','Askıya al']]
 
 function SirketSatiri({ s, sutunlar, sec, kendiSirket }) {
@@ -57,7 +36,8 @@ function SirketSatiri({ s, sutunlar, sec, kendiSirket }) {
             sec({ s, yeni })
           }}>{ad}</button>)}
         {kapali && <small>{s.surum == null ? 'Durum geçmişi altyapısı hazır değil.' : 'Kendi şirketiniz.'}</small>}
-        {['Detay', 'Düzenle', 'Aboneliği yönet', 'Finans'].map(ad => <button key={ad} disabled>{ad}</button>)}
+        <button onClick={() => { window.location.hash = '#/super-admin/sirketler/' + s.kod; window.scrollTo(0, 0) }}>Detay</button>
+        {['Düzenle', 'Aboneliği yönet', 'Finans'].map(ad => <button key={ad} disabled>{ad}</button>)}
       </div>
     </details></td>
   </tr>

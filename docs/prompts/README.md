@@ -152,5 +152,12 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-060-E | Yapılandırma ve dosya entegrasyonu | 2026-12-27 | Frontend | [Prompt](060-E-yeni-sirket.md) | [Rapor](../reports/060-E-yeni-sirket.md) | CLOSED |
 | PDD-060-F | Atomik Şirket kaydı | 2026-12-27 | API | [Kurtarma promptu](060-F-yeni-sirket.md) | [Rapor](../reports/060-F-yeni-sirket.md) | CLOSED |
 | PDD-060-G | Chrome ve kapsam doğrulaması | 2026-12-27 | Test | [Ortak prompt](060-F-yeni-sirket.md) | [Rapor](../reports/060-G-yeni-sirket.md) | PARTIAL |
+| PDD-061-A | Super Admin Şirket Detayı | 2026-12-27 | Frontend | [Prompt](061-A-sirket-detayi.md) | [Rapor](../reports/061-A-sirket-detayi.md) | CLOSED |
+| PDD-061-B | Şirket detayı API | 2026-12-27 | Backend | [Prompt](061-B-sirket-detayi.md) | [Rapor](../reports/061-B-sirket-detayi.md) | CLOSED |
+| PDD-061-C | Şirket analitiği ve tarih filtresi | 2026-12-27 | Entegrasyon | [Prompt](061-C-sirket-analizi.md) | [Rapor](../reports/061-C-sirket-analizi.md) | CLOSED |
+| PDD-061-D | Şirket yöneticileri, abonelik ve kotalar | 2026-12-27 | Entegrasyon | [Prompt](061-D-sirket-yonetimi.md) | [Rapor](../reports/061-D-sirket-yonetimi.md) | CLOSED |
+| PDD-061-E | Finans ve şirket belgeleri | 2026-12-27 | Entegrasyon | [Prompt](061-E-finans-belge.md) | [Rapor](../reports/061-E-finans-belge.md) | CLOSED |
+| PDD-061-F | Şirket güvenliği, hareketler ve dahili notlar | 2026-12-27 | Entegrasyon | [Prompt](061-F-sirket-guvenligi.md) | [Rapor](../reports/061-F-sirket-guvenligi.md) | CLOSED |
+| PDD-061-G | Şirket yönetim işlemleri ve rapor | 2026-12-27 | Entegrasyon | [Prompt](061-G-sirket-islemleri.md) | [Rapor](../reports/061-G-sirket-islemleri.md) | CLOSED |
 
 PDD-058 ve PDD-059 açık. PDD-059 ve PDD-060-G için Stitch karşılaştırması bekleniyor.

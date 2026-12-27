@@ -3,6 +3,9 @@ package com.liftsafe.controller;
 import com.liftsafe.dto.OturumBilgisi;
 import com.liftsafe.service.PlatformSirketServisi;
 import org.springframework.http.CacheControl;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.MediaType;
+import java.nio.charset.StandardCharsets;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import com.liftsafe.service.ArizaAktarimi;
@@ -26,6 +29,26 @@ public class PlatformSirketController {
     @GetMapping
     public ResponseEntity<PlatformSirketServisi.Ozet> liste(@AuthenticationPrincipal OturumBilgisi oturum) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(servis.ozet(oturum));
+    }
+
+    @GetMapping(value="/{id}/detay", produces="application/json")
+    public ResponseEntity<String> detay(@AuthenticationPrincipal OturumBilgisi oturum, @PathVariable long id,
+            @RequestParam(required=false) java.time.LocalDate baslangic,
+            @RequestParam(required=false) java.time.LocalDate bitis) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(servis.detay(oturum,id,baslangic,bitis));
+    }
+
+    @GetMapping("/{id}/belgeler/{sira}")
+    public ResponseEntity<byte[]> belge(@AuthenticationPrincipal OturumBilgisi oturum,
+            @PathVariable long id, @PathVariable int sira, @RequestParam(defaultValue="false") boolean indir) {
+        var dosya = servis.belge(oturum,id,sira);
+        var sunum = indir ? ContentDisposition.attachment() : ContentDisposition.inline();
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .contentType(MediaType.parseMediaType(dosya.mime()))
+                .header("Content-Disposition",sunum.filename(dosya.ad(),StandardCharsets.UTF_8).build().toString())
+                .header("X-Content-Type-Options","nosniff")
+                .header("Content-Security-Policy","sandbox; default-src 'none'")
+                .body(dosya.veri());
     }
 
     @PostMapping("/liste")

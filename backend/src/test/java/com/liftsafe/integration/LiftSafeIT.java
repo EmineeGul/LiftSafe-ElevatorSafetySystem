@@ -344,12 +344,173 @@ class LiftSafeIT {
 
     String read(String path) throws Exception { return call(get("/api/"+path),admin,null,200); }
 
+    private JsonNode detay061(String jwt,int id) throws Exception {
+        return mapper.readTree(call(get(PLATFORM+"/"+id+"/detay"),jwt,null,200));
+    }
+
+    private void islem061(String jwt,int id,String tur,long surum,Map<String,?> alanlar,int durum) throws Exception {
+        var veri = new HashMap<String,Object>();
+        veri.put("tur",tur);
+        veri.put("surum",surum);
+        veri.put("istek",UUID.randomUUID());
+        veri.put("gerekce","Entegrasyon kontrolü");
+        veri.putAll(alanlar);
+        call(post(PLATFORM+"/"+id+"/islem"),jwt,mapper.writeValueAsString(veri),durum);
+    }
+
+    @Test void sirketYoneticisiPlatformKayitlariniOkuyamazVeYazamaz() throws Exception {
+        for (var yol : List.of("detay","rapor","belgeler/1"))
+            call(get(PLATFORM+"/1/"+yol),admin,null,403);
+        islem061(admin,1,"NOT",0,Map.of("metin","Gizli"),403);
+        assertEquals("0",value("select count(*) from sirket_yonetim_audit"));
+    }
+
+    @Test void detaySirketKapsamiVeKritikSayaclar() throws Exception {
+        var jwt=platformToken();
+        db.update("update arizalar set oncelik='KRITIK',guncelleyen_kullanici_id=olusturan_kullanici_id,guncelleme_tarihi=now()");
+        db.update("update bakimlar set planlanan_tarih=current_date-2");
+        var a=detay061(jwt,1);
+        assertEquals(2,a.at("/kullanici/kullanim").intValue());
+        assertEquals(2,a.at("/roller/TEKNISYEN").intValue());
+        assertEquals(1,a.at("/uygunluk/DEGERLENDIRILMEDI").intValue());
+        assertEquals(1,a.required("kritikAriza").intValue());
+        assertEquals(1,a.required("geciken").intValue());
+        assertEquals(0,detay061(jwt,2).required("geciken").intValue());
+        db.update("insert into platform_sirket_profili(sirket_id,teknik_kayit) values(2,true)");
+        call(get(PLATFORM+"/2/detay"),jwt,null,404);
+    }
+
+    @Test void tamOnIkiAyVeIstanbulGunSiniri() throws Exception {
+        var jwt=platformToken();
+        db.update("update sirketler set olusturma_tarihi='2023-12-01' where id=2");
+        db.update("update kullanicilar set olusturma_tarihi='2024-01-31 21:00:00+00' where sirket_id=2");
+        db.update("update asansorler set olusturma_tarihi='2024-01-31 20:59:59+00' where sirket_id=2");
+        var a=mapper.readTree(call(get(PLATFORM+"/2/detay?baslangic=2024-01-01&bitis=2024-12-31"),jwt,null,200)).required("aylar");
+        assertEquals(12,a.size());
+        assertEquals(1,a.at("/0/asansor").intValue());
+        assertEquals(1,a.at("/1/kullanici").intValue());
+        assertTrue(a.at("/0/bakim").isNull());
+        assertTrue(a.at("/0/kullanici").isNumber());
+        assertEquals(0,a.at("/0/kullanici").intValue());
+    }
+
+    @Test void dahiliNotVeSurumCakismasi() throws Exception {
+        var jwt=platformToken();
+        var not=Map.of("metin","Dahili kayıt");
+        islem061(jwt,2,"NOT",0,not,200);
+        islem061(jwt,2,"NOT",0,not,409);
+        var s=detay061(jwt,2);
+        assertEquals("Dahili kayıt",s.at("/notlar/0/metin").asText());
+        assertEquals("Dahili not eklendi",s.at("/hareketler/0/islem").asText());
+        assertFalse(detay061(jwt,1).toString().contains("Dahili kayıt"));
+        assertEquals("0",value("select count(*) from hesap_hareketleri where islem like '%Dahili kayıt%'"));
+    }
+
+    @Test void sonYoneticiVeYabanciHesapKorunur() throws Exception {
+        var jwt=platformToken();
+        islem061(jwt,2,"KAPAT",0,Map.of("hedef",2),409);
+        islem061(jwt,2,"SIFIRLA",0,Map.of("hedef",3,"gecici",GECICI),404);
+        assertEquals("0",value("select count(*) from sirket_yonetim_audit"));
+        assertEquals("true",value("select aktif::text from kullanicilar where id=2"));
+    }
+
+    @Test void yoneticiEklePasiflestirVeEtkinlestir() throws Exception {
+        var jwt=platformToken();
+        islem061(jwt,2,"EKLE",0,Map.of("ad","Ada","soyad","Test","gecici",GECICI),200);
+        var s=detay061(jwt,2);
+        assertEquals(2,s.required("yoneticiler").size());
+        assertEquals("Bekliyor",s.at("/yoneticiler/1/aktivasyon").asText());
+        islem061(jwt,2,"KAPAT",s.required("yonetimSurumu").asLong(),Map.of("hedef",2),200);
+        var pasif=detay061(jwt,2);
+        assertFalse(pasif.at("/yoneticiler/0/aktif").asBoolean());
+        islem061(jwt,2,"AC",pasif.required("yonetimSurumu").asLong(),Map.of("hedef",2),200);
+        assertTrue(detay061(jwt,2).at("/yoneticiler/0/aktif").asBoolean());
+    }
+
+    @Test void parolaSifirlamaOturumuGecersizKilar() throws Exception {
+        var jwt=platformToken();
+        String eski=login("b",PASS,200);
+        islem061(jwt,2,"SIFIRLA",0,Map.of("hedef",2,"gecici","zayif"),400);
+        islem061(jwt,2,"SIFIRLA",0,Map.of("hedef",2,"gecici",GECICI),200);
+        assertEquals("1",value("select oturum_surumu from kullanicilar where id=2"));
+        // JDBC değişikliğini yeni HTTP isteğindeki gibi JPA önbelleği dışında oku.
+        entityManager.clear();
+        call(get("/api/auth/oturum"),eski,null,401);
+        login("b",GECICI,409);
+        var detay=detay061(jwt,2).toString();
+        assertFalse(detay.contains(GECICI) || detay.contains(value("select parola from kullanicilar where id=2")));
+    }
+
+    @Test void abonelikKotaVeOdemeAyrimi() throws Exception {
+        var jwt=platformToken();
+        call(kayit060(UUID.randomUUID().toString(),ayarlar060()),jwt,null,201);
+        var s=detay061(jwt,3);
+        islem061(jwt,3,"KOTA",0,Map.of("ozel",true,"kullanici",0,"asansor",3,"depolama",1),400);
+        islem061(jwt,3,"KOTA",0,Map.of("ozel",true,"kullanici",1,"asansor",3,"depolama",1),200);
+        var k=detay061(jwt,3);
+        assertEquals(1,k.at("/kullanici/limit").intValue());
+        long v=k.required("yonetimSurumu").asLong();
+        islem061(jwt,3,"EKLE",v,Map.of("ad","A","soyad","T","gecici",GECICI),409);
+        islem061(jwt,3,"ABONELIK",v,Map.of("paket",s.required("paketId").asLong(),"donem","Aylık",
+            "basla","2027-01-01","bitis","2027-03-01","deneme",0,"yenile",true),200);
+        var sonuc=detay061(jwt,3);
+        assertEquals("2027-03-01",sonuc.required("bitis").asText());
+        assertEquals("Doğrulanmadı",sonuc.required("odeme").asText());
+        assertEquals("2",value("select count(*) from sirket_yonetim_audit where onceki<>sonraki"));
+    }
+
+    @Test void kismiTahsilatVadeSiniriVeFinansIzolasyonu() throws Exception {
+        var jwt=platformToken();
+        db.execute("""
+            insert into sirket_fatura select i,n,'IT',d-3,d+f,t from
+              (values (1,'X',0,999),(2,'X',0,100),(2,'Y',-1,200)) v(i,n,f,t)
+              cross join (select (now() at time zone 'Europe/Istanbul')::date d) g;
+            insert into sirket_tahsilat values(2,'a','Y',now(),45.25,'Kart'),(2,'b','Y',now(),10,'Kart');
+            """);
+        var f=detay061(jwt,2).required("finans");
+        assertEquals(144.75,f.required("geciken").doubleValue(),0.001);
+        assertEquals(100,f.required("bekleyen").intValue());
+        assertEquals(2,f.required("faturalar").size());
+        assertEquals(55.25,f.at("/aylar/0/tahsilat").doubleValue(),0.001);
+    }
+
+    @Test void belgeIndirmeIzolasyonVeIcerikKoruma() throws Exception {
+        var jwt=platformToken();
+        var req=(org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder)
+            kayit060(UUID.randomUUID().toString(),ayarlar060());
+        var out=new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(5,5,1),"png",out);
+        req.file(new org.springframework.mock.web.MockMultipartFile("belge","belge.png","image/png",out.toByteArray()));
+        call(req,jwt,null,201);
+        call(get(PLATFORM+"/2/belgeler/1"),jwt,null,404);
+        var yanit=mvc.perform(get(PLATFORM+"/3/belgeler/1?indir=true").header("Authorization","Bearer "+jwt)).andReturn().getResponse();
+        assertArrayEquals(out.toByteArray(),yanit.getContentAsByteArray());
+        assertTrue(yanit.getHeader("Content-Disposition").startsWith("attachment"));
+        assertEquals("nosniff",yanit.getHeader("X-Content-Type-Options"));
+        db.update("update sirket_kayit_dosyasi set mime='application/pdf' where sirket_id=3");
+        call(get(PLATFORM+"/3/belgeler/1"),jwt,null,415);
+    }
+
+    @Test void xlsxYalnizSeciliSirketOzeti() throws Exception {
+        var jwt=platformToken();
+        islem061(jwt,2,"NOT",0,Map.of("metin","OZEL-NOT"),200);
+        var yanit=mvc.perform(get(PLATFORM+"/2/rapor").header("Authorization","Bearer "+jwt)).andReturn().getResponse();
+        assertEquals(200,yanit.getStatus());
+        try(var kitap=new org.apache.poi.xssf.usermodel.XSSFWorkbook(new java.io.ByteArrayInputStream(yanit.getContentAsByteArray()))) {
+            var metin=kitap.getSheetAt(0).getCTWorksheet().xmlText();
+            var satirlar=new ArrayList<String>();
+            kitap.getSheetAt(0).forEach(r -> r.forEach(c -> satirlar.add(c.toString())));
+            assertTrue(satirlar.contains("LS-2"));
+            assertFalse(satirlar.contains("LS-1") || metin.contains("OZEL-NOT") || satirlar.contains("OZEL-NOT"));
+        }
+    }
+
     @Test void migrations() {
         flyway.validate();
         var versions = Arrays.stream(flyway.info().applied())
                 .map(m -> m.getVersion().toString()).toList();
-        assertTrue(versions.containsAll(List.of("22", "23", "24", "25","26","27","28","29")));
-        assertEquals("29",flyway.info().current().getVersion().toString());
+        assertTrue(versions.containsAll(List.of("22", "23", "24", "25","26","27","28","29","30","31")));
+        assertEquals("31",flyway.info().current().getVersion().toString());
         assertEquals(0,flyway.info().pending().length);
     }
     @Test void session() throws Exception { assertTrue(read("auth/oturum").contains("a@example.org")); }

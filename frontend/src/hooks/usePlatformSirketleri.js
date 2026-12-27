@@ -3,15 +3,16 @@ import { apiAdresi } from '../services/KimlikDogrulamaServisi.js'
 
 const adres = apiAdresi + '/api/super-admin/sirketler'
 
-export function usePlatformSirketleri(token, cikisYap) {
+export function usePlatformSirketleri(token, cikisYap, listele = true) {
   const [surum, yenile] = useState(0)
   const [sonuc, ayarla] = useState({ yukleniyor: true })
   const istek = useCallback(async (yol, govde, iptal) => {
-    const dosya = yol.startsWith('/aktar/')
+    const dosya = yol.startsWith('/aktar/') || yol.includes('/belgeler/') || yol.endsWith('/rapor')
     const yukleme = govde instanceof FormData
     const sure = AbortSignal.timeout(dosya ? 120000 : 20000)
+    const oku = govde === undefined
     const yanit = await fetch(adres + yol, {
-      method: yol.endsWith('/durum') ? 'PATCH' : 'POST',
+      method: oku ? 'GET' : yol.endsWith('/durum') ? 'PATCH' : 'POST',
       headers: { Authorization: 'Bearer ' + token, ...(!yukleme && { 'Content-Type': 'application/json' }) },
       body: yukleme ? govde : JSON.stringify(govde), cache: 'no-store',
       signal: iptal ? AbortSignal.any([iptal,sure]) : sure
@@ -26,6 +27,7 @@ export function usePlatformSirketleri(token, cikisYap) {
   }, [token,cikisYap])
 
   useEffect(() => {
+    if (!listele) return
     const iptal = new AbortController()
     async function getir() {
       ayarla(eski => ({ veri:eski.veri, yukleniyor: true }))
@@ -46,7 +48,7 @@ export function usePlatformSirketleri(token, cikisYap) {
     }
     getir()
     return () => iptal.abort()
-  }, [token, cikisYap, surum])
+  }, [token, cikisYap, surum, listele])
 
   return { ...sonuc, istek, surum, yenile: () => yenile(n => n + 1) }
 }

@@ -75,6 +75,14 @@ public class KullaniciYonetimiServisi {
             throw new AsansorApiException(HttpStatus.FORBIDDEN, "Kendi hesabınızın durumunu değiştiremezsiniz.");
         var bilgi = repo.kilitle(sirket, yapan, hedef).orElseThrow(AsansorServisi::bulunamadi);
         boolean aktif = durum == Hesap.AKTIF;
+        durumuUygula(sirket,hedef,bilgi,aktif);
+        String islem = aktif ? "etkinleştirildi" : "pasifleştirildi";
+        repo.hareket(sirket, hedef, "Hesap " + islem + " · Yönetici #" + yapan);
+        repo.hareket(sirket, yapan, "Kullanıcı #" + hedef + " " + islem);
+    }
+
+    @Transactional(propagation=org.springframework.transaction.annotation.Propagation.MANDATORY)
+    void durumuUygula(long sirket,long hedef,KullaniciYonetimiRepository.Yetki bilgi,boolean aktif) {
         if (bilgi.aktif()==aktif)
             throw new AsansorApiException(HttpStatus.CONFLICT, "Hesap durumu değişmiş. Listeyi yenileyin.");
         if (aktif && !bilgi.rolVar())
@@ -85,9 +93,6 @@ public class KullaniciYonetimiServisi {
             throw new AsansorApiException(HttpStatus.CONFLICT, "Önce açık bakım, arıza ve denetim işlerini tamamlayın veya devredin.");
         if (!repo.durumYaz(sirket,hedef,aktif))
             throw new AsansorApiException(HttpStatus.CONFLICT, "Hesap güncellenemedi.");
-        String islem = aktif ? "etkinleştirildi" : "pasifleştirildi";
-        repo.hareket(sirket, hedef, "Hesap " + islem + " · Yönetici #" + yapan);
-        repo.hareket(sirket, yapan, "Kullanıcı #" + hedef + " " + islem);
     }
 
     private OffsetDateTime girisEsigi() {

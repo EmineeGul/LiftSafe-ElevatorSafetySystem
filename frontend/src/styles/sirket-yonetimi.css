@@ -52,12 +52,12 @@
 .sy-liste tbody tr:hover { background: #172941 }
 .sy-ad { min-width: 120px; overflow-wrap: anywhere }
 .sy-ad b { padding: 6px; border-radius: 8px; color: #4ee2cd; background: #12383e }
-.sy [data-renk=yesil] { --ton: #37db9c }
-.sy [data-renk=sari] { --ton: #ffda55 }
-.sy [data-renk=turuncu] { --ton: #ff923b }
-.sy [data-renk=kirmizi] { --ton: #ff606e }
-.sy [data-renk=mavi] { --ton: #66a6ff }
-.sy [data-renk=gri] { --ton: #a3b6cf }
+:is(.sy,.sd) [data-renk=yesil] { --ton: #37db9c }
+:is(.sy,.sd) [data-renk=sari] { --ton: #ffda55 }
+:is(.sy,.sd) [data-renk=turuncu] { --ton: #ff923b }
+:is(.sy,.sd) [data-renk=kirmizi] { --ton: #ff606e }
+:is(.sy,.sd) [data-renk=mavi] { --ton: #66a6ff }
+:is(.sy,.sd) [data-renk=gri] { --ton: #a3b6cf }
 .sy-kota { min-width: 105px; white-space: nowrap }
 .sy-kota span { color: var(--ton) }
 .sy-kota div { margin-top: 6px; border-radius: 6px; background: #2a3b54; overflow: hidden }
@@ -76,7 +76,7 @@
 .sy-sutun label { flex: 1; cursor: pointer }
 .sa .sy-sutun button { padding: 6px 9px }
 .sy input[type=checkbox] { accent-color: var(--turkuaz); vertical-align: middle }
-.sa .sy dialog.sy-onay { margin: auto; width: min(460px,92vw); max-height: 90dvh; border: 1px solid #365069; border-radius: 14px; background: var(--kart); padding: 22px; font-size: 14px; overflow-wrap: anywhere }
+.sa :is(.sy,.sd) dialog.sy-onay { margin: auto; width: min(460px,92vw); max-height: 90dvh; border: 1px solid #365069; border-radius: 14px; background: var(--kart); padding: 22px; font-size: 14px; overflow-wrap: anywhere }
 .sy-onay form { display: grid; gap: 14px }
 .sy-onay strong { color: var(--turkuaz) }
 .sy-onay textarea { display: block; width: 100%; margin-top: 6px; padding: 10px; border-radius: 7px; color: white; font: inherit; background: #0a1426; border: 1px solid #3a526e; resize: vertical }

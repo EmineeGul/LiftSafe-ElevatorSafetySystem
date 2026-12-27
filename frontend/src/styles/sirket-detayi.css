@@ -1,0 +1,116 @@
+.sa main.sd { width:min(96%,1520px); font-size:13px; overflow-wrap:anywhere }
+.sd .sa-satir > div:first-child { flex:1 1 320px }
+.sd-islem, .sd section header { display:flex; flex-wrap:wrap; gap:8px; align-items:center }
+.sd-islem details { position:relative }
+.sd-islem summary { cursor:pointer; list-style:none; background:#18263c; padding:9px 12px; border:1px solid var(--cizgi); border-radius:7px }
+.sd-islem details > div { position:absolute; top:110%; right:0; z-index:3; width:min(265px,85vw); display:grid; padding:6px; background:var(--kart); border:1px solid var(--cizgi); border-radius:10px }
+.sd-islem details button { justify-content:start; border:none; background:none }
+.sd section[id] { scroll-margin-top:90px }
+.sd .sd-islem details button:enabled,.sd .sa-kolon header button:enabled { color:var(--turkuaz) }
+.sd .sa-kolon button:disabled { color:var(--soluk); cursor:not-allowed }
+.sd .sd-not { white-space:pre-wrap; background:#101b30; padding:12px; border-radius:8px; margin-top:8px; max-height:260px; overflow:auto }
+.sd .sd-not small { margin-top:8px }
+.sd .sd-zaman { max-height:460px; overflow:auto }
+.sd #sd-form { border-color:#167e80 }
+#sd-form fieldset { padding:0; margin:14px 0 0; border:none; min-width:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); gap:14px }
+#sd-form .sd-tam { grid-column:1/-1 }
+#sd-form label { color:var(--soluk); min-width:0 }
+#sd-form :is(input:not([type=checkbox]),select,textarea) { display:block; box-sizing:border-box; width:100%; min-width:0; padding:10px; margin-top:4px; border:1px solid #38516c; border-radius:7px; background:#0a1426; color:white; font:inherit }
+#sd-form .sd-islem input { max-width:280px }
+#sd-form textarea { resize:vertical; min-height:80px }
+#sd-form input[type=checkbox] { accent-color:var(--turkuaz) }
+.sd .sd-islem button { font-size:12px; padding:9px }
+.sd .sd-kimlik { display:grid; grid-template-columns:auto 1fr 1.35fr 1fr; align-items:center; gap:18px; border-top:2px solid #167e80 }
+.sd-kimlik > b { display:grid; place-items:center; background:#087f78; width:62px; height:62px; border-radius:13px; font-size:24px }
+.sd-kimlik h2 { font-size:20px; margin:5px 0 }
+.sd-kimlik > div:last-child { border-left:1px solid var(--cizgi); padding-left:16px }
+.sd-kimlik strong { display:block; text-align:right; color:var(--turkuaz); margin-top:8px }
+.sd dl { margin:0; font-size:12px }
+.sd dl > div { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:5px 0 }
+.sd dt { color:var(--soluk) }
+.sd dd { margin:0; text-align:right; font-weight:600 }
+.sd .sd-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 22px }
+.sd .sd-grid > div { display:block; border-bottom:1px solid #203048; padding:4px 0 7px }
+.sd .sd-grid dd { text-align:left; margin-top:3px }
+.sd .sa-kpi section { padding:14px 16px }
+.sd .sa-kpi section::after { display:none }
+.sd .sa-kpi svg { color:var(--ton) }
+.sd .sa-kpi strong { font-size:24px }
+.sd .sa-kpi section:nth-child(6) { --ton:#ffad46 }
+.sd .sa-kpi section:last-child { --ton:#bc91ff }
+.sd > nav { display:flex; border-bottom:1px solid var(--cizgi); overflow-x:auto; scrollbar-width:thin }
+.sd > nav button { flex:auto; font-size:12px; padding:11px 9px; background:none; border:0; border-bottom:2px solid transparent; border-radius:0; white-space:nowrap }
+.sd > nav [aria-current] { color:var(--turkuaz); border-color:currentColor }
+.sd-icerik { display:grid; grid-template-columns:minmax(0,7fr) minmax(0,3fr); gap:16px }
+.sd-icerik > * { min-width:0 }
+.sd section header { justify-content:space-between; margin-bottom:15px }
+.sd section header h2 { margin:0; font-size:16px }
+.sd .sa-kolon button { background:none; color:#78babd; border:0; padding:3px 0; font-size:12px }
+.sd aside section { background:#152239 }
+.sd aside dl + .sd-islem { margin-top:12px; justify-content:space-between }
+.sd h3 { font-size:13px; margin:0 0 10px }
+.sd-ikili, .sd-kotalar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+.sd-kotalar { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.sd-grafik, .sd-kotalar > div, .sd .sd-bos { padding:14px; border-radius:8px; background:#0c172a; color:var(--soluk); margin-bottom:12px }
+.sd-grafik h3, .sd-kotalar h3 { color:#deecfa }
+.sd-kotalar small { margin-top:8px }
+.sd-kotalar .sy-kota { white-space:normal; min-width:0; font-size:12px }
+.sd-moduller,.sd-toplam { display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr)) }
+.sd-moduller span,.sd-toplam div { padding:12px; background:#0c172a; border:1px solid var(--cizgi); border-radius:8px }
+.sd-moduller span { color:#66dfbd; font-size:12px }
+.sd-toplam { margin:12px 0 }
+.sd-toplam strong { display:block; margin-top:5px; font-size:16px }
+.sd-toplam div:nth-child(2) { color:#37db9c }
+.sd-toplam div:nth-child(3) { color:#ffbd61 }
+.sd-toplam div:last-child { color:#ff828d }
+.sd-belge img,.sd-belge iframe { display:block; margin-top:12px; width:100%; height:min(60vh,620px); object-fit:contain; border:0 }
+.sd .sa-kolon .sd-islem button:enabled,.sd .sa-kolon .sd-belge button { color:var(--turkuaz); padding:5px }
+.sd .sd-tablo td { min-width:60px; max-width:240px; overflow-wrap:anywhere }
+.sd .sd-tablo td:first-child { min-width:100px }
+.sd .sd-tablo .sd-islem { min-width:72px }
+.sd-filtre { display:flex; align-items:end; flex-wrap:wrap; gap:10px; margin-bottom:10px }
+.sd-filtre label { display:grid; gap:4px; color:var(--soluk); font-size:12px }
+.sd-filtre input { background:#0c172a; color:inherit; border:1px solid var(--cizgi); padding:7px; border-radius:6px }
+.sd .sa-kolon .sd-filtre button { padding:8px; border:1px solid var(--cizgi); color:#dbeafa }
+.sd .sa-kolon .sd-filtre .sa-vurgu { background:#0b8179; color:white }
+.sd-filtre small { width:100% }
+.sd small + .sd-ikili { margin-top:12px }
+.sd .sd-grafik .sd-cizim { width:100%; height:auto; stroke:none; margin:12px 0 }
+.sd-cizim text { font:10px Arial; fill:var(--soluk) }
+.sd-grafik summary { cursor:pointer; font-size:12px; color:var(--turkuaz) }
+.sd-daire,.sd-daire strong { display:grid; place-content:center; text-align:center; border-radius:50%; aspect-ratio:1 }
+.sd-daire { width:min(132px,100%); margin:16px auto }
+.sd-daire strong { width:102px; font-size:20px; background:#0c172a; color:white }
+.sd-daire small { font-size:11px }
+.sd-rol,.sd-seri,.sd-seri span { display:flex; align-items:center; gap:6px; font-size:12px }
+.sd-rol { padding:4px 0 }
+.sd-rol b { margin-left:auto; color:white }
+.sd-seri { flex-wrap:wrap; gap:10px }
+.sd-rol i,.sd-seri i { width:8px; height:8px; border-radius:50% }
+.sd .sa-kpi section:last-child strong { font-size:clamp(16px,1.45vw,24px) }
+.sd-grid + .sd-grafik { margin-top:15px }
+.sd-tablo { overflow-x:auto; margin-bottom:10px }
+.sd table { width:100%; border-collapse:collapse; font-size:12px; text-align:left; overflow-wrap:normal }
+.sd th,.sd td { padding:10px 7px; border-bottom:1px solid var(--cizgi) }
+.sd th { color:var(--soluk); font-weight:500 }
+.sd .sd-bos { text-align:center }
+.sd .sd-uyari { background:#302a2b; border-left:3px solid #e59b40; padding:10px; margin:8px 0; color:#ffd797 }
+.sd-zaman { list-style:none; padding-left:17px; border-left:1px solid #375974; margin:0 6px }
+.sd .sd-zaman li { position:relative }
+.sd .sd-zaman li::before { content:''; position:absolute; left:-14px; top:17px; width:9px; height:9px; border-radius:50%; background:var(--turkuaz); margin:0 }
+.sd .sd-zaman li small { margin-left:0 }
+@media(max-width:1170px) {
+  .sd-icerik { grid-template-columns:minmax(0,1fr) }
+  .sd .sd-kimlik { grid-template-columns:auto 1fr 1fr }
+  .sd-kimlik .sd-grid { grid-column:1/3; grid-row:2 }
+  .sd-kimlik > div:last-child { grid-area:1/3/3/4 }
+}
+@media(max-width:680px) {
+  .sd .sd-kimlik { grid-template-columns:auto minmax(0,1fr) }
+  .sd-kimlik > div:last-child { grid-area:3/1/4/3; padding:0; border:0 }
+  .sd-ikili,.sd-kotalar { grid-template-columns:minmax(0,1fr) }
+  .sd-islem details { margin-left:auto }
+  .sd .sa-kpi section { font-size:12px; padding:10px }
+  .sd .sa-kpi svg { width:15px }
+  .sd .sd-grid { gap:6px 12px }
+}

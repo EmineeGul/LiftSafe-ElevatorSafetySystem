@@ -257,3 +257,17 @@ Beş giriş senaryosu da aynı geçici HTTP sunucularında çalışır.
 | Yönetici, tekrar ve audit | LiftSafeIT.yeniSirketTekrarKodParolaVeDenetim |
 | Dosya, kota, abonelik ve rollback | YeniSirketTest.gecerliPdfBelgeOlabilirAmaLogoOlamaz, LiftSafeIT.belgeKotaVeAbonelikAyniSirketeBaglanir, gecersizBelgeGercekTransactionGeriAlir |
 | İlk giriş ve izolasyon | [Chrome API kontrolü](../reports/060-G-yeni-sirket.md) |
+
+## PDD-061-H
+
+[A–G doğrulama raporu](../reports/061-H-sirket-detayi-dogrulama.md). Entegrasyon metotları aksi belirtilmedikçe LiftSafeIT içindedir.
+
+| Gereksinim | Kanıt |
+|---|---|
+| V29 → V31, geçmiş koruması | migrations, Pdd044MigrationIT |
+| Yetki, şirket ve KPI kapsamı | sirketYoneticisiPlatformKayitlariniOkuyamazVeYazamaz, detaySirketKapsamiVeKritikSayaclar |
+| Geçmiş, boş değer, İstanbul tarih sınırı | PlatformSirketTest.hataliDetayDonemiSorguCalistirmaz (3 durum), tamOnIkiAyVeIstanbulGunSiniri |
+| Not gizliliği ve işlem sürümü | dahiliNotVeSurumCakismasi |
+| Yönetici, rol, oturum | sonYoneticiVeYabanciHesapKorunur, yoneticiEklePasiflestirVeEtkinlestir, parolaSifirlamaOturumuGecersizKilar |
+| Abonelik ve finans | abonelikKotaVeOdemeAyrimi, kismiTahsilatVadeSiniriVeFinansIzolasyonu |
+| Belge ve XLSX | belgeIndirmeIzolasyonVeIcerikKoruma, xlsxYalnizSeciliSirketOzeti |

@@ -136,6 +136,34 @@ public class KullaniciEklemeServisi {
         }
     }
 
+    // Şirket ve yetki kontrolü platform işleminin kilitli transaction'ında yapılır.
+    @Transactional(propagation=org.springframework.transaction.annotation.Propagation.MANDATORY)
+    Olusturulan platformYoneticisi(long sirket,long yapan,String firma,java.util.UUID istek,
+                                  String ad,String soyad,String gecici) {
+        var b = new Bilgiler(ad,soyad,null,null,null,null,null,null,java.util.Set.of("SIRKET_ADMIN"),null,null);
+        var yeni = new Yeni(istek,b,null,List.of(),null,null,true,true);
+        String temel = kok(b,firma);
+        String hash = geciciOzet(gecici);
+        for (int i=1;i<=1000;i++) {
+            String posta = adres(temel,i);
+            var id = repo.ekle(sirket,yapan,yeni,posta,hash,null,null);
+            if (id.isEmpty()) {
+                if (repo.onceki(sirket,yapan,istek).isPresent()) throw hata("Bu kayıt isteği daha önce kullanıldı.");
+                continue;
+            }
+            if (repo.rolAta(id.get(),b.roller())!=1) throw hata("Rol atanamadı.");
+            return new Olusturulan(id.get(),posta);
+        }
+        throw hata("Benzersiz e-posta oluşturulamadı.");
+    }
+
+    String geciciOzet(String p) {
+        if (p==null || p.length()<12 || p.getBytes(StandardCharsets.UTF_8).length>72 ||
+            !p.matches("(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^a-zA-Z0-9\\s]).+"))
+            throw hata("Güçlü bir geçici parola üretin.");
+        return encoder.encode(p);
+    }
+
     private ArizaDosyaServisi.Icerik oku(MultipartFile dosya, boolean foto) {
         if (dosya.isEmpty() || dosya.getSize()>5242880) throw hata("Dosya boş veya 5 MB sınırını aşıyor.");
         var dosyaVerisi = ArizaDosyaServisi.oku(dosya);

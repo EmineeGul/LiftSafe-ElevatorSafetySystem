@@ -267,6 +267,21 @@ public class KullaniciYonetimiRepository {
                 """, p, new DataClassRowMapper<>(Yetki.class)).stream().findFirst();
     }
 
+    /** Platform işlemi şirket satırını kilitledikten sonra yöneticileri sabit sırada kilitler. */
+    public java.util.Optional<Yetki> platformYoneticisi(long sirket, long hedef) {
+        var p = hedef(sirket,hedef);
+        db.queryForList("""
+            select k.id from kullanicilar k join kullanici_rolleri kr on kr.kullanici_id=k.id
+            join roller r on r.id=kr.rol_id
+            where k.sirket_id=:sirket and r.ad='SIRKET_ADMIN' order by k.id for update of k,kr
+            """,p,Long.class);
+        return db.query(HESAPLAR + GOREVLER + """
+            select aktif,true yonetici,true rol_var,acik,
+              (select count(*) from uyeler where aktif and 'SIRKET_ADMIN'=any(roller)) aktif_yonetici
+            from personel where id=:id and 'SIRKET_ADMIN'=any(roller)
+            """,p,new DataClassRowMapper<>(Yetki.class)).stream().findFirst();
+    }
+
     public boolean durumYaz(long sirket, long hedef, boolean aktif) {
         return db.update("UPDATE kullanicilar SET aktif=:aktif,oturum_surumu=oturum_surumu+1 WHERE sirket_id=:sirket AND id=:hedef AND aktif<>:aktif",
                 new MapSqlParameterSource("sirket",sirket).addValue("hedef",hedef).addValue("aktif",aktif)) == 1;

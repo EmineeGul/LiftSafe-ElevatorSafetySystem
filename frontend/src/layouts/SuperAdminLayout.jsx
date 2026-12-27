@@ -1,3 +1,4 @@
+import SirketDetayi from '../pages/SirketDetayi.jsx'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import logo from '../assets/images/LiftSafe logo.png'
 import { apiAdresi } from '../services/KimlikDogrulamaServisi.js'
@@ -19,7 +20,8 @@ const menu = [
 ]
 
 const yollar = ['#/super-admin', '#/super-admin/sirketler']
-const aktifSayfa = () => window.location.hash === yollar[1] + '/yeni' ? 'yeni' : window.location.hash === yollar[1] ? 1 : 0
+const aktifSayfa = () => window.location.hash.match(/^#\/super-admin\/sirketler\/(LS-\d+)$/)?.[1] ??
+  (window.location.hash === yollar[1] + '/yeni' ? 'yeni' : window.location.hash === yollar[1] ? 1 : 0)
 
 function Navigasyon({ kapat, cikisYap, harfler, sayfa }) {
   return <>
@@ -39,8 +41,9 @@ function Navigasyon({ kapat, cikisYap, harfler, sayfa }) {
 export default function SuperAdminLayout({ kullanici, token, cikisYap }) {
   const [rota, sayfaSec] = useState(aktifSayfa)
   const yeni = rota === 'yeni'
-  const sayfa = yeni ? 1 : rota
-  const platform = usePlatformSirketleri(token, cikisYap)
+  const detay = typeof rota === 'string' && !yeni
+  const sayfa = yeni || detay ? 1 : rota
+  const platform = usePlatformSirketleri(token, cikisYap, !detay)
   useEffect(() => {
     const degistir = () => sayfaSec(aktifSayfa())
     window.addEventListener('hashchange', degistir)
@@ -94,16 +97,16 @@ export default function SuperAdminLayout({ kullanici, token, cikisYap }) {
     <div className="sa-govde">
       <header className="sa-ust">
         <button className="sa-menu" aria-label="Menüyü aç" onClick={() => mobil.current.showModal()}>☰</button>
-        <span>Super Admin　 /　 <strong>{menu[sayfa][0]}{yeni && ' / Yeni Şirket'}</strong></span>
+        <span>Super Admin　 /　 <strong>{menu[sayfa][0]}{yeni && ' / Yeni Şirket'}{detay && ' / ' + rota}</strong></span>
         <button className="sa-zil" aria-label="Uyarılara git" onClick={() => document.getElementById('sa-uyari').focus()}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0v5l2 3H3l2-3zM10 21h4" /></svg>
         </button>
         <div className="sa-hesap"><b>{harfler}</b><div><strong id="oturum-kullanici">{isim}</strong><small>Super Admin</small></div></div>
         <button id="oturum-cikis" onClick={cikisYap}>Çıkış yap</button>
       </header>
-      {platform.hata && <div role="alert" className="sa-durum">{platform.hata}
+      {!detay && platform.hata && <div role="alert" className="sa-durum">{platform.hata}
         <button onClick={platform.yenile}>Tekrar dene</button></div>}
-      {yeni ? <YeniSirket istek={platform.istek} yenile={platform.yenile} /> : sayfa === 1 ? <SirketYonetimi {...platform.veri} istek={platform.istek} surum={platform.surum}
+      {detay ? <SirketDetayi key={rota} kod={rota} istek={platform.istek} kendi={rota==='LS-'+kullanici.sirket?.id} /> : yeni ? <YeniSirket istek={platform.istek} yenile={platform.yenile} /> : sayfa === 1 ? <SirketYonetimi {...platform.veri} istek={platform.istek} surum={platform.surum}
         kendiSirket={kullanici.sirket && 'LS-' + kullanici.sirket.id} yenile={platform.yenile} yukleniyor={platform.yukleniyor} />
         : <PlatformGenelBakis {...{ kontrol, bekle, kayitlar }} platform={platform.veri} />}
     </div>

@@ -159,6 +159,14 @@ public class SirketAyarServisi {
         } catch (JsonProcessingException e) {
             throw new IllegalStateException("Ayarlar kaydedilemedi.",e);
         }
+        profilYaz(id,a,sonuc);
+        int sira = 1;
+        for (var d : dosyalar(o,true,logo)) sakla(id,0,d);
+        for (var d : dosyalar(o,false,belgeler)) sakla(id,sira++,d);
+    }
+
+    @Transactional(propagation=Propagation.MANDATORY)
+    void profilYaz(long id, SirketAyarlari a, Ozet sonuc) {
         String durum = switch (sonuc.abonelik()) {
             case "Aktif" -> "AKTIF";
             case "Deneme" -> "DENEME";
@@ -169,9 +177,6 @@ public class SirketAyarServisi {
             update platform_sirket_profili set paket=(select ad from platform_paket where id=?),
             kullanici_limiti=?,asansor_limiti=?,abonelik_bitisi=?,abonelik_durumu=? where sirket_id=?
             """,a.paket(),sonuc.kullanici(),sonuc.asansor(),sonuc.bitis(),durum,id);
-        int sira = 1;
-        for (var d : dosyalar(o,true,logo)) sakla(id,0,d);
-        for (var d : dosyalar(o,false,belgeler)) sakla(id,sira++,d);
     }
 
     private void sakla(long id, int sira, ArizaDosyaServisi.Icerik d) {
