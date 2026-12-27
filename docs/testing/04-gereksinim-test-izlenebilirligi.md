@@ -271,3 +271,5 @@ Beş giriş senaryosu da aynı geçici HTTP sunucularında çalışır.
 | Yönetici, rol, oturum | sonYoneticiVeYabanciHesapKorunur, yoneticiEklePasiflestirVeEtkinlestir, parolaSifirlamaOturumuGecersizKilar |
 | Abonelik ve finans | abonelikKotaVeOdemeAyrimi, kismiTahsilatVadeSiniriVeFinansIzolasyonu |
 | Belge ve XLSX | belgeIndirmeIzolasyonVeIcerikKoruma, xlsxYalnizSeciliSirketOzeti |
+| Chrome, yetki, yönetim ve responsive | backend/target/browser061.log ve h1440.png, h768.png, h390.png |
+| Stitch düzeni | 27.docx içindeki ilk görsel ve h1440.png, farklar doğrulama raporunda |

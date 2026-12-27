@@ -65,4 +65,6 @@ python quality.py
 
 ## PDD-061 · Super Admin Şirket Detayı
 
+PDD-061-H **PARTIAL** · Satır kapsamı %75,48’den %76,22’ye yükseldi. V29 yedek kaydı doğrulanamadı.
+
 Şirket Yönetimi listesinden Detay işlemini seçin. Finans ve belge alanları V30, yönetim işlemleri ve dahili notlar V31 gerektirir. [A–G doğrulamasında](docs/reports/061-H-sirket-detayi-dogrulama.md) 461 birim ve 69 entegrasyon testi geçti. Birleşik satır kapsamı %76,22. Eski 10 Selenium sonucu güncel toplama dahil değildir.
