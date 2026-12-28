@@ -17,7 +17,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 
-@SpringBootTest(properties="liftsafe.test-admin.etkin=false")
+@SpringBootTest(properties={"liftsafe.test-admin.etkin=false","liftsafe.izleme.external=false"})
 @AutoConfigureMockMvc(printOnlyOnFailure=false, print=org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrint.NONE)
 @org.springframework.transaction.annotation.Transactional
 class LiftSafeIT {
@@ -203,6 +203,47 @@ class LiftSafeIT {
         {"ara":"İZMİR","durum":"Aktif","alan":"ad","yon":-1,"sayfa":2,"boyut":10,"sutunlar":["ad"]}
         """;
 
+    private static final String IZLEME="/api/super-admin/sistem-izleme";
+
+    @Test void izlemeRolVeGizlilik() throws Exception {
+        for (String suffix : List.of("","/operasyon","/loglar","/detay")) {
+            call(get(IZLEME+suffix),null,null,401);
+            call(get(IZLEME+suffix),admin,null,403);
+        }
+        String token=platformToken();
+        call(get("/actuator/health"),token,null,403);
+        call(get(IZLEME+"?dakika=17"),token,null,400);
+        call(get(IZLEME+"?ortam=uzak"),token,null,400);
+        String body=call(get(IZLEME+"/operasyon"),token,null,200);
+        assertTrue(mapper.readTree(body).path("companies").isArray());
+        assertFalse(body.contains(token) || body.contains("@example.org") || body.contains(PASS));
+    }
+
+    @Test void izlemePostgresFlyway() throws Exception {
+        String token=platformToken();
+        var data=mapper.readTree(call(get(IZLEME+"/detay"),token,null,200));
+        assertTrue(data.at("/db/size").asDouble()>0);
+        assertEquals(db.queryForObject("select current_setting('max_connections')::int",Integer.class),
+            data.at("/db/capacity").asInt());
+        assertEquals(flyway.info().current().getVersion().toString(),data.at("/flyway/version").asText());
+        assertTrue(data.at("/flyway/valid").asBoolean());
+        assertEquals(0,data.at("/flyway/pending").asInt(-1));
+        assertEquals(0,data.at("/flyway/failed").asInt(-1));
+        assertTrue(data.at("/flyway/passed").asInt()>=37);
+        assertFalse(data.hasNonNull("ci") || data.hasNonNull("github"));
+    }
+
+    @Test void izlemeSaglikVeJvm() throws Exception {
+        String token=platformToken();
+        String body=call(get(IZLEME),token,null,200);
+        var data=mapper.readTree(body);
+        assertEquals("UP",data.at("/servisler/PostgreSQL").asText());
+        assertTrue(data.at("/son/heap").asDouble()>0);
+        assertTrue(data.at("/son/nonHeap").asDouble()>0);
+        assertTrue(data.at("/son/thread").asInt()>0);
+        assertTrue(data.at("/son/uptime").asDouble()>0);
+        assertTrue(data.path("seri").size()>0);
+    }
     String platformToken() throws Exception {
         db.update("update kullanici_rolleri set rol_id=(select id from roller where ad='SUPER_ADMIN') where kullanici_id=1");
         entityManager.clear();

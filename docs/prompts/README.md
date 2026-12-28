@@ -1,4 +1,4 @@
-﻿# PDD indeksi
+# PDD indeksi
 
 Her prompta kronolojik sırayla benzersiz bir numara verin ve özgün metni özetlemeden, kısaltmadan veya yeniden yazmadan ayrı bir Markdown dosyasında saklayın. Örnek eşleştirme `PDD-001` → `001-proje-baslangici.md`. Revizyonları ayrı dosyalarda tutun.
 
@@ -176,5 +176,13 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-063-F | İade ve fatura düzeltme | 2026-12-27 | Entegrasyon | [Prompt](063-F-iade-duzeltme.md) | [Rapor](../reports/063-F-iade-duzeltme.md) | PARTIAL |
 | PDD-063-G | Finansal raporlar ve PDF | 2026-12-27 | Entegrasyon | [Prompt](063-G-finans-raporlari.md) | [Rapor](../reports/063-G-finans-raporlari.md) | PARTIAL |
 | PDD-063-H | Ödeme ve Finans Yönetimi doğrulaması | 2026-12-27 | Test | [Prompt](063-H-finans-dogrulama.md) | [Rapor](../reports/063-H-finans-dogrulama.md) | PARTIAL |
+| PDD-064-A | Sistem İzleme | 2026-12-28 | Frontend | [Prompt](064-A-sistem-izleme.md) | [Rapor](../reports/064-A-sistem-izleme.md) | PARTIAL |
+| PDD-064-B | Sistem İzleme API | 2026-12-28 | Backend | [Prompt](064-B-sistem-izleme-api.md) | [Rapor](../reports/064-B-sistem-izleme-api.md) | PARTIAL |
+| PDD-064-C | Sistem İzleme metrikleri | 2026-12-28 | Entegrasyon | [Prompt](064-C-sistem-izleme-metrik.md) | [Rapor](../reports/064-C-sistem-izleme-metrik.md) | PARTIAL |
+| PDD-064-D | Veritabanı izleme | 2026-12-28 | Entegrasyon | [Prompt](064-D-veritabani.md) | [Rapor](../reports/064-D-veritabani.md) | PARTIAL |
+| PDD-064-E | CI/CD ve yazılım kalitesi | 2026-12-28 | Entegrasyon | [Prompt](064-E-ci-kalite.md) | [Rapor](../reports/064-E-ci-kalite.md) | PARTIAL |
+| PDD-064-F | Güvenlik ve teknik loglar | 2026-12-28 | Entegrasyon | [Prompt](064-F-guvenlik-log.md) | [Rapor](../reports/064-F-guvenlik-log.md) | PARTIAL |
+| PDD-064-G | Operasyon ve sistem raporu | 2026-12-28 | Entegrasyon | [Prompt](064-G-operasyon.md) | [Rapor](../reports/064-G-operasyon.md) | PARTIAL |
+| PDD-064-H | Sistem İzleme doğrulaması | 2026-12-28 | Test | [Prompt](064-H-sistem-izleme-dogrulama.md) | [Rapor](../reports/064-H-sistem-izleme-dogrulama.md) | PARTIAL |
 
 PDD-058 ve PDD-059 açık. PDD-059 ve PDD-060-G için Stitch karşılaştırması bekleniyor.

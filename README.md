@@ -76,3 +76,7 @@ PDD-061-H **PARTIAL** · Satır kapsamı %75,48’den %76,22’ye yükseldi. V29
 ## PDD-063 · Ödeme ve Finans Yönetimi
 
 [PDD-063-H doğrulaması](docs/reports/063-H-finans-dogrulama.md) **PARTIAL** · 467 birim ve 93 entegrasyon testi geçti. V35–V37 izole PostgreSQL üzerinde doğrulandı. Birleşik JaCoCo kapsamı satırda %77,79’dan %80,41’e, dalda %64,54’ten %65,34’e yükseldi. Manuel tarayıcı ve Stitch kontrolü kullanıcıya bırakıldı.
+
+## PDD-064 · Super Admin Sistem İzleme
+
+[PDD-064-H doğrulaması](docs/reports/064-H-sistem-izleme-dogrulama.md) **PARTIAL** · 479 birim ve 96 entegrasyon testi geçti. Birleşik JaCoCo satır kapsamı %80,41’den %81,86’ya yükseldi, dal kapsamı %65,34’ten %64,74’e düştü. [Test eşlemesi](docs/testing/04-gereksinim-test-izlenebilirligi.md#pdd-064-h) · [Quality Dashboard](backend/target/site/quality-dashboard/index.html). Manuel tarayıcı, Stitch ve canlı Jenkins kontrolleri kullanıcıda.

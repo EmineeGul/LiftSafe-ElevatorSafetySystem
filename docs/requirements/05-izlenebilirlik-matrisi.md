@@ -194,3 +194,5 @@ Platform özeti ve şirket yönetimi → [PDD-059-F test eşlemesi](../testing/0
 Şirket Detayı A–G · [PDD-061-H test eşlemesi](../testing/04-gereksinim-test-izlenebilirligi.md#pdd-061-h) · [Doğrulama](../reports/061-H-sirket-detayi-dogrulama.md)
 
 Abonelik ve Paket Yönetimi A–G · [PDD-062-H test eşlemesi](../testing/04-gereksinim-test-izlenebilirligi.md#pdd-062-h) · [Doğrulama](../reports/062-H-abonelik-dogrulama.md) · Manuel tarayıcı ve Stitch kontrolü kullanıcıda.
+
+Sistem İzleme A–G · [PDD-064-H test eşlemesi](../testing/04-gereksinim-test-izlenebilirligi.md#pdd-064-h) · [Doğrulama](../reports/064-H-sistem-izleme-dogrulama.md) · PARTIAL

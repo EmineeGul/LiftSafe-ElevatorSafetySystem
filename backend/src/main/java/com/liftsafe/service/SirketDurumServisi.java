@@ -46,6 +46,7 @@ public class SirketDurumServisi {
             throw new AsansorApiException(SERVICE_UNAVAILABLE, "Durum geçmişi altyapısı hazır değil.");
         }
         if (oturum.sirket() != null && oturum.sirket().id() == id) {
+            com.liftsafe.izleme.TeknikKayitlar.izolasyonEngeli();
             throw new AsansorApiException(CONFLICT, "Kendi şirketinizin durumunu değiştiremezsiniz.");
         }
         var satir = db.query("""

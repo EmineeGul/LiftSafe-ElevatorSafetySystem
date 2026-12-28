@@ -36,8 +36,10 @@ public class TahsilatServisi {
 
     private String sirket(OturumBilgisi o,long id,boolean yaz) {
         PlatformSirketServisi.yetki(o);
-        if (yaz && o.sirket()!=null && Objects.equals(o.sirket().id(),id))
+        if (yaz && o.sirket()!=null && Objects.equals(o.sirket().id(),id)) {
+            com.liftsafe.izleme.TeknikKayitlar.izolasyonEngeli();
             throw new AsansorApiException(FORBIDDEN,"Kendi şirketinizde finans işlemi yapamazsınız.");
+        }
         if (!Boolean.TRUE.equals(db.queryForObject("select to_regclass('finans_dekont') is not null",Boolean.class)))
             throw new AsansorApiException(SERVICE_UNAVAILABLE,"Tahsilat yönetimi için V36 gerekli.");
         return db.queryForList("""

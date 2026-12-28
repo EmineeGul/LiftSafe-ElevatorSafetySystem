@@ -1,0 +1,41 @@
+﻿.si .sa-islemler { align-items: end; flex-wrap: wrap }
+.si label { display: grid; gap: 4px; color: var(--soluk); font-size: 12px }
+.si select { background: var(--kart); color: inherit; border: 1px solid var(--cizgi); border-radius: 7px; padding: 9px }
+.si-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px }
+.sa .si .si-saglik { background: linear-gradient(115deg,#102b39,var(--kart) 65%,#1d2549) }
+.si-saglik p, .si-saglik strong { color: var(--soluk); font-size: 13px }
+.sa .si .si-saglik .sa-olcumler { grid-template-columns: repeat(auto-fit,minmax(min(155px,100%),1fr)) }
+.sa .si .sa-olcumler b { color: #d2dfef; font-size: 13px }
+.si .sa-kpi strong { font-size: 19px; margin-top: 12px }
+.si h2 { border-left: 3px solid var(--turkuaz); padding-left: 10px }
+.si td { padding: 26px 9px }
+.si td:not([colspan]) { text-align: left; padding: 12px 9px; border-bottom: 1px solid var(--cizgi) }
+.si .sa-tablo { max-height: 305px }
+.si .sa-iki .sa-olcumler { grid-template-columns: 1fr }
+@media (max-width: 1040px) {
+  .si-grid { grid-template-columns: minmax(0,1fr) }
+}
+@media (max-width: 540px) {
+  .si .sa-olcumler { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .si .sa-kpi section::after { display: none }
+}
+.si .sa-grafik svg { width: 100%; height: 100%; min-width: 0 }
+.si .sa-kpi strong { overflow-wrap: anywhere }
+.sa .si .sa-kpi section::after { display: none }
+.si [data-state="UP"] { color: var(--turkuaz) }
+.si [data-state="DOWN"] { color: #ff828d }
+.si .sa-aylar, .si .sa-lejant { flex-wrap: wrap }
+.si-kapsam { display: grid; gap: 3px; min-width: 54px }
+.si-kapsam meter { width: 100%; max-width: 130px; height: 10px }
+.si-kapsam meter::-webkit-meter-bar { background: var(--cizgi); border: none }
+.si-kapsam meter::-webkit-meter-optimum-value { background: var(--turkuaz) }
+.si .sa-tablo thead { position: sticky; top: 0; z-index: 1 }
+.si-log { display: grid; gap: 12px; min-width: 0; grid-template-columns: minmax(0,1fr) }
+.si-log label:last-child { display: flex; align-items: center; min-height: 36px }
+.si-uptime { display: flex; gap: 1px; margin: 28px 0 10px; height: 52px }
+.si-uptime span { flex: 1; background: #354660; border-radius: 2px }
+.si-uptime .tam { background: var(--turkuaz) }
+.si-uptime .kesik { background: #ff828d }
+.si-uptime .kismi { background: #ffc067 }
+.si-grid p, .si-log small { font-size: 12px; color: var(--soluk) }
+.si .sa-satir { flex-wrap: wrap }

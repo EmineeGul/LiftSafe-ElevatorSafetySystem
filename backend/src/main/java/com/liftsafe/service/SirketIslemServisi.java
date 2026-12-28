@@ -52,8 +52,10 @@ public class SirketIslemServisi {
     @Transactional
     public String uygula(OturumBilgisi o,long id,Istek q) {
         PlatformSirketServisi.yetki(o);
-        if (o.sirket()!=null && Objects.equals(o.sirket().id(),id))
+        if (o.sirket()!=null && Objects.equals(o.sirket().id(),id)) {
+            com.liftsafe.izleme.TeknikKayitlar.izolasyonEngeli();
             throw new AsansorApiException(FORBIDDEN,"Kendi şirketiniz için bu işlem kullanılamaz.");
+        }
         if (db.queryForList("select id from sirketler where id=? for update",Long.class,id).isEmpty())
             throw new AsansorApiException(NOT_FOUND,"Şirket bulunamadı.");
         JsonNode s=oku(platform.detay(o,id,null,null));

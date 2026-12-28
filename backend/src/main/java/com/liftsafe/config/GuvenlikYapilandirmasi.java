@@ -89,6 +89,7 @@ public class GuvenlikYapilandirmasi {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(ayar -> ayar.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(izin -> izin
+                        .requestMatchers("/actuator", "/actuator/**").denyAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/giris").permitAll()
                         .requestMatchers("/api/super-admin/**").hasRole("SUPER_ADMIN")
                         .requestMatchers("/api/sirket-admin/**").hasRole("SIRKET_ADMIN")
@@ -111,7 +112,12 @@ public class GuvenlikYapilandirmasi {
                         .requestMatchers("/api/arizalar", "/api/arizalar/**").hasRole("SIRKET_ADMIN")
                         .requestMatchers("/api/bakimlar", "/api/bakimlar/**", "/api/asansorler", "/api/asansorler/**").hasRole("SIRKET_ADMIN")
                         .anyRequest().authenticated())
-                .oauth2ResourceServer(kaynak -> kaynak.jwt(jwt -> jwt.jwtAuthenticationConverter(token -> {
+                .oauth2ResourceServer(kaynak -> kaynak.authenticationEntryPoint((request,response,error) -> {
+                    if (error instanceof InvalidBearerTokenException)
+                        request.setAttribute("liftsafe.invalidJwt",true);
+                    new org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint()
+                        .commence(request,response,error);
+                }).jwt(jwt -> jwt.jwtAuthenticationConverter(token -> {
                     OturumBilgisi oturum;
                     try {
                         oturum = kimlikDogrulamaServisi.oturumuDogrula(token.getSubject(),(Number)token.getHeaders().get("surum"));

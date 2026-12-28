@@ -108,8 +108,10 @@ public class AbonelikYonetimServisi {
             select s.id from sirketler s join sirket_yapilandirma y on y.sirket_id=s.id
             where y.abonelik_no=? for update of s
             """,Long.class,no).stream().findFirst().orElseThrow(()->new AsansorApiException(NOT_FOUND,"Abonelik bulunamadı."));
-        if (o.sirket()!=null && Objects.equals(o.sirket().id(),id))
+        if (o.sirket()!=null && Objects.equals(o.sirket().id(),id)) {
+            com.liftsafe.izleme.TeknikKayitlar.izolasyonEngeli();
             throw new AsansorApiException(FORBIDDEN,"Kendi şirketiniz için işlem yapılamaz.");
+        }
         var detay=oku(platform.detay(o,id,null,null));
         var once=oku(islemler.anlik(id));
         String rev=db.queryForObject("""

@@ -309,3 +309,21 @@ Beş giriş senaryosu da aynı geçici HTTP sunucularında çalışır.
 | İade aşamaları, harici teyit ve üst sınır | FinansIT | iadeOnayRetVeHariciTeyit, kismiVeTamIadeMukkerrerReferans |
 | Fatura iptali, düzeltme ve geçmiş | FinansIT | duzeltmeVeIptalGecmisiKorur |
 
+
+## PDD-064-H
+
+[Prompt](../prompts/064-H-sistem-izleme-dogrulama.md) · [Doğrulama raporu](../reports/064-H-sistem-izleme-dogrulama.md) · PARTIAL
+
+| Gereksinim | Test sınıfı | Test yöntemleri |
+|---|---|---|
+| SUPER_ADMIN erişimi, kapalı Actuator, filtreler | LiftSafeIT | izlemeRolVeGizlilik |
+| PostgreSQL kapasitesi, Flyway sürümü ve doğrulaması | LiftSafeIT | izlemePostgresFlyway |
+| Sağlık ve JVM | LiftSafeIT | izlemeSaglikVeJvm |
+| Eksik ölçüm, durum kodları, modül ve yüzdelikler | SistemIzlemeTest | eskiVeEksikOlcumSaglikliSayilmaz, apiGozlemiModulVeYuzdelikleriBirlestirir |
+| Şirket ayrımı ve güvenlik olayları | SistemIzlemeTest | sirketKimligiYalnizDogrulanmisOturumdanAlinir, guvenlikOlaylariVeMaskeleme |
+| Log gizliliği, Audit ayrımı ve sayfalama | SistemIzlemeTest | logMesajiVeAuditDisaridaKalir, teknikLogFiltreSayfaVeGruplama |
+| Tekil uyarı, kesinti boşluğu ve yedekler | SistemIzlemeTest | esikTekrariKesintiVeOlcumBosluklari, yedekButunlukVeGeriYuklemeBagimsiz |
+| XML, mükerrer sonuçlar ve kapsam | SistemIzlemeTest | xmlSonSinifRaporuVeKapsam |
+| Harici bağlantılar, zaman aşımı, CI/CD durumları | SistemIzlemeTest | baglantiHatasiVeZamanAsimiBasariSayilmaz, jenkinsBuildTestDeployVeTekilKosu, webhookTeslimiVeDepoAyriDogrulanir |
+
+Manuel tarayıcı, Stitch ve canlı Jenkins doğrulaması kullanıcıya bırakıldı.
