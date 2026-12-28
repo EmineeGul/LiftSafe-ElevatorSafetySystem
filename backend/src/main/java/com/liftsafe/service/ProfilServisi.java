@@ -20,6 +20,12 @@ import java.util.Base64;
 @Service
 @Transactional
 public class ProfilServisi {
+    @org.springframework.beans.factory.annotation.Autowired
+    private PlatformAyarServisi platform;
+    private IslemPolitikasi kurallar() {
+        return platform==null ? IslemPolitikasi.TEMEL : platform.politika().ek();
+    }
+
     private final JdbcTemplate db;
 
     public ProfilServisi(JdbcTemplate db) { this.db = db; }
@@ -52,7 +58,7 @@ public class ProfilServisi {
 
     public record Profil(String ad, String soyad, String eposta, String telefon, String unvan,
                          String departman, OffsetDateTime olusturmaTarihi, String fotograf,
-                         Tercihler tercihler, boolean aktif, SirketOzeti sirket, List<Hareket> hareketler) {}
+                         Tercihler tercihler, boolean aktif, SirketOzeti sirket, List<Hareket> hareketler,java.util.Set<String> kapaliBildirimler) {}
 
     private static final String KAPSAM = " WHERE id=? AND sirket_id IS NOT DISTINCT FROM ? AND aktif";
 
@@ -92,6 +98,7 @@ public class ProfilServisi {
                       (SELECT count(*) FROM kullanicilar WHERE sirket_id=s.id AND aktif) AS aktif_kullanici
                     FROM sirketler s WHERE s.id=? AND s.aktif
                     """, new DataClassRowMapper<>(SirketOzeti.class), sirket(o)) : null;
+        var politika=kurallar();
         var tercihMapper = new DataClassRowMapper<>(Tercihler.class);
         return db.query("""
                 SELECT ad, soyad, eposta, telefon, unvan, departman, olusturma_tarihi,
@@ -105,8 +112,15 @@ public class ProfilServisi {
                     rs.getObject("olusturma_tarihi", OffsetDateTime.class),
                     veri == null ? null : "data:" + rs.getString("profil_mime") + ";base64,"
                             + Base64.getEncoder().encodeToString(veri),
-                    tercihMapper.mapRow(rs, i), rs.getBoolean("aktif"), ozet, hareketler);
+                    uygula(tercihMapper.mapRow(rs, i),politika), rs.getBoolean("aktif"), ozet, hareketler,politika.kapaliBildirimler());
         }, o.kullaniciId(), sirket(o)).stream().findFirst().orElseThrow(this::bulunamadi);
+    }
+
+    private Tercihler uygula(Tercihler t,IslemPolitikasi k) {
+        return new Tercihler(t.dil(),t.saatDilimi(),t.tarihBicimi(),t.saatBicimi(),t.acilis(),t.boyut(),
+            k.yaklasanBakim() && t.yaklasanBakim(), k.gecikenBakim() && t.gecikenBakim(),
+            k.yeniAriza() && t.yeniAriza(),t.kritikAriza(),k.denetim() && t.denetim(),t.kritikBulgu(),
+            k.uygunluk() && t.uygunluk(),k.sistem() && t.sistem());
     }
 
     private String temizle(String alan) {
@@ -127,12 +141,13 @@ public class ProfilServisi {
             throw new AsansorApiException(HttpStatus.CONFLICT, "Bu e-posta adresi kullanılamıyor.");
         }
         if (t != null) {
+            var k=kurallar();
             db.update("""
                     UPDATE kullanicilar SET dil=?,saat_dilimi=?,tarih_bicimi=?,saat_bicimi=?,acilis=?,boyut=?,
-                    yaklasan_bakim=?,geciken_bakim=?,yeni_ariza=?,kritik_ariza=?,denetim=?,kritik_bulgu=?,uygunluk=?,sistem=?
+                    yaklasan_bakim=coalesce(?,yaklasan_bakim),geciken_bakim=coalesce(?,geciken_bakim),yeni_ariza=coalesce(?,yeni_ariza),kritik_ariza=?,denetim=coalesce(?,denetim),kritik_bulgu=?,uygunluk=coalesce(?,uygunluk),sistem=coalesce(?,sistem)
                     """ + KAPSAM, t.dil(), t.saatDilimi(), t.tarihBicimi(), t.saatBicimi(), t.acilis(), t.boyut(),
-                    t.yaklasanBakim(), t.gecikenBakim(), t.yeniAriza(), t.kritikAriza(), t.denetim(), t.kritikBulgu(),
-                    t.uygunluk(), t.sistem(), o.kullaniciId(), sirket(o));
+                    k.yaklasanBakim()?t.yaklasanBakim():null, k.gecikenBakim()?t.gecikenBakim():null, k.yeniAriza()?t.yeniAriza():null, t.kritikAriza(), k.denetim()?t.denetim():null, t.kritikBulgu(),
+                    k.uygunluk()?t.uygunluk():null, k.sistem()?t.sistem():null, o.kullaniciId(), sirket(o));
         }
         return getir(o);
     }

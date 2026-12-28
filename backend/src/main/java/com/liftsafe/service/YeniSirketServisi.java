@@ -23,6 +23,13 @@ import static org.springframework.http.HttpStatus.*;
 
 @Service
 public class YeniSirketServisi {
+    @org.springframework.beans.factory.annotation.Autowired
+    private PlatformAyarServisi platformAyarlari;
+
+    private PlatformAyarServisi.Ayar politika() {
+        return platformAyarlari == null ? PlatformAyarServisi.TEMEL : platformAyarlari.politika();
+    }
+
     private static final String ROL = "SIRKET_ADMIN";
     private final JdbcTemplate db;
     private final SirketRepository sirketler;
@@ -110,13 +117,15 @@ public class YeniSirketServisi {
         if (kontrol.hatalar().containsKey("vergi") && f.vergi()!=null && sirketler.existsByVergiNo(f.vergi()))
             throw new AsansorApiException(CONFLICT,"Vergi numarası kayıtlı.");
         if (!kontrol.hatalar().isEmpty()) throw new AsansorApiException(BAD_REQUEST,"Şirket bilgilerini kontrol edin.");
-        if (parola == null || parola.length()<12 || parola.getBytes(StandardCharsets.UTF_8).length>72
+        var platform=politika();
+        if (parola == null || parola.length()<platform.minimum() || parola.getBytes(StandardCharsets.UTF_8).length>72
                 || !parola.matches(".*[a-z].*") || !parola.matches(".*[A-Z].*")
                 || !parola.matches(".*[0-9].*") || !parola.matches(".*[^a-zA-Z0-9\\s].*"))
             throw new AsansorApiException(BAD_REQUEST,"Geçici parola kurallara uymuyor.");
         if (!profilHazir()) throw new AsansorApiException(SERVICE_UNAVAILABLE,"Şirket kayıt altyapısı hazır değil.");
 
         var sirket = new Sirket(f.unvan().strip(),f.vergi());
+        sirket.setAktif(platform.sirketAktif());
         sirket.setEposta(f.mail());
         sirket.setTelefon(f.tel());
         sirket.setAdres(f.adres());

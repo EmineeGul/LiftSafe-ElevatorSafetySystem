@@ -16,6 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 @RestControllerAdvice(assignableTypes = {AsansorController.class, com.liftsafe.controller.BakimController.class,
+        com.liftsafe.controller.PlatformAyarController.class,
         com.liftsafe.controller.PlatformSirketController.class,
         com.liftsafe.controller.AbonelikController.class,
         com.liftsafe.controller.FinansController.class,
@@ -78,6 +79,8 @@ public class AsansorHataYonetimi {
     @ExceptionHandler(DataIntegrityViolationException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
     HataYaniti cakisma(DataIntegrityViolationException hata) {
+        if (String.valueOf(hata.getMostSpecificCause().getMessage()).contains("Platform depolama kotası"))
+            return new HataYaniti("Şirket depolama kotası aşıldı.",Map.of());
         if (hata.getCause() instanceof ConstraintViolationException kisit
                 && "asansorler_sirket_kod_uk".equals(kisit.getConstraintName())) {
             String mesaj = "Bu asansör kodu şirketinizde zaten kayıtlı.";

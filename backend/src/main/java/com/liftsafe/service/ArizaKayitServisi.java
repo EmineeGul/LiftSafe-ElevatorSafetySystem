@@ -19,6 +19,12 @@ import java.util.*;
 @Service
 @Transactional(readOnly=true)
 public class ArizaKayitServisi {
+    @org.springframework.beans.factory.annotation.Autowired
+    private PlatformAyarServisi platform;
+    private IslemPolitikasi kurallar() {
+        return platform==null ? IslemPolitikasi.TEMEL : platform.politika().ek();
+    }
+
     private final ArizaKayitRepository repo;
     private final BakimPlanlamaRepository plan;
     private final ArizaRepository arizalar;
@@ -122,6 +128,11 @@ public class ArizaKayitServisi {
                 || !Objects.equals(a.getTahminiSureDakika(), p.tahminiSureDakika())
                 || (p.planlananMudahaleZamani() != null && (a.getPlanlananMudahaleZamani() == null
                     || !p.planlananMudahaleZamani().isEqual(a.getPlanlananMudahaleZamani())));
+        if (planDegisti && p.planlananMudahaleZamani()!=null) {
+            int saatSiniri=kurallar().mudahaleSaat();
+            if (saatSiniri>0 && p.planlananMudahaleZamani().isAfter(p.tespitZamani().plusHours(saatSiniri)))
+                throw hata("planlananMudahaleZamani","Müdahale planı tespit zamanından itibaren platform sınırını aşıyor.");
+        }
         if (planDegisti && p.planlananMudahaleZamani() != null && !denetle(sirket, p.sorumluPersonelId(),
                 p.planlananMudahaleZamani(), p.tahminiSureDakika(), a.getId()).musait())
             throw new AsansorApiException(HttpStatus.CONFLICT, "Teknisyenin başka bir göreviyle çakışıyor.");

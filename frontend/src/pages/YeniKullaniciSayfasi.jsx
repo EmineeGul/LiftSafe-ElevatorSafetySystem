@@ -78,13 +78,16 @@ export default function YeniKullaniciSayfasi({ sirket, token, cikisYap, geri, de
   const [ad, adSec] = useState('')
   const [soyad, soyadSec] = useState('')
   const [unvan, unvanSec] = useState('')
-  const [rol, rolSec] = useState([])
+  const [seciliRol, rolSec] = useState(null)
+  const rol = useMemo(() => seciliRol ?? (form?.roller?.includes(form.varsayilanRol) ? [form.varsayilanRol] : []), [seciliRol,form])
+  const minimum = form?.minimum ?? 12
   const [foto, fotoSec] = useState('')
   const [hata, hataSec] = useState('')
   const [parola, parolaSec] = useState('')
   const [tekrar, tekrarSec] = useState('')
   const [goster, gosterSec] = useState(false)
-  const [zorunlu, zorunluSec] = useState(true)
+  const [tercih, zorunluSec] = useState(true)
+  const zorunlu = form?.ilkGiris || tercih
   const [aktif, aktifSec] = useState(true)
   const [not, notSec] = useState('')
   const secici = useRef(null)
@@ -96,10 +99,10 @@ export default function YeniKullaniciSayfasi({ sirket, token, cikisYap, geri, de
   } : null, [form, ad, soyad, departman, unvan, rol, teknik, personel, deneme])
   const onizleme = useOnizleme(api, bilgiler)
   const eposta = onizleme.veri?.eposta ?? ''
-  const uygunluk = kurallar(parola)
+  const uygunluk = kurallar(parola, minimum)
   const puan = uygunluk.filter(([, ok]) => ok).length
   const ayni = !!parola && parola === tekrar
-  const parolaUygun = parola.trim().length > 0 && parola.length >= 12 && new TextEncoder().encode(parola).length <= 72
+  const parolaUygun = parola.trim().length > 0 && parola.length >= minimum && new TextEncoder().encode(parola).length <= 72
   const kontroller = [['Ad ve soyad', ad.trim() && soyad.trim()], ['E-posta oluşturuldu', eposta],
     ['Şirket seçili', sirket.id], ['Rol seçildi', rol.length], ['Parola uzunluğu uygun', parolaUygun],
     ['Parolalar eşleşiyor', ayni], ['Zorunlu bildirimler açık', bildirim.kritikAriza && bildirim.kritikBulgu]]
@@ -222,7 +225,7 @@ export default function YeniKullaniciSayfasi({ sirket, token, cikisYap, geri, de
               <span aria-hidden="true">{{ SIRKET_ADMIN: '♙', TEKNISYEN: '⚒', DENETCI: '◇' }[id]}</span>
               <div><strong>{isim}</strong><small>{aciklama[id]}</small></div>
               <input type="checkbox" checked={rol.includes(id)} onChange={e =>
-                rolSec(e.target.checked ? [...rol, id] : rol.filter(r => r !== id))} />
+                rolSec(e.target.checked ? (form.tekRol ? [id] : [...rol, id]) : rol.filter(r => r !== id))} />
             </label>)}
           </div>
         </Kart>
@@ -260,18 +263,18 @@ export default function YeniKullaniciSayfasi({ sirket, token, cikisYap, geri, de
               value={tekrar} onChange={e => tekrarSec(e.target.value)} aria-invalid={!!tekrar && !ayni} />
           </div>
           {tekrar && !ayni && <em role="alert">Parolalar eşleşmiyor.</em>}
-          {parola && !parolaUygun && <em role="alert">En az 12 karakter, en fazla 72 bayt kullanın.</em>}
+          {parola && !parolaUygun && <em role="alert">En az {minimum} karakter, en fazla 72 bayt kullanın.</em>}
           <label className="yk-goster"><input type="checkbox" checked={goster} onChange={e => gosterSec(e.target.checked)} /> Parolaları göster</label>
           <div className="yk-guc">Parola önerileri · {puan}/4
             <progress aria-label="Karşılanan parola önerileri" value={puan} max="4" />
             <Kontroller liste={uygunluk} />
           </div>
-          <Anahtar ad="İlk girişte parola değişikliği zorunlu" checked={zorunlu} onChange={e => zorunluSec(e.target.checked)} />
+          <Anahtar ad="İlk girişte parola değişikliği zorunlu" checked={zorunlu} disabled={form.ilkGiris} onChange={e => zorunluSec(e.target.checked)} />
           <Anahtar ad="Hesap aktif" checked={aktif} onChange={e => aktifSec(e.target.checked)} />
         </Kart>
         <Kart id="bildirim" baslik="8. Bildirim Tercihleri">
           {bildirimler.map(([id, ad, sabit]) => <Anahtar key={id} ad={ad + (sabit ? ' (zorunlu)' : '')}
-            checked={bildirim[id]} disabled={sabit} onChange={e => bildirimSec({ ...bildirim, [id]: e.target.checked })} />)}
+            checked={!form.kapaliBildirimler?.includes(id) && bildirim[id]} disabled={sabit || form.kapaliBildirimler?.includes(id)} onChange={e => bildirimSec({ ...bildirim, [id]: e.target.checked })} />)}
         </Kart>
         <Kart id="aciklama" baslik="9. Açıklamalar" ek={not.length + ' / 500'}>
           <div className="ekleme-alan"><textarea aria-label="Açıklamalar" rows={4} maxLength={500} value={not}

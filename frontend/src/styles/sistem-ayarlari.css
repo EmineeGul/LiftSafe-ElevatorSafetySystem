@@ -1,0 +1,81 @@
+﻿.sa main.ayar { margin-bottom: 0; padding-bottom: 0; font-size: 13px }
+.ayar-kartlar, .ayar-govde, .ayar-form, .ayar-entegrasyon { display: grid; gap: 12px; min-width: 0 }
+.ayar-kartlar { grid-template-columns: repeat(6,minmax(0,1fr)) }
+.sa .ayar-kartlar section { color: var(--soluk); padding: 14px; font-size: 12px; overflow-wrap: anywhere }
+.ayar-kartlar svg { display: block; margin-bottom: 10px; color: var(--renk) }
+.ayar-kartlar strong { display: block; color: var(--renk); margin-top: 6px; font-size: 16px }
+.ayar-govde { grid-template-columns: minmax(182px,19%) minmax(0,1fr) minmax(214px,22%); align-items: start; gap: 16px }
+.ayar-govde nav, .ayar-ozet { position: sticky; top: 14px; max-height: calc(100dvh - 100px); overflow: auto; scrollbar-width: thin; scrollbar-color: #34516a transparent }
+.ayar-govde nav { display: grid; padding: 7px; border: 1px solid var(--cizgi); border-radius: 12px; background: var(--kart); gap: 3px }
+.sa .ayar-govde nav button { background: transparent; border: 0; text-align: left; justify-content: flex-start; font-size: 12px; padding: 10px 8px; line-height: 1.4 }
+.ayar-govde nav span { color: var(--soluk); font-variant-numeric: tabular-nums }
+.sa .ayar-govde nav button[aria-current], .sa .ayar-govde nav button:hover { background: #103940; color: var(--turkuaz) }
+.ayar-govde nav [aria-current] span { color: inherit }
+.ayar .sa-kolon { min-width: 0; gap: 16px }
+.ayar section { scroll-margin: 16px 0 90px }
+.ayar h2 { display: flex; align-items: center; gap: 9px; padding-bottom: 13px; border-bottom: 1px solid var(--cizgi) }
+.ayar h2 svg, .ayar-entegrasyon svg, .ayar-satir b, .ayar-degisim strong { color: var(--turkuaz) }
+.ayar-form, .ayar-entegrasyon { grid-template-columns: repeat(2,minmax(0,1fr)); margin: 14px 0 }
+.ayar-form label { display: grid; gap: 6px; font-size: 12px; color: #c9d9ed; min-width: 0; align-content: end }
+.ayar-form input, .ayar-form select { box-sizing: border-box; width: 100%; min-width: 0; padding: 10px; min-height: 40px; background: #0b1628; border: 1px solid #293c58; color: #eff6ff; border-radius: 7px; font: inherit }
+.ayar-form input::placeholder { color: #90a7c2 }
+.ayar-form input:invalid { border-color: #ff828d }
+.ayar-form input:disabled, .ayar button:disabled { cursor: not-allowed; opacity: .7 }
+.ayar .sa-vurgu:disabled { color: #dbfffa }
+.ayar-logo, .ayar-anahtar, .ayar-satir, .ayar-alt { display: flex; gap: 10px; align-items: center; flex-wrap: wrap }
+.ayar-logo, .ayar-entegrasyon > div { border-radius: 8px; background: #17263c; padding: 12px }
+.ayar-logo img { width: 88px; height: 40px; object-fit: contain; background: #fff; border-radius: 5px }
+.ayar-logo button, .ayar-anahtar small, .ayar-satir b { margin-left: auto }
+.ayar-anahtar, .ayar-satir, .ayar-degisim { padding: 12px 0; border-bottom: 1px solid var(--cizgi); font-size: 12px }
+.ayar-anahtar:last-child, .ayar-satir:last-child { border-bottom: 0; padding-bottom: 0 }
+.ayar-anahtar input { appearance: none; flex: none; width: 34px; height: 19px; background: #354662; margin: 0; border-radius: 14px; padding: 3px; cursor: not-allowed }
+.ayar-anahtar input::before { content: ''; display: block; width: 13px; height: 13px; background: #cbd7e7; border-radius: 50% }
+.ayar-anahtar input:checked { background: #128e84 }
+.ayar-anahtar input:checked::before { transform: translateX(15px); background: white }
+.ayar-anahtar:has(:checked) small { color: var(--turkuaz) }
+.ayar .ayar-bilgi, .ayar .ayar-not { border-radius: 7px; margin: 14px 0; padding: 12px; font-size: 12px; background: #103636; color: #75e6cf }
+.ayar .ayar-not { background: #392b20; color: #ffc067 }
+.ayar-entegrasyon { grid-template-columns: repeat(3,minmax(0,1fr)) }
+.ayar-entegrasyon > div { display: grid; gap: 7px; overflow-wrap: anywhere; align-content: space-between }
+.sa .ayar-entegrasyon button { padding: 6px; font-size: 12px }
+.sa .ayar td { padding: 10px; text-align: left; border-bottom: 1px solid var(--cizgi); font-size: 12px }
+.ayar input[type=checkbox] { accent-color: var(--turkuaz) }
+.sa .ayar .ayar-ozet section { padding: 15px; overflow-wrap: anywhere }
+.ayar-ozet h2 { font-size: 15px }
+.ayar-ozet p { margin-top: 12px; font-size: 12px }
+.ayar-degisim { display: grid; gap: 6px; overflow-wrap: anywhere }
+.sa .ayar-degisim button { justify-self: start; padding: 4px 8px; font-size: 11px }
+.sa .ayar .ayar-kritik { border-color: #693548 }
+.ayar-kritik h2, .sa .ayar-kritik button:disabled { color: #ff94a2; border-color: #693548 }
+.ayar-alt { position: sticky; bottom: 0; z-index: 4; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: #0b1526; border-top: 1px solid #29425a; box-shadow: 0 -10px 20px #08111f66 }
+.sa .ayar-alt button:first-child { margin-right: auto; color: var(--turkuaz); border: none; background: transparent }
+@media (max-width: 1250px) {
+  .ayar-kartlar { grid-template-columns: repeat(3,minmax(0,1fr)) }
+  .ayar-entegrasyon { grid-template-columns: repeat(2,minmax(0,1fr)) }
+}
+@media (max-width: 1130px) {
+  .ayar-govde { grid-template-columns: minmax(0,1fr) 222px }
+  .ayar-govde nav { grid-column: 1/-1; display: flex; top: 0; z-index: 3; white-space: nowrap }
+  .ayar-ozet { top: 68px; max-height: calc(100dvh - 155px) }
+  .ayar section { scroll-margin-top: 76px }
+}
+@media (max-width: 800px) {
+  .ayar-govde { grid-template-columns: minmax(0,1fr) }
+  .ayar-ozet { position: static; max-height: none; overflow: visible }
+  .ayar-kartlar { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .ayar-alt { gap: 4px }
+  .sa .ayar-alt button { font-size: 12px; padding: 10px 7px }
+}
+@media (max-width: 530px) {
+  .ayar-form { grid-template-columns: minmax(0,1fr) }
+  .ayar-anahtar span { flex: 1; min-width: 100px }
+  .ayar-kartlar strong { font-size: 14px }
+}
+.ayar-anahtar input:enabled { cursor: pointer }
+.ayar-ozet .ayar-form { grid-template-columns: minmax(0,1fr) }
+.ayar-alt [role=status] { color: #c9d9ed; max-width: 50ch; font-size: 12px }
+.ayar-form select:disabled { opacity: .7 }
+.ayar-govde .sa-tablo { max-height: 360px }
+@media (max-width: 760px) {
+  .ayar-alt [role=status]:not(:empty) { order: -1; flex-basis: 100%; max-width: none }
+}

@@ -20,6 +20,13 @@ import static com.liftsafe.service.KullaniciYonetimiServisi.ROLLER;
 @Service
 @Transactional(readOnly=true)
 public class KullaniciEklemeServisi {
+    @org.springframework.beans.factory.annotation.Autowired
+    private PlatformAyarServisi platformAyarlari;
+
+    private PlatformAyarServisi.Ayar politika() {
+        return platformAyarlari == null ? PlatformAyarServisi.TEMEL : platformAyarlari.politika();
+    }
+
     private static final List<String> UZMANLIKLAR = List.of(
             "Elektrik", "Mekanik", "Hidrolik", "Otomasyon", "Bakım", "Arıza tespiti");
     private final KullaniciYonetimiRepository repo;
@@ -30,6 +37,14 @@ public class KullaniciEklemeServisi {
         this.encoder = encoder;
     }
 
+    private Yeni bildirimleriSinirla(Yeni q,IslemPolitikasi k) {
+        if (k.kapaliBildirimler().isEmpty()) return q;
+        var n=q.bildirim()==null ? new Bildirim(true,true,true,true,true,false) : q.bildirim();
+        var bildirim=new Bildirim(n.yaklasanBakim() && k.yaklasanBakim(),n.gecikenBakim() && k.gecikenBakim(),
+            n.yeniAriza() && k.yeniAriza(),n.denetim() && k.denetim(),n.uygunluk() && k.uygunluk(),n.sistem() && k.sistem());
+        return new Yeni(q.istekId(),q.bilgiler(),bildirim,q.belgeler(),q.parola(),q.parolaTekrari(),q.parolaDegistirilmeli(),q.aktif());
+    }
+
     public Form form(OturumBilgisi o) {
         long sirket = AsansorServisi.sirketKimligi(o);
         sirketAdi(o,sirket,false);
@@ -38,6 +53,7 @@ public class KullaniciEklemeServisi {
         var ortak = List.of("SIRKET_ADMIN","TEKNISYEN");
         var roller = repo.roller(ROLLER);
         List<String> yok = List.of();
+        var ayar=politika();
         return new Form(roller,repo.secenekler(sirket),UZMANLIKLAR,List.of(
                 new YetkiSatiri("Asansör Yönetimi",admin,admin,admin,yok),
                 new YetkiSatiri("Bakım Yönetimi",ortak,admin,admin,yok),
@@ -45,7 +61,8 @@ public class KullaniciEklemeServisi {
                 new YetkiSatiri("Arıza Yönetimi",admin,admin,admin,admin),
                 new YetkiSatiri("Güvenlik Denetimleri",admin,admin,yok,admin),
                 new YetkiSatiri("Kullanıcı Yönetimi",admin,admin,admin,admin),
-                new YetkiSatiri("Profil ve Ayarlar",roller,yok,roller,yok)));
+                new YetkiSatiri("Profil ve Ayarlar",roller,yok,roller,yok)),
+                ayar.minimum(),ayar.ilkGiris(),ayar.rol(),ayar.tekRol(),ayar.ek().kapaliBildirimler());
     }
 
     private String sirketAdi(OturumBilgisi o, long sirket, boolean kilitle) {
@@ -92,16 +109,21 @@ public class KullaniciEklemeServisi {
         long sirket = AsansorServisi.sirketKimligi(o);
         var b = istek.bilgiler();
         if (b.roller().isEmpty()) throw hata("En az bir rol seçin.");
+        var ayar=politika();
+        if (ayar.tekRol() && b.roller().size()>1) throw hata("Yeni kullanıcı için tek rol seçin.");
+        if (ayar.ilkGiris() && Boolean.FALSE.equals(istek.parolaDegistirilmeli()))
+            throw hata("Platform ilk girişte parola değişikliğini zorunlu tutuyor.");
         String p = istek.parola();
-        if (p==null || p.isBlank() || p.length()<12 || p.getBytes(StandardCharsets.UTF_8).length>72
+        if (p==null || p.isBlank() || p.length()<ayar.minimum() || p.getBytes(StandardCharsets.UTF_8).length>72
                 || !p.equals(istek.parolaTekrari()))
-            throw hata("Parolalar eşleşmeli, en az 12 karakter ve en fazla 72 bayt olmalıdır.");
+            throw hata("Parolalar eşleşmeli, en az "+ayar.minimum()+" karakter ve en fazla 72 bayt olmalıdır.");
         String kok = kok(b,sirketAdi(o,sirket,true));
         int adet = istek.belgeler()==null ? 0 : istek.belgeler().size();
         if (adet!=belgeler.size() || adet>5 || (adet>0 && b.teknik()==null))
             throw hata("Belge bilgileri ve teknisyen rolünü kontrol edin.");
         var onceki = repo.onceki(sirket,o.kullaniciId(),istek.istekId());
         if (onceki.isPresent()) return onceki.get();
+        if (ayar.kullaniciSiniri()>0) platformAyarlari.kapasite(sirket,true,ayar.kullaniciSiniri());
         var foto = fotograf==null ? null : oku(fotograf,true);
         var dosyalar = belgeler.stream().map(d -> oku(d,false)).toList();
         for (int j=0;j<adet;j++)
@@ -112,7 +134,7 @@ public class KullaniciEklemeServisi {
         // Ön izleme rezervasyon yapmaz. Son kararı V1 benzersiz indeksi verir.
         for (int i=1; ; i++) {
             String aday = adres(kok,i);
-            var sonuc = repo.ekle(sirket,o.kullaniciId(),istek,aday,ozet,
+            var sonuc = repo.ekle(sirket,o.kullaniciId(),bildirimleriSinirla(istek,ayar.ek()),aday,ozet,
                     foto==null ? null : foto.veri(),foto==null ? null : foto.mime());
             if (sonuc.isEmpty()) {
                 // Eşzamanlı tekrar aynı sonucu alır. Yalnız adres çakışmasında sonraki eki dene.
@@ -141,9 +163,10 @@ public class KullaniciEklemeServisi {
     Olusturulan platformYoneticisi(long sirket,long yapan,String firma,java.util.UUID istek,
                                   String ad,String soyad,String gecici) {
         var b = new Bilgiler(ad,soyad,null,null,null,null,null,null,java.util.Set.of("SIRKET_ADMIN"),null,null);
-        var yeni = new Yeni(istek,b,null,List.of(),null,null,true,true);
+        var yeni = bildirimleriSinirla(new Yeni(istek,b,null,List.of(),null,null,true,true),politika().ek());
         String temel = kok(b,firma);
         String hash = geciciOzet(gecici);
+        if (platformAyarlari!=null) platformAyarlari.kapasite(sirket,true,politika().kullaniciSiniri());
         for (int i=1;i<=1000;i++) {
             String posta = adres(temel,i);
             var id = repo.ekle(sirket,yapan,yeni,posta,hash,null,null);
@@ -158,7 +181,7 @@ public class KullaniciEklemeServisi {
     }
 
     String geciciOzet(String p) {
-        if (p==null || p.length()<12 || p.getBytes(StandardCharsets.UTF_8).length>72 ||
+        if (p==null || p.length()<politika().minimum() || p.getBytes(StandardCharsets.UTF_8).length>72 ||
             !p.matches("(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^a-zA-Z0-9\\s]).+"))
             throw hata("Güçlü bir geçici parola üretin.");
         return encoder.encode(p);
@@ -181,8 +204,8 @@ public class KullaniciEklemeServisi {
         long sirket = AsansorServisi.sirketKimligi(o);
         if (o.kullaniciId()==id)
             throw new AsansorApiException(HttpStatus.FORBIDDEN,"Kendi hesabınız için profil ayarlarını kullanın.");
-        if (gecici!=null && (gecici.isBlank() || gecici.length()<12 || gecici.getBytes(StandardCharsets.UTF_8).length>72))
-            throw new AsansorApiException(HttpStatus.BAD_REQUEST,"Geçici parola en az 12 karakter, en fazla 72 bayt olmalıdır.");
+        if (gecici!=null && (gecici.isBlank() || gecici.length()<politika().minimum() || gecici.getBytes(StandardCharsets.UTF_8).length>72))
+            throw new AsansorApiException(HttpStatus.BAD_REQUEST,"Geçici parola en az "+politika().minimum()+" karakter, en fazla 72 bayt olmalıdır.");
         sirketAdi(o,sirket,false);
         repo.kilitle(sirket,o.kullaniciId(),id).orElseThrow(() ->
                 new AsansorApiException(HttpStatus.NOT_FOUND,"Kullanıcı bulunamadı."));

@@ -17,6 +17,12 @@ import static org.springframework.http.HttpStatus.*;
 
 @Service
 public class TahsilatServisi {
+    @org.springframework.beans.factory.annotation.Autowired
+    private PlatformAyarServisi platform;
+    private IslemPolitikasi kurallar() {
+        return platform==null ? IslemPolitikasi.TEMEL : platform.politika().ek();
+    }
+
     public enum Tur { FATURA, ODEME, DEKONT, DOGRULA, REDDET, IPTAL, DUZELT,
         IADE_TALEP, IADE_ONAY, IADE_RET, IADE_ISLEM, IADE_TAMAM }
     public record Istek(@NotNull UUID istek,@NotNull Tur tur,@NotBlank @Size(max=500) String gerekce,
@@ -67,13 +73,19 @@ public class TahsilatServisi {
         gerekli(q.tutar()!=null && q.tarih()!=null && q.vade()!=null &&
             !q.tarih().isAfter(LocalDate.now(ZoneId.of("Europe/Istanbul"))) && !q.vade().isBefore(q.tarih()),
             "Tutar, fatura tarihi veya vade geçersiz.");
+        var k=kurallar();
+        gerekli(k.vade()<0 || !q.vade().isAfter(q.tarih().plusDays(k.vade())),"Vade platform sınırını aşıyor.");
+        String numara=metin(q.numara());
+        gerekli(numara.startsWith(k.onEk()),"Fatura numarası gerekli ön ekle başlamalı: "+k.onEk());
+        BigDecimal oran=k.kdv()<0 ? q.oran() : BigDecimal.valueOf(k.kdv());
+        gerekli(q.oran()==null || oran.compareTo(q.oran())==0,"KDV platform oranıyla eşleşmelidir.");
         // V30 tutarı vergi dahildir. Oran girilmediyse vergi bilinmiyor.
-        var vergi=q.oran()==null?null:q.tutar().multiply(q.oran())
-            .divide(BigDecimal.valueOf(100).add(q.oran()),2,java.math.RoundingMode.HALF_UP);
+        var vergi=oran==null?null:q.tutar().multiply(oran)
+            .divide(BigDecimal.valueOf(100).add(oran),2,java.math.RoundingMode.HALF_UP);
         return db.queryForObject("""
             insert into sirket_fatura(sirket_id,numara,donem,tarih,vade,tutar,vergi,vergi_orani)
             values(?,?,?,?,?,?,?,?) returning fatura_id
-            """,Long.class,id,metin(q.numara()),metin(q.donem()),q.tarih(),q.vade(),q.tutar(),vergi,q.oran());
+            """,Long.class,id,numara,metin(q.donem()),q.tarih(),q.vade(),q.tutar(),vergi,oran);
     }
 
     private void bakiye(long id,String no,BigDecimal tutar,boolean rezerv) {
@@ -88,7 +100,9 @@ public class TahsilatServisi {
             select coalesce(sum(tutar),0) from sirket_tahsilat where sirket_id=? and fatura_no=?
               and (durum='DOGRULANDI' or (? and durum='BEKLIYOR'))
             """,BigDecimal.class,id,no,rezerv);
-        if (tutar.compareTo(((BigDecimal)bedel.get("tutar")).subtract(alinan))>0)
+        int fark=tutar.compareTo(((BigDecimal)bedel.get("tutar")).subtract(alinan));
+        gerekli(!rezerv || fark>=0 || kurallar().kismiOdeme(),"Kısmi ödeme kapalı. Kalan tutarı girin.");
+        if (fark>0)
             throw new AsansorApiException(CONFLICT,"Kullanılabilir bakiye aşılıyor. Bekleyen ödemeleri ve kalan borcu kontrol edin.");
     }
 
@@ -164,6 +178,9 @@ public class TahsilatServisi {
         String once=null;
         String mesaj;
         if (q.tur()==Tur.IADE_TALEP) {
+            var k=kurallar();
+            gerekli(k.iade(),"Yeni iade talepleri kapalı.");
+            gerekli(k.kismiIade() || (q.tutar()!=null && q.tutar().compareTo(kalan)==0),"Kısmi iade kapalı.");
             gerekli(q.tutar()!=null && q.tutar().compareTo(kalan)<=0,"İade edilebilir tutarı kontrol edin.");
             no=db.queryForObject("""
                 insert into finans_iade_talebi(sirket_id,odeme_id,tutar) values(?,?,?) returning id
@@ -256,6 +273,7 @@ public class TahsilatServisi {
             } else {
                 boolean onay=q.tur()==Tur.DOGRULA;
                 gerekli(onay || q.tur()==Tur.REDDET,"Geçersiz karar.");
+                gerekli(!onay || !kurallar().dekontZorunlu() || Boolean.TRUE.equals(x.get("dekont")),"Doğrulama için dekont gerekli.");
                 if (onay) bakiye(id,(String)x.get("fatura_no"),(BigDecimal)x.get("tutar"),false);
                 int adet=db.update("""
                     update sirket_tahsilat set durum=?,dogrulama=case when ? then clock_timestamp() end

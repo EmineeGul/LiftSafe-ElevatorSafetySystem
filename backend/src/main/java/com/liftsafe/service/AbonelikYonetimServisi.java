@@ -17,6 +17,12 @@ import static org.springframework.http.HttpStatus.*;
 
 @Service
 public class AbonelikYonetimServisi {
+    @org.springframework.beans.factory.annotation.Autowired
+    private PlatformAyarServisi ayarKaynak;
+    private IslemPolitikasi kurallar() {
+        return ayarKaynak==null ? IslemPolitikasi.TEMEL : ayarKaynak.politika().ek();
+    }
+
     public enum Tur {
         AKTIFLESTIR, PASIFLESTIR, FIYAT, YUKSELTME, DUSURME, YENILE, UZATMA, KOTA,
         OTOMATIK, ASKI, AC, IPTAL, ONAY, RET, UYGULA
@@ -73,6 +79,7 @@ public class AbonelikYonetimServisi {
         String mesaj;
         switch(q.tur()) {
             case FIYAT -> {
+                gerekli(kurallar().fiyatDegisimi(),"Platform paket fiyatı değişikliğine kapalı.");
                 gerekli(q.aylik()!=null || q.yillik()!=null,"En az bir dönem fiyatı gerekli.");
                 db.update("update platform_paket set aylik=?,yillik=? where id=?",q.aylik(),q.yillik(),id);
                 mesaj="Paket fiyatı güncellendi";
@@ -148,6 +155,12 @@ public class AbonelikYonetimServisi {
         var son=LocalDate.parse(once.path("bitis").asText());
         String durum=once.path("durum").asText();
         boolean paketDegis=tur==Tur.YUKSELTME || tur==Tur.DUSURME;
+        var k=kurallar();
+        gerekli(!paketDegis || k.paketDegisimi(),"Paket değişikliği kapalı.");
+        gerekli(tur!=Tur.KOTA || k.ozelKota(),"Özel kota değişikliği kapalı.");
+        gerekli(tur!=Tur.YENILE || k.yenileme(),"Abonelik yenileme kapalı.");
+        gerekli(tur!=Tur.UZATMA || k.ekGun()<0 || (bitis!=null && !bitis.isAfter(son.plusDays(k.ekGun()))),
+            "Ek süre platform sınırını aşıyor.");
         boolean kaydet=!olustur && !onay;
         gerekli(!olustur || paketDegis || tur==Tur.KOTA || tur==Tur.UZATMA,"Bu işlem için talep açılamaz.");
         gerekli(ret || !"IPTAL".equals(durum),"İptal edilen abonelik değiştirilemez.");
@@ -220,6 +233,7 @@ public class AbonelikYonetimServisi {
                 mesaj=yenile?"Abonelik yenilendi":"Abonelik süresi uzatıldı";
             }
             case OTOMATIK -> {
+                gerekli(!Boolean.TRUE.equals(q.yenile()) || k.otomatikTercih(),"Otomatik yenileme tercihi kapalı.");
                 gerekli(q.yenile()!=null,"Yenileme tercihi gerekli.");
                 db.update("update sirket_yapilandirma set ayarlar=ayarlar||jsonb_build_object('yenile',?::boolean) where sirket_id=?",q.yenile(),id);
                 mesaj="Otomatik yenileme tercihi değişti";

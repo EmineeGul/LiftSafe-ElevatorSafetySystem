@@ -38,7 +38,11 @@ public final class KullaniciYonetimi {
     public record YetkiSatiri(String modul, List<String> okuma, List<String> ekleme,
                               List<String> duzenleme, List<String> aktarim) {}
     public record Form(List<String> roller, Secenekler secenekler, List<String> uzmanliklar,
-                       List<YetkiSatiri> yetkiler) {}
+                       List<YetkiSatiri> yetkiler,int minimum,boolean ilkGiris,String varsayilanRol,boolean tekRol,Set<String> kapaliBildirimler) {
+        public Form(List<String> roller,Secenekler secenekler,List<String> uzmanliklar,List<YetkiSatiri> yetkiler) {
+            this(roller,secenekler,uzmanliklar,yetkiler,12,false,"SECIM",false,Set.of());
+        }
+    }
     public record Onizleme(String eposta, String departman, Teknik teknik) {}
     public record Olusturulan(long kullaniciNo, String eposta) {}
 

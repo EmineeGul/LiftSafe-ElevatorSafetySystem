@@ -23,6 +23,12 @@ import static org.springframework.http.HttpStatus.BAD_REQUEST;
 
 @Service
 public class SirketAyarServisi {
+    @org.springframework.beans.factory.annotation.Autowired
+    private PlatformAyarServisi platform;
+    private IslemPolitikasi kurallar() {
+        return platform==null ? IslemPolitikasi.TEMEL : platform.politika().ek();
+    }
+
     private final JdbcTemplate db;
     private final KullaniciYonetimiRepository kullanicilar;
     private final Validator validator;
@@ -90,6 +96,10 @@ public class SirketAyarServisi {
             return new Ozet(hata,null,null,null,null,null,null);
         }
 
+        var k=kurallar();
+        if (a.ozel() && !k.ozelKota()) hata.put("kota","Özel kota kullanımı kapalı.");
+        if (a.yenile() && !k.otomatikTercih()) hata.put("tarih","Otomatik yenileme tercihi kapalı.");
+        if (k.vade()>=0 && a.vade()>k.vade()) hata.put("fatura","Vade platform sınırını aşıyor.");
         Integer kisi = a.ozel() ? a.kullanici() : Integer.valueOf(p.kullanici());
         Integer lift = a.ozel() ? a.asansor() : Integer.valueOf(p.asansor());
         Integer gb = a.ozel() ? a.depolama() : Integer.valueOf(p.depolama());
@@ -105,7 +115,7 @@ public class SirketAyarServisi {
         LocalDate bitis = a.bitis();
         String durum = null;
         if (a.basla()==null || a.basla().getYear()<1 || a.basla().getYear()>9997
-                || a.deneme()<0 || a.deneme()>p.deneme()) {
+                || a.deneme()<0 || a.deneme()>p.deneme() || (k.denemeGun()>=0 && a.deneme()>k.denemeGun())) {
             hata.put("tarih","Başlangıç tarihini ve paket deneme süresini kontrol edin.");
         } else {
             var ucretli = a.basla().plusDays(a.deneme());
@@ -122,7 +132,7 @@ public class SirketAyarServisi {
         if (fiyat!=null && !hata.containsKey("indirim")) {
             var indirim = yuzde(fiyat,a.indirim());
             var net = fiyat.subtract(indirim);
-            var kdv = yuzde(net,p.kdv());
+            var kdv = yuzde(net,k.kdv()<0 ? p.kdv() : BigDecimal.valueOf(k.kdv()));
             hesap = new Hesap(fiyat,indirim,net,kdv,net.add(kdv),"Doğrulanmadı");
         }
         return new Ozet(hata,bitis,durum,kisi,lift,gb,hesap);

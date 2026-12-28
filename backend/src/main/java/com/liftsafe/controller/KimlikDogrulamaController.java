@@ -45,8 +45,8 @@ public class KimlikDogrulamaController {
     }
 
     @ExceptionHandler(KimlikDogrulamaServisi.ParolaDegisimiGerekli.class)
-    public ResponseEntity<Map<String, String>> ilkParola() {
+    public ResponseEntity<Map<String, String>> ilkParola(KimlikDogrulamaServisi.ParolaDegisimiGerekli hata) {
         return ResponseEntity.status(409).cacheControl(CacheControl.noStore())
-                .body(Map.of("kod","PAROLA_DEGISIMI_GEREKLI"));
+                .body(Map.of("kod","PAROLA_DEGISIMI_GEREKLI","minimum",Integer.toString(hata.minimum)));
     }
 }

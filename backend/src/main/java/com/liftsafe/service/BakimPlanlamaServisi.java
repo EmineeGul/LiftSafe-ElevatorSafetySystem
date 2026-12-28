@@ -16,6 +16,12 @@ import java.util.*;
 @Service
 @Transactional(readOnly=true)
 public class BakimPlanlamaServisi {
+    @org.springframework.beans.factory.annotation.Autowired
+    private PlatformAyarServisi platform;
+    private IslemPolitikasi kurallar() {
+        return platform==null ? IslemPolitikasi.TEMEL : platform.politika().ek();
+    }
+
     private final BakimPlanlamaRepository repo;
     private final Clock saat;
 
@@ -93,6 +99,7 @@ public class BakimPlanlamaServisi {
 
     @Transactional(propagation=Propagation.MANDATORY)
     public void yenidenPlanla(long sirket, Aralik a, long id) {
+        planSiniri(a.tarih(),false);
         araligiDogrulaVeKilitle(sirket,a,id);
     }
 
@@ -119,6 +126,7 @@ public class BakimPlanlamaServisi {
         kaynaklar(sirket,a,true);
         var onceki = repo.onceki(sirket,o.kullaniciId(),p.istekId());
         if (onceki.isPresent()) return onceki.get();
+        planSiniri(p.tarih(),false);
         cakismaKontrolu(sirket,a,null);
 
         if (dosyalar.size()!=p.kategoriler().size() || dosyalar.size()>5 ||
@@ -131,6 +139,13 @@ public class BakimPlanlamaServisi {
         belgeEkle(sirket, plan.id(), p.kategoriler(), dosyalar);
         repo.gecmis(sirket,plan.id(),o.kullaniciId());
         return plan;
+    }
+
+    @Transactional(propagation=Propagation.MANDATORY)
+    void planSiniri(LocalDate tarih,boolean denetim) {
+        int gun=denetim ? kurallar().denetimGun() : kurallar().bakimGun();
+        if (gun>0 && tarih!=null && tarih.isAfter(LocalDate.now(saat).plusDays(gun)))
+            throw hata("tarih","Planlama süresi platform sınırını aşıyor.");
     }
 
     @Transactional(propagation=Propagation.MANDATORY)

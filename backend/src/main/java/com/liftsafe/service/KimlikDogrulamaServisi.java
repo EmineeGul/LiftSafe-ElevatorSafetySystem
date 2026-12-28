@@ -29,6 +29,13 @@ import java.util.UUID;
 @Service
 @Transactional(readOnly = true)
 public class KimlikDogrulamaServisi {
+    @org.springframework.beans.factory.annotation.Autowired
+    private PlatformAyarServisi platformAyarlari;
+
+    private PlatformAyarServisi.Ayar politika() {
+        return platformAyarlari == null ? PlatformAyarServisi.TEMEL : platformAyarlari.politika();
+    }
+
 
     public static final String TOKEN_YAYIMCISI = "LiftSafe";
     private static final Set<String> DESTEKLENEN_ROLLER =
@@ -74,7 +81,15 @@ public class KimlikDogrulamaServisi {
             parolaKodlayici.matches(istek.parola(), karsilastirmaOzeti);
             throw new BadCredentialsException(GIRIS_HATASI);
         }
-        if (!parolaKodlayici.matches(istek.parola(), kullanici.getParola())) {
+        var ayar=politika();
+        boolean kilit=ayar.deneme()>0;
+        if (kilit && platformAyarlari.kilitli(kullanici.getId(),"GIRIS")) {
+            parolaKodlayici.matches(istek.parola(),karsilastirmaOzeti);
+            throw new YanlisParola();
+        }
+        boolean gecerli=parolaKodlayici.matches(istek.parola(), kullanici.getParola());
+        if (kilit) platformAyarlari.deneme(kullanici.getId(),"GIRIS",gecerli,ayar.deneme(),ayar.kilit());
+        if (!gecerli) {
             if (kullanici.getSirket()!=null)
                 kullaniciServisi.basarisizGiris(kullanici.getId(),kullanici.getSirket().getId());
             throw new YanlisParola();
@@ -83,9 +98,9 @@ public class KimlikDogrulamaServisi {
         OturumBilgisi oturum = oturumBilgisiniOlustur(kullanici);
         if (kullanici.isParolaDegistirilmeli()) {
             String yeni = istek.yeniParola();
-            if (yeni==null || yeni.isBlank() || yeni.length()<12 || yeni.getBytes(StandardCharsets.UTF_8).length>72
+            if (yeni==null || yeni.isBlank() || yeni.length()<ayar.minimum() || yeni.getBytes(StandardCharsets.UTF_8).length>72
                     || !yeni.equals(istek.tekrar()) || parolaKodlayici.matches(yeni,kullanici.getParola()))
-                throw new ParolaDegisimiGerekli();
+                throw new ParolaDegisimiGerekli(ayar.minimum());
             if (!kullaniciServisi.ilkParola(kullanici,parolaKodlayici.encode(yeni)))
                 throw new BadCredentialsException(GIRIS_HATASI);
         }
@@ -94,7 +109,7 @@ public class KimlikDogrulamaServisi {
                 .issuer(TOKEN_YAYIMCISI)
                 .subject(oturum.kullaniciId().toString())
                 .issuedAt(simdi)
-                .expiresAt(simdi.plus(tokenSuresi))
+                .expiresAt(simdi.plus(ayar.jwt()==null ? tokenSuresi : Duration.ofMinutes(ayar.jwt())))
                 .build();
         String token = jwtKodlayici.encode(
                 JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).header("surum",kullanici.getOturumSurumu()).build(), talepler)
@@ -122,7 +137,11 @@ public class KimlikDogrulamaServisi {
         }
     }
 
-    public static final class ParolaDegisimiGerekli extends RuntimeException {}
+    public static final class ParolaDegisimiGerekli extends RuntimeException {
+        public final int minimum;
+        public ParolaDegisimiGerekli() { this(12); }
+        public ParolaDegisimiGerekli(int minimum) { this.minimum=minimum; }
+    }
 
     private OturumBilgisi oturumBilgisiniOlustur(Kullanici kullanici) {
         List<String> roller = kullanici.getRoller().stream().map(Rol::getAd)

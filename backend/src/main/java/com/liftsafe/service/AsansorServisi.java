@@ -28,6 +28,8 @@ import java.util.Map;
 @Service
 @Transactional(readOnly = true)
 public class AsansorServisi {
+    @org.springframework.beans.factory.annotation.Autowired
+    private PlatformAyarServisi platformAyarlari;
     private final AsansorRepository asansorler;
     private final EntityManager entityManager;
     private final Clock asansorSaati;
@@ -151,6 +153,12 @@ public class AsansorServisi {
             return detayYaniti(kayit, bugun);
         }
 
+        if (platformAyarlari!=null) {
+            var ayar=platformAyarlari.politika();
+            if (ayar.ek().seriZorunlu() && (istek.seriNumarasi()==null || istek.seriNumarasi().isBlank()))
+                throw new AsansorApiException(HttpStatus.BAD_REQUEST,"Yeni asansör için seri numarası zorunludur.");
+            platformAyarlari.kapasite(sirketId,false,ayar.asansorSiniri());
+        }
         if (asansorler.kodVar(sirketId, kod)) {
             throw new AsansorApiException(HttpStatus.CONFLICT, "Bu asansör kodu şirketinizde zaten kayıtlı.",
                     Map.of("kod", "Bu asansör kodu şirketinizde zaten kayıtlı."));

@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { guvenlikOzeti, profilIstegi } from '../services/ProfilServisi.js'
 import { useVeri } from '../hooks/useBakimListeleme.js'
 import { turler } from '../components/bakim/BakimFiltreleri.jsx'
@@ -338,8 +338,8 @@ export default function AyarlarSayfasi({ kullanici, token, profilGuncelle, degis
         </Kart>
         <Kart id="ayar-bildirim" baslik="Bildirim Tercihleri Özeti">
           {bildirimler.map(([key, ad, zorunlu]) => <label className="ayar-satir" key={key}>
-            <span>{ad} bildirimleri{zorunlu && <small> · Zorunlu</small>}</span>
-            <input type="checkbox" role="switch" checked={secimler[key]} disabled={bekle || zorunlu}
+            <span>{ad} bildirimleri{profil.kapaliBildirimler?.includes(key) && <small> · Platformda kapalı</small>}{zorunlu && <small> · Zorunlu</small>}</span>
+            <input type="checkbox" role="switch" checked={secimler[key]} disabled={bekle || zorunlu || profil.kapaliBildirimler?.includes(key)}
               onChange={e => sec(key, e.target.checked)} />
           </label>)}
         </Kart>

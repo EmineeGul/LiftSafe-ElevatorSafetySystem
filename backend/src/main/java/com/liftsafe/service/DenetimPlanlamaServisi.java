@@ -31,6 +31,7 @@ public class DenetimPlanlamaServisi {
     @Transactional(isolation=Isolation.READ_COMMITTED)
     public Yanit planla(OturumBilgisi oturum, Istek p) {
         long sirket = AsansorServisi.sirketKimligi(oturum);
+        takvim.planSiniri(p.tarih(),true);
         takvim.araligiDogrulaVeKilitle(sirket,
                 new Aralik(p.asansor(), p.tarih(), p.baslangic(), p.bitis(), p.personel()), null);
         if (p.arizaId() != null && !repo.arizaVar(sirket, p.asansor(), p.arizaId()))

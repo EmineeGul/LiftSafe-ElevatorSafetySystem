@@ -14,7 +14,10 @@ export async function girisYap(eposta, parola, degisim) {
     throw new Error('Giriş servisine ulaşılamadı. Lütfen tekrar deneyin.')
   }
 
-  if (yanit.status === 409) return { degisim: true }
+  if (yanit.status === 409) {
+    const bilgi = await yanit.json().catch(() => null)
+    return { degisim: true, minimum: Number(bilgi?.minimum) || 12 }
+  }
   if (yanit.status === 401) {
     throw new Error('E-posta veya şifre hatalı.')
   }

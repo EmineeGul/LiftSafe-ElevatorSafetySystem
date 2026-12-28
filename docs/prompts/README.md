@@ -184,5 +184,10 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-064-F | Güvenlik ve teknik loglar | 2026-12-28 | Entegrasyon | [Prompt](064-F-guvenlik-log.md) | [Rapor](../reports/064-F-guvenlik-log.md) | PARTIAL |
 | PDD-064-G | Operasyon ve sistem raporu | 2026-12-28 | Entegrasyon | [Prompt](064-G-operasyon.md) | [Rapor](../reports/064-G-operasyon.md) | PARTIAL |
 | PDD-064-H | Sistem İzleme doğrulaması | 2026-12-28 | Test | [Prompt](064-H-sistem-izleme-dogrulama.md) | [Rapor](../reports/064-H-sistem-izleme-dogrulama.md) | PARTIAL |
+| PDD-065-A | Sistem Ayarları | 2026-12-28 | Frontend | [Prompt](065-A-sistem-ayarlari.md) | [Rapor](../reports/065-A-sistem-ayarlari.md) | PARTIAL |
+| PDD-065-B | Platform ayarları API | 2026-12-28 | Backend | [Prompt](065-B-platform-ayar-api.md) | [Rapor](../reports/065-B-platform-ayar-api.md) | PARTIAL |
+| PDD-065-C | İlk dört ayar kategorisi | 2026-12-28 | Entegrasyon | [Prompt](065-C-platform-politikalari.md) | [Rapor](../reports/065-C-platform-politikalari.md) | PARTIAL |
+| PDD-065-D | Abonelik ve finans politikaları | 2026-12-28 | Entegrasyon | [Prompt](065-D-abonelik-finans.md) | [Rapor](../reports/065-D-abonelik-finans.md) | PARTIAL |
+| PDD-065-E | Operasyon, bildirim ve dosya politikaları | 2026-12-28 | Entegrasyon | [Prompt](065-E-operasyon-dosya.md) | [Rapor](../reports/065-E-operasyon-dosya.md) | PARTIAL |
 
 PDD-058 ve PDD-059 açık. PDD-059 ve PDD-060-G için Stitch karşılaştırması bekleniyor.

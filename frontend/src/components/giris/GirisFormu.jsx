@@ -4,6 +4,7 @@ import { girisYap } from '../../services/KimlikDogrulamaServisi.js'
 export default function GirisFormu({ girisBasarili }) {
   const [eposta, epostaAyarla] = useState('')
   const [parola, parolaAyarla] = useState('')
+  const [minimum, sinirSec] = useState(12)
   const [degisim, degisimSec] = useState(false)
   const [parolaGorunur, parolaGorunurAyarla] = useState(false)
   const [beniHatirla, beniHatirlaAyarla] = useState(false)
@@ -50,6 +51,7 @@ export default function GirisFormu({ girisBasarili }) {
       } : undefined)
       if (oturum.degisim) {
         if (degisim) girisHatasiAyarla('Yeni şifreler eşleşmeli ve geçici şifreden farklı olmalıdır. Uzunluk sınırını kontrol edin.')
+        sinirSec(oturum.minimum || 12)
         degisimSec(true)
         return
       }
@@ -137,11 +139,11 @@ export default function GirisFormu({ girisBasarili }) {
         {hatalar.parola && <p id="giris-parola-hata" className="giris-hata" role="alert">{hatalar.parola}</p>}
       </div>
       {degisim && <>
-        <p role="status">İlk girişte şifrenizi değiştirin. En az 12 karakter, en fazla 72 bayt kullanın.</p>
+        <p role="status">İlk girişte şifrenizi değiştirin. En az {minimum} karakter, en fazla 72 bayt kullanın.</p>
         {['yeniParola', 'tekrar'].map(ad => <div className="giris-alani" key={ad}>
           <label htmlFor={ad}>{ad === 'tekrar' ? 'Yeni şifre tekrarı' : 'Yeni şifre'}</label>
           <div className="giris-kontrol"><input type="password" id={ad} name={ad}
-            autoComplete="new-password" required minLength={12} /></div>
+            autoComplete="new-password" required minLength={minimum} /></div>
         </div>)}
       </>}
       <div className="giris-secenekleri">
