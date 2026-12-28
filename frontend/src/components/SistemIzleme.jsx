@@ -210,7 +210,7 @@ function Operasyon({ data, log, filtre, degistir }) {
   const seri = data?.availability || []
   const olcum = seri.reduce((n,p) => n + p.samples, 0)
   const oran = olcum ? seri.reduce((n,p) => n + (p.percent ?? 0)*p.samples, 0)/olcum : null
-  const esikler = Object.entries(data?.limits || {}).map(([ad,n]) => ad.toUpperCase()+' ≥ %'+yaz(n))
+  const esikler = Object.entries(data?.limits || {}).map(([ad,n]) => ad.toUpperCase()+' ≥ '+yaz(n)+(ad==='p95'?' ms':'%'))
   return <>
     <div className="si-grid">
       <Tablo ad="Güvenlik olayları" baslik="Zaman|Olay türü|Modül"

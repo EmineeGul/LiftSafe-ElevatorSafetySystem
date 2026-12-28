@@ -327,3 +327,21 @@ Beş giriş senaryosu da aynı geçici HTTP sunucularında çalışır.
 | Harici bağlantılar, zaman aşımı, CI/CD durumları | SistemIzlemeTest | baglantiHatasiVeZamanAsimiBasariSayilmaz, jenkinsBuildTestDeployVeTekilKosu, webhookTeslimiVeDepoAyriDogrulanir |
 
 Manuel tarayıcı, Stitch ve canlı Jenkins doğrulaması kullanıcıya bırakıldı.
+
+## PDD-065-H
+
+[Sistem Ayarları raporu](../reports/065-H-sistem-ayarlari-dogrulama.md) · PARTIAL
+
+| Gereksinim | Sınıf | Test |
+|---|---|---|
+| Bakım aralığı ve geçersiz plan | PlatformPolitikaTest | planliBakimYalnizAraliktaEtkin |
+| İzleme ve iş kuralı sınırları | PlatformPolitikaTest | izlemeSinirlariVeLogGorunurlugu, islemSinirlariVarsayilanlariBozmaz |
+| Parolanın çıktıdan çıkarılması | PlatformPolitikaTest | istekParolasiJsonVeMetindeYok |
+| SUPER_ADMIN, zorunlu politikalar, onay ve tekrar doğrulama | LiftSafeIT | ayarYetkisiVeZorunluKurallar, acikOnayVeYenidenDogrulama |
+| V38/V39, sürüm, kalıcılık, izleme, varsayılanlar ve atomik audit | LiftSafeIT | v38V39KalicilikSurumVeVarsayilanlar, auditCakismasiGercekKaydiGeriAlir |
+| Parola, JWT, kilit ve izolasyon | LiftSafeIT | ilkParolaVeJwtSuresi, hesapKilidiSuresiVeSirketIzolasyonu |
+| Abonelik kataloğu ve finans | LiftSafeIT | fiyatDegisimiPolitikasi, faturaPolitikasi |
+| Operasyon, bildirim ve yükleme | LiftSafeIT | denetimPlanlamaSiniri, bildirimVeDosyaPolitikasi |
+| Bakım modu, kritik kayıtlar ve şirket sınırı | LiftSafeIT | bakimModundaKritikKayitlarKorunur |
+
+Manuel tarayıcı, Stitch ve canlı Jenkins doğrulaması kullanıcıda.

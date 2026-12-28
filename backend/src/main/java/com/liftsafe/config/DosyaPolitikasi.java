@@ -30,7 +30,8 @@ public class DosyaPolitikasi implements WebMvcConfigurer, HandlerInterceptor {
                 && !o.roller().contains("SIRKET_ADMIN") && o.roller().contains("TEKNISYEN")
                 && !ayarlar.getObject().politika().ek().teknisyenIndirme())
             throw new AsansorApiException(HttpStatus.FORBIDDEN,"Teknisyenler için bakım dosyası indirme kapalı.");
-        if (!(req instanceof MultipartHttpServletRequest multipart)) return true;
+        var multipart=org.springframework.web.util.WebUtils.getNativeRequest(req,MultipartHttpServletRequest.class);
+        if (multipart==null) return true;
         var files=multipart.getMultiFileMap().entrySet().stream().filter(e -> ALANLAR.contains(e.getKey()))
             .flatMap(e -> e.getValue().stream()).filter(f -> !f.isEmpty()).toList();
         if (files.isEmpty()) return true;

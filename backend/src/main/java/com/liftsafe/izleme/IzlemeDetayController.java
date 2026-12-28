@@ -43,6 +43,40 @@ public class IzlemeDetayController {
         return value;
     }
 
+    @org.springframework.beans.factory.annotation.Autowired private OperasyonController operasyon;
+    @org.springframework.beans.factory.annotation.Autowired private TeknikKayitlar records;
+    @org.springframework.beans.factory.annotation.Autowired private ObjectProvider<org.springframework.boot.actuate.health.HealthEndpoint> health;
+
+    private synchronized CompletableFuture<Object> sonKontrol(String key) {
+        var slot=cache.get(key);
+        return slot==null || slot.expires<System.nanoTime() ? null : slot.value;
+    }
+
+    @GetMapping("/baglantilar")
+    public ResponseEntity<?> connections(@RequestParam(defaultValue="false") boolean kontrol) {
+        var result=new HashMap<String,Object>();
+        result.put("yedek",operasyon.backups(0).stream().findFirst().orElse(null));
+        result.put("log",records.attached());
+        result.put("Actuator",health.getIfAvailable()!=null ? "Etkin" : "Algılanmadı");
+        try { result.put("PostgreSQL",Boolean.TRUE.equals(jdbc.queryForObject("select version() like 'PostgreSQL%'",Boolean.class)) ? "Bağlı" : "Doğrulanamadı"); }
+        catch (RuntimeException e) { result.put("PostgreSQL","Erişilemiyor"); }
+        var quality=cached("kalite",60,KaliteRaporu::local).copy().completeOnTimeout(null,3,TimeUnit.SECONDS).join();
+        result.put("JaCoCo",quality instanceof Map<?,?> q && q.get("coverage") instanceof Map<?,?> c && !c.isEmpty()
+            ? "Rapor okundu" : "Rapor bulunamadı");
+        for (String name:List.of("Jenkins","GitHub")) {
+            boolean github=name.equals("GitHub");
+            String env=System.getenv(github?"LIFTSAFE_GITHUB_REPO":"LIFTSAFE_JENKINS_URL");
+            var job=external && env!=null && !env.isBlank()
+                ? !kontrol ? sonKontrol(github?"github":"ci")
+                  : cached(github?"github":"ci",90,github?CiVerileri::github:CiVerileri::jenkins) : null;
+            Object value=job==null ? null : job.copy().completeOnTimeout(null,3,TimeUnit.SECONDS).join();
+            boolean valid=github ? value instanceof Map<?,?> m && m.containsKey("repo") : value!=null;
+            result.put(name,!external?"Pasif":env==null || env.isBlank()?"Yapılandırılmadı":job==null?"Kontrol edilmedi":!job.isDone()?"Bekleniyor":
+                valid?"Son kontrol başarılı":"Doğrulanamadı");
+        }
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(result);
+    }
+
     @GetMapping("/detay")
     public ResponseEntity<Map<String,Object>> detail() {
         var jobs = Map.of("db",cached("db",30,this::database),

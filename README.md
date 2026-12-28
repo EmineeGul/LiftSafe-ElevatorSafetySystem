@@ -80,3 +80,7 @@ PDD-061-H **PARTIAL** · Satır kapsamı %75,48’den %76,22’ye yükseldi. V29
 ## PDD-064 · Super Admin Sistem İzleme
 
 [PDD-064-H doğrulaması](docs/reports/064-H-sistem-izleme-dogrulama.md) **PARTIAL** · 479 birim ve 96 entegrasyon testi geçti. Birleşik JaCoCo satır kapsamı %80,41’den %81,86’ya yükseldi, dal kapsamı %65,34’ten %64,74’e düştü. [Test eşlemesi](docs/testing/04-gereksinim-test-izlenebilirligi.md#pdd-064-h) · [Quality Dashboard](backend/target/site/quality-dashboard/index.html). Manuel tarayıcı, Stitch ve canlı Jenkins kontrolleri kullanıcıda.
+
+## PDD-065 · Sistem Ayarları
+
+[PDD-065-H doğrulaması](docs/reports/065-H-sistem-ayarlari-dogrulama.md) **PARTIAL** · 483 birim ve 107 entegrasyon testi geçti. İzole PostgreSQL’de V38/V39 doğrulandı. Birleşik JaCoCo satır kapsamı %81,86’dan %81,82’ye, dal kapsamı %64,74’ten %63,04’e düştü. [Test eşlemesi](docs/testing/04-gereksinim-test-izlenebilirligi.md#pdd-065-h) · [Quality Dashboard](backend/target/site/quality-dashboard/index.html). Manuel tarayıcı, Stitch ve canlı Jenkins doğrulaması kullanıcıda.

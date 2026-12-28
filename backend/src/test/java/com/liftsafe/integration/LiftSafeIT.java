@@ -244,6 +244,183 @@ class LiftSafeIT {
         assertTrue(data.at("/son/uptime").asDouble()>0);
         assertTrue(data.path("seri").size()>0);
     }
+    private static final String AYAR="/api/super-admin/sistem-ayarlari";
+
+    private com.fasterxml.jackson.databind.node.ObjectNode taslak065(String token) throws Exception {
+        var kayit=mapper.readTree(call(get(AYAR),token,null,200)).required("kayit");
+        var q=mapper.createObjectNode().put("surum",kayit.required("surum").longValue())
+            .put("gerekce","Uyumluluk").put("onay",true).put("parola",PASS);
+        q.set("ayar",kayit.required("ayar"));
+        return q;
+    }
+
+    private void politika065(Map<String,?> fields) throws Exception {
+        assertEquals(1,db.update("update platform_ayarlari set ek=ek || ?::jsonb",mapper.writeValueAsString(fields)));
+    }
+
+    @Test void ayarYetkisiVeZorunluKurallar() throws Exception {
+        call(get(AYAR),null,null,401);
+        call(get(AYAR),admin,null,403);
+        call(put(AYAR),login("t",PASS,200),"{}",403);
+        var token=platformToken();
+        var q=taslak065(token);
+        var a=(com.fasterxml.jackson.databind.node.ObjectNode)q.required("ayar");
+        for (String key:List.of("audit","sirketIzolasyonu","kritikAriza","kritikBulgu")) {
+            a.put(key,false);
+            call(post(AYAR+"/dogrula"),token,q.toString(),400);
+            a.remove(key);
+        }
+        a.put("minimum",11);
+        call(put(AYAR),token,q.toString(),400);
+        assertEquals("1",value("select surum from platform_ayarlari"));
+    }
+
+    @Test void v38V39KalicilikSurumVeVarsayilanlar() throws Exception {
+        flyway.validate();
+        assertTrue(Arrays.stream(flyway.info().applied()).map(m->m.getVersion().toString()).toList().containsAll(List.of("38","39")));
+        assertEquals("10",value("select count(*) from pg_trigger where tgname='platform_dosya_siniri'"));
+        var token=platformToken();
+        var q=taslak065(token);
+        ((com.fasterxml.jackson.databind.node.ObjectNode)q.at("/ayar/ek")).put("cpu",82).put("metrikSn",15);
+        call(post(AYAR+"/dogrula"),token,q.toString(),200);
+        assertEquals("1",value("select surum from platform_ayarlari"));
+        call(put(AYAR),token,q.toString(),200);
+        call(put(AYAR),token,q.toString(),409);
+        var panel=mapper.readTree(call(get(AYAR),token,null,200));
+        assertEquals(82,panel.at("/kayit/ayar/ek/cpu").intValue());
+        assertEquals(82,mapper.readTree(call(get(IZLEME+"/operasyon"),token,null,200)).at("/limits/cpu").intValue());
+        assertEquals(1,panel.required("gecmis").size());
+        assertEquals(1,panel.at("/gecmis/0/yonetici").longValue());
+        assertEquals("Uyumluluk",panel.at("/gecmis/0/gerekce").textValue());
+        assertEquals(30,panel.at("/gecmis/0/eski/metrikSn").intValue());
+        assertEquals(15,panel.at("/gecmis/0/yeni/metrikSn").intValue());
+        assertEquals(2,panel.at("/gecmis/0/yeni").size());
+        assertFalse(panel.toString().contains(PASS) || panel.toString().contains(token));
+        q.put("surum",2).set("ayar",panel.required("varsayilan"));
+        call(put(AYAR),token,q.toString(),200);
+        assertEquals(panel.required("varsayilan"),taslak065(token).required("ayar"));
+        assertEquals("2",value("select count(*) from platform_ayar_audit"));
+    }
+
+    @Test void acikOnayVeYenidenDogrulama() throws Exception {
+        var token=platformToken();
+        var q=taslak065(token);
+        ((com.fasterxml.jackson.databind.node.ObjectNode)q.required("ayar")).put("minimum",16);
+        call(put(AYAR),token,q.put("onay",false).toString(),400);
+        q.put("onay",true).put("parola",UUID.randomUUID().toString());
+        for(int i=0;i<5;i++) call(put(AYAR),token,q.toString(),403);
+        call(put(AYAR),token,q.put("parola",PASS).toString(),403);
+        assertEquals("12",value("select minimum from platform_ayarlari"));
+        assertEquals("0",value("select count(*) from platform_ayar_audit"));
+        assertEquals("1",value("select count(*) from platform_giris_sayaci where kapsam='AYAR' and bitis>now()"));
+        login("a",PASS,200);
+    }
+
+    @Autowired com.liftsafe.service.PlatformAyarServisi platformAyar;
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional(propagation=org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
+    void auditCakismasiGercekKaydiGeriAlir() {
+        long id=db.queryForObject("insert into kullanicilar(ad,soyad,eposta,parola,parola_degistirilmeli) values('IT','A','audit@example.org',?,false) returning id",Long.class,encoder.encode(PASS));
+        try {
+            db.update("insert into kullanici_rolleri select ?,id from roller where ad='SUPER_ADMIN'",id);
+            var o=new com.liftsafe.dto.OturumBilgisi(id,"IT","A","",List.of("SUPER_ADMIN"),null);
+            var once=platformAyar.panel(o).kayit();
+            com.fasterxml.jackson.databind.node.ObjectNode a=mapper.valueToTree(once.ayar());
+            a.put("minimum",17);
+            db.update("insert into platform_ayar_audit values(?,?,now(),'Uyumluluk','{}','{}')",once.surum()+1,id);
+            assertThrows(org.springframework.dao.DuplicateKeyException.class,
+                () -> platformAyar.kaydet(o,once.surum(),a,"Uyumluluk",PASS));
+            assertEquals(once,platformAyar.panel(o).kayit());
+        } finally {
+            db.update("delete from platform_ayar_audit where yonetici=?",id);
+            db.update("delete from kullanici_rolleri where kullanici_id=?",id);
+            db.update("delete from kullanicilar where id=?",id);
+        }
+    }
+
+    @Test void ilkParolaVeJwtSuresi() throws Exception {
+        db.update("update platform_ayarlari set minimum=18,jwt=7");
+        db.update("update kullanicilar set parola_degistirilmeli=true where id=3");
+        entityManager.clear();
+        String next=UUID.randomUUID().toString();
+        for (int n:List.of(17,18)) {
+            String p=next.substring(0,n);
+            String body=mapper.writeValueAsString(Map.of("eposta","t@example.org","parola",PASS,"yeniParola",p,"tekrar",p));
+            var res=mapper.readTree(call(post("/api/auth/giris"),null,body,n==17?409:200));
+            if(n==17) assertFalse(res.has("token"));
+            else {
+                var claims=mapper.readTree(Base64.getUrlDecoder().decode(res.required("token").asText().split("[.]")[1]));
+                assertEquals(420,claims.required("exp").asLong()-claims.required("iat").asLong());
+            }
+        }
+    }
+
+    @Test void hesapKilidiSuresiVeSirketIzolasyonu() throws Exception {
+        db.update("update platform_ayarlari set deneme=3,kilit=10");
+        for(int i=0;i<3;i++) login("a","invalid",401);
+        login("a",PASS,401);
+        login("b",PASS,200);
+        assertEquals(1,db.update("update platform_giris_sayaci set bitis=now()-interval '1 second' where kullanici_id=1 and kapsam='GIRIS' and bitis>now()"));
+        login("a",PASS,200);
+        assertEquals("0",value("select count(*) from platform_giris_sayaci where kullanici_id=1"));
+    }
+
+    @Test void fiyatDegisimiPolitikasi() throws Exception {
+        var jwt=kur062();
+        var url=PK+"/"+sozlesme(jwt).required("paketId").asLong();
+        var paket=oku062(jwt,url);
+        politika065(Map.of("fiyatDegisimi",false));
+        yaz062(jwt,paket,"FIYAT",Map.of("aylik",250),400);
+        assertEquals(paket.required("fiyatGecmisi"),oku062(jwt,url).required("fiyatGecmisi"));
+        politika065(Map.of("fiyatDegisimi",true));
+        yaz062(jwt,paket,"FIYAT",Map.of("aylik",250),200);
+    }
+
+    @Test void faturaPolitikasi() throws Exception {
+        var jwt=kur062();
+        politika065(Map.of("vade",2,"kdv",20,"onEk","LS-"));
+        for (int i=0;i<4;i++) {
+            var veri=mapper.writeValueAsBytes(Map.of("tur","FATURA","istek",UUID.randomUUID(),"gerekce","Kesim",
+                "numara",i==1?"XX-1":"LS-1","donem","Aralık","tarih",bugun062.toString(),
+                "vade",bugun062.plusDays(i==0?3:2).toString(),"tutar","120","oran",i==2?"10":"20"));
+            call(multipart(FIN+"/3/islem").file(new org.springframework.mock.web.MockMultipartFile(
+                "veri","veri.json","application/json",veri)),jwt,null,i==3?200:400);
+        }
+        assertEquals("20.00",value("select vergi from sirket_fatura where sirket_id=3"));
+    }
+
+    @Test void denetimPlanlamaSiniri() throws Exception {
+        politika065(Map.of("denetimGun",1));
+        plan(1,"[\"K\"]",400);
+        politika065(Map.of("denetimGun",5));
+        plan(1,"[\"K\"]",201);
+    }
+
+    @Test void bildirimVeDosyaPolitikasi() throws Exception {
+        db.update("update kullanicilar set yeni_ariza=true,kritik_ariza=true,kritik_bulgu=true where id=1");
+        politika065(Map.of("yeniAriza",false,"dosyaMb",1,"uzantilar","PDF"));
+        var t=mapper.readTree(read("profil")).required("tercihler");
+        assertFalse(t.required("yeniAriza").asBoolean());
+        assertTrue(t.required("kritikAriza").asBoolean() && t.required("kritikBulgu").asBoolean());
+        for(int n:List.of(100,1048577)) {
+            String error=call(multipart("/api/profil/fotograf").file(new org.springframework.mock.web.MockMultipartFile(
+                "dosya","a.png","image/png",new byte[n])),admin,null,n==100?400:413);
+            assertTrue(error.contains(n==100?"uzantısı":"boyutu"),error);
+        }
+        assertNull(value("select profil_fotografi from kullanicilar where id=1"));
+    }
+
+    @Test void bakimModundaKritikKayitlarKorunur() throws Exception {
+        politika065(Map.of("bakimModu",true,"duyuru","BAKIM"));
+        assertTrue(mapper.readTree(read("platform-duyuru")).required("bakim").asBoolean());
+        call(delete("/api/profil/fotograf"),admin,null,503);
+        assertTrue(read("arizalar/1").contains("AR-A"));
+        assertTrue(read("asansorler/1").contains("\"kod\":\"A\""));
+        call(get("/api/arizalar/2"),admin,null,404);
+        call(post("/api/bakimlar/1/baslat"),login("t",PASS,200),null,200);
+    }
+
     String platformToken() throws Exception {
         db.update("update kullanici_rolleri set rol_id=(select id from roller where ad='SUPER_ADMIN') where kullanici_id=1");
         entityManager.clear();
@@ -852,7 +1029,7 @@ class LiftSafeIT {
         assertTrue(versions.containsAll(List.of("22", "23", "24", "25","26","27","28","29","30","31")));
         assertTrue(versions.containsAll(List.of("32","33","34")));
         assertTrue(versions.containsAll(List.of("35","36","37")));
-        assertEquals("37",flyway.info().current().getVersion().toString());
+        assertEquals("39",flyway.info().current().getVersion().toString());
         assertEquals(0,flyway.info().pending().length);
     }
     @Test void session() throws Exception { assertTrue(read("auth/oturum").contains("a@example.org")); }

@@ -13,7 +13,7 @@ public class PlatformAyarController {
     private final PlatformAyarServisi servis;
     public PlatformAyarController(PlatformAyarServisi servis) { this.servis=servis; }
 
-    public record Istek(long surum,JsonNode ayar,String gerekce,
+    public record Istek(long surum,JsonNode ayar,String gerekce,boolean onay,
                         @JsonProperty(access=JsonProperty.Access.WRITE_ONLY) String parola) {
         @JsonAnySetter public void bilinmeyen(String key,Object value) { throw new IllegalArgumentException(); }
         @Override public String toString() { return "Platform ayarı isteği"; }
@@ -31,6 +31,7 @@ public class PlatformAyarController {
 
     @PutMapping
     public PlatformAyarServisi.Panel kaydet(@AuthenticationPrincipal OturumBilgisi o,@RequestBody Istek istek) {
+        if (!istek.onay()) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST);
         return servis.kaydet(o,istek.surum(),istek.ayar(),istek.gerekce(),istek.parola());
     }
 }

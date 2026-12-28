@@ -19,7 +19,7 @@ public class PlatformAyarServisi {
                        int minimum,Integer jwt,int deneme,int kilit,boolean ilkGiris,String rol,boolean tekRol,IslemPolitikasi ek) {}
     public record Kayit(long surum,OffsetDateTime guncelleme,Ayar ayar) {}
     public record Degisim(long surum,long yonetici,OffsetDateTime zaman,String gerekce,JsonNode eski,JsonNode yeni) {}
-    public record Panel(Kayit kayit,long varsayilanSaniye,List<Degisim> gecmis) {}
+    public record Panel(Kayit kayit,long varsayilanSaniye,List<Degisim> gecmis,Ayar varsayilan) {}
     public static final Ayar TEMEL = new Ayar("LiftSafe","Europe/Istanbul","GG.AA.YYYY","24",true,0,0,
         12,null,0,0,false,"SECIM",false,IslemPolitikasi.TEMEL);
     private final JdbcTemplate db;
@@ -42,7 +42,13 @@ public class PlatformAyarServisi {
                 r.getBoolean("sirket_aktif"),r.getInt("kullanici_siniri"),r.getInt("asansor_siniri"),r.getInt("minimum"),r.getObject("jwt",Integer.class),
                 r.getInt("deneme"),r.getInt("kilit"),r.getBoolean("ilk_giris"),r.getString("rol"),r.getBoolean("tek_rol"),
                 r.getString("politikalar")==null ? IslemPolitikasi.TEMEL :
-                    json.convertValue(parse(r.getString("politikalar")),IslemPolitikasi.class))));
+                    politikalar(r.getString("politikalar")))));
+    }
+
+    private IslemPolitikasi politikalar(String veri) {
+        com.fasterxml.jackson.databind.node.ObjectNode defaults=json.valueToTree(IslemPolitikasi.TEMEL);
+        defaults.setAll((com.fasterxml.jackson.databind.node.ObjectNode)parse(veri));
+        return json.convertValue(defaults,IslemPolitikasi.class);
     }
 
     public Ayar politika() {
@@ -81,7 +87,7 @@ public class PlatformAyarServisi {
             select * from platform_ayar_audit where surum<=? order by surum desc limit 30
             """,(r,i) -> new Degisim(r.getLong("surum"),r.getLong("yonetici"),r.getObject("zaman",OffsetDateTime.class),
                 r.getString("gerekce"),parse(r.getString("eski")),parse(r.getString("yeni"))),kayit.surum());
-        return new Panel(kayit,sure.toSeconds(),gecmis);
+        return new Panel(kayit,sure.toSeconds(),gecmis,TEMEL);
     }
 
     private static AsansorApiException hata(String mesaj) { return new AsansorApiException(BAD_REQUEST,mesaj); }

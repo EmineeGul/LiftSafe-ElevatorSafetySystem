@@ -189,5 +189,8 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-065-C | İlk dört ayar kategorisi | 2026-12-28 | Entegrasyon | [Prompt](065-C-platform-politikalari.md) | [Rapor](../reports/065-C-platform-politikalari.md) | PARTIAL |
 | PDD-065-D | Abonelik ve finans politikaları | 2026-12-28 | Entegrasyon | [Prompt](065-D-abonelik-finans.md) | [Rapor](../reports/065-D-abonelik-finans.md) | PARTIAL |
 | PDD-065-E | Operasyon, bildirim ve dosya politikaları | 2026-12-28 | Entegrasyon | [Prompt](065-E-operasyon-dosya.md) | [Rapor](../reports/065-E-operasyon-dosya.md) | PARTIAL |
+| PDD-065-F | Yedekleme, izleme ve entegrasyonlar | 2026-12-28 | Entegrasyon | [Prompt](065-F-izleme-entegrasyon.md) | [Rapor](../reports/065-F-izleme-entegrasyon.md) | PARTIAL |
+| PDD-065-G | Gizlilik, bakım ve yapılandırma işlemleri | 2026-12-28 | Entegrasyon | [Prompt](065-G-bakim-yapilandirma.md) | [Rapor](../reports/065-G-bakim-yapilandirma.md) | PARTIAL |
+| PDD-065-H | Sistem Ayarları test ve kalite doğrulaması | 2026-12-28 | Doğrulama | [Prompt](065-H-sistem-ayarlari-dogrulama.md) | [Rapor](../reports/065-H-sistem-ayarlari-dogrulama.md) | PARTIAL |
 
 PDD-058 ve PDD-059 açık. PDD-059 ve PDD-060-G için Stitch karşılaştırması bekleniyor.

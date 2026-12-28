@@ -18,6 +18,11 @@ public class OperasyonController {
     private final TeknikKayitlar records;
     private final JdbcTemplate db;
     private final Map<String,Double> limits = new TreeMap<>();
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.liftsafe.service.PlatformAyarServisi ayarlar;
+    private com.liftsafe.service.IslemPolitikasi politika() {
+        return ayarlar==null ? com.liftsafe.service.IslemPolitikasi.TEMEL : ayarlar.politika().ek();
+    }
     private final String backup;
     private long storageTime;
     private Map<Long,Long> storage;
@@ -56,7 +61,9 @@ public class OperasyonController {
     public ResponseEntity<?> logs(@RequestParam(defaultValue="60") int dakika,
             @RequestParam(defaultValue="") String seviye,@RequestParam(defaultValue="") String servis,
             @RequestParam(defaultValue="true") boolean grupla,@RequestParam(defaultValue="0") int sayfa) {
-        var all=records.events(false,since(dakika));
+        var p=politika();
+        var all=records.events(false,Math.max(since(dakika),System.currentTimeMillis()-86400000L*p.logGun())).stream()
+            .map(e -> p.gizle() ? new Event(e.time(),e.level(),e.service(),"Maskeli",e.count()) : e).toList();
         var filtered=all.stream().filter(e -> (seviye.isEmpty() || e.level().equals(seviye))
             && (servis.isEmpty() || e.service().equals(servis))).toList();
         if (grupla) {
@@ -110,7 +117,10 @@ public class OperasyonController {
         }).toList();
     }
 
-    record Backup(long time,String status,String integrity,String restoreTest) {}
+    record Backup(long time,String status,String integrity,String restoreTest,Integer frequencyHours,Integer retentionDays) {}
+    private Integer positive(com.fasterxml.jackson.databind.JsonNode n) {
+        return n.isIntegralNumber() && n.canConvertToInt() && n.intValue()>0 ? n.intValue() : null;
+    }
     private String state(String value) {
         return Set.of("SUCCESS","FAILED","RUNNING","SKIPPED").contains(value)?value:null;
     }
@@ -128,7 +138,7 @@ public class OperasyonController {
                 for (var row : root) {
                     long t=row.path("time").asLong();
                     if (t>=since && t<=System.currentTimeMillis()) rows.add(new Backup(t,state(row.path("status").asText()),
-                        state(row.path("integrity").asText()),state(row.path("restoreTest").asText())));
+                        state(row.path("integrity").asText()),state(row.path("restoreTest").asText()),positive(row.path("frequencyHours")),positive(row.path("retentionDays"))));
                 }
             }
         } catch (Exception unavailable) { return List.of(); }
@@ -138,6 +148,11 @@ public class OperasyonController {
     record Incident(String service,long start,Long end,String status) {}
     record Availability(long time,Double percent,int samples) {}
     void history(List<SistemOlcumleri.Sample> samples,long since,int minutes,Map<String,Object> out) {
+        var p=politika();
+        var limits=new TreeMap<>(this.limits);
+        Map.of("cpu",p.cpu(),"ram",p.ram(),"disk",p.disk(),"5xx",p.hataOrani(),"p95",p.p95())
+            .forEach((k,v) -> { if (v>0) limits.put(k,v.doubleValue()); });
+        out.put("limits",limits);
         List<Incident> incidents=new ArrayList<>();
         List<Event> changes=new ArrayList<>();
         List<Event> alerts=new ArrayList<>();
@@ -172,6 +187,11 @@ public class OperasyonController {
             for (var limit : limits.entrySet()) {
                 String key=limit.getKey();
                 Double value=sample.degerler().get(key);
+                if (key.equals("p95")) {
+                    var total=new ApiOlcumleri.Stats();
+                    sample.trafik().values().forEach(total::merge);
+                    value=total.percentile(.95);
+                }
                 if (key.equals("5xx")) {
                     long calls=0,errors=0;
                     for (var stats : sample.trafik().values()) { calls+=stats.count; errors+=stats.errors; }
@@ -186,7 +206,7 @@ public class OperasyonController {
             incidents.add(new Incident(k,v,null,fresh?"Devam ediyor":"Ölçüm kesildi"));
             if (fresh) alerts.add(new Event(v,"ERROR",k,"Servis hazır değil",1));
         });
-        if (fresh) active.forEach((k,v) -> alerts.add(new Event(v,"WARN",k,"Eşik ≥ %"+limits.get(k),1)));
+        if (fresh) active.forEach((k,v) -> alerts.add(new Event(v,"WARN",k,"Eşik ≥ "+limits.get(k)+(k.equals("p95")?" ms":"%"),1)));
         var series=new ArrayList<Availability>();
         for (int i=0;i<Math.min(120,minutes*60000L/width);i++)
             series.add(new Availability(since+i*width,known[i]==0?null:100.0*up[i]/known[i],known[i]));
@@ -200,21 +220,22 @@ public class OperasyonController {
     public ResponseEntity<?> operations(@RequestParam(defaultValue="60") int dakika) {
         long since=since(dakika);
         var result=new HashMap<String,Object>();
-        var security=new ArrayList<>(records.events(true,since));
-        if (since<records.start && security.size()<200) {
+        long olayBaslangic=Math.max(since,System.currentTimeMillis()-86400000L*politika().olayGun());
+        var security=new ArrayList<>(records.events(true,olayBaslangic));
+        if (olayBaslangic<records.start && security.size()<200) {
             try {
                 db.query("""
                     select zaman from hesap_hareketleri where islem='Başarısız giriş'
                     and zaman>=? and zaman<? order by zaman desc limit 200
                     """,rs -> { security.add(new Event(rs.getTimestamp(1).getTime(),"WARN","Oturum","Başarısız giriş",1)); },
-                    new Timestamp(since),new Timestamp(records.start));
+                    new Timestamp(olayBaslangic),new Timestamp(records.start));
             } catch (RuntimeException ignored) { }
         }
         result.put("security",security.stream().limit(200).toList());
         result.put("companies",companies(since));
         result.put("backups",backups(since));
         result.put("backupConfigured",backup!=null && !backup.isBlank());
-        result.put("limits",limits);
+
         result.put("jenkinsConfigured",configured("LIFTSAFE_JENKINS_URL"));
         result.put("githubConfigured",configured("LIFTSAFE_GITHUB_REPO"));
         result.put("webhookConfigured",configured("LIFTSAFE_GITHUB_HOOK_ID") && configured("LIFTSAFE_GITHUB_TOKEN"));

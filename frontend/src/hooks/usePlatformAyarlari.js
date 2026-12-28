@@ -71,6 +71,8 @@ export function usePlatformAyarlari(token, cikisYap) {
         document.getElementById('ayar-onay')?.focus()
         return
       }
+      if (!window.confirm('Gösterilen değişiklikler tüm şirketler için geçerli olacak ve Audit Log’a yazılacak. Onaylıyor musunuz?')) return
+      body.onay=true
       body.gerekce=gerekce
       body.parola=parola.current.value
       parola.current.value=''
@@ -81,6 +83,7 @@ export function usePlatformAyarlari(token, cikisYap) {
       const sonuc=await istek(kaydet?'PUT':'POST',body)
       if (kaydet) {
         sifirla(sonuc)
+        window.dispatchEvent(new Event('platform-duyuru'))
         bildir('Ayarlar kaydedildi.')
       } else {
         dogrulandi(true)

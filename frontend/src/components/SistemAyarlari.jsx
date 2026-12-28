@@ -1,3 +1,4 @@
+import { apiAdresi } from '../services/KimlikDogrulamaServisi.js'
 import { bildirimler } from '../utils/kullaniciAlanlari.js'
 import { usePlatformAyarlari } from '../hooks/usePlatformAyarlari.js'
 import { useEffect, useRef, useState } from 'react'
@@ -42,23 +43,25 @@ const bolumler = [
     ['İzin verilen dosya türleri',null,['TUMU','PDF_JPG_PNG','JPG_PNG','PDF']], ['Depolama sağlayıcısı',undefined,'pasif']],
     ['Dosya türü ve boyut denetimi','Şirket kapsamı ve yetki denetimi'],['Harici depolama']],
   ['Yedekleme ve Kurtarma', [
-    ['Yedekleme sıklığı',undefined,'pasif'], ['Planlanan saat',undefined,'pasif'],
-    ['Saklama süresi (gün)',undefined,'pasif'], ['Son doğrulama',undefined,'pasif']],
-    [],['Otomatik yedekleme','Bütünlük kontrolü','Geri yükleme testi']],
+    ['Planlanan saat',undefined,'pasif']],[],['Otomatik yedekleme ayarı']],
   ['Sistem İzleme ve Loglar', [
+    ['Metrik aralığı (sn)',null,['15','30']], ['API P95 (ms)',null,'number'],
     ['CPU eşiği (%)',null,'number'], ['RAM eşiği (%)',null,'number'],
     ['Disk eşiği (%)',null,'number'], ['5xx hata eşiği (%)',null,'number']],
     ['Audit Log','Hassas log verilerini maskeleme'],['Harici log aktarımı']],
   ['CI/CD ve Entegrasyonlar', []],
   ['Veri Saklama ve Gizlilik', [
-    ['Teknik log saklama (gün)',null,'number'], ['Güvenlik olayı saklama (gün)',null,'number']],
+    ['Teknik log görünürlüğü (gün)',null,'number'], ['Güvenlik olayı görünürlüğü (gün)',null,'number']],
     ['Kişisel verilere erişim denetimi'],['Otomatik anonimleştirme']],
   ['Bakım Modu ve Sistem Duyuruları', [
-    ['Başlangıç zamanı',undefined,'pasif'], ['Bitiş zamanı',undefined,'pasif'],
-    ['Duyuru başlığı',undefined,'pasif'], ['Duyuru metni',undefined,'pasif']],
-    [],['Bakım modu','Sistem duyurusu yayınla']]
+    ['Başlangıç zamanı',null,'datetime-local'], ['Bitiş zamanı',null,'datetime-local'],
+    ['Sistem duyurusu',null,['KAPALI','BAKIM','GUNCELLEME']]]]
 ]
 const etiket = {
+  cpu:'CPU eşiği (%)',ram:'RAM eşiği (%)',disk:'Disk eşiği (%)',hataOrani:'5xx hata eşiği (%)',
+  metrikSn:'Metrik aralığı (sn)',p95:'API P95 (ms)',gizle:'Teknik olay türlerini de maskele',
+  logGun:'Teknik log görünürlüğü (gün)',olayGun:'Güvenlik olayı görünürlüğü (gün)',
+  baslangic:'Başlangıç zamanı',bitis:'Bitiş zamanı',duyuru:'Sistem duyurusu',bakimModu:'Bakım modunu etkinleştir',
   ad:'Platform adı', bolge:'Zaman dilimi', tarih:'Tarih biçimi', saat:'Saat biçimi',
   sirketAktif:'Varsayılan şirket durumu', kullaniciSiniri:'Şirket başına kullanıcı sınırı',
   asansorSiniri:'Şirket başına asansör sınırı', minimum:'En az parola uzunluğu',
@@ -76,11 +79,12 @@ const etiket = {
   teknisyenIndirme:'Teknisyenler görevlerine ait bakım dosyalarını indirebilsin',
   ...Object.fromEntries(bildirimler.filter(([, ,sabit]) => !sabit).map(([key,ad]) => [key,ad+' bildirimi']))
 }
-const switchler = {2:['ilkGiris'],3:['tekRol'],4:['yenileme','otomatikTercih','paketDegisimi','fiyatDegisimi','ozelKota'],
+const switchler = {10:['gizle'],13:['bakimModu'],2:['ilkGiris'],3:['tekRol'],4:['yenileme','otomatikTercih','paketDegisimi','fiyatDegisimi','ozelKota'],
   5:['kismiOdeme','dekontZorunlu','iade','kismiIade'],6:['seriZorunlu'],8:['teknisyenIndirme']}
 const opsiyonel = new Set(['denemeGun','ekGun','kdv','vade'])
 const anahtar=Object.fromEntries(Object.entries(etiket).map(([key,ad]) => [ad,key]))
 function goster(key,v) {
+  if (key==='duyuru') return ({KAPALI:'Kapalı',BAKIM:'Bakım çalışması planlandı.',GUNCELLEME:'Sistem güncellendi.'})[v]
   if (opsiyonel.has(key) && v===-1) return 'Mevcut kural'
   if (key==='uzantilar') return ({TUMU:'Modülün izin verdikleri',PDF_JPG_PNG:'PDF, JPG, JPEG, PNG',JPG_PNG:'JPG, JPEG, PNG',PDF:'Yalnız PDF'})[v]
   if (key==='jwt' && v==null) return 'Ortam varsayılanı'
@@ -110,7 +114,7 @@ function Anahtar({ ad, sabit }) {
     <input type="checkbox" role="switch" checked={sabit} disabled /></label>
 }
 
-function EkAlan({ i, logo, taslak, degistir, pasif }) {
+function EkAlan({ i,veri,kontrol, logo, taslak, degistir, pasif }) {
   if (i===0) return <div className="ayar-logo"><img src={logo} alt="LiftSafe" />
     <div><b>Platform logosu</b><small>Mevcut logo korunuyor</small></div><button disabled>Logo değiştir</button></div>
   if (i===3) return <div className="sa-tablo"><table><thead><tr><th>Rol</th><th>Sistem ayarları</th><th>Yetki düzenleme</th></tr></thead>
@@ -122,13 +126,24 @@ function EkAlan({ i, logo, taslak, degistir, pasif }) {
         disabled={pasif || sabit || !(key in taslak)} onChange={e => degistir(key,e.target.checked)} /></td>
       {['E-posta','SMS'].map(kanal => <td key={kanal}><input aria-label={ad+' '+kanal+' '+yok} type="checkbox" disabled /></td>)}</tr>)}</tbody>
     </table><small>Uygulama sütunu kullanıcıların seçebileceği bildirimleri belirler. E-posta ve SMS · {yok}</small></div>
-  if (i===11) return <div className="ayar-entegrasyon">{['Jenkins','GitHub','Webhook','SMTP','SMS','Harici depolama'].map((ad,j) =>
-    <div key={ad}><Simge i={j} /><b>{ad}</b><small>{yok}</small><button disabled>Yapılandır</button></div>)}</div>
-  if (i===13) return <p className="ayar-not">Bakım modu kullanıcı erişimini etkiler. Planlama ve yayınlama kapalıdır.</p>
+  if (i===9) {
+    const y=veri?.yedek
+    return <>{[['Sıklık (saat)',y?.frequencyHours],['Saklama (gün)',y?.retentionDays],['Son kayıt',zaman(y?.time)],
+      ['Yedek',y?.status],['Bütünlük',y?.integrity],['Geri yükleme testi',y?.restoreTest]].map(([ad,v]) =>
+      <div className="ayar-satir" key={ad}>{ad}<b>{v ?? 'Veri yok'}</b></div>)}
+      <small>Harici yedekleme raporu · Salt okunur</small></>
+  }
+  if (i===10) return <small>0 ortam eşiğini korur. P95 için 0 uyarıyı kapatır. Teknik log toplayıcı · {veri?.log==null?'Bilinmiyor':veri.log?'Etkin':'Pasif'}</small>
+  if (i===11) return <><div className="ayar-entegrasyon">{['Jenkins','GitHub','PostgreSQL','Actuator','JaCoCo'].map((ad,j) =>
+    <div key={ad}><Simge i={j} /><b>{ad}</b><small>{veri?.[ad] ?? veri?.mesaj ?? 'Bilinmiyor'}</small><button disabled>Devre dışı bırak</button></div>)}</div>
+    <button disabled={pasif || veri?.bekle} onClick={() => kontrol()}>Bağlantıları kontrol et</button>
+    <small>Salt okunur · Sonuçlar 90 saniyeye kadar önbellekte kalır.</small></>
+  if (i===12) return <small>İzleme görünürlüğü 1–7 gün. Saklama süreleri değişmez. Yasal, finansal, teknik ve Audit Log kayıtları silinmez.</small>
+  if (i===13) return <p className="ayar-not">İstanbul saati. İki tarih de boşsa bakım hemen başlar. Bakım yalnızca paket, abonelik ve profil fotoğrafı değişikliklerini durdurur. Güvenlik kayıtları erişilebilir. Seçilen duyuru kayıttan itibaren tüm oturumlarda gösterilir.</p>
   return null
 }
 
-export default function SistemAyarlari({ logo, token, cikisYap }) {
+export default function SistemAyarlari({ kirli,logo, token, cikisYap }) {
   const {panel,taslak,degistir,uygula,yukle,bekle,mesaj,gerekce,sec:gerekceSec,parola,onay,cakisma,vazgec}
     = usePlatformAyarlari(token,cikisYap)
   const eski=panel && {...panel.kayit.ayar,...panel.kayit.ayar.ek}
@@ -144,6 +159,41 @@ export default function SistemAyarlari({ logo, token, cikisYap }) {
   const menu = useRef(null)
   const alan = useRef([])
   const fark = eski ? Object.keys(etiket).filter(key => taslak[key] !== eski[key]) : []
+  const [veri,durumAta]=useState(null)
+  async function kontrol(signal) {
+    durumAta({bekle:true,mesaj:'Kontrol ediliyor…'})
+    try {
+      const res=await fetch(apiAdresi+'/api/super-admin/sistem-izleme/baglantilar?kontrol='+(!signal),{
+        headers:{Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.any([AbortSignal.timeout(15000),...(signal?[signal]:[])])})
+      if (!res.ok) throw Error()
+      const data=await res.json()
+      if (!signal?.aborted) durumAta(data)
+    } catch { if (!signal?.aborted) durumAta({mesaj:'Kontrol edilemedi'}) }
+  }
+  useEffect(() => {
+    const iptal=new AbortController()
+    kontrol(iptal.signal)
+    return () => iptal.abort()
+  },[token])
+  useEffect(() => {
+    kirli.current=!!fark.length
+    function uyar(e) { e.preventDefault(); e.returnValue='' }
+    if (kirli.current) window.addEventListener('beforeunload',uyar)
+    return () => { kirli.current=false; window.removeEventListener('beforeunload',uyar) }
+  },[kirli,fark.length])
+  function aktar() {
+    const ayar=Object.fromEntries(Object.keys(etiket).map(k => [k,['ad','onEk'].includes(k)?'***':eski[k]]))
+    const link=document.createElement('a')
+    link.href=URL.createObjectURL(new Blob([JSON.stringify({surum:panel.kayit.surum,ayar},null,2)],{type:'application/json'}))
+    link.download='platform-ayarlari.json'
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(link.href),1000)
+  }
+  function varsayilan(i,liste) {
+    const temel={...panel.varsayilan,...panel.varsayilan.ek}
+    const keys=[...liste.map(([ad]) => anahtar[ad]),...(switchler[i]||[]),...(i===7?bildirimler.map(([k]) => k):[])]
+    keys.filter(k => k in taslak && k in temel).forEach(k => degistir(k,temel[k]))
+  }
   const kartlar = [['Ayar kategorisi',bolumler.length],['Zorunlu kural',zorunlu.length],['Değişiklik',fark.length],
     ['Aktif kategori',String(aktif+1).padStart(2,'0')],['Ayar servisi',durum],['Sürüm',panel?.kayit.surum ?? '—']]
   useEffect(() => {
@@ -172,11 +222,11 @@ export default function SistemAyarlari({ logo, token, cikisYap }) {
   return <main className="ayar">
     <div className="sa-satir"><div><small>PLATFORM YÖNETİMİ</small><h1>Sistem Ayarları</h1>
       <p>Platform kurallarını ve entegrasyonları yönetin.</p></div>
-      <div className="sa-islemler"><button onClick={() => document.getElementById('ayar-gecmis').focus()}>Değişiklik geçmişi</button>
+      <div className="sa-islemler"><button disabled={pasif} onClick={aktar}>Kayıtlı ayarları dışa aktar</button><button onClick={() => document.getElementById('ayar-gecmis').focus()}>Değişiklik geçmişi</button>
         <button className="sa-vurgu" disabled={pasif || !fark.length} onClick={() => uygula(onay)}>{onay?'Kaydet':'Doğrula'}</button></div>
     </div>
     {(!panel || cakisma) && !bekle && <div className="sa-durum" role="alert">{mesaj}
-      <button onClick={() => yukle()}>{cakisma?'Taslağı bırak ve güncel sürümü yükle':'Tekrar dene'}</button></div>}
+      <button onClick={() => { if (!fark.length || window.confirm('Kaydedilmemiş ayarlar bırakılsın mı?')) yukle() }}>{cakisma?'Taslağı bırak ve güncel sürümü yükle':'Tekrar dene'}</button></div>}
     <div className="ayar-kartlar">{kartlar.map(([ad,deger],i) => <section key={ad} style={{'--renk':renkler[i]}}>
       <Simge i={i} />{ad}<strong>{deger}</strong></section>)}</div>
     <div className="ayar-govde">
@@ -192,7 +242,7 @@ export default function SistemAyarlari({ logo, token, cikisYap }) {
               const props = { disabled:!key || !(key in taslak) || pasif, value:key ? (opsiyonel.has(key) && taslak[key]===-1 ? '' : taslak[key] ?? '') : sabit ?? '',
                 onChange:e => {
                   const v=e.target.value
-                  degistir(key,key==='sirketAktif'?v==='true':tur==='number'?
+                  degistir(key,key==='sirketAktif'?v==='true':tur==='number'||key==='metrikSn'?
                     (v===''?(key==='jwt'?null:opsiyonel.has(key)?-1:''):Number(v)):v)
                 } }
               return <label key={isim}>{isim}
@@ -212,7 +262,8 @@ export default function SistemAyarlari({ logo, token, cikisYap }) {
             {switchler[i]?.map(key =>
               <label key={key} className="ayar-anahtar"><span>{etiket[key]}</span>
                 <input type="checkbox" role="switch" disabled={pasif || !(key in taslak)} checked={!!taslak[key]} onChange={e => degistir(key,e.target.checked)} /></label>)}
-            <EkAlan {...{i,logo,taslak,degistir,pasif}} />
+            <EkAlan {...{i,veri,kontrol,logo,taslak,degistir,pasif}} />
+            <button disabled={pasif || !panel?.varsayilan || [9,11].includes(i)} onClick={() => varsayilan(i,liste)}>Kategori varsayılanlarını taslağa al</button>
             {kurallar.map(k => <Anahtar key={k} ad={k} sabit />)}
             {desteksiz.map(k => <Anahtar key={k} ad={k} sabit={false} />)}
             {i===1 && <p className="ayar-bilgi">Şirket verileri birbirinden ayrılır. İzolasyon kapatılamaz.</p>}
@@ -224,12 +275,12 @@ export default function SistemAyarlari({ logo, token, cikisYap }) {
                 <td>{goster(k,h.eski[k])}</td><td>{goster(k,h.yeni[k])}</td><td>{h.gerekce}</td></tr>))
               : <tr><td colSpan={6}>Veri Yok</td></tr>}</tbody></table></div></section>
         <section className="ayar-kritik"><h2>Kritik işlemler</h2><small>Bu işlemler platformun tamamını etkiler. {yok}.</small>
-          <div className="ayar-form">{['Oturumları sonlandır','Önbelleği temizle','Ayarları sıfırla','Bakım modunu aç'].map(v =>
+          <div className="ayar-form">{['Oturumları sonlandır','Önbelleği temizle'].map(v =>
             <button key={v} disabled>{v}</button>)}</div></section>
       </div>
       <aside className="sa-kolon ayar-ozet" aria-label="Yapılandırma özeti">
         <section id="sa-uyari" tabIndex={-1}><h2>Yapılandırma özeti</h2>
-          <small>İlk dokuz kategorinin desteklenen ayarları platform genelinde geçerlidir.</small>
+          <small>Desteklenen ayarları platform genelinde geçerlidir.</small>
           <div className="ayar-satir">Erişim <b>SUPER_ADMIN</b></div>
           <div className="ayar-satir">Doğrulama <b>{fark.length && !onay ? "Bekliyor" : durum}</b></div>
           <div className="ayar-satir">Son güncelleme <b>{zaman(panel?.kayit.guncelleme)}</b></div></section>
@@ -239,6 +290,8 @@ export default function SistemAyarlari({ logo, token, cikisYap }) {
             <span>{goster(key,eski[key])} → <strong>{goster(key,taslak[key])}</strong></span>
             <button disabled={pasif} onClick={() => degistir(key,eski[key])}>Geri al</button></div>)}</section>
         {onay && <section id="ayar-onay" tabIndex={-1}><h2>Yönetici doğrulaması</h2>
+          <p>{fark.length} değişiklik tüm şirketlere uygulanacak. {fark.map(k => etiket[k]).join(', ')}.
+          {fark.some(k => ['bakimModu','baslangic','bitis'].includes(k)) && ' Bakım süresince paket, abonelik ve profil fotoğrafı değişiklikleri durur.'}</p>
           <div className="ayar-form"><label>Gerekçe<select disabled={pasif} value={gerekce} onChange={e => gerekceSec(e.target.value)}>
             <option value="">Seçin</option>{['Platform düzenlemesi','Güvenlik iyileştirmesi','Operasyon gereksinimi','Uyumluluk'].map(v => <option key={v}>{v}</option>)}
           </select></label>
@@ -250,8 +303,8 @@ export default function SistemAyarlari({ logo, token, cikisYap }) {
     </div>
     <footer className="ayar-alt"><button aria-live="polite" onClick={() => document.getElementById('ayar-fark').focus()}>
       {fark.length} değişiklik</button><span role="status">{mesaj}</span>
-      <button disabled={pasif || !fark.length} onClick={vazgec}>Vazgeç</button>
-      {cakisma && <button onClick={() => yukle()}>Taslağı bırak ve yenile</button>}
+      <button disabled={pasif || !fark.length} onClick={() => window.confirm('Tüm taslak değişiklikleri bırakılsın mı?') && vazgec()}>Vazgeç</button>
+      {cakisma && <button onClick={() => { if (!fark.length || window.confirm('Kaydedilmemiş ayarlar bırakılsın mı?')) yukle() }}>Taslağı bırak ve yenile</button>}
       <button className="sa-vurgu" disabled={pasif || !fark.length} onClick={() => uygula(onay)}>{onay?'Kaydet':'Doğrula'}</button></footer>
   </main>
 }

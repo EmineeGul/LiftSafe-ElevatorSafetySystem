@@ -43,13 +43,19 @@ function Navigasyon({ kapat, cikisYap, harfler, sayfa }) {
 }
 
 export default function SuperAdminLayout({ kullanici, token, cikisYap }) {
+  const kirli=useRef(false)
+  const ayril=() => !kirli.current || window.confirm('Kaydedilmemiş ayarlar kaybolacak. Ayrılmak istiyor musunuz?')
+  const cik=() => { if (ayril()) cikisYap() }
   const [rota, sayfaSec] = useState(aktifSayfa)
   const yeni = rota === 'yeni'
   const detay = typeof rota === 'string' && !yeni
   const sayfa = yeni || detay ? 1 : rota
   const platform = usePlatformSirketleri(token, cikisYap, !detay && sayfa !== 2 && sayfa !== 5 && sayfa !== 7)
   useEffect(() => {
-    const degistir = () => sayfaSec(aktifSayfa())
+    const degistir = () => {
+      if (aktifSayfa()!==7 && !ayril()) window.history.replaceState(null,'',yollar[7])
+      else sayfaSec(aktifSayfa())
+    }
     window.addEventListener('hashchange', degistir)
     return () => window.removeEventListener('hashchange', degistir)
   }, [])
@@ -92,7 +98,7 @@ export default function SuperAdminLayout({ kullanici, token, cikisYap }) {
 
   const isim = kullanici.ad + ' ' + kullanici.soyad
   const harfler = (kullanici.ad[0] + kullanici.soyad[0]).toLocaleUpperCase('tr')
-  const nav = <Navigasyon sayfa={sayfa} harfler={harfler} cikisYap={cikisYap} kapat={() => mobil.current.close()} />
+  const nav = <Navigasyon sayfa={sayfa} harfler={harfler} cikisYap={cik} kapat={() => mobil.current.close()} />
   return <div className="sa">
     <aside className="sa-nav">{nav}</aside>
     <dialog ref={mobil} aria-label="Super Admin menüsü">
@@ -106,13 +112,13 @@ export default function SuperAdminLayout({ kullanici, token, cikisYap }) {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0v5l2 3H3l2-3zM10 21h4" /></svg>
         </button>
         <div className="sa-hesap"><b>{harfler}</b><div><strong id="oturum-kullanici">{isim}</strong><small>Super Admin</small></div></div>
-        <button id="oturum-cikis" onClick={cikisYap}>Çıkış yap</button>
+        <button id="oturum-cikis" onClick={cik}>Çıkış yap</button>
       </header>
       {!detay && sayfa !== 2 && sayfa !== 5 && sayfa !== 7 && platform.hata && <div role="alert" className="sa-durum">{platform.hata}
         <button onClick={platform.yenile}>Tekrar dene</button></div>}
       {detay ? <SirketDetayi key={rota} kod={rota} istek={platform.istek} kendi={rota==='LS-'+kullanici.sirket?.id} /> : yeni ? <YeniSirket istek={platform.istek} yenile={platform.yenile} /> : sayfa === 1 ? <SirketYonetimi {...platform.veri} istek={platform.istek} surum={platform.surum}
         kendiSirket={kullanici.sirket && 'LS-' + kullanici.sirket.id} yenile={platform.yenile} yukleniyor={platform.yukleniyor} />
-        : sayfa === 7 ? <SistemAyarlari logo={logo} token={token} cikisYap={cikisYap} />
+        : sayfa === 7 ? <SistemAyarlari kirli={kirli} logo={logo} token={token} cikisYap={cikisYap} />
         : sayfa === 5 ? <SistemIzleme {...{ token, cikisYap, kayitlar }} />
         : sayfa === 3 ? <FinansIcerigi {...platform} kendi={'LS-'+kullanici.sirket?.id} />
         : sayfa === 2 ? <AbonelikYonetimi {...platform} /> : <PlatformGenelBakis {...{ kontrol, bekle, kayitlar }} platform={platform.veri} />}

@@ -41,7 +41,7 @@ class ProfilServisiTest {
     void kayittaKritikTercihlerKorunurVeGuncelProfilDonderilir() {
         var t = tercihler(50,true,true);
         var profil = new Profil("Ada","Test","a@example.org","+90 555 111 22 33",null,
-                "Teknik",null,null,t,true,null,List.of());
+                "Teknik",null,null,t,true,null,List.of(),java.util.Set.of());
         when(db.update(anyString(),any(Object[].class))).thenReturn(1);
         when(db.query(contains("FROM kullanicilar"), org.mockito.ArgumentMatchers.<RowMapper<Profil>>any(),
                 eq(7L),eq(9L))).thenReturn(List.of(profil));

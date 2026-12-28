@@ -68,7 +68,20 @@ class SistemOlcumleri {
         if (Double.isFinite(value) && value >= 0) values.put(key, value * factor);
     }
 
-    @Scheduled(fixedDelay = 30000, initialDelay = 1000)
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.liftsafe.service.PlatformAyarServisi ayarlar;
+    private long sonOlcum;
+
+    @Scheduled(fixedDelay = 15000, initialDelay = 1000)
+    void scheduled() {
+        int seconds=30;
+        try { seconds=ayarlar.politika().ek().metrikSn(); }
+        catch (org.springframework.dao.DataAccessException ignored) { /* DB kesintisinde de ?l? */ }
+        if (System.currentTimeMillis()-sonOlcum<seconds*1000L) return;
+        sonOlcum=System.currentTimeMillis();
+        collect();
+    }
+
     void collect() {
         Map<String,Double> v = new HashMap<>();
         gauge(v,"cpu","system.cpu.usage",100);
@@ -115,7 +128,7 @@ class SistemOlcumleri {
         var sample = new Sample(System.currentTimeMillis(),v,services,api.drain());
         synchronized (history) {
             history.addLast(sample);
-            while (history.size() > 20160 || history.getFirst().zaman() <= sample.zaman()-604800000L) history.removeFirst();
+            while (history.size() > 40320 || history.getFirst().zaman() <= sample.zaman()-604800000L) history.removeFirst();
         }
     }
 
