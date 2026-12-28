@@ -1,4 +1,5 @@
-﻿import { useState } from 'react'
+﻿import { apiAdresi } from '../services/KimlikDogrulamaServisi.js'
+import { useState, useRef } from 'react'
 import { useDenetim } from '../hooks/useDenetim.js'
 import { etiket } from '../components/SistemAyarlari.jsx'
 import '../styles/islem-gecmisi.css'
@@ -6,7 +7,7 @@ import '../styles/islem-gecmisi.css'
 const kategoriler = ['Tümü','Şirketler','Kullanıcılar','Oturumlar','Rol ve yetki','Teknik operasyon','Abonelik','Finans','Sistem']
 const renkler = ['#38d7c5','#649cff','#ffb455','#c38cff','#2cc4f1','#f080a2','#89ce65','#ff7575']
 const sonuclar = ['Başarılı','Başarısız','Engellendi','İptal edildi']
-const kaynaklar = {AYR:'Platform ayarları',SRK:'Şirket oluşturma',DRM:'Şirket durumu',PKT:'Paket',YNT:'Şirket yönetimi',
+const kaynaklar = {RPR:'Denetim raporu',AYR:'Platform ayarları',SRK:'Şirket oluşturma',DRM:'Şirket durumu',PKT:'Paket',YNT:'Şirket yönetimi',
   ABN:'Abonelik görüntüsü',HSP:'Hesap',ASN:'Asansör',BKM:'Bakım',ARZ:'Arıza',MDH:'Müdahale',KRR:'Teknik karar',
   GDN:'Denetim kararı',PLN:'Denetim planı',SLM:'Asansör silme',UYG:'Asansör uygunluğu',KNT:'Bakım kontrolü',ROL:'Rol değişikliği',GUV:'Erişim denetimi'}
 const gun = 86400000
@@ -17,7 +18,7 @@ const tarih = t => new Date(t).toLocaleString('tr-TR',{dateStyle:'short',timeSty
 const miktar = (liste,sec=()=>true) => liste.reduce((n,r)=>n+(sec(r)?r.adet:0),0)
 const kisi = r => r.kullanici ? '#'+r.kullanici : r.tur==='Sistem'?'Sistem':'—'
 const sirket = r => r.sirket ? 'LS-'+r.sirket : '—'
-const deger = v => typeof v==='boolean' ? (v?'Açık':'Kapalı') : v ?? '—'
+const deger = v => typeof v==='string' && !/^[A-ZÇĞİÖŞÜ_, ·]+$|^(Aktif|Deneme|Pasif|Askıya alındı|Diğer)$/.test(v) ? '***' : typeof v==='boolean' ? (v?'Açık':'Kapalı') : v ?? '—'
 const kartlar = [
   ['Toplam işlem','≡',()=>true],['Başarılı','✓',r=>r.sonuc==='Başarılı'],['Başarısız','×',r=>r.sonuc==='Başarısız'],
   ['Engellenen','⊘',r=>r.sonuc==='Engellendi'],['İptal edilen','↶',r=>r.sonuc==='İptal edildi'],
@@ -88,7 +89,7 @@ function Detay({veri:r,hata}) {
     <Tablo sutun={['Alan','Eski','Yeni']} durum={!alanlar.length&&'Gösterilebilir fark yok'}>
       {alanlar.map(k=><tr key={k}><td>{etiket[k]||k}</td><td>{deger(r.eski[k])}</td><td>{deger(r.yeni[k])}</td></tr>)}
     </Tablo>
-    <h3>Değişiklik gerekçesi</h3><p>{r.gerekce||'—'}</p>
+    <h3>Değişiklik gerekçesi</h3><p>{r.gerekce?'***':'—'}</p>
     <h3>Teknik izlenebilirlik</h3>
     {[['Modül',r.modul],['Kaynak',kaynaklar[r.kaynak]],['Kayıt',r.referans],['Korelasyon kimliği',r.korelasyon]].map(([ad,v])=>
       <div key={ad} className="sa-satir">{ad}<b>{v||'—'}</b></div>)}
@@ -105,6 +106,40 @@ export default function IslemGecmisi({token,cikisYap}) {
   const {veri={},hata}=useDenetim(token,cikisYap,'?'+new URLSearchParams(f),surum)
   const {satirlar=[],sekmeler=[],sirketler=[],sonIslemler=[],kritik=[]}=veri
   const toplam=miktar(sekmeler,r=>!f.kategori||r.kategori===f.kategori)
+  const {durum:d={}}=veri
+  const [mesaj,raporBildir]=useState('')
+  const [mesgul,bekle]=useState(false)
+  const sonIstek=useRef(null)
+  async function indir(bicim) {
+    if (mesgul) return
+    bekle(true)
+    raporBildir('Rapor hazırlanıyor…')
+    try {
+      const body=JSON.stringify(f)
+      const anahtar=bicim+body
+      if (sonIstek.current?.anahtar!==anahtar) sonIstek.current={anahtar,id:crypto.randomUUID()}
+      const res=await fetch(apiAdresi+'/api/super-admin/islem-gecmisi/rapor/'+bicim+'?istek='+sonIstek.current.id,{
+        method:'POST',body,signal:AbortSignal.timeout(60000),
+        headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'}
+      })
+      if ([401,403].includes(res.status)) return cikisYap()
+      if (res.status===409) {
+        sonIstek.current=null
+        return raporBildir('Bu istek için rapor zaten oluşturuldu.')
+      }
+      if (res.status===413) return raporBildir('Filtreleri 1.000 kayda kadar daraltın.')
+      if (!res.ok) throw new Error()
+      const link=document.createElement('a')
+      link.href=URL.createObjectURL(await res.blob())
+      link.download='denetim-'+f.ilk+'-'+f.son+'.'+bicim
+      link.click()
+      setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+      sonIstek.current=null
+      raporBildir('Rapor oluşturuldu.')
+      yenile(n=>n+1)
+    } catch { raporBildir('Rapor indirilemedi.') }
+    finally { bekle(false) }
+  }
   const no=secim||satirlar[0]?.no
   const detay=useDenetim(token,cikisYap,no?'/'+no:null,surum)
   function degistir(yeni) {
@@ -141,7 +176,7 @@ export default function IslemGecmisi({token,cikisYap}) {
         {Object.entries({sonuc:['Sonuç',...sonuclar],onem:['Önem','Normal','Yüksek','Kritik'],tur:['Tür','Kullanıcı','Sistem'],kaynak:['Kaynak',...Object.keys(kaynaklar)],
           sira:['Sıralama','zaman','islem','sonuc','onem','sirket','kullanici','kategori'],yon:['Yön','desc','asc']}).map(([k,[ad,...liste]])=>
           <select key={k} aria-label={ad} name={k} defaultValue={f[k]}>{!['yon','sira'].includes(k)&&<option value="">{ad}</option>}
-            {liste.map(v=><option key={v} value={v}>{kaynaklar[v]||({zaman:'Tarih',islem:'İşlem',sonuc:'Sonuç',onem:'Önem',sirket:'Şirket',kullanici:'Kullanıcı',kategori:'Kategori',desc:'Azalan',asc:'Artan'})[v]||v}</option>)}</select>)}
+            {liste.map(v=><option key={v} disabled={v==='RPR'&&!d.hazir} value={v}>{kaynaklar[v]||({zaman:'Tarih',islem:'İşlem',sonuc:'Sonuç',onem:'Önem',sirket:'Şirket',kullanici:'Kullanıcı',kategori:'Kategori',desc:'Azalan',asc:'Artan'})[v]||v}</option>)}</select>)}
         <button className="sa-vurgu">Filtrele</button><button type="button" onClick={()=>{ata(varsayilan());sec(null);kur(form+1);bildir('')}}>Temizle</button>
       </form>{uyari&&<p role="alert">{uyari}</p>}</section>
     <div className="sa-iki"><section><div className="sa-satir"><h2>Merkezi Audit Log</h2><small>{hata||toplam+' kayıt'}</small></div>
@@ -174,10 +209,17 @@ export default function IslemGecmisi({token,cikisYap}) {
       <section><h2>Kritik işlem zaman çizelgesi</h2>{kritik.length?kritik.map(r=>
         <div className="ig-zaman" key={r.no}>{ac(r)} {r.islem}<small>{tarih(r.zaman)} · {sirket(r)} · {kisi(r)} · {r.sonuc}</small></div>):<p>{bos}</p>}</section>
       <section><h2>Audit Log bütünlük ve saklama durumu</h2>
-        {['Bütünlük kontrolü','Son doğrulama','Saklama süresi','Arşiv durumu'].map(k=><div className="sa-satir" key={k}>{k}<b>—</b></div>)}</section>
+        <small>{f.sirket?'LS-'+f.sirket:'Tüm platform'} · Tüm dönemler</small>
+        {[['Toplam kayıt',d.toplam],['En eski kayıt',d.ilk&&tarih(d.ilk)],['En yeni kayıt',d.son&&tarih(d.son)],
+          ['Bütünlük kontrolü',!d.kontrol?'Kontrol edilmedi':d.sorun>0?d.sorun+' uyuşmazlık':d.toplam>0&&d.sorun===0?'Doğrulandı':'Kayıt yok'],
+          ['Son kontrol',d.kontrol&&tarih(d.kontrol)],['Saklama politikası',d.saklama],['Arşiv durumu',d.arsiv]]
+          .map(([k,v])=><div className="sa-satir" key={k}>{k}<b>{v??'—'}</b></div>)}</section>
     </div>
-    <section id="ig-rapor" tabIndex={-1}><h2>Denetim raporu</h2><small>Merkezi raporlama hizmeti bağlı değil.</small>
-      <div className="sa-islemler">{['Excel','CSV','PDF'].map(k=><button disabled key={k}>↓ {k}</button>)}</div></section>
+    <section id="ig-rapor" tabIndex={-1}><h2>Denetim raporu</h2>
+      <small>{d.hazir?'Aktif filtreler · En fazla 1.000 kayıt · Arama metni gizlenir':'Raporlama etkin değil'}</small>
+      <div className="sa-islemler">{[['Excel','xlsx'],['CSV','csv'],['PDF','pdf']].map(([k,t])=>
+        <button disabled={!d.hazir||mesgul||!toplam||toplam>1000} onClick={()=>indir(t)} key={k}>↓ {k}</button>)}</div>
+      <small role="status">{mesaj}</small></section>
   </main>
 }
 

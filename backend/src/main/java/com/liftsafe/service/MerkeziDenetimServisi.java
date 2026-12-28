@@ -32,14 +32,17 @@ public class MerkeziDenetimServisi {
         "onem",List.of("Normal","Yüksek","Kritik"),
         "tur",List.of("Sistem","Kullanıcı"),
         "kaynak",List.of("AYR","SRK","DRM","PKT","YNT","ABN","HSP","ASN","BKM","ARZ",
-                "MDH","KRR","GDN","UYG","KNT","ROL","GUV","PLN","SLM"));
+                "MDH","KRR","GDN","UYG","KNT","ROL","GUV","PLN","SLM","RPR"));
     private static final Map<String,String> SIRA = Map.of("zaman","d.zaman","islem","d.islem",
         "sonuc","d.sonuc","sirket","d.sirket","kullanici","d.kullanici","kategori","d.kategori",
         "onem","case d.onem when 'Kritik' then 3 when 'Yüksek' then 2 else 1 end");
     private final NamedParameterJdbcTemplate db;
     private final ObjectMapper json;
 
-    public MerkeziDenetimServisi(NamedParameterJdbcTemplate db,ObjectMapper json) {
+    private final ArizaAktarimi aktarim;
+
+    public MerkeziDenetimServisi(NamedParameterJdbcTemplate db,ObjectMapper json,ArizaAktarimi aktarim) {
+        this.aktarim=aktarim;
         this.db=db;
         this.json=json;
     }
@@ -54,8 +57,8 @@ public class MerkeziDenetimServisi {
         if (!uygun) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Geçersiz denetim filtresi");
     }
 
-    public Map<String,Object> liste(OturumBilgisi o, Filtre f) {
-        PlatformSirketServisi.yetki(o);
+    private record Sorgu(Map<String,Object> args,String kosul,String secili,String simdi,String siralama) {}
+    private Sorgu sorgu(Filtre f) {
         var son=Objects.requireNonNullElse(f.son(),LocalDate.now(BOLGE));
         gerekli(son.getYear()>=2000 && !son.isAfter(LocalDate.now(BOLGE)));
         var ilk=Objects.requireNonNullElseGet(f.ilk(),()->son.minusDays(13));
@@ -95,6 +98,19 @@ public class MerkeziDenetimServisi {
         }
         String secili=f.kategori()==null ? "" : " and d.kategori=:kategori";
         String simdi=kosul+" and d.zaman>=:ilk";
+        return new Sorgu(args,kosul,secili,simdi," order by "+sira+" "+yon+" nulls last,d.no desc");
+    }
+
+    private boolean hazir() {
+        return Boolean.TRUE.equals(db.getJdbcTemplate().queryForObject(
+            "select to_regclass('denetim_kontrol') is not null",Boolean.class));
+    }
+
+    public Map<String,Object> liste(OturumBilgisi o, Filtre f) {
+        PlatformSirketServisi.yetki(o);
+        var q=sorgu(f);
+        var args=q.args();
+        String simdi=q.simdi(),kosul=q.kosul(),secili=q.secili();
         var veri=new LinkedHashMap<String,Object>();
         veri.put("sekmeler",db.queryForList("select d.kategori,count(*) adet "+simdi+" group by d.kategori",args));
         veri.put("ozet",db.queryForList("""
@@ -105,7 +121,7 @@ public class MerkeziDenetimServisi {
             select d.zaman>=:ilk guncel,count(distinct d.kullanici) adet
             """+kosul+" and d.zaman>=:once and d.tur='Kullanıcı'"+secili+" group by 1",args));
         veri.put("satirlar",db.queryForList("select "+ALANLAR+simdi+secili+
-            " order by "+sira+" "+yon+" nulls last,d.no desc limit :boyut offset :atla",args));
+            q.siralama()+" limit :boyut offset :atla",args));
         veri.put("sirketler",db.queryForList("""
             select d.sirket,count(*) adet,count(*) filter(where d.onem='Kritik') kritik,
               count(distinct d.kullanici) filter(where d.tur='Kullanıcı') aktif,
@@ -118,6 +134,16 @@ public class MerkeziDenetimServisi {
             +simdi+secili+") x where rn<=5 order by zaman desc,no desc",args));
         veri.put("kritik",db.queryForList("select "+ALANLAR+simdi+secili+
             " and d.onem='Kritik' order by d.zaman desc,d.no desc limit 8",args));
+        boolean hazir=hazir();
+        String kapsam=hazir ? KAPSAM.replace("merkezi_denetim","denetim_kontrol") : KAPSAM;
+        if (f.sirket()!=null) kapsam+=" and d.sirket=:sirket";
+        var durum=db.queryForMap("select count(d.zaman) toplam,min(d.zaman) ilk,max(d.zaman) son"
+            +(hazir ? ",count(*) filter(where d.hata) sorun" : "")+kapsam,args);
+        if (hazir) durum.put("kontrol",Instant.now());
+        durum.put("hazir",hazir);
+        durum.put("saklama","Süre sınırı tanımlı değil");
+        durum.put("arsiv","Otomatik arşivleme yok");
+        veri.put("durum",durum);
         return veri;
     }
 
@@ -137,9 +163,60 @@ public class MerkeziDenetimServisi {
             """+KAPSAM+" and d.kaynak=:kaynak and d.id=:id",args).stream().findFirst()
             .orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
         for (String k:List.of("eski","yeni")) {
-            try { satir.put(k,json.readTree(Objects.toString(satir.get(k),"{}"))); }
+            try { var temiz=json.createObjectNode();
+                // V40/V41 sayısal ve mantıksal ayarları izin listesiyle seçer.
+                json.readTree(Objects.toString(satir.get(k),"{}")).fields().forEachRemaining(e->{
+                    var v=e.getValue();
+                    String ad=e.getKey();
+                    if (v.isBoolean() || v.isNumber()
+                        || ad.equals("rol") && v.asText().matches("(SUPER_ADMIN|SIRKET_ADMIN|TEKNISYEN|DENETCI|Diğer)(, (SIRKET_ADMIN|TEKNISYEN|DENETCI))*")
+                        || ad.equals("durum") && v.asText().matches("(Aktif|Deneme|Pasif|Askıya alındı|AKTIF|PASIF|DENEME|ASKIDA|IPTAL|PLANLANDI|DEVAM_EDIYOR|TAMAMLANDI|IPTAL_EDILDI|MUDAHALE_BEKLIYOR|MUDAHALE_EDILIYOR|COZUMLENDI|BEKLIYOR|ONAY|RET|TALEP|ISLEM|TAMAM|DOGRULANDI|REDDEDILDI|COZULDU|BASARISIZ|UYGUN|UYGUNSUZ|UYGUN_DEGIL|KOSULLU|KRITIK|YENIDEN_DENETIM)( · (UYGUN|UYGUNSUZ|KOSULLU|UYGUN_DEGIL|KRITIK|YENIDEN_DENETIM|Sonuç gizli))?"))
+                        temiz.set(ad,v);
+                    else temiz.put(ad,"***");
+                });
+                satir.put(k,temiz); }
             catch (com.fasterxml.jackson.core.JsonProcessingException e) { throw new IllegalStateException(); }
         }
         return satir;
+    }
+
+    @Transactional(isolation=Isolation.READ_COMMITTED,timeout=45)
+    public byte[] rapor(OturumBilgisi o,Filtre f,String bicim,UUID istek) {
+        PlatformSirketServisi.yetki(o);
+        ArizaAktarimi.tur(bicim);
+        var q=sorgu(f);
+        if (!hazir()) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
+        var a=q.args();
+        var rows=db.queryForList("select "+ALANLAR+q.simdi()+q.secili()+q.siralama()+" limit 1001",a);
+        if (rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        if (rows.size()>1000) throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE);
+        a.put("istek",istek);
+        a.put("yonetici",o.kullaniciId());
+        a.put("bicim",bicim);
+        a.put("adet",rows.size());
+        var kayit=db.queryForList("""
+            insert into denetim_raporu(istek,kullanici,sirket,bicim,adet)
+            values(:istek,:yonetici,:sirket,:bicim,:adet) on conflict(istek) do nothing
+            returning id,zaman
+            """,a);
+        if (kayit.isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT);
+        var r=kayit.get(0);
+        var filtre=new StringJoiner(" / ");
+        filtre.add(((OffsetDateTime)a.get("ilk")).toLocalDate()+" - "+
+            ((OffsetDateTime)a.get("son")).toLocalDate().minusDays(1));
+        for (String k:List.of("sirket","kullanici","kategori","sonuc","onem","tur","kaynak","ara"))
+            if (a.get(k)!=null) filtre.add(k+"="+(k.equals("ara")?"***":a.get(k)));
+        filtre.add(Objects.requireNonNullElse(f.sira(),"zaman")+" "+Objects.requireNonNullElse(f.yon(),"desc"));
+        return aktarim.tablo(bicim,"Denetim","Denetim",
+            new String[]{"Rapor","Oluşturma (İstanbul)","Yönetici","Filtreler","Toplam","Kayıt","Zaman (İstanbul)",
+                "Şirket","Kullanıcı","Tür","Kategori","Modül","İşlem","Sonuç","Önem"},rows,
+            x->new String[]{"RPR-"+r.get("id"),zaman(r),"#"+o.kullaniciId(),filtre.toString(),""+rows.size(),
+                ""+x.get("no"),zaman(x),x.get("sirket")==null?"—":"LS-"+x.get("sirket"),
+                x.get("kullanici")==null?"—":"#"+x.get("kullanici"),""+x.get("tur"),""+x.get("kategori"),
+                ""+x.get("modul"),""+x.get("islem"),""+x.get("sonuc"),""+x.get("onem")});
+    }
+
+    private static String zaman(Map<String,Object> row) {
+        return ((java.sql.Timestamp)row.get("zaman")).toInstant().atZone(BOLGE).toLocalDateTime().toString();
     }
 }

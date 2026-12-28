@@ -345,3 +345,19 @@ Manuel tarayıcı, Stitch ve canlı Jenkins doğrulaması kullanıcıya bırakı
 | Bakım modu, kritik kayıtlar ve şirket sınırı | LiftSafeIT | bakimModundaKritikKayitlarKorunur |
 
 Manuel tarayıcı, Stitch ve canlı Jenkins doğrulaması kullanıcıda.
+
+## PDD-066-H
+
+[Audit Log doğrulaması](../reports/066-H-denetim-dogrulama.md)
+
+| Gereksinim | Sınıf | Test |
+|---|---|---|
+| Okuma ve rapor yetkisi | MerkeziDenetimTest | okumaYetkisi, aktarimYetkisi |
+| Tarih, kaynak ve sıralama sınırı | MerkeziDenetimTest | tarihSiniri, gecersizKaynakVeSiralama |
+| HTTP yetkisi, şirket izolasyonu, filtre ve KPI | LiftSafeIT | auditHttpYetki, auditFiltreKpi |
+| Eski ve yeni değerler, maskeleme | LiftSafeIT | auditDetayMaske |
+| Yazma koruması, bağımsız hata kaydı | LiftSafeIT | auditSaltOkunur, auditRollback |
+| V40–V42 ve SHA-256 | LiftSafeIT | auditV40V42Muhru, auditDegismisKayit |
+| CSV, Excel ve PDF içeriği, filtre, maskeleme, tekil kayıt ve 1.000 satır sınırı | LiftSafeIT | auditRapor (3 biçim), auditBinSiniri |
+
+Manuel tarayıcı ve Stitch doğrulaması kullanıcıda.

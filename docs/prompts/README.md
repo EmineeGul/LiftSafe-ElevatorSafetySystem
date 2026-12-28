@@ -197,5 +197,8 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-066-C | Denetim ekranı entegrasyonu | 2026-12-28 | Entegrasyon | [Prompt](066-C-denetim-entegrasyonu.md) | [Rapor](../reports/066-C-denetim-entegrasyonu.md) | PARTIAL |
 | PDD-066-D | Denetim kaynakları | 2026-12-28 | Backend | [Prompt](066-D-denetim-kaynaklari.md) | [Rapor](../reports/066-D-denetim-kaynaklari.md) | PARTIAL |
 | PDD-066-E | Denetim analizi | 2026-12-28 | Entegrasyon | [Prompt](066-E-denetim-analizi.md) | [Rapor](../reports/066-E-denetim-analizi.md) | PARTIAL |
+| PDD-066-F | Denetim güvenliği ve bütünlüğü | 2026-12-28 | Entegrasyon | [Prompt](066-F-denetim-butunlugu.md) | [Rapor](../reports/066-F-denetim-butunlugu.md) | PARTIAL |
+| PDD-066-G | Denetim raporları | 2026-12-28 | Entegrasyon | [Prompt](066-G-denetim-raporu.md) | [Rapor](../reports/066-G-denetim-raporu.md) | PARTIAL |
+| PDD-066-H | Audit Log doğrulaması | 2026-12-28 | Test | [Prompt](066-H-denetim-dogrulama.md) | [Rapor](../reports/066-H-denetim-dogrulama.md) | PARTIAL |
 
 PDD-058 ve PDD-059 açık. PDD-059 ve PDD-060-G için Stitch karşılaştırması bekleniyor.

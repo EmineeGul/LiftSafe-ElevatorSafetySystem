@@ -20,6 +20,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @SpringBootTest(properties={"liftsafe.test-admin.etkin=false","liftsafe.izleme.external=false"})
 @AutoConfigureMockMvc(printOnlyOnFailure=false, print=org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrint.NONE)
 @org.springframework.transaction.annotation.Transactional
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class LiftSafeIT {
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry r) {
@@ -56,12 +57,12 @@ class LiftSafeIT {
         assertEquals("pdd044_test", value("select current_database()"));
         if (!org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive()) return;
         db.execute("""
-            alter table sirketler alter column id restart with 1;
-            alter table kullanicilar alter column id restart with 1;
-            alter table asansorler alter column id restart with 1;
-            alter table arizalar alter column id restart with 1;
-            alter table bakimlar alter column id restart with 1;
-            alter table denetim_sablonlari alter column id restart with 1;
+            select setval(pg_get_serial_sequence('sirketler','id'),1,false);
+            select setval(pg_get_serial_sequence('kullanicilar','id'),1,false);
+            select setval(pg_get_serial_sequence('asansorler','id'),1,false);
+            select setval(pg_get_serial_sequence('arizalar','id'),1,false);
+            select setval(pg_get_serial_sequence('bakimlar','id'),1,false);
+            select setval(pg_get_serial_sequence('denetim_sablonlari','id'),1,false);
             insert into sirketler(ad,vergi_no) values ('A','1'),('B','2');
             insert into kullanicilar(sirket_id,ad,soyad,eposta,parola,parola_degistirilmeli)
             select s,n,'Test',n||'@example.org','x',false from
@@ -174,6 +175,7 @@ class LiftSafeIT {
 
     @Test
     @org.springframework.transaction.annotation.Transactional(propagation=org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
+    @Order(2000000000)
     void gecersizBelgeGercekTransactionGeriAlir() throws Exception {
         String ayar = ayarlar060();
         long id = db.queryForObject("""
@@ -191,8 +193,7 @@ class LiftSafeIT {
             assertEquals("0",value("select count(*) from sirket_olusturma_audit where islem_sahibi="+id));
             assertEquals("0",value("select count(*) from sirket_kayit_dosyasi"));
         } finally {
-            db.update("delete from kullanici_rolleri where kullanici_id=?",id);
-            db.update("delete from kullanicilar where id=?",id);
+            // Kalıcı geçmişe bağlı fikstürler izole küme ile birlikte kaldırılır.
             // V32 fiyat geçmişi silinemez. Yalnız izole kümede kalan fikstürü katalogdan çıkar.
             db.update("update platform_paket set aktif=false,ad='rollback-'||id where ad='IT'");
         }
@@ -320,23 +321,18 @@ class LiftSafeIT {
 
     @Test
     @org.springframework.transaction.annotation.Transactional(propagation=org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
+    @Order(2000000001)
     void auditCakismasiGercekKaydiGeriAlir() {
         long id=db.queryForObject("insert into kullanicilar(ad,soyad,eposta,parola,parola_degistirilmeli) values('IT','A','audit@example.org',?,false) returning id",Long.class,encoder.encode(PASS));
-        try {
-            db.update("insert into kullanici_rolleri select ?,id from roller where ad='SUPER_ADMIN'",id);
-            var o=new com.liftsafe.dto.OturumBilgisi(id,"IT","A","",List.of("SUPER_ADMIN"),null);
-            var once=platformAyar.panel(o).kayit();
-            com.fasterxml.jackson.databind.node.ObjectNode a=mapper.valueToTree(once.ayar());
-            a.put("minimum",17);
-            db.update("insert into platform_ayar_audit values(?,?,now(),'Uyumluluk','{}','{}')",once.surum()+1,id);
-            assertThrows(org.springframework.dao.DuplicateKeyException.class,
-                () -> platformAyar.kaydet(o,once.surum(),a,"Uyumluluk",PASS));
-            assertEquals(once,platformAyar.panel(o).kayit());
-        } finally {
-            db.update("delete from platform_ayar_audit where yonetici=?",id);
-            db.update("delete from kullanici_rolleri where kullanici_id=?",id);
-            db.update("delete from kullanicilar where id=?",id);
-        }
+        db.update("insert into kullanici_rolleri select ?,id from roller where ad='SUPER_ADMIN'",id);
+        var o=new com.liftsafe.dto.OturumBilgisi(id,"IT","A","",List.of("SUPER_ADMIN"),null);
+        var once=platformAyar.panel(o).kayit();
+        com.fasterxml.jackson.databind.node.ObjectNode a=mapper.valueToTree(once.ayar());
+        a.put("minimum",17);
+        db.update("insert into platform_ayar_audit values(?,?,now(),'Uyumluluk','{}','{}')",once.surum()+1,id);
+        assertThrows(org.springframework.dao.DuplicateKeyException.class,
+            () -> platformAyar.kaydet(o,once.surum(),a,"Uyumluluk",PASS));
+        assertEquals(once,platformAyar.panel(o).kayit());
     }
 
     @Test void ilkParolaVeJwtSuresi() throws Exception {
@@ -1029,7 +1025,7 @@ class LiftSafeIT {
         assertTrue(versions.containsAll(List.of("22", "23", "24", "25","26","27","28","29","30","31")));
         assertTrue(versions.containsAll(List.of("32","33","34")));
         assertTrue(versions.containsAll(List.of("35","36","37")));
-        assertEquals("39",flyway.info().current().getVersion().toString());
+        assertEquals("42",flyway.info().current().getVersion().toString());
         assertEquals(0,flyway.info().pending().length);
     }
     @Test void session() throws Exception { assertTrue(read("auth/oturum").contains("a@example.org")); }
@@ -1127,6 +1123,7 @@ class LiftSafeIT {
 
     @Test
     @org.springframework.transaction.annotation.Transactional(propagation=org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
+    @Order(2000000002)
     void eszamanliKayitlar() throws Exception {
         // Ayrı HTTP işlemleri aynı geçici şirketi görebilmeli.
         long s = db.queryForObject("insert into sirketler(ad,vergi_no) values ('Yazılım A.Ş.','555') returning id",Long.class);
@@ -1155,9 +1152,6 @@ class LiftSafeIT {
         } finally {
             pool.shutdownNow();
             pool.awaitTermination(10,java.util.concurrent.TimeUnit.SECONDS);
-            db.update("delete from kullanici_rolleri where kullanici_id in (select id from kullanicilar where sirket_id=?)",s);
-            db.update("delete from kullanicilar where sirket_id=?",s);
-            db.update("delete from sirketler where id=?",s);
         }
     }
     @Test void disabled() throws Exception {
@@ -1255,7 +1249,12 @@ class LiftSafeIT {
         call(post(USERS+"/1/degisim-zorla"),admin,null,403);
     }
 
-    @Test void notYazariVeGecmis() throws Exception {
+    @Test @Order(1999999999)
+    void notYazariVeGecmis() throws Exception {
+        // REQUIRES_NEW ile kaydedilen başarısız giriş, yalnızca commit edilmiş kullanıcıyı görür.
+        org.springframework.test.context.transaction.TestTransaction.flagForCommit();
+        org.springframework.test.context.transaction.TestTransaction.end();
+        org.springframework.test.context.transaction.TestTransaction.start();
         call(post(USERS+"/4/notlar"),admin,"{\"metin\":\"  \"}",400);
         call(post(USERS+"/4/notlar"),admin,"{\"metin\":\"  Deneme  \"}",201);
         login("u","invalid",401);
@@ -1320,5 +1319,154 @@ class LiftSafeIT {
         String json=call(get(USERS+"/4"),admin,null,200);
         assertTrue(json.contains("Geçici parola tanımlandı"));
         assertFalse(json.contains(yeni));
+    }
+
+    private static final String LOG="/api/super-admin/islem-gecmisi";
+    private static final String FILTER="""
+        {"sirket":1,"kategori":"Finans","onem":"Yüksek","kaynak":"YNT","ara":"Fatura"}
+        """;
+    private String hareket066() {
+        db.execute("""
+            insert into sirket_yonetim_audit(sirket_id,islem_sahibi,istek,islem,gerekce,onceki,sonraki,zaman)
+            select s,1,gen_random_uuid(),olay,'gizli066',
+            '{"aktif":false,"parola":"gizli066","jwt":"gizli066","tutar":9876543}',
+            '{"aktif":true,"anahtar":"gizli066","mail":"gizli066@example.org"}',now()-yas
+            from (values (1,'Fatura oluşturuldu',interval '0'),
+              (2,'Fatura düzeltildi',interval '0'),(1,'Fatura düzeltildi',interval '30 days'),
+              (1,'İade reddedildi',interval '0')) v(s,olay,yas)
+            """);
+        return value("select no from merkezi_denetim where sirket=1 and islem='Fatura oluşturuldu'");
+    }
+
+    @Test void auditHttpYetki() throws Exception {
+        call(get(LOG),admin,null,403);
+        call(get(LOG+"/YNT-1"),admin,null,403);
+        for (String b:List.of("xlsx","csv","pdf"))
+            call(post(LOG+"/rapor/"+b).param("istek",UUID.randomUUID().toString()),admin,FILTER,403);
+        assertEquals("0",value("select count(*) from denetim_raporu"));
+    }
+
+    @Test void auditFiltreKpi() throws Exception {
+        String no=hareket066();
+        var veri=mapper.readTree(call(get(LOG).param("sirket","1").param("kategori","Finans")
+            .param("onem","Yüksek").param("ara","Fatura").param("kaynak","YNT"),platformToken(),null,200));
+        assertEquals(1,veri.required("satirlar").size());
+        assertEquals(no,veri.at("/satirlar/0/no").asText());
+        assertEquals(1,veri.at("/sirketler/0/sirket").asInt());
+        assertEquals(1,veri.at("/ozet/0/adet").asInt());
+        assertEquals(1,veri.at("/aktif/0/adet").asInt());
+        assertEquals(1,veri.at("/sekmeler/0/adet").asInt());
+    }
+
+    @Test void auditDetayMaske() throws Exception {
+        var metin=call(get(LOG+"/"+hareket066()),platformToken(),null,200);
+        var d=mapper.readTree(metin);
+        assertEquals("false",d.at("/eski/aktif").asText());
+        assertEquals("true",d.at("/yeni/aktif").asText());
+        assertFalse(metin.contains("gizli066")||metin.contains("9876543"));
+        assertEquals("Serbest metin gizlendi",d.required("gerekce").asText());
+        var no=value("""
+            insert into denetim_olayi(kaynak,sirket,olay,yeni) values('KRR',1,'Teknik karar','gizli066')
+            returning 'KRR-'||id
+            """);
+        assertEquals("***",mapper.readTree(call(get(LOG+"/"+no),platformToken(),null,200)).at("/yeni/durum").asText());
+    }
+
+    @Test void auditSaltOkunur() {
+        db.execute("""
+            do $$ begin
+              begin update hesap_hareketleri set islem='x' where kullanici_id=1;
+                raise exception using errcode='XX000';
+              exception when raise_exception then null; end;
+              begin delete from denetim_olayi;
+                raise exception using errcode='XX000';
+              exception when raise_exception then null; end;
+              begin truncate denetim_muhru;
+                raise exception using errcode='XX000';
+              exception when raise_exception then null; end;
+            end $$
+            """);
+    }
+
+    @Autowired com.liftsafe.service.ErisimDenetimi erisim066;
+    @Test void auditRollback() {
+        var kim=new com.liftsafe.dto.OturumBilgisi(991066L,"","","",List.of("SUPER_ADMIN"),null);
+        db.update("update sirketler set ad='Rollback066' where id=1");
+        erisim066.ret(kim,500,"/api/super-admin/sirketler/finans/islem");
+        org.springframework.test.context.transaction.TestTransaction.flagForRollback();
+        org.springframework.test.context.transaction.TestTransaction.end();
+        assertEquals("0",value("select count(*) from sirketler where ad='Rollback066'"));
+        assertEquals("1",value("""
+            select count(*) from merkezi_denetim where kaynak='GUV' and kullanici=991066
+            and kategori='Finans' and islem='İşlem başarısız' and sonuc='Başarısız'
+            """));
+    }
+
+    @Test void auditV40V42Muhru() throws Exception {
+        assertTrue(Arrays.stream(flyway.info().applied()).map(m->m.getVersion().toString()).toList()
+            .containsAll(List.of("40","41","42")));
+        String no=hareket066(), jwt=platformToken();
+        db.execute("set constraints all immediate");
+        assertEquals("32",value("select octet_length(iz) from denetim_muhru where no='"+no+"'"));
+        var durum=mapper.readTree(call(get(LOG).param("sirket","1"),jwt,null,200)).required("durum");
+        assertEquals(0,durum.required("sorun").asInt());
+        assertTrue(durum.required("toplam").asInt()>0);
+        assertTrue(durum.hasNonNull("kontrol")&&durum.hasNonNull("ilk")&&durum.hasNonNull("son"));
+    }
+
+    @Test void auditDegismisKayit() {
+        String no=value("insert into denetim_raporu(istek,kullanici,bicim,adet) values(gen_random_uuid(),1,'csv',1) returning 'RPR-'||id");
+        db.execute("set constraints all immediate");
+        // Yalnızca test işlemi içinde, ayrıcalıklı müdahale benzetimi.
+        db.execute("""
+            alter table denetim_raporu disable trigger denetim_sabit;
+            update denetim_raporu set adet=2 where adet=1;
+            alter table denetim_raporu enable trigger denetim_sabit
+            """);
+        assertEquals(Boolean.TRUE,db.queryForObject("select hata from denetim_kontrol where no=?",Boolean.class,no));
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings={"csv","xlsx","pdf"})
+    void auditRapor(String bicim) throws Exception {
+        String no=hareket066(),jwt=platformToken(),istek=UUID.randomUUID().toString();
+        var res=mvc.perform(post(LOG+"/rapor/"+bicim).param("istek",istek).header("Authorization","Bearer "+jwt)
+            .contentType("application/json").content(FILTER)).andReturn().getResponse();
+        assertEquals(200,res.getStatus());
+        byte[] bytes=res.getContentAsByteArray();
+        String metin;
+        if (bicim.equals("xlsx")) {
+            try (var kitap=new org.apache.poi.xssf.usermodel.XSSFWorkbook(new java.io.ByteArrayInputStream(bytes))) {
+                var sayfa=kitap.getSheetAt(0);
+                assertEquals(2,sayfa.getPhysicalNumberOfRows());
+                metin=sayfa.getRow(1).getCell(0).getStringCellValue()+sayfa.getRow(1).getCell(3).getStringCellValue();
+                for(int j=4;j<15;j++) metin+=sayfa.getRow(1).getCell(j).getStringCellValue();
+            }
+        } else if (bicim.equals("pdf")) {
+            try (var pdf=org.apache.pdfbox.Loader.loadPDF(bytes)) {
+                metin=new org.apache.pdfbox.text.PDFTextStripper().getText(pdf);
+            }
+        } else metin=new String(bytes,java.nio.charset.StandardCharsets.UTF_8);
+        assertTrue(metin.contains(no)&&metin.contains("RPR-")&&metin.contains("ara=***"));
+        for(String yasak:List.of("gizli066","9876543","LS-2","düzeltildi","reddedildi"))
+            assertFalse(metin.contains(yasak));
+        assertEquals(1,db.queryForObject("""
+            select count(*) from merkezi_denetim where kaynak='RPR' and korelasyon=? and kullanici=1
+            and sirket=1 and yeni->>'adet'='1'
+            """,Integer.class,UUID.fromString(istek)));
+        call(post(LOG+"/rapor/"+bicim).param("istek",istek),jwt,FILTER,409);
+        assertEquals("1",value("select count(*) from denetim_raporu"));
+    }
+
+    @Test void auditBinSiniri() throws Exception {
+        String jwt=platformToken();
+        String ekle="insert into denetim_olayi(kaynak,sirket,olay) select 'KRR',1,'Teknik karar' from generate_series(1,?)";
+        String f="{\"sirket\":1,\"kaynak\":\"KRR\"}";
+        db.update(ekle,1000);
+        call(post(LOG+"/rapor/csv").param("istek",UUID.randomUUID().toString()),jwt,f,200);
+        assertEquals("1000",value("select adet from denetim_raporu"));
+        db.update(ekle,1);
+        call(post(LOG+"/rapor/csv").param("istek",UUID.randomUUID().toString()),jwt,f,413);
+        assertEquals("1",value("select count(*) from denetim_raporu"));
     }
 }

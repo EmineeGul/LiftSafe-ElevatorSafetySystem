@@ -44,7 +44,7 @@ try {
         }
         $count += [int]$result.tests
     }
-    if ($count -lt 107) { throw "Only $count integration tests ran" }
+    if ($count -lt 118) { throw "Only $count integration tests ran" }
 } finally {
     Pop-Location
     if (Test-Path "$data\postmaster.pid") {
