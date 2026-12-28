@@ -192,5 +192,10 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-065-F | Yedekleme, izleme ve entegrasyonlar | 2026-12-28 | Entegrasyon | [Prompt](065-F-izleme-entegrasyon.md) | [Rapor](../reports/065-F-izleme-entegrasyon.md) | PARTIAL |
 | PDD-065-G | Gizlilik, bakım ve yapılandırma işlemleri | 2026-12-28 | Entegrasyon | [Prompt](065-G-bakim-yapilandirma.md) | [Rapor](../reports/065-G-bakim-yapilandirma.md) | PARTIAL |
 | PDD-065-H | Sistem Ayarları test ve kalite doğrulaması | 2026-12-28 | Doğrulama | [Prompt](065-H-sistem-ayarlari-dogrulama.md) | [Rapor](../reports/065-H-sistem-ayarlari-dogrulama.md) | PARTIAL |
+| PDD-066-A | Super Admin İşlem Geçmişi | 2026-12-28 | Frontend | [Prompt](066-A-islem-gecmisi.md) | [Rapor](../reports/066-A-islem-gecmisi.md) | PARTIAL |
+| PDD-066-B | Merkezi denetim API’si | 2026-12-28 | Backend | [Prompt](066-B-merkezi-denetim.md) | [Rapor](../reports/066-B-merkezi-denetim.md) | PARTIAL |
+| PDD-066-C | Denetim ekranı entegrasyonu | 2026-12-28 | Entegrasyon | [Prompt](066-C-denetim-entegrasyonu.md) | [Rapor](../reports/066-C-denetim-entegrasyonu.md) | PARTIAL |
+| PDD-066-D | Denetim kaynakları | 2026-12-28 | Backend | [Prompt](066-D-denetim-kaynaklari.md) | [Rapor](../reports/066-D-denetim-kaynaklari.md) | PARTIAL |
+| PDD-066-E | Denetim analizi | 2026-12-28 | Entegrasyon | [Prompt](066-E-denetim-analizi.md) | [Rapor](../reports/066-E-denetim-analizi.md) | PARTIAL |
 
 PDD-058 ve PDD-059 açık. PDD-059 ve PDD-060-G için Stitch karşılaştırması bekleniyor.

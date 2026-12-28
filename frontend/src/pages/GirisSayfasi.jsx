@@ -38,22 +38,27 @@ export default function GirisSayfasi() {
   // Token ve kullanici bilgileri yalnizca React belleginde tutulur.
   const [oturum, oturumAyarla] = useState(null)
   const cikisYap = useCallback(() => oturumAyarla(null), [])
+  function elleCikis() {
+    fetch(apiAdresi+'/api/auth/cikis',{method:'POST',keepalive:true,
+      headers:{Authorization:'Bearer '+oturum.token}}).catch(()=>{})
+    cikisYap()
+  }
 
   if (oturum) {
     const { kullanici } = oturum
 
     if (kullanici.roller.includes('SUPER_ADMIN')) {
-      return <><Duyuru token={oturum.token}/><SuperAdminLayout kullanici={kullanici} token={oturum.token} cikisYap={cikisYap} /></>
+      return <><Duyuru token={oturum.token}/><SuperAdminLayout kullanici={kullanici} token={oturum.token} cikisYap={cikisYap} elleCikis={elleCikis} /></>
     }
 
     if (kullanici.sirket && kullanici.roller.some(r => ['SIRKET_ADMIN','TEKNISYEN'].includes(r))) {
       return <><Duyuru token={oturum.token}/><SirketAdminLayout kullanici={kullanici} token={oturum.token} cikisYap={cikisYap}
-        acilis={oturum.acilis} boyut={oturum.boyut}
+        acilis={oturum.acilis} boyut={oturum.boyut} elleCikis={elleCikis}
         profilGuncelle={({ ad, soyad, eposta, tercihler }) => oturumAyarla(eski => eski?.token === oturum.token
           ? { ...eski, boyut: tercihler.boyut, kullanici: { ...eski.kullanici, ad, soyad, eposta } } : eski)} /></>
     }
 
-    return <><Duyuru token={oturum.token}/><OturumDogrulamaSayfasi kullanici={kullanici} cikisYap={cikisYap} /></>
+    return <><Duyuru token={oturum.token}/><OturumDogrulamaSayfasi kullanici={kullanici} cikisYap={elleCikis} /></>
   }
 
   return (

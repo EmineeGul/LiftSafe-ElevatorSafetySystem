@@ -81,9 +81,12 @@ public class GuvenlikYapilandirmasi {
     }
 
     @Bean
-    SecurityFilterChain guvenlikZinciri(HttpSecurity http, KimlikDogrulamaServisi kimlikDogrulamaServisi)
+    SecurityFilterChain guvenlikZinciri(HttpSecurity http, KimlikDogrulamaServisi kimlikDogrulamaServisi,
+            com.liftsafe.service.ErisimDenetimi denetim)
             throws Exception {
         return http
+                .addFilterBefore(new ErisimDenetimFiltresi(denetim),
+                    org.springframework.security.web.access.ExceptionTranslationFilter.class)
                 .cors(Customizer.withDefaults())
                 // Kimlik dogrulamasi yalnizca Authorization basligindaki Bearer token ile yapilir.
                 .csrf(AbstractHttpConfigurer::disable)
@@ -113,8 +116,10 @@ public class GuvenlikYapilandirmasi {
                         .requestMatchers("/api/bakimlar", "/api/bakimlar/**", "/api/asansorler", "/api/asansorler/**").hasRole("SIRKET_ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(kaynak -> kaynak.authenticationEntryPoint((request,response,error) -> {
-                    if (error instanceof InvalidBearerTokenException)
+                    if (error instanceof InvalidBearerTokenException) {
                         request.setAttribute("liftsafe.invalidJwt",true);
+                        denetim.ret(null,401,"");
+                    }
                     new org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint()
                         .commence(request,response,error);
                 }).jwt(jwt -> jwt.jwtAuthenticationConverter(token -> {

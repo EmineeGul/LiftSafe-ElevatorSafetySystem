@@ -7,6 +7,7 @@ import com.liftsafe.exception.KayitBulunamadiException;
 import com.liftsafe.repository.KullaniciRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Propagation;
 
 @Service
 @Transactional(readOnly = true)
@@ -103,8 +104,18 @@ public class KullaniciServisi {
         }
     }
 
-    @Transactional
+    @Transactional(propagation=Propagation.REQUIRES_NEW)
     public void basarisizGiris(Long id, Long sirket) {
         kullaniciRepository.basarisizGiris(id,sirket);
+    }
+
+    @Transactional(propagation=Propagation.REQUIRES_NEW)
+    public void engellenenGiris(Long id) {
+        kullaniciRepository.engellenenGiris(id);
+    }
+
+    @Transactional(propagation=Propagation.REQUIRES_NEW)
+    public void anonimGirisHatasi() {
+        kullaniciRepository.anonimGirisHatasi();
     }
 }

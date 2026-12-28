@@ -57,7 +57,7 @@ const bolumler = [
     ['Başlangıç zamanı',null,'datetime-local'], ['Bitiş zamanı',null,'datetime-local'],
     ['Sistem duyurusu',null,['KAPALI','BAKIM','GUNCELLEME']]]]
 ]
-const etiket = {
+export const etiket = {
   cpu:'CPU eşiği (%)',ram:'RAM eşiği (%)',disk:'Disk eşiği (%)',hataOrani:'5xx hata eşiği (%)',
   metrikSn:'Metrik aralığı (sn)',p95:'API P95 (ms)',gizle:'Teknik olay türlerini de maskele',
   logGun:'Teknik log görünürlüğü (gün)',olayGun:'Güvenlik olayı görünürlüğü (gün)',

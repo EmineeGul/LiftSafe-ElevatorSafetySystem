@@ -40,7 +40,8 @@ public class KimlikDogrulamaController {
     }
 
     @ExceptionHandler(BadCredentialsException.class)
-    public ResponseEntity<Map<String, String>> girisHatasi() {
+    public ResponseEntity<Map<String, String>> girisHatasi(BadCredentialsException hata) {
+        kimlikDogrulamaServisi.eksikGirisKaydi(hata);
         return ResponseEntity.status(401).body(Map.of("mesaj", "E-posta veya şifre hatalı."));
     }
 

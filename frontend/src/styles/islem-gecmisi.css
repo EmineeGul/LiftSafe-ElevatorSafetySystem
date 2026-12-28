@@ -1,0 +1,47 @@
+﻿.sa .ig input,.sa .ig select {
+  background:var(--zemin); color:#dceaff; padding:9px; border:1px solid var(--cizgi);
+  border-radius:7px; font:inherit; max-width:100%; min-width:0
+}
+.ig label,.ig .sa-islemler,.ig section .sa-satir {font-size:13px; color:var(--soluk)}
+.ig section .sa-islemler,.ig section h2 + p,.ig section h2 + div.sa-satir {margin-top:16px}
+.ig .sa-islemler,.ig .sa-satir {flex-wrap:wrap}
+.ig input[type=search] {flex:1 1 240px}
+.ig .sa-kpi section::after {display:none}
+.ig .sa-kpi strong,.ig b {color:var(--turkuaz)}
+.ig .sa-kpi section:nth-child(4) strong {color:#ffb455}
+.ig h3 {font-size:14px; margin:22px 0 6px}
+.ig-tabs {display:flex; overflow:auto; border-bottom:1px solid var(--cizgi)}
+.sa .ig-tabs button {background:none; border:0; border-radius:0; white-space:nowrap}
+.sa .ig button[aria-pressed=true] {background:#123539; color:var(--turkuaz); box-shadow:inset 0 -2px var(--turkuaz)}
+.ig-risk,.ig-alt {display:grid; gap:14px; grid-template-columns:repeat(2,minmax(0,1fr))}
+.ig-risk {margin-top:16px; grid-template-columns:repeat(3,minmax(0,1fr))}
+.ig-risk div,.ig-zaman {background:#17263e; padding:14px; border-radius:6px; border-left:3px solid #ff838e}
+.ig-risk div:nth-child(2n) {border-color:#ffb455}
+.ig-risk div:nth-child(3n) {border-color:#a68aff}
+.ig-alt section:nth-child(3) {grid-column:1/-1}
+.ig-alt section:nth-last-child(2) {background:linear-gradient(140deg,#1f203f,var(--kart))}
+.ig .sa-tablo {max-height:520px; margin-bottom:12px; overflow:auto}
+.ig tbody td {padding:13px 9px; text-align:left; border-bottom:1px solid var(--cizgi)}
+.ig td[colspan] {text-align:center; padding:38px 4px}
+.ig tr:has([aria-pressed=true]) {background:#103337}
+.ig-bar,.ig-dagilim {display:flex; align-items:center; justify-content:space-around; width:100%; height:100%; gap:4px}
+.ig-bar>div {flex:1; height:100%; display:flex; flex-direction:column; justify-content:end; min-width:0}
+.ig-bar b {background:linear-gradient(#32cfbe,#11636c); color:white; text-align:center; font-size:11px; border-radius:4px 4px 0 0}
+.ig-bar small {height:25px; white-space:nowrap; font-size:10px}
+.ig-dagilim {height:auto; margin:28px auto 0; flex-wrap:wrap}
+.ig-dagilim strong {display:grid; place-items:center; width:112px; height:112px; border-radius:50%; border:13px solid var(--cizgi); font-size:22px}
+.ig-dagilim .ig-dolu {border-color:var(--turkuaz)}
+.ig-dagilim small {line-height:2}
+@media(max-width:1100px){.ig .sa-iki,.ig-alt {grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){.ig-risk {grid-template-columns:1fr}.ig .sa-kpi i {display:none}.ig .sa-kpi section {overflow-wrap:anywhere}}
+.ig #ig-detay {min-width:0; overflow-wrap:anywhere; scroll-margin-top:90px}
+.ig .ig-risk strong {display:block; color:var(--turkuaz); font-size:20px}
+.ig .ig-dagilim strong {border:0; background:var(--cizgi)}
+.ig-dagilim strong span {display:grid;place-items:center;width:84px;height:84px;background:var(--kart);border-radius:50%;font-size:17px}
+.ig .sa-lejant span:nth-child(4)::before {background:#c38cff}
+.ig .sa-lejant {flex-wrap:wrap}
+.ig input[type=number] {width:125px}
+.ig .ig-bar b {border-radius:0}
+.ig .sa-tablo button {white-space:nowrap; color:var(--turkuaz); padding:6px}
+.ig .ig-zaman {margin-top:9px}
+.ig .sa-tablo thead {position:sticky;top:0}

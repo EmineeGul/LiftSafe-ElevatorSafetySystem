@@ -66,6 +66,10 @@ public class KimlikDogrulamaServisi {
         YanlisParola() { super(GIRIS_HATASI); }
     }
 
+    public void eksikGirisKaydi(BadCredentialsException hata) {
+        if (!(hata instanceof YanlisParola)) kullaniciServisi.anonimGirisHatasi();
+    }
+
     @Transactional(noRollbackFor=YanlisParola.class)
     public GirisYaniti girisYap(GirisIstegi istek) {
         if (istek == null || istek.eposta() == null || istek.eposta().isBlank()
@@ -85,13 +89,14 @@ public class KimlikDogrulamaServisi {
         boolean kilit=ayar.deneme()>0;
         if (kilit && platformAyarlari.kilitli(kullanici.getId(),"GIRIS")) {
             parolaKodlayici.matches(istek.parola(),karsilastirmaOzeti);
+            kullaniciServisi.engellenenGiris(kullanici.getId());
             throw new YanlisParola();
         }
         boolean gecerli=parolaKodlayici.matches(istek.parola(), kullanici.getParola());
         if (kilit) platformAyarlari.deneme(kullanici.getId(),"GIRIS",gecerli,ayar.deneme(),ayar.kilit());
         if (!gecerli) {
-            if (kullanici.getSirket()!=null)
-                kullaniciServisi.basarisizGiris(kullanici.getId(),kullanici.getSirket().getId());
+            kullaniciServisi.basarisizGiris(kullanici.getId(),
+                    kullanici.getSirket()==null ? null : kullanici.getSirket().getId());
             throw new YanlisParola();
         }
 

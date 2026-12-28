@@ -50,7 +50,7 @@ function adresHedefi() {
 }
 
 // Panel gezinmesini ve mobil menünün açık/kapalı durumunu ortak yerleşim yönetir.
-export default function SirketAdminLayout({ kullanici, token, cikisYap, profilGuncelle, acilis, boyut }) {
+export default function SirketAdminLayout({ kullanici, token, cikisYap, elleCikis=cikisYap, profilGuncelle, acilis, boyut }) {
   const [hedef, hedefAyarla] = useState(() =>
     !window.location.hash && kullanici.roller.includes('SIRKET_ADMIN') && ['asansorler', 'ayarlar'].includes(acilis)
       ? { sayfa: acilis } : adresHedefi())
@@ -270,7 +270,7 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap, profilGu
         <a href="#/bakimlar">Bakım Görevlerim</a>
         {hedef.bakimId && (hedef.gerceklestir ? 'Bakım Gerçekleştirme' : 'Bakım Detay')}
         <span>{kullaniciAdi}</span>
-        <button className="panel-ana-dugme" onClick={() => ayril(cikisYap)}>Çıkış yap</button>
+        <button className="panel-ana-dugme" onClick={() => ayril(elleCikis)}>Çıkış yap</button>
       </nav>
       {panelIceriginiGoster()}
     </main>
@@ -279,12 +279,12 @@ export default function SirketAdminLayout({ kullanici, token, cikisYap, profilGu
   return (
     <div className="sirket-panel" data-testid="sirket-admin-panel">
       <Sidebar aktifSayfa={hedef.sayfa} sayfaAc={sayfaAc} kullaniciAdi={kullaniciAdi}
-        basHarfler={basHarfler} cikisYap={() => ayril(cikisYap)} menuAcik={menuAcik} />
+        basHarfler={basHarfler} cikisYap={() => ayril(elleCikis)} menuAcik={menuAcik} />
       <div className="panel-govde">
         <Header sayfa={hedef.kisi ? 'Kullanıcı Detayı' : kullaniciEkle ? 'Yeni Kullanıcı Ekle' : hedef.yeniDenetim ? 'Yeni Güvenlik Denetimi Planla' : hedef.arizaDuzenle ? 'Arıza Bilgilerini Düzenle' : hedef.mudahale ? 'Arıza Müdahale ve Çözüm İşlemleri' : hedef.arizaId ? 'Arıza Detayı' : hedef.yeniAriza ? 'Yeni Arıza Kaydı Oluştur' : hedef.bakimDuzenle ? 'Bakım Bilgilerini Düzenle' : hedef.gerceklestir ? 'Bakım Gerçekleştirme' : hedef.bakimId ? (bakimNo || 'Bakım Detay') : hedef.plan ? 'Yeni Bakım Planla' : hedef.detay === 'arsiv' ? 'Arşivlenmiş Asansörler' : hedef.duzenle ? 'Asansör Bilgilerini Düzenle' : hedef.detay ? 'Asansör Detay' : eklemeAcik ? 'Yeni Asansör Ekle' : hedef.sayfa === anaSayfa ? 'Genel Bakış' : sayfaAdi}
           ustSayfa={hedef.kisi || kullaniciEkle ? { id: 'kullanicilar', ad: 'Kullanıcı Yönetimi' } : hedef.yeniDenetim ? { id: 'denetim', ad: 'Güvenlik Denetimleri' } : hedef.arizaId || hedef.yeniAriza ? { id: 'ariza', ad: 'Arıza Yönetimi' } : hedef.plan || hedef.bakimId ? { id: 'bakim', ad: 'Bakım Yönetimi' } : hedef.detay || eklemeAcik ? { id: 'asansorler', ad: 'Asansör Yönetimi' } : undefined} sayfaAc={sayfaAc}
           sirketAdi={kullanici.sirket.ad} kullaniciAdi={kullaniciAdi} basHarfler={basHarfler}
-          cikisYap={() => ayril(cikisYap)} menuAcik={menuAcik} menuDegistir={() => menuAcikAyarla((acik) => !acik)} />
+          cikisYap={() => ayril(elleCikis)} menuAcik={menuAcik} menuDegistir={() => menuAcikAyarla((acik) => !acik)} />
         <main className="panel-icerik">
           {hedef.guncellendi && <p role="status" className="panel-kutu">Bakım planı güncellendi.</p>}
           {panelIceriginiGoster()}

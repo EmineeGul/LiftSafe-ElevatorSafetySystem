@@ -50,7 +50,19 @@ public interface KullaniciRepository extends JpaRepository<Kullanici, Long> {
     @Modifying
     @Query(value = """
             INSERT INTO hesap_hareketleri(kullanici_id,sirket_id,islem)
-            SELECT id,sirket_id,'Başarısız giriş' FROM kullanicilar WHERE id=?1 AND sirket_id=?2
+            SELECT id,sirket_id,'Başarısız giriş' FROM kullanicilar WHERE id=?1 AND sirket_id IS NOT DISTINCT FROM ?2
             """, nativeQuery=true)
     void basarisizGiris(Long id, Long sirket);
+
+    @Modifying
+    @Query(value = """
+            INSERT INTO hesap_hareketleri(kullanici_id,sirket_id,islem)
+            SELECT id,sirket_id,'Engellenen giriş' FROM kullanicilar WHERE id=?1
+            """, nativeQuery=true)
+    void engellenenGiris(Long id);
+
+    @Modifying
+    @Query(value="insert into denetim_olayi(kaynak,olay,sonuc) values ('GUV','Başarısız giriş','Başarısız')",
+           nativeQuery=true)
+    void anonimGirisHatasi();
 }
