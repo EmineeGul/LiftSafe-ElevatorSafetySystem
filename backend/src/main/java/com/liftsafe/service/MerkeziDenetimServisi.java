@@ -32,7 +32,7 @@ public class MerkeziDenetimServisi {
         "onem",List.of("Normal","Yüksek","Kritik"),
         "tur",List.of("Sistem","Kullanıcı"),
         "kaynak",List.of("AYR","SRK","DRM","PKT","YNT","ABN","HSP","ASN","BKM","ARZ",
-                "MDH","KRR","GDN","UYG","KNT","ROL","GUV","PLN","SLM","RPR"));
+                "MDH","KRR","GDN","UYG","KNT","ROL","GUV","PLN","SLM","RPR","KUL"));
     private static final Map<String,String> SIRA = Map.of("zaman","d.zaman","islem","d.islem",
         "sonuc","d.sonuc","sirket","d.sirket","kullanici","d.kullanici","kategori","d.kategori",
         "onem","case d.onem when 'Kritik' then 3 when 'Yüksek' then 2 else 1 end");

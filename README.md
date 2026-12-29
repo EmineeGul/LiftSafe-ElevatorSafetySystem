@@ -90,3 +90,7 @@ PDD-061-H **PARTIAL** · Satır kapsamı %75,48’den %76,22’ye yükseldi. V29
 [PDD-066-H doğrulaması](docs/reports/066-H-denetim-dogrulama.md) · 487 birim ve 118 entegrasyon testi geçti. V40–V42 izole PostgreSQL 17 üzerinde doğrulandı. Birleşik JaCoCo satır kapsamı %82,37, dal kapsamı %63,69. Manuel tarayıcı ve Stitch kontrolü kullanıcıda.
 
 [Test eşlemesi](docs/testing/04-gereksinim-test-izlenebilirligi.md#pdd-066-h) · [Quality Dashboard](backend/target/site/quality-dashboard/index.html) · [JaCoCo HTML](backend/target/site/jacoco/index.html) · [XML](backend/target/site/jacoco/jacoco.xml)
+
+## PDD-068-H · Super Admin kullanıcı yönetimi
+
+[Otomatik doğrulama](docs/reports/068-H-platform-dogrulama.md) · 487 birim ve 128 entegrasyon testi geçti. V43/V44 izole PostgreSQL 17 üzerinde doğrulandı. [Quality Dashboard](backend/target/site/quality-dashboard/index.html) önceki 20 Selenium sonucuyla birlikte 635 test gösterir. [JaCoCo](backend/target/site/jacoco/index.html) satır %80,23, dal %61,41. Chrome ve Stitch kontrolü kullanıcıda.

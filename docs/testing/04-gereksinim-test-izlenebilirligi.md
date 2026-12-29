@@ -389,3 +389,51 @@ Manuel tarayıcı ve Stitch doğrulaması kullanıcıda.
 - [PDD-067-F](../reports/067-F-ai-agent.md) · S1 DR-01 kullanıcı bağlantıları, S2 NFR-01 JWT süresi, S3 NFR-02 rol sınırı, S4 BR-01 pasif şirket, S5 NFR-07 bakım izolasyonu. Beş gerçek HTTP senaryosu geçti. 625 testten ayrı tutuldu.
 - [PDD-067-G](../reports/067-G-ai-agent.md) · test_memory.py ile hata yaşam döngüsü, yetkili karar, anonimleştirme ve kritik regresyon seçimi.
 - [PDD-067-H](../reports/067-H-ai-agent.md) · test_report_idempotency ve test_gate_missing_regression, mevcut 5/5 gerçek sonuçla masaüstü ve mobil HTML kontrolü.
+
+## PDD-068-A · Super Admin Kullanıcı Yönetimi
+
+[Dört ekran ve rotalar](../reports/068-A-super-admin-kullanicilar.md) · SuperAdminLayout → PlatformKullanicilari (liste ve detay) → PlatformKullaniciFormu (ekleme ve düzenleme). SUPER_ADMIN arayüz kontrolü, rol ön izlemesi, salt okunur kimlikler ve pasif kayıt işlemleri. Frontend build geçti. Canlı ekran ve yetki testi yapılmadı.
+
+## PDD-068-B · Merkezi kullanıcı API’leri
+
+[Rapor](../reports/068-B-merkezi-kullanicilar.md) · PlatformKullaniciController → PlatformKullaniciServisi → SUPER_ADMIN, filtreli liste, istatistik, fotoğraf ve dışa aktarma. Maven compile geçti. Canlı test yapılmadı.
+
+## PDD-068-C · Merkezi kullanıcı arayüzü
+
+[Rapor](../reports/068-C-merkezi-kullanicilar.md) · PlatformKullanicilari → useMerkeziKullanicilar → analiz, kullanıcı tablosu, bağlantılar ve raporlar. Frontend build geçti. Canlı test yapılmadı.
+
+## PDD-068-D · Kullanıcı oluşturma
+
+[Rapor](../reports/068-D-platform-kayit.md) · PlatformKullaniciFormu → PlatformHesapServisi → V43, kota, tekrar kontrolü, yeniden doğrulama ve denetim. LiftSafeIT.migrations sürüm beklentisi güncellendi. Yalnız compile/build geçti.
+
+## PDD-068-E · Kullanıcı detayı
+
+[Rapor](../reports/068-E-platform-detay.md) · PlatformKullanicilari → PlatformKullaniciDetayi → görevler, maskeli profil, oturum geçmişi, belge denetimi ve Audit Log. Yalnız compile/build geçti.
+
+## PDD-068-F · Kullanıcı bilgilerini düzenleme
+
+[Rapor](../reports/068-F-platform-duzenle.md) · PlatformKullaniciFormu → PlatformKullaniciController → PlatformHesapYonetimi · V44 · Yalnız compile/build geçti.
+
+## PDD-068-G · Kritik hesap yönetimi
+
+[Rapor](../reports/068-G-platform-kritik.md) · KritikIslem → POST /{id}/islem → PlatformHesapYonetimi · V44 · Yalnız compile/build geçti.
+
+## PDD-068-H
+
+[Doğrulama raporu](../reports/068-H-platform-dogrulama.md) · [LiftSafeIT](../../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · İzole PostgreSQL 17 ve MockMvc
+
+| Kapsam | Test | Doğrulama |
+|---|---|---|
+| B/E | merkeziYetki068 | Şirket yöneticisi ve teknisyen merkezi API’ye erişemez. |
+| D | tekilSirketKaydi068 | İstek tekrarı, BCrypt, zorunlu değişim, V43, diğer şirket yöneticisine 404 |
+| D | doluKota068 | Dolu kotada 409 ve kayıt oluşmaması |
+| F/G | rolOturumVeMuhur068 | Rol değişimi, eski JWT ile 401, V44 aktör, gerekçe, eski/yeni rol ve mühür |
+| G | sonYonetici068 | Son şirket yöneticisi aktif kalır. |
+| G | tekPlatformYoneticisi068 | Tek platform yöneticisi kendisini kapatamaz. |
+| F | yetkiYukseltme068 | Şirket hesabına SUPER_ADMIN atanamaz. |
+| F | aktifGorev068 | Planlı bakımın sorumlusu ve rolü korunur. |
+| F/G | eskiSurum068 | Güncel olmayan sürümle işlem reddedilir. |
+| G | yenidenDogrulama068 | Parola reddi, maskeli denetim ve değişmeyen durum |
+| D–G | migrations (mevcut) | Flyway doğrulaması, güncel sürüm 44, bekleyen geçiş yok |
+
+Yeni 10 test geçti. Canlı Chrome ve Stitch kontrolü kullanıcıda.

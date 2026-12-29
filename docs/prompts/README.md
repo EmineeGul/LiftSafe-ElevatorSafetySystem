@@ -209,5 +209,13 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-067-F | İzole HTTP çalıştırıcısı | 2026-12-29 | AI Agent | [Prompt](067-F-ai-agent.md) | [Rapor](../reports/067-F-ai-agent.md) | PASS |
 | PDD-067-G | Kalıcı hata hafızası | 2026-12-29 | AI Agent | [Prompt](067-G-ai-agent.md) | [Rapor](../reports/067-G-ai-agent.md) | PASS |
 | PDD-067-H | Raporlama | 2026-12-29 | AI Agent | [Prompt](067-H-ai-agent.md) | [Rapor](../reports/067-H-ai-agent.md) | PASS |
+| PDD-068-A | Super Admin Kullanıcı Yönetimi | 2026-12-29 | Frontend | [Prompt](068-A-super-admin-kullanicilar.md) | [Rapor](../reports/068-A-super-admin-kullanicilar.md) | Build PASS |
+| PDD-068-B | Merkezi kullanıcı API’leri | 2026-12-29 | Backend | [Prompt](068-B-merkezi-kullanicilar.md) | [Rapor](../reports/068-B-merkezi-kullanicilar.md) | Compile PASS |
+| PDD-068-C | Merkezi kullanıcı arayüzü | 2026-12-29 | Frontend | [Prompt](068-C-merkezi-kullanicilar.md) | [Rapor](../reports/068-C-merkezi-kullanicilar.md) | Build PASS |
+| PDD-068-D | Super Admin kullanıcı oluşturma | 2026-12-29 | Entegrasyon | [Prompt](068-D-platform-kayit.md) | [Rapor](../reports/068-D-platform-kayit.md) | Derleme PASS |
+| PDD-068-E | Super Admin kullanıcı detayı | 2026-12-29 | Entegrasyon | [Prompt](068-E-platform-detay.md) | [Rapor](../reports/068-E-platform-detay.md) | Derleme PASS |
+| PDD-068-F | Kullanıcı bilgilerini düzenleme | 2026-12-29 | Entegrasyon | [Prompt](068-F-platform-duzenle.md) | [Rapor](../reports/068-F-platform-duzenle.md) | Derleme PASS |
+| PDD-068-G | Kritik hesap yönetimi | 2026-12-29 | Entegrasyon | [Prompt](068-G-platform-kritik.md) | [Rapor](../reports/068-G-platform-kritik.md) | Derleme PASS |
+| PDD-068-H | Kullanıcı yönetimi doğrulaması | 2026-12-29 | Test | [Prompt](068-H-platform-dogrulama.md) | [Rapor](../reports/068-H-platform-dogrulama.md) | Otomatik PASS |
 
 PDD-058 ve PDD-059 açık. PDD-059 ve PDD-060-G için Stitch karşılaştırması bekleniyor.

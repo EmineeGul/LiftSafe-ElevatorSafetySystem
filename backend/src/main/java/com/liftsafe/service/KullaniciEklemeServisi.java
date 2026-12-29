@@ -27,7 +27,7 @@ public class KullaniciEklemeServisi {
         return platformAyarlari == null ? PlatformAyarServisi.TEMEL : platformAyarlari.politika();
     }
 
-    private static final List<String> UZMANLIKLAR = List.of(
+    static final List<String> UZMANLIKLAR = List.of(
             "Elektrik", "Mekanik", "Hidrolik", "Otomasyon", "Bakım", "Arıza tespiti");
     private final KullaniciYonetimiRepository repo;
     private final PasswordEncoder encoder;
@@ -37,7 +37,7 @@ public class KullaniciEklemeServisi {
         this.encoder = encoder;
     }
 
-    private Yeni bildirimleriSinirla(Yeni q,IslemPolitikasi k) {
+    Yeni bildirimleriSinirla(Yeni q,IslemPolitikasi k) {
         if (k.kapaliBildirimler().isEmpty()) return q;
         var n=q.bildirim()==null ? new Bildirim(true,true,true,true,true,false) : q.bildirim();
         var bildirim=new Bildirim(n.yaklasanBakim() && k.yaklasanBakim(),n.gecikenBakim() && k.gecikenBakim(),
@@ -75,7 +75,7 @@ public class KullaniciEklemeServisi {
                 .replaceAll("[^a-z0-9]","");
     }
 
-    private String kok(Bilgiler b, String sirket) {
+    String kok(Bilgiler b, String sirket) {
         if (!ROLLER.containsAll(b.roller()) || !repo.roller(ROLLER).containsAll(b.roller()))
             throw hata("Geçersiz kullanıcı rolü.");
         if (b.teknik()!=null && (!b.roller().contains("TEKNISYEN")
@@ -187,7 +187,7 @@ public class KullaniciEklemeServisi {
         return encoder.encode(p);
     }
 
-    private ArizaDosyaServisi.Icerik oku(MultipartFile dosya, boolean foto) {
+    ArizaDosyaServisi.Icerik oku(MultipartFile dosya, boolean foto) {
         if (dosya.isEmpty() || dosya.getSize()>5242880) throw hata("Dosya boş veya 5 MB sınırını aşıyor.");
         var dosyaVerisi = ArizaDosyaServisi.oku(dosya);
         if (foto && !List.of("image/jpeg","image/png").contains(dosyaVerisi.mime()))

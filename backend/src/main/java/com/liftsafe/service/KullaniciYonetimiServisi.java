@@ -141,6 +141,10 @@ public class KullaniciYonetimiServisi {
         long sirket = hedefSirket(oturum,id,false);
         var dosya = repo.belge(sirket,id,belge).orElseThrow(() ->
                 new AsansorApiException(HttpStatus.NOT_FOUND,"Belge bulunamadı."));
+        return belgeIcerigi(dosya,indir);
+    }
+
+    static ArizaDosyaServisi.Icerik belgeIcerigi(KullaniciYonetimiRepository.Dosya dosya, boolean indir) {
         String ad = DosyaBicimi.temizAd(dosya.ad());
         String mime = DosyaBicimi.dogrula(ad,dosya.icerik(),false);
         if (!mime.equals(dosya.mime()))

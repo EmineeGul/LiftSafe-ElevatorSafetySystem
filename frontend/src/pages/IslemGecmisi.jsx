@@ -1,4 +1,4 @@
-﻿import { apiAdresi } from '../services/KimlikDogrulamaServisi.js'
+import { apiAdresi } from '../services/KimlikDogrulamaServisi.js'
 import { useState, useRef } from 'react'
 import { useDenetim } from '../hooks/useDenetim.js'
 import { etiket } from '../components/SistemAyarlari.jsx'
@@ -7,7 +7,7 @@ import '../styles/islem-gecmisi.css'
 const kategoriler = ['Tümü','Şirketler','Kullanıcılar','Oturumlar','Rol ve yetki','Teknik operasyon','Abonelik','Finans','Sistem']
 const renkler = ['#38d7c5','#649cff','#ffb455','#c38cff','#2cc4f1','#f080a2','#89ce65','#ff7575']
 const sonuclar = ['Başarılı','Başarısız','Engellendi','İptal edildi']
-const kaynaklar = {RPR:'Denetim raporu',AYR:'Platform ayarları',SRK:'Şirket oluşturma',DRM:'Şirket durumu',PKT:'Paket',YNT:'Şirket yönetimi',
+const kaynaklar = {KUL:'Hesap yönetimi',RPR:'Denetim raporu',AYR:'Platform ayarları',SRK:'Şirket oluşturma',DRM:'Şirket durumu',PKT:'Paket',YNT:'Şirket yönetimi',
   ABN:'Abonelik görüntüsü',HSP:'Hesap',ASN:'Asansör',BKM:'Bakım',ARZ:'Arıza',MDH:'Müdahale',KRR:'Teknik karar',
   GDN:'Denetim kararı',PLN:'Denetim planı',SLM:'Asansör silme',UYG:'Asansör uygunluğu',KNT:'Bakım kontrolü',ROL:'Rol değişikliği',GUV:'Erişim denetimi'}
 const gun = 86400000
@@ -222,4 +222,3 @@ export default function IslemGecmisi({token,cikisYap}) {
       <small role="status">{mesaj}</small></section>
   </main>
 }
-

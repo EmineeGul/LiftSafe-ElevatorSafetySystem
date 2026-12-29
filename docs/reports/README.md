@@ -152,3 +152,19 @@ Her raporu `PDD-001-rapor-01.md` biçiminde adlandırın. Aynı PDD kaydına ait
 [PDD-067-G](../prompts/067-G-ai-agent.md) · [Hata hafızası](067-G-ai-agent.md) · PASS
 
 [PDD-067-H](../prompts/067-H-ai-agent.md) · [Raporlama](067-H-ai-agent.md) · PASS
+
+[PDD-068-A](../prompts/068-A-super-admin-kullanicilar.md) · [Super Admin Kullanıcı Yönetimi](068-A-super-admin-kullanicilar.md) · Build PASS
+
+[PDD-068-B](../prompts/068-B-merkezi-kullanicilar.md) · [Merkezi kullanıcı API’leri](068-B-merkezi-kullanicilar.md) · Compile PASS
+
+[PDD-068-C](../prompts/068-C-merkezi-kullanicilar.md) · [Merkezi kullanıcı arayüzü](068-C-merkezi-kullanicilar.md) · Build PASS
+
+[PDD-068-D](../prompts/068-D-platform-kayit.md) · [Kullanıcı oluşturma](068-D-platform-kayit.md) · Derleme PASS
+
+[PDD-068-E](../prompts/068-E-platform-detay.md) · [Kullanıcı detayı](068-E-platform-detay.md) · Derleme PASS
+
+[PDD-068-F](../prompts/068-F-platform-duzenle.md) · [Kullanıcı bilgilerini düzenleme](068-F-platform-duzenle.md) · Derleme PASS
+
+[PDD-068-G](../prompts/068-G-platform-kritik.md) · [Kritik hesap yönetimi](068-G-platform-kritik.md) · Derleme PASS
+
+[PDD-068-H](../prompts/068-H-platform-dogrulama.md) · [Kullanıcı yönetimi doğrulaması](068-H-platform-dogrulama.md) · 487 birim ve 128 entegrasyon geçti. 20 önceki Selenium sonucu korundu.

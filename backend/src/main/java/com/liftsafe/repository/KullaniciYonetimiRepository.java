@@ -45,10 +45,15 @@ public class KullaniciYonetimiRepository {
 
     public java.util.Optional<Long> ekle(long sirket, long yapan, Yeni istek, String adres, String ozet,
                                        byte[] foto, String mime) {
+        return hesapEkle(sirket,yapan,istek,adres,ozet,foto,mime);
+    }
+
+    public java.util.Optional<Long> hesapEkle(Long sirket, long yapan, Yeni istek, String adres, String ozet,
+                                             byte[] foto, String mime) {
         var b = istek.bilgiler();
         var n = istek.bildirim()==null ? new Bildirim(true,true,true,true,true,false) : istek.bildirim();
         var p = new MapSqlParameterSource("sirket",sirket).addValue("ad",b.ad().strip())
-                .addValue("istek",istek.istekId()).addValue("yapan",yapan)
+                .addValue("istek",sirket==null ? null : istek.istekId()).addValue("yapan",yapan)
                 .addValue("foto",foto,java.sql.Types.BINARY).addValue("mime",mime)
                 .addValue("yaklasan",n.yaklasanBakim()).addValue("geciken",n.gecikenBakim())
                 .addValue("ariza",n.yeniAriza()).addValue("denetim",n.denetim())
@@ -138,6 +143,11 @@ public class KullaniciYonetimiRepository {
                 FROM uyeler u LEFT JOIN yuk y ON y.kisi=u.id
             )
             """;
+
+    public boolean acikGorev(long sirket,long id) {
+        return db.queryForObject(HESAPLAR + GOREVLER + "select acik>0 from personel where id=:id",
+                hedef(sirket,id),Boolean.class);
+    }
 
     public Istatistik istatistikler(long sirket, OffsetDateTime esik) {
         return db.queryForObject(HESAPLAR + """

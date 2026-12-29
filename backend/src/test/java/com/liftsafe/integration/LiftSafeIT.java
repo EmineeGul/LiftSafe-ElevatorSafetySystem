@@ -1018,6 +1018,125 @@ class LiftSafeIT {
         }
     }
 
+    private static final String MERKEZ="/api/super-admin/kullanicilar";
+
+    private MockHttpServletRequestBuilder kayit068(String yol,Object veri) throws Exception {
+        return multipart(MERKEZ+yol).file(new org.springframework.mock.web.MockMultipartFile(
+            "kayit","kayit.json","application/json",mapper.writeValueAsBytes(veri)));
+    }
+
+    private Map<String,Object> onay068(int id,String islem) {
+        return Map.of("islem",islem,"surum",Long.parseLong(value("select yonetim_surumu from kullanicilar where id="+id)),
+                "gerekce","Görev değişikliği","dogrulama",PASS);
+    }
+
+    private Map<String,Object> yeni068(int kota,String parola) {
+        db.update("insert into platform_sirket_profili(sirket_id,kullanici_limiti,abonelik_durumu) values(2,?,'AKTIF')",kota);
+        return Map.of("tur","SIRKET","sirket",2,"hesap",Map.of("istekId",UUID.randomUUID(),
+                "bilgiler",Map.of("ad","Deniz","soyad","Test","roller",List.of("DENETCI")),
+                "parola",parola,"parolaTekrari",parola));
+    }
+
+    @Test void merkeziYetki068() throws Exception {
+        call(get(MERKEZ+"/2/duzenle"),admin,null,403);
+        call(post(MERKEZ+"/2/islem"),admin,mapper.writeValueAsString(onay068(2,"PASIFLESTIR")),403);
+        call(get(MERKEZ+"/istatistik"),login("t",PASS,200),null,403);
+        assertTrue(db.queryForObject("select aktif from kullanicilar where id=2",Boolean.class));
+    }
+
+    @Test void tekilSirketKaydi068() throws Exception {
+        String jwt=platformToken(),gecici="Aa9!"+UUID.randomUUID();
+        var q=yeni068(2,gecici);
+        String cevap=call(kayit068("",q),jwt,null,201);
+        assertFalse(cevap.contains(gecici));
+        long id=mapper.readTree(cevap).required("kullaniciNo").asLong();
+        assertEquals(id,mapper.readTree(call(kayit068("",q),jwt,null,201)).required("kullaniciNo").asLong());
+        assertTrue(encoder.matches(gecici,value("select parola from kullanicilar where id="+id)));
+        assertEquals("1",value("""
+            select count(*) from platform_kullanici_kaydi p join kullanicilar k on p.hedef=k.id
+            where k.sirket_id=2 and k.parola_degistirilmeli and p.yapan=1
+            """));
+        db.update("update kullanici_rolleri set rol_id=(select id from roller where ad='SIRKET_ADMIN') where kullanici_id=4");
+        entityManager.clear();
+        call(get(USERS+"/"+id),login("u",PASS,200),null,404);
+    }
+
+    @Test void tekPlatformYoneticisi068() throws Exception {
+        int id=db.queryForObject("""
+            insert into kullanicilar(ad,soyad,eposta,parola,parola_degistirilmeli)
+            values('Platform','Test','platform@example.org',?,false) returning id
+            """,Integer.class,encoder.encode(PASS));
+        db.update("insert into kullanici_rolleri select ?,id from roller where ad='SUPER_ADMIN'",id);
+        String jwt=login("platform",PASS,200);
+        assertTrue(call(post(MERKEZ+"/"+id+"/islem"),jwt,mapper.writeValueAsString(onay068(id,"PASIFLESTIR")),409)
+                .contains("Kendi hesabınızda"));
+        call(get("/api/auth/oturum"),jwt,null,200);
+    }
+
+    @Test void doluKota068() throws Exception {
+        var q=yeni068(1,"Aa9!"+UUID.randomUUID());
+        assertTrue(call(kayit068("",q),platformToken(),null,409).contains("kota"));
+        assertEquals("0",value("select count(*) from platform_kullanici_kaydi"));
+    }
+
+    private MockHttpServletRequestBuilder rol068(int id,String rol) throws Exception {
+        return kayit068("/"+id+"/guncelle",Map.of("onay",onay068(id,"DUZENLE"),"eposta","deniz@example.org",
+            "bilgiler",Map.of("ad","Deniz","soyad","Test","roller",List.of(rol)),
+            "bildirim",Map.of("sistem",true),"belgeler",List.of()));
+    }
+
+    @Test void rolOturumVeMuhur068() throws Exception {
+        String jwt=platformToken(),eski=login("u",PASS,200);
+        call(rol068(4,"DENETCI"),jwt,null,200);
+        entityManager.clear();
+        call(get("/api/auth/oturum"),eski,null,401);
+        db.execute("set constraints all immediate");
+        assertEquals("1",value("""
+            select count(*) from merkezi_denetim d join denetim_kontrol c using(no)
+            where d.kaynak='KUL' and d.kullanici=1 and d.sirket=1 and d.referans='Hesap 4'
+              and d.eski->>'rol'='TEKNISYEN' and d.yeni->>'rol'='DENETCI'
+              and d.sonuc='Başarılı' and d.gerekce='Görev değişikliği' and not c.hata
+            """));
+    }
+
+    @Test void sonYonetici068() throws Exception {
+        String jwt=platformToken();
+        assertTrue(call(post(MERKEZ+"/2/islem"),jwt,mapper.writeValueAsString(onay068(2,"PASIFLESTIR")),409)
+                .contains("Son şirket yöneticisi"));
+        assertTrue(db.queryForObject("select aktif from kullanicilar where id=2",Boolean.class));
+    }
+
+    @Test void yetkiYukseltme068() throws Exception {
+        String jwt=platformToken();
+        call(rol068(4,"SUPER_ADMIN"),jwt,null,409);
+        assertEquals("TEKNISYEN",value("select ad from roller join kullanici_rolleri on id=rol_id where kullanici_id=4"));
+    }
+
+    @Test void aktifGorev068() throws Exception {
+        String jwt=platformToken();
+        assertTrue(call(rol068(3,"DENETCI"),jwt,null,409).contains("açık görev"));
+        assertEquals("3",value("select sorumlu_personel_id from bakimlar where id=1"));
+    }
+
+    @Test void eskiSurum068() throws Exception {
+        String jwt=platformToken();
+        var veri=mapper.readTree(call(get(MERKEZ+"/4/duzenle"),jwt,null,200));
+        var q=new HashMap<>(onay068(4,"PASIFLESTIR"));
+        q.put("surum",veri.at("/veri/surum").asLong());
+        db.update("update kullanicilar set unvan='Yeni' where id=4");
+        assertTrue(call(post(MERKEZ+"/4/islem"),jwt,mapper.writeValueAsString(q),409).contains("değişti"));
+    }
+
+    @Test void yenidenDogrulama068() throws Exception {
+        String jwt=platformToken();
+        var q=new HashMap<>(onay068(4,"OTURUM"));
+        String yanlis=UUID.randomUUID().toString();
+        q.put("dogrulama",yanlis);
+        call(post(MERKEZ+"/4/islem"),jwt,mapper.writeValueAsString(q),403);
+        String iz=value("select to_jsonb(a)::text from platform_hesap_audit a where hedef=4 and sonuc='Engellendi' and eski=yeni");
+        assertFalse(iz.contains(yanlis) || iz.contains(jwt));
+    }
+
     @Test void migrations() {
         flyway.validate();
         var versions = Arrays.stream(flyway.info().applied())
@@ -1025,7 +1144,7 @@ class LiftSafeIT {
         assertTrue(versions.containsAll(List.of("22", "23", "24", "25","26","27","28","29","30","31")));
         assertTrue(versions.containsAll(List.of("32","33","34")));
         assertTrue(versions.containsAll(List.of("35","36","37")));
-        assertEquals("42",flyway.info().current().getVersion().toString());
+        assertEquals("44",flyway.info().current().getVersion().toString());
         assertEquals(0,flyway.info().pending().length);
     }
     @Test void session() throws Exception { assertTrue(read("auth/oturum").contains("a@example.org")); }

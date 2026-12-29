@@ -10,6 +10,7 @@ import { apiAdresi } from '../services/KimlikDogrulamaServisi.js'
 import PlatformGenelBakis from '../pages/PlatformGenelBakis.jsx'
 import SirketYonetimi from '../pages/SirketYonetimi.jsx'
 import YeniSirket from '../pages/YeniSirket.jsx'
+import PlatformKullanicilari, { kullaniciYolu, kullaniciRotasi } from '../pages/PlatformKullanicilari.jsx'
 import { usePlatformSirketleri } from '../hooks/usePlatformSirketleri.js'
 import '../styles/super-admin.css'
 
@@ -24,8 +25,8 @@ const menu = [
   ['Sistem Ayarları', 'M4 6h6m4 0h6M4 12h10m4 0h2M4 18h2m4 0h10M10 4v4m6 2v4M8 16v4']
 ]
 
-const yollar = ['#/super-admin', '#/super-admin/sirketler', '#/super-admin/abonelikler', '#/super-admin/finans', null, '#/super-admin/sistem-izleme', '#/super-admin/islem-gecmisi', '#/super-admin/sistem-ayarlari']
-const aktifSayfa = () => window.location.hash.match(/^#\/super-admin\/sirketler\/(LS-\d+)$/)?.[1] ??
+const yollar = ['#/super-admin', '#/super-admin/sirketler', '#/super-admin/abonelikler', '#/super-admin/finans', kullaniciYolu, '#/super-admin/sistem-izleme', '#/super-admin/islem-gecmisi', '#/super-admin/sistem-ayarlari']
+const aktifSayfa = () => kullaniciRotasi.test(window.location.hash) ? window.location.hash : window.location.hash.match(/^#\/super-admin\/sirketler\/(LS-\d+)$/)?.[1] ??
   (window.location.hash === yollar[1] + '/yeni' ? 'yeni' : Math.max(0, yollar.indexOf(window.location.hash)))
 
 function Navigasyon({ kapat, cikisYap, harfler, sayfa }) {
@@ -45,16 +46,17 @@ function Navigasyon({ kapat, cikisYap, harfler, sayfa }) {
 
 export default function SuperAdminLayout({ kullanici, token, cikisYap, elleCikis=cikisYap }) {
   const kirli=useRef(false)
-  const ayril=() => !kirli.current || window.confirm('Kaydedilmemiş ayarlar kaybolacak. Ayrılmak istiyor musunuz?')
+  const ayril=() => !kirli.current || window.confirm('Kaydedilmemiş değişiklikler kaybolacak. Ayrılmak istiyor musunuz?')
   const cik=() => { if (ayril()) elleCikis() }
   const [rota, sayfaSec] = useState(aktifSayfa)
   const yeni = rota === 'yeni'
-  const detay = typeof rota === 'string' && !yeni
-  const sayfa = yeni || detay ? 1 : rota
+  const hesap = typeof rota === 'string' && kullaniciRotasi.test(rota)
+  const detay = typeof rota === 'string' && !yeni && !hesap
+  const sayfa = hesap ? 4 : yeni || detay ? 1 : rota
   const platform = usePlatformSirketleri(token, cikisYap, !detay && sayfa !== 2 && ![5, 6, 7].includes(sayfa))
   useEffect(() => {
-    const degistir = () => {
-      if (aktifSayfa()!==7 && !ayril()) window.history.replaceState(null,'',yollar[7])
+    const degistir = olay => {
+      if (!ayril()) window.history.replaceState(null,'',olay.oldURL)
       else sayfaSec(aktifSayfa())
     }
     window.addEventListener('hashchange', degistir)
@@ -109,7 +111,7 @@ export default function SuperAdminLayout({ kullanici, token, cikisYap, elleCikis
       <header className="sa-ust">
         <button className="sa-menu" aria-label="Menüyü aç" onClick={() => mobil.current.showModal()}>☰</button>
         <span>Super Admin　 /　 <strong>{sayfa === 2 ? 'Abonelik ve Paket Yönetimi' : menu[sayfa][0]}{yeni && ' / Yeni Şirket'}{detay && ' / ' + rota}</strong></span>
-        <button className="sa-zil" aria-label="Uyarılara git" onClick={() => document.getElementById('sa-uyari').focus()}>
+        <button className="sa-zil" aria-label="Uyarılara git" onClick={() => document.getElementById('sa-uyari')?.focus()}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0v5l2 3H3l2-3zM10 21h4" /></svg>
         </button>
         <div className="sa-hesap"><b>{harfler}</b><div><strong id="oturum-kullanici">{isim}</strong><small>Super Admin</small></div></div>
@@ -119,6 +121,7 @@ export default function SuperAdminLayout({ kullanici, token, cikisYap, elleCikis
         <button onClick={platform.yenile}>Tekrar dene</button></div>}
       {detay ? <SirketDetayi key={rota} kod={rota} istek={platform.istek} kendi={rota==='LS-'+kullanici.sirket?.id} /> : yeni ? <YeniSirket istek={platform.istek} yenile={platform.yenile} /> : sayfa === 1 ? <SirketYonetimi {...platform.veri} istek={platform.istek} surum={platform.surum}
         kendiSirket={kullanici.sirket && 'LS-' + kullanici.sirket.id} yenile={platform.yenile} yukleniyor={platform.yukleniyor} />
+        : hesap ? <PlatformKullanicilari key={rota} {...{ rota, kullanici, platform, token, cikisYap, kirli }} />
         : sayfa === 7 ? <SistemAyarlari kirli={kirli} logo={logo} token={token} cikisYap={cikisYap} />
         : sayfa === 6 ? <IslemGecmisi token={token} cikisYap={cikisYap} />
         : sayfa === 5 ? <SistemIzleme {...{ token, cikisYap, kayitlar }} />
@@ -127,4 +130,3 @@ export default function SuperAdminLayout({ kullanici, token, cikisYap, elleCikis
     </div>
   </div>
 }
-

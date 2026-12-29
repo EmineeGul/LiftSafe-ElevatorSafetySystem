@@ -170,8 +170,22 @@ public class PlatformAyarServisi {
         return veri;
     }
 
-    private static class Ret extends AsansorApiException {
+    static class Ret extends AsansorApiException {
         Ret() { super(FORBIDDEN,"Yönetici doğrulanamadı veya deneme sınırı aşıldı."); }
+    }
+
+    void yenidenDogrula(OturumBilgisi o,String parola) {
+        PlatformSirketServisi.yetki(o);
+        long id=o.kullaniciId();
+        if (parola==null || parola.isBlank() || parola.getBytes(StandardCharsets.UTF_8).length>72 || kilitli(id,"AYAR")) throw new Ret();
+        var hashes=db.queryForList("""
+            select k.parola from kullanicilar k where k.id=? and k.aktif and not k.parola_degistirilmeli
+            and exists (select 1 from kullanici_rolleri kr join roller r on r.id=kr.rol_id
+                where kr.kullanici_id=k.id and r.ad='SUPER_ADMIN') for share
+            """,String.class,id);
+        boolean ok=hashes.size()==1 && encoder.matches(parola,hashes.get(0));
+        deneme(id,"AYAR",ok,5,15);
+        if (!ok) throw new Ret();
     }
 
     @Transactional(noRollbackFor=Ret.class)
@@ -185,15 +199,7 @@ public class PlatformAyarServisi {
         if (gerekce==null || !Set.of("Platform düzenlemesi","Güvenlik iyileştirmesi","Operasyon gereksinimi","Uyumluluk").contains(gerekce))
             throw hata("Değişiklik gerekçesi seçin.");
         long id=o.kullaniciId();
-        if (parola==null || parola.isBlank() || parola.getBytes(StandardCharsets.UTF_8).length>72 || kilitli(id,"AYAR")) throw new Ret();
-        var hashes=db.queryForList("""
-            select k.parola from kullanicilar k where k.id=? and k.aktif and not k.parola_degistirilmeli
-            and exists (select 1 from kullanici_rolleri kr join roller r on r.id=kr.rol_id
-                where kr.kullanici_id=k.id and r.ad='SUPER_ADMIN') for share
-            """,String.class,id);
-        boolean ok=hashes.size()==1 && encoder.matches(parola,hashes.get(0));
-        deneme(id,"AYAR",ok,5,15);
-        if (!ok) throw new Ret();
+        yenidenDogrula(o,parola);
         int changed=db.update("""
             update platform_ayarlari set ad=?,bolge=?,tarih=?,saat=?,sirket_aktif=?,kullanici_siniri=?,asansor_siniri=?,minimum=?,jwt=?,
                 deneme=?,kilit=?,ilk_giris=?,rol=?,tek_rol=?,ek=?::jsonb,surum=surum+1,guncelleme=clock_timestamp()

@@ -18,6 +18,7 @@ import java.util.Map;
 @RestControllerAdvice(assignableTypes = {AsansorController.class, com.liftsafe.controller.BakimController.class,
         com.liftsafe.controller.PlatformAyarController.class,
         com.liftsafe.controller.PlatformSirketController.class,
+        com.liftsafe.controller.PlatformKullaniciController.class,
         com.liftsafe.controller.AbonelikController.class,
         com.liftsafe.controller.FinansController.class,
         com.liftsafe.controller.YeniSirketController.class,
