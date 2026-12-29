@@ -139,6 +139,9 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-057-D1 | Test ve kod kalitesi | 2026-12-26 | Dashboard | [Prompt](057-D1-dashboard.md) | [Rapor](../reports/057-D1-dashboard.md) | CLOSED |
 | PDD-057-B1 | Gerçek HTTP ile 10 Selenium senaryosu | 2026-12-26 | E2E | [Prompt](057-B1-selenium.md) | [Rapor](../reports/057-B1-selenium.md) | CLOSED |
 | PDD-057-C1 | Güvenlik ve asansör yönetimiyle 20 Selenium senaryosu | 2026-12-29 | E2E | [Prompt](057-C1-selenium.md) | [Rapor](../reports/057-C1-selenium.md) | CLOSED |
+| PDD-057-C2 | Bakım ve arıza için 10 Selenium senaryosu | 2026-12-29 | E2E | [Prompt](057-C2-selenium.md) | [Rapor](../reports/057-C2-selenium.md) | CLOSED |
+| PDD-057-C3 | Denetim ve kullanıcı yönetimi için 10 Selenium senaryosu | 2026-12-29 | E2E | [Prompt](057-C3-selenium.md) | [Rapor](../reports/057-C3-selenium.md) | CLOSED |
+| PDD-057-C4 | Super Admin platform ve finans için 10 Selenium senaryosu | 2026-12-29 | E2E | [Prompt](057-C4-selenium.md) | [Rapor](../reports/057-C4-selenium.md) | CLOSED |
 | PDD-058-A | Platform Genel Bakış | 2026-12-26 | Frontend | [Prompt](058-A-platform-genel-bakis.md) | [Rapor](../reports/058-A-platform-genel-bakis.md) | CLOSED |
 | PDD-059-A | Super Admin Şirket Yönetimi | 2026-12-26 | Frontend | [Prompt](059-A-sirket-yonetimi.md) | [Rapor](../reports/059-A-sirket-yonetimi.md) | CLOSED |
 | PDD-059-B | Şirket Yönetimi API | 2026-12-26 | Backend | [Prompt](059-B-sirket-yonetimi.md) | [Rapor](../reports/059-B-sirket-yonetimi.md) | CLOSED |

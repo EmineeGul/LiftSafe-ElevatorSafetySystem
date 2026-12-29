@@ -198,3 +198,9 @@ Abonelik ve Paket Yönetimi A–G · [PDD-062-H test eşlemesi](../testing/04-ge
 Sistem İzleme A–G · [PDD-064-H test eşlemesi](../testing/04-gereksinim-test-izlenebilirligi.md#pdd-064-h) · [Doğrulama](../reports/064-H-sistem-izleme-dogrulama.md) · PARTIAL
 
 Sistem Ayarları A–G · [PDD-065-H test eşlemesi](../testing/04-gereksinim-test-izlenebilirligi.md#pdd-065-h) · [Doğrulama](../reports/065-H-sistem-ayarlari-dogrulama.md) · PARTIAL
+
+Bakım planlama, görev çakışması, bakım tamamlama, arıza ve müdahale sonuçları · [PDD-057-C2 senaryoları 21–30](../testing/04-gereksinim-test-izlenebilirligi.md#pdd-057-c2) · [Çalıştırma raporu](../reports/057-C2-selenium.md)
+
+Denetim planı, açık kritik bulgu, sonuç filtresi, kullanıcı yetkileri, kota ve yönetici koruması · [PDD-057-C3 senaryoları 31–40](../testing/04-gereksinim-test-izlenebilirligi.md#pdd-057-c3) · [Kapsam sınırları](../reports/057-C3-selenium.md)
+
+Super Admin genel bakış, şirket, paket, kota, fatura, ödeme, parola politikası ve merkezi işlem geçmişi · [PDD-057-C4 senaryoları 41–50](../testing/04-gereksinim-test-izlenebilirligi.md#pdd-057-c4) · [Doğrulama](../reports/057-C4-selenium.md)

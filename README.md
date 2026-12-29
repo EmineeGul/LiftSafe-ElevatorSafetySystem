@@ -46,16 +46,16 @@ Proje kökünde Python 3 ile `python backend/quality.py` çalıştırın. [Bağ�
 
 Komut test çalıştırmadan mevcut Surefire, Failsafe ve JaCoCo raporlarını okur. JUnit tarihleri XML dosya zamanıdır. Kaynağı bulunmayan sınıflar toplama girmez. Düşük kapsam eşiği seçilen ölçütte %80’dir. [Doğrulama](docs/reports/057-D1-dashboard.md)
 
-## Selenium ile uçtan uca testler (PDD-057-C1)
+## Selenium ile uçtan uca testler (PDD-057-C4)
 
 Java 17, Maven, Chrome, PostgreSQL 17 araçları (gerekirse PG_BIN), Node.js ve kurulu frontend bağımlılıkları gerekir. 8085 ve 5175 portları boşken proje kökünde çalıştırın.
 
 ```powershell
-powershell.exe -NoProfile -File backend/integration.ps1 -E2E
+powershell.exe -NoProfile -File backend/integration.ps1 -C4
 python backend/quality.py
 ```
 
-E2E anahtarı yalnız GirisE2E sınıfını çalıştırır. Her senaryo yeni bir Chrome oturumu ve rastgele hesap kullanır. Vite 5175 üzerinden API isteklerini Spring Boot'a (8085) iletir. PostgreSQL kümesi geçicidir. İkinci komut statik HTML dosyasını son XML verileriyle yeniden üretir. Açık sekmeyi yenileyin. [Rapor](docs/reports/057-C1-selenium.md)
+`-C4` yalnız PlatformE2E sınıfındaki 10 testi çalıştırır. Denetim ve kullanıcı yönetimi için `-C3`, bakım ve arıza için `-C2`, 50 senaryonun tümü için `-E2E` kullanın. Her senaryo yeni bir Chrome oturumu ve rastgele hesap kullanır. Vite 5175 üzerinden API isteklerini Spring Boot'a (8085) iletir. PostgreSQL kümesi geçicidir. İkinci komut önceki XML sonuçlarını da içeren Quality Dashboard'u yeniler. [C1](docs/reports/057-C1-selenium.md) · [C2](docs/reports/057-C2-selenium.md) · [C3](docs/reports/057-C3-selenium.md) · [C4](docs/reports/057-C4-selenium.md)
 
 ## PDD-059-F · Platform testleri
 

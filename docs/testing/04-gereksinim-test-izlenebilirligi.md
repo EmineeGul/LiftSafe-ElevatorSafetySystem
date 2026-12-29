@@ -473,3 +473,54 @@ DR-01, NFR-01, NFR-02, BR-01 ve NFR-07 · [Jenkins #60 fixture düzeltmesi](../r
 ## PDD-067-K
 
 [Jenkins #61 kapanışı](../reports/067-K-ai-agent.md) · NFR-04 kapsamında 487 birim, 128 entegrasyon ve 20 Selenium testi geçti. 29 Python testi ve S1 DR-01, S2 NFR-01, S3 NFR-02, S4 BR-01, S5 NFR-07 ayrı doğrulandı. Quality Gate PASS. 342 gereksinimden 279 doğrulanmış, 49 kısmi, 14 eksik. Deploy altyapısı yok.
+
+## PDD-057-C2
+
+[Prompt](../prompts/057-C2-selenium.md) · [BakimArizaE2E](../../backend/src/e2e/java/com/liftsafe/e2e/BakimArizaE2E.java) · [Rapor](../reports/057-C2-selenium.md)
+
+| No | Test | Ekran ve PostgreSQL doğrulaması |
+|---|---|---|
+| 21 | talimatliPlan | Özel talimatlı plan PLANLANDI durumunda kaydedilir. |
+| 22 | planDuzenle | Onaylanan talimat değişikliği saklanır. |
+| 23 | personelCakismasi | Çakışma ikinci kaydı engeller, bitiş saatinde yeni atama yapılabilir. |
+| 24 | bakimTamamla | Atanan teknisyen kontrol ve genel formu tamamlayınca durum TAMAMLANDI olur. |
+| 25 | planGecmisi | Detay başlığı ve Bakım Planlandı olayı geçmiş kaydıyla eşleşir. |
+| 26 | kritikAriza | Kritik onayından sonra gerekçe korunur. |
+| 27 | arizaDuzenle | Gerekçeli değişiklik onaylanınca başlık güncellenir. |
+| 28 | teknikBulgu | İlk inceleme ve teknik bulgu taslak müdahaleye bağlanır. |
+| 29 | acikKalir | Başarısız kontrol ve müdahale sonrası arıza MUDAHALE_EDILIYOR durumunda kalır, çözüm zamanı boştur. |
+| 30 | cozum | Başarılı kontrol ve müdahale sonrası COZUMLENDI durumu ve çözüm zamanı kaydedilir. |
+
+## PDD-057-C3
+
+[Prompt](../prompts/057-C3-selenium.md) · [DenetimKullaniciE2E](../../backend/src/e2e/java/com/liftsafe/e2e/DenetimKullaniciE2E.java) · [Kapsam ve sonuçlar](../reports/057-C3-selenium.md)
+
+| No | Test | Doğrulanan kural |
+|---|---|---|
+| 31 | guvenlikPlani | Plan numarası, sorumlu, tarih, öncelik ve zorunlu kategori kaydedilir. |
+| 32 | denetciUygunlugu | Farklı asansördeki görevle çakışan atama engellenir. Bitiş saatinde yeni görev başlayabilir. |
+| 33 | bulguVeKontrolListesi | Önceki açık bulgu görünür, kapalı bulgu gizlenir. Zorunlu kategori korunur ve ek seçim plana yazılır. |
+| 34 | kritikUyari | Yalnız açık kritik bulgusu olan kayıt uyarı listesine girer. |
+| 35 | tamamlananSonuc | Önceden tamamlanmış denetimler teknik sonuca göre süzülür. |
+| 36 | sirketHesapDurumu | Şirket yöneticisi teknisyeni onayla pasifleştirir. |
+| 37 | merkeziFiltre | Super Admin şirket kapsamında numarayla arama yaptığında yalnız ilgili teknisyen listelenir. |
+| 38 | kotaSiniri | Son kontenjana kullanıcı eklenir ve dolu kotada oluşturma engellenir. |
+| 39 | rolVeYetki | Teknisyen yöneticiye dönüştürülür. Yeni oturumda kullanıcı listesine erişir. |
+| 40 | sonYoneticiAudit | Son şirket yöneticisi aktif kalır. Engellenen işlem hedef ve aktörle kaydedilir. |
+
+## PDD-057-C4
+
+[Prompt](../prompts/057-C4-selenium.md) · [PlatformE2E](../../backend/src/e2e/java/com/liftsafe/e2e/PlatformE2E.java) · [Rapor](../reports/057-C4-selenium.md)
+
+| No | Test | Ekran ve kalıcı kayıt doğrulaması |
+|---|---|---|
+| 41 | genelBakis | Pasif şirket toplam sayıya girer, aktif sayıya girmez. İki KPI PostgreSQL ile karşılaştırılır. |
+| 42 | sirketVeIlkYonetici | Yeni şirket seçilen paketle ve ilk girişte parolasını değiştirecek şirket yöneticisiyle kaydedilir. |
+| 43 | detayKotalari | Bir asansör ve sıfır kullanıcı için kalan kotalar 9 ve 5 olur. |
+| 44 | askidaAudit | Askıya alınan şirket pasifleşir. Durum geçişi, gerekçe ve aktör kaydedilir. |
+| 45 | paketFiyati | Yeni katalog fiyatı ve işlem kaydı yazılır. Mevcut sözleşme fiyatı korunur. |
+| 46 | abonelikKotasi | Kullanıcı kotası 5’ten 8’e çıkar. Asansör kotası 10 kalır ve işlem kaydedilir. |
+| 47 | faturaVergisi | %20 KDV dahil 120 TL faturada vergi 20 TL kaydedilir. |
+| 48 | odemeTekrari | Bekleyen 100 TL tüm bakiyeyi ayırır. Tekrar ödeme engellenir ve ilk kayıt doğrulanır. |
+| 49 | parolaPolitikasi | 11 karakterlik alt sınır reddedilir. 12 karakterlik kural ve ayar geçmişi değişmez. |
+| 50 | merkeziAudit | Şirket ve kaynak filtresi tek kayıt döndürür. Detayda doğru şirket ve maskelenmiş gerekçe görünür. |

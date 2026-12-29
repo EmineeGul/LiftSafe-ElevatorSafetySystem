@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.DEFINED_PORT, properties={
         "server.port=8085","server.address=127.0.0.1","liftsafe.test-admin.etkin=false","liftsafe.jwt.sure=15s"})
 @org.springframework.test.annotation.DirtiesContext
-class GirisE2E {
+abstract class E2EDestek {
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry r) {
         int port = Integer.parseInt(System.getenv("PDD_IZOLE_PORT"));
@@ -40,7 +40,7 @@ class GirisE2E {
     static final String BASE = "http://127.0.0.1:5175";
 
     void frontend() throws Exception {
-        if (vite != null) return;
+        if (vite != null && vite.isAlive()) return;
         var log = new java.io.File("target/e2e-vite.log").getAbsoluteFile();
         vite = new ProcessBuilder("node","e2e.mjs",String.valueOf(port))
                 .directory(new java.io.File("../frontend")).redirectErrorStream(true).redirectOutput(log).start();
@@ -122,6 +122,9 @@ class GirisE2E {
         return db.queryForObject("select id from asansorler where sirket_id=? and kod='KULE'",Long.class,company);
     }
 
+}
+ 
+class GirisE2E extends E2EDestek {
     @Test void oturumSuresiDolar() throws Exception {
         admin("");
         page.elevators();
@@ -344,6 +347,16 @@ class GirisE2E {
 }
 
 class GirisPage {
+    void field(String key,String value) {
+        css("[name="+key+"]").sendKeys(value);
+    }
+
+    void centeredClick(By locator) {
+        WebElement element=wait.until(ExpectedConditions.elementToBeClickable(locator));
+        driver.executeScript("arguments[0].scrollIntoView({block:'center',behavior:'instant'})",element);
+        element.click();
+    }
+
     void elevatorTitle(String name) {
         wait.until(ExpectedConditions.textToBePresentInElementLocated(By.cssSelector(".asansor-detay h2:has(.detay-kod)"),name));
     }

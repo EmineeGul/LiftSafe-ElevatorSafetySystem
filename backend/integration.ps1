@@ -1,4 +1,4 @@
-param([switch]$E2E,[switch]$Coverage,[switch]$AiAgent,[switch]$DeferReport)
+param([switch]$E2E,[switch]$C2,[switch]$C3,[switch]$C4,[switch]$Coverage,[switch]$AiAgent,[switch]$DeferReport)
 $ErrorActionPreference = 'Stop'
 $bin = if ($env:PG_BIN) { $env:PG_BIN } else { 'C:\Program Files\PostgreSQL\17\bin' }
 $root = Join-Path $env:TEMP ("liftsafe-" + [guid]::NewGuid())
@@ -29,9 +29,13 @@ try {
         & "$PSScriptRoot\..\ai-agent\isolated.ps1" -Workspace $root -PgBin $bin
         return
     }
-    if ($E2E) {
+    if ($E2E -or $C2 -or $C3 -or $C4) {
+        $suite = if ($C4) { "PlatformE2E" }
+                 elseif ($C3) { "DenetimKullaniciE2E" }
+                 elseif ($C2) { "BakimArizaE2E" }
+                 else { "GirisE2E,BakimArizaE2E,DenetimKullaniciE2E,PlatformE2E" }
         $env:PDD_IZOLE_TEMP = $root
-        Invoke-Checked mvn.cmd test -B -Pe2e '-Dtest=GirisE2E'
+        Invoke-Checked mvn.cmd test -B -Pe2e "-Dtest=$suite"
         return
     }
     if ($Coverage) {
