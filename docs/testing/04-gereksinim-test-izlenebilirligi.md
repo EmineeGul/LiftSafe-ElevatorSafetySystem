@@ -437,3 +437,11 @@ Manuel tarayıcı ve Stitch doğrulaması kullanıcıda.
 | D–G | migrations (mevcut) | Flyway doğrulaması, güncel sürüm 44, bekleyen geçiş yok |
 
 Yeni 10 test geçti. Canlı Chrome ve Stitch kontrolü kullanıcıda.
+
+## PDD-067-H2
+
+FR-02 · Şirket paneli güvenlik uyarısı tespit tarihinin ay sınırında hesaplanması · [H2 React testi](../../ai-agent/h2.mjs) · [Mutasyon ve SQLite kanıtı](../reports/067-H2-ai-agent.md). İzole demo 635 kayda eklenmez.
+
+## PDD-067-I
+
+NFR-04 · [Jenkinsfile](../../Jenkinsfile) paketlemeden önce birim, entegrasyon ve kapsam aşamalarını çalıştırır. DR-01, NFR-01, NFR-02, BR-01 ve NFR-07 için [ajan ve kalite kontrolü](../../ai-agent/ci.py) Selenium sonrasındadır. 635 kayıt, 342 gereksinim ve 29 Python testi korunur. [Statik doğrulama ve sınırlamalar](../reports/067-I-ai-agent.md).

@@ -1,0 +1,148 @@
+{
+  "status": "PASS",
+  "model": "openai/gpt-oss-20b",
+  "usage": [
+    {
+      "status": "PASS",
+      "tokens": 345
+    },
+    {
+      "status": "PASS",
+      "tokens": 638
+    }
+  ],
+  "runs": [
+    {
+      "phase": "baseline",
+      "status": "PASS",
+      "gate": "PASS",
+      "defects": [],
+      "actual": "29 Şub 2024",
+      "expected": "29 Şub 2024"
+    },
+    {
+      "phase": "mutation",
+      "status": "FAIL",
+      "gate": "FAIL",
+      "defects": [
+        {
+          "state": "OPEN",
+          "hits": 1,
+          "critical": 0
+        }
+      ],
+      "actual": "2 Mar 2024",
+      "expected": "29 Şub 2024"
+    },
+    {
+      "phase": "repeat",
+      "status": "FAIL",
+      "gate": "FAIL",
+      "defects": [
+        {
+          "state": "KNOWN",
+          "hits": 2,
+          "critical": 0
+        }
+      ],
+      "actual": "2 Mar 2024",
+      "expected": "29 Şub 2024"
+    },
+    {
+      "phase": "restored",
+      "status": "PASS",
+      "gate": "PASS",
+      "defects": [
+        {
+          "state": "RESOLVED",
+          "hits": 2,
+          "critical": 0
+        }
+      ],
+      "actual": "29 Şub 2024",
+      "expected": "29 Şub 2024"
+    }
+  ],
+  "tests": 635,
+  "excluded": [
+    {
+      "id": "com.liftsafe.integration.Pdd044MigrationTest#eskiBulguZamaniVeSirketSiniriKorunur",
+      "reason": "missing_source",
+      "report": "TEST-com.liftsafe.integration.Pdd044MigrationTest.xml"
+    }
+  ],
+  "groups": {
+    "unit": 487,
+    "selenium": 20,
+    "integration": 128
+  },
+  "requirements": 342,
+  "coverage": {
+    "partial": 49,
+    "missing": 14,
+    "verified": 279
+  },
+  "existing": [
+    "DR-01",
+    "NFR-01",
+    "NFR-02",
+    "BR-01",
+    "NFR-07"
+  ],
+  "sourceCount": 38,
+  "duplicateSignals": [],
+  "search": "dashboardTarih|tarihBicimle|guvenlik-uyarilari|uyari-detay|GuvenlikUyarilari|Güvenlik Uyarıları",
+  "selected": "FR-02",
+  "requirement": {
+    "source": "docs/requirements/05-izlenebilirlik-matrisi.md#L14",
+    "expected": "Şirket paneli ve istatistikler",
+    "methods": [],
+    "pdd": [
+      "PDD-011",
+      "PDD-015"
+    ],
+    "classes": [],
+    "module": "platform",
+    "priority": "P2",
+    "rule": "needs_direct_mapping"
+  },
+  "missing": [
+    "DR-01",
+    "PDD-060-E-İlk giriş ve izolasyon",
+    "PDD-061-H-Chrome, yetki, yönetim ve responsive",
+    "DR-05",
+    "FR-02",
+    "FR-10",
+    "NFR-04",
+    "NFR-05",
+    "NFR-06",
+    "PDD-055-A ve C · Stitch, responsive form ve ön izleme",
+    "PDD-056-A/C · Stitch, sekmeler, filtreler, bağlantılar",
+    "PDD-060-E-JSX ve mobil form",
+    "PDD-061-H-Stitch düzeni",
+    "V-Yazılım doğrulama"
+  ],
+  "scenario": {
+    "id": "H2",
+    "requirement": "FR-02",
+    "role": "viewer",
+    "action": "render_alert",
+    "precondition": "March 1",
+    "data": {
+      "title": "1 Mart tarihinden bir gün öncesi için güvenlik uyarısı sınırı test",
+      "day": "2024-03-01",
+      "delta": "-1",
+      "expected": "2024-02-29"
+    },
+    "expected": "29 Şub 2024",
+    "rule": "local_calendar_offset",
+    "priority": "P2"
+  },
+  "diagnosis": {
+    "cause": "Sorgu’da kullanılan `gun.getDate() - gunFarki` ifadesi, yalnızca gün bilgisini (1) çıkarıp yeni bir tarih nesnesi oluştururken ay ve yıl ayarlamasını yapmıyor. Bu nedenle 1 Mart’ta -1 gün uygulanarak 2 Mart elde ediliyor. Ayrıca “2024‑03‑01” tarihinden bir gün öncesi 29 Şubat 2024 olmalı, fakat kod bu geçerli tarih farkını hesaplamıyor.",
+    "suggestion": "Tarihi işlemek için JavaScript’in `Date` nesnesi yerine `new Date(year, monthIndex, day)` kullanarak doğrudan tarih aralığını belirleyin:\n```js\nconst day = new Date(\"2024-03-01\");\nconst delta = -1; // gün farkı\nconst result = new Date(day.getFullYear(), day.getMonth(), day.getDate() + delta);\nconsole.log(result.toISOString().split('T')[0]); // 2024-02-29\n```\nBöylece ay/ayırma, artık yıl ve geçersiz günler otomatik olarak yönetilir ve beklenen \"2024‑02‑29\" çıktısı elde edilir."
+  },
+  "calls": 2,
+  "tokens": 983,
+  "verifiedCause": "İşaretli fark çıkarılınca negatif değer ileri gün ekledi. Ay geçişini Date.setDate yönetiyor. Doğrulanan düzeltme gun.setDate(gun.getDate() + gunFarki). Groq yorumu ham öneridir. Yerel tarih için UTC dönüşümü gerekmez."
+}

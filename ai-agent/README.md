@@ -46,3 +46,35 @@ reports/requirements.json kaynakları ve kuralları, inventory.json XML yürütm
 Proje kökünden PowerShell ile `.\backend\integration.ps1 -AiAgent` çalıştırın. PostgreSQL 17 (veya PG_BIN), pgcrypto, JDK 17, çevrimdışı Maven önbelleği ve Windows süreç bilgilerine erişim gerekir. 8085 doluysa başlatma durur. Vite gerekmez.
 
 Çalıştırıcı reports/scenarios.json içindeki 067-E.1 sürümlü beş veri şablonunu destekler. Sabit HTTP yollarını ve geçici küme kimliği denetlenen SQL işlemlerini kullanır. Sonuçlar reports/execution-results.json dosyasındadır. Başlatma başarısızsa önceki çalışmanın dosyasını güncel sonuç olarak kullanmayın.
+
+## PDD-067-H2 · İzole demonstrasyon
+
+Proje kökünde PowerShell ile çalıştırın. Mevcut Python sanal ortamı, Node, kurulu frontend bağımlılıkları, 635 XML test kaydı, beş kayıtlı senaryo ve GROQ_API_KEY gerekir.
+
+```powershell
+.\ai-agent\.venv\Scripts\python.exe -X utf8 ai-agent\demo_h2.py
+```
+
+Ajan eksik eşlemeleri tarar. Desteklenen iş kuralı şirket panelindeki uyarı tarihidir. Kaynakta mükerrerlik işareti varsa durur. Groq girdisi bağımsız takvim hesabından geçer. Node geçici React tablosunu sunucusuz render eder. Başarı için sırasıyla PASS, FAIL, FAIL, PASS ve tek RESOLVED kaydı gerekir. İki Groq isteği, istek başına en çok 2500 token. Geçici SQLite silinir. Son demo [HTML](demo-h2/index.html), [JSON](demo-h2/results.json) ve [envanter](demo-h2/inventory.json) dosyalarına yazılır.
+## PDD-067-I
+
+Jenkins için güvenilir, kalıcı bir Windows düğümü ve ayrı workspace kullanın. Başlangıçta yalnızca bu workspace içindeki `backend/target` ve `ai-agent/reports` temizlenir. Jenkins GitHub, Credentials Binding, JUnit ve Pipeline eklentileri gerekir. Secret Text kimliği `groq-api-key` yalnızca üretim komutunda `GROQ_API_KEY` olarak bağlanır. Anahtarı global ortam değişkeni yapmayın.
+
+SQLite varsayılan olarak Jenkins hizmet hesabının `%LOCALAPPDATA%\LiftSafe\agent\history.sqlite3` dosyasında kalır. Alternatif olarak `LIFTSAFE_AGENT_DB` için workspace dışında, hizmet hesabına özel kalıcı mutlak yol tanımlayın. Workspace içi yol reddedilir.
+
+Jenkinsfile, Selenium sonrasında aşağıdaki komutları beş dakikalık ortak süre içinde çalıştırır. İlk komut proje kökünde, Python betikleri ai-agent dizininde, son komut yeniden kökte çalışır.
+
+```powershell
+python -m venv --without-pip ai-agent/.venv
+Set-Location ai-agent
+.\.venv\Scripts\python.exe -X utf8 analysis.py
+.\.venv\Scripts\python.exe -X utf8 ci.py tests
+.\.venv\Scripts\python.exe -X utf8 ci.py generate
+Set-Location ..
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File backend/integration.ps1 -AiAgent
+```
+
+Güncel XML analizi ve 29 çevrimdışı Python testi sonrası Groq beş izinli senaryoyu üretir. BR-01 giriş kontrolünde pasif hesap veya şirket seçilebilir. Diğer dört kontrol tek desteklenen veri şablonunu kullanır. En fazla üç istek, istek başına toplam 2500 token. Desteklenmeyen seçim geçişi engeller. H2 çalışmaz.
+
+Kök dizinde `python -X utf8 backend/quality.py` ve `python -X utf8 ai-agent/ci.py gate` rapor ve kontrol adımlarıdır. Alt sınırlar 487 birim, 128 entegrasyon, 20 Selenium, 342 gereksinim ve 29 Python testidir. İki JaCoCo oturumu ve pozitif satır kapsamı aranır. Zorunlu regresyon eksiği, FAIL veya BLOCKED geçişi engeller.
+

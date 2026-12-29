@@ -4,6 +4,12 @@ LiftSafe, asansörlerin bakım kayıtları, arıza geçmişleri ve güvenlik kon
 
 Jenkins CI/CD entegrasyonu ve otomatik tetikleme için GitHub webhook’u yapılandırıldı.
 
+## PDD-067-I · Jenkins kalite kontrolleri
+
+[Jenkinsfile](Jenkinsfile) GitHub webhook’u ile çalışır. Checkout → Unit Test → Integration Test → Coverage → Backend Package → Frontend Build → Selenium E2E → AI Agent → Quality Dashboard → Quality Gate. Deploy altyapısı yok. Başarısız veya eksik zorunlu kontrol yayın izni vermez.
+
+Windows düğümünde JDK17, Maven3, Node.js, Chrome, Python 3.12, PostgreSQL 17 ve [ajan ayarları](ai-agent/README.md#pdd-067-i) gerekir. Jenkins Secret Text kimliği `groq-api-key`. Her build sonunda mevcut JUnit ve Selenium XML’leri, Vite günlüğü, JaCoCo, AI Agent ve Quality Dashboard çıktıları arşivlenir. [Statik doğrulama](docs/reports/067-I-ai-agent.md)
+
 Şirket yönetiminin Güvenlik ve Operasyon menüsünde Asansörler, Bakım Yönetimi, Arıza Yönetimi ve Güvenlik Denetimleri bulunur. Dashboard takvimleri ve asansör detayındaki uygunluk değerlendirmesi korunur. [PDD-048](docs/reports/048-menu-temizligi-raporu.md)
 
 Yönetim menüsünde Kullanıcı Yönetimi ve Ayarlar bulunur. Raporlar menüsü ve ona yönlendiren Dashboard kısayolu kaldırıldı. Diğer ekranların rapor, PDF, Excel ve belge işlevleri korundu. [PDD-052](docs/reports/052-raporlar-menusu-raporu.md)

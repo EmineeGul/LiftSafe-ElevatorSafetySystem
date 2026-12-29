@@ -1,4 +1,4 @@
-param([switch]$E2E,[switch]$Coverage,[switch]$AiAgent)
+param([switch]$E2E,[switch]$Coverage,[switch]$AiAgent,[switch]$DeferReport)
 $ErrorActionPreference = 'Stop'
 $bin = if ($env:PG_BIN) { $env:PG_BIN } else { 'C:\Program Files\PostgreSQL\17\bin' }
 $root = Join-Path $env:TEMP ("liftsafe-" + [guid]::NewGuid())
@@ -35,7 +35,9 @@ try {
         return
     }
     if ($Coverage) {
-        Invoke-Checked mvn.cmd -B 'org.jacoco:jacoco-maven-plugin:0.8.13:prepare-agent' test '-Dtest=*IT' '-Djacoco.append=true' 'org.jacoco:jacoco-maven-plugin:0.8.13:report'
+        $goals = @('-B','org.jacoco:jacoco-maven-plugin:0.8.13:prepare-agent','test','-Dtest=*IT','-Djacoco.append=true')
+        if (!$DeferReport) { $goals += 'org.jacoco:jacoco-maven-plugin:0.8.13:report' }
+        Invoke-Checked mvn.cmd @goals
     } else {
         Invoke-Checked mvn.cmd test -B '-Dtest=*IT'
     }

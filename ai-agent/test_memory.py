@@ -82,15 +82,27 @@ class HistoryTests(unittest.TestCase):
         self.assertIn("AR-03", select(reporting.read("requirements"),
                                        reporting.read("inventory"), gaps))
 
+    def sample_report(self):
+        from test_runner import sample_cases
+        cases = sample_cases()
+        results = [dict(id=c["id"], requirement=c["requirement"], expected=c["expected"],
+                        actual=c["expected"], status="PASS", evidence={"http": 200}) for c in cases]
+        inputs = {"gaps": reporting.read("gaps"), "rejected": {"rejected": []},
+                  "scenarios": dict(generation="GENERATED", scenarios=cases),
+                  "execution-results": dict(at="2099-01-01", status="PASS", results=results)}
+        with patch.object(reporting, "read", side_effect=inputs.__getitem__), \
+                patch.object(reporting, "REPORTS", Mock(**{"glob.return_value": []})):
+            return reporting.build(self.db)
+
     def test_gate_missing_regression(self):
         self.add(1, "FAIL", requirement="AR-03", rule="filter")
-        report = reporting.build(self.db)
+        report = self.sample_report()
         self.assertEqual(report["gate"], "BLOCKED")
         self.assertEqual(report["missing"], ["AR-03"])
 
     def test_report_idempotency(self):
         for _ in range(2):
-            report = reporting.build(self.db)
+            report = self.sample_report()
         self.assertEqual(self.db.execute("SELECT count(*) FROM runs").fetchone()[0], 1)
         self.assertIsNone(report["cost"])
         self.assertIsNone(report["tokens"])

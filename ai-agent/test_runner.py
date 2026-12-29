@@ -1,13 +1,21 @@
-import json
 import unittest
 from unittest.mock import patch
 
 import runner
 
 
+def sample_cases():
+    cases = []
+    for i, key in enumerate(runner.KEYS):
+        _, role, pre, action, _, rule, _ = runner.RULES[key]
+        cases.append(dict(id=f"S{i+1}", requirement=key, role=role, precondition=pre,
+                          action=action, data=runner.FIXTURES[i], rule=rule))
+    return runner.review(runner.KEYS, cases)[0]
+
+
 class RunnerTests(unittest.TestCase):
     def setUp(self):
-        self.cases = json.loads((runner.REPORTS/"scenarios.json").read_text())["scenarios"]
+        self.cases = sample_cases()
 
     def test_unsupported_and_missing(self):
         with patch("runner.request") as request:

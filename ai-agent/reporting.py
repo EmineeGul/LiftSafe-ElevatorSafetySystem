@@ -13,6 +13,17 @@ def read(name):
     return json.loads((REPORTS/(name+".json")).read_text("utf8"))
 
 
+def quality_gate(cases, rows, counts, missing, batch, execution, defects):
+    gate = "PASS"
+    if (not cases or len(rows) != len(cases) or counts["BLOCKED"] or missing
+            or batch["generation"] != "GENERATED" or execution["status"] != "PASS"
+            or any(d["critical"] and d["state"] in ("KNOWN", "OPEN", "REOPENED") for d in defects)):
+        gate = "BLOCKED"
+    if counts["FAIL"]:
+        gate = "FAIL"
+    return gate
+
+
 def build(db):
     execution = read("execution-results")
     batch = read("scenarios")
@@ -50,13 +61,7 @@ def build(db):
     counts = Counter(row["status"] for row in rows)
     mandatory = required(db)
     missing = mandatory - {r["requirement"] for r in rows if r["status"] == "PASS"}
-    gate = "PASS"
-    if (not cases or len(rows) != len(cases) or counts["BLOCKED"] or missing
-            or batch["generation"] != "GENERATED" or execution["status"] != "PASS"
-            or any(d["critical"] and d["state"] in ("KNOWN", "OPEN", "REOPENED") for d in defects)):
-        gate = "BLOCKED"
-    if counts["FAIL"]:
-        gate = "FAIL"
+    gate = quality_gate(cases, rows, counts, missing, batch, execution, defects)
     attempts = [read(p.stem) for p in sorted(REPORTS.glob("067-E-attempt*.json"))]
     rejects = [r for a in attempts+[read("rejected")] for r in a["rejected"]
                if "position" in r]

@@ -25,11 +25,11 @@ class GeneratorTests(unittest.TestCase):
         for reply, expected in ((respond, 5), (TimeoutError(), 3)):
             with TemporaryDirectory() as temp:
                 folder = Path(temp)
-                for file in ("requirements.json", "inventory.json", "gaps.json", "067-E-attempt1.json"):
+                for file in ("requirements.json", "inventory.json", "gaps.json"):
                     (folder/file).write_bytes((REPORTS/file).read_bytes())
-                archive = REPORTS/"067-E-attempt2.json"
-                source = archive if archive.exists() else REPORTS/"scenarios.json"
-                old = json.loads(source.read_text())["scenarios"]
+                (folder/"067-E-attempt1.json").write_text(json.dumps(dict(calls=1,tokens=0,unknown_usage=1)))
+                from test_runner import sample_cases
+                old = sample_cases()[::2]
                 for name in ("scenarios", "rejected"):
                     (folder/(name+".json")).write_text(json.dumps(dict(
                         scenarios=old, rejected=[], calls=1, tokens=524, unknown_usage=0)))

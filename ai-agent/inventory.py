@@ -106,6 +106,12 @@ def catalog():
         if not section or len(row) not in (2, 3) or row[0] == "Gereksinim" or row[0].startswith("-"):
             continue
         number = int(section[4:7])
+        if section == "PDD-068-H" and len(row) == 3:
+            method = row[1].split()[0]
+            if method.endswith("068") or method == "migrations":
+                entries[f"{section}-{method}"] = dict(
+                    source=source, expected=row[2], methods=["LiftSafeIT."+method])
+            continue
         if number == 40 and row[0].startswith("AR-"):
             methods = ["Pdd040ArizaTest."+m for m in row[1].split(", ") if m[0].islower()]
             behavior = {"AR-01": "Yetkisiz ve geçersiz filtreli istekler reddedilir",

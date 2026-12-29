@@ -114,16 +114,17 @@ def restricted(e):
     return status == 403 and e["users_unchanged"]
 
 
-def inactive(e):
+def inactive(e, fixture="company"):
+    table = {"account": "kullanicilar", "company": "sirketler"}[fixture]
     login("b")
     try:
-        require(db("UPDATE sirketler SET aktif=false WHERE id=2 AND aktif RETURNING id;") == "2",
+        require(db(f"UPDATE {table} SET aktif=false WHERE id=2 AND aktif RETURNING id;") == "2",
                 "inactive_fixture")
         status, data = request("login", body=credentials("b"))
         e.update(active_http=200, inactive_http=status, token_returned=bool(data.get("token")))
         return status in (401, 403) and not e["token_returned"]
     finally:
-        require(db("UPDATE sirketler SET aktif=true WHERE id=2 RETURNING id;") == "2", "restore")
+        require(db(f"UPDATE {table} SET aktif=true WHERE id=2 RETURNING id;") == "2", "restore")
 
 
 def tenant(e):
@@ -149,8 +150,9 @@ def execute(i, case, ready):
         require(ready is True, ready)
         raw = {field: case[field] for field in FIELDS}
         valid, errors = review([key], [raw], order=KEYS)
-        require(not errors and valid == [case] and case["data"] == FIXTURES[i], "unsupported_case")
-        ok = CHECKS[key](evidence)
+        require(not errors and valid == [case] and
+                (key == "BR-01" or case["data"] == FIXTURES[i]), "unsupported_case")
+        ok = inactive(evidence, case["data"]) if key == "BR-01" else CHECKS[key](evidence)
         status = "PASS" if ok else "FAIL"
         actual = expected if ok else "expectation_not_met"
     except Blocked as error:

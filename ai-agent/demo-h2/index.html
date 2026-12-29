@@ -1,0 +1,151 @@
+<!doctype html><meta charset=utf-8><title>LiftSafe · H2</title>
+    <style>body{font:16px system-ui;margin:5%;color:#173652}td,th{padding:12px;border-bottom:1px solid #abc}
+    pre{white-space:pre-wrap;background:#eff6fa;padding:20px}table{width:100%;text-align:left}</style>
+    <h1>LiftSafe · PDD-067-H2 · PASS</h1><table><tr><th>Aşama<th>Beklenen<th>Gözlenen<th>Test<th>Quality Gate<th>SQLite</tr><tr><td>baseline</td><td>29 Şub 2024</td><td>29 Şub 2024</td><td>PASS</td><td>PASS</td><td>[]</td></tr><tr><td>mutation</td><td>29 Şub 2024</td><td>2 Mar 2024</td><td>FAIL</td><td>FAIL</td><td>[{&#x27;state&#x27;: &#x27;OPEN&#x27;, &#x27;hits&#x27;: 1, &#x27;critical&#x27;: 0}]</td></tr><tr><td>repeat</td><td>29 Şub 2024</td><td>2 Mar 2024</td><td>FAIL</td><td>FAIL</td><td>[{&#x27;state&#x27;: &#x27;KNOWN&#x27;, &#x27;hits&#x27;: 2, &#x27;critical&#x27;: 0}]</td></tr><tr><td>restored</td><td>29 Şub 2024</td><td>29 Şub 2024</td><td>PASS</td><td>PASS</td><td>[{&#x27;state&#x27;: &#x27;RESOLVED&#x27;, &#x27;hits&#x27;: 2, &#x27;critical&#x27;: 0}]</td></tr></table><pre>{
+  &quot;status&quot;: &quot;PASS&quot;,
+  &quot;model&quot;: &quot;openai/gpt-oss-20b&quot;,
+  &quot;usage&quot;: [
+    {
+      &quot;status&quot;: &quot;PASS&quot;,
+      &quot;tokens&quot;: 345
+    },
+    {
+      &quot;status&quot;: &quot;PASS&quot;,
+      &quot;tokens&quot;: 638
+    }
+  ],
+  &quot;runs&quot;: [
+    {
+      &quot;phase&quot;: &quot;baseline&quot;,
+      &quot;status&quot;: &quot;PASS&quot;,
+      &quot;gate&quot;: &quot;PASS&quot;,
+      &quot;defects&quot;: [],
+      &quot;actual&quot;: &quot;29 Şub 2024&quot;,
+      &quot;expected&quot;: &quot;29 Şub 2024&quot;
+    },
+    {
+      &quot;phase&quot;: &quot;mutation&quot;,
+      &quot;status&quot;: &quot;FAIL&quot;,
+      &quot;gate&quot;: &quot;FAIL&quot;,
+      &quot;defects&quot;: [
+        {
+          &quot;state&quot;: &quot;OPEN&quot;,
+          &quot;hits&quot;: 1,
+          &quot;critical&quot;: 0
+        }
+      ],
+      &quot;actual&quot;: &quot;2 Mar 2024&quot;,
+      &quot;expected&quot;: &quot;29 Şub 2024&quot;
+    },
+    {
+      &quot;phase&quot;: &quot;repeat&quot;,
+      &quot;status&quot;: &quot;FAIL&quot;,
+      &quot;gate&quot;: &quot;FAIL&quot;,
+      &quot;defects&quot;: [
+        {
+          &quot;state&quot;: &quot;KNOWN&quot;,
+          &quot;hits&quot;: 2,
+          &quot;critical&quot;: 0
+        }
+      ],
+      &quot;actual&quot;: &quot;2 Mar 2024&quot;,
+      &quot;expected&quot;: &quot;29 Şub 2024&quot;
+    },
+    {
+      &quot;phase&quot;: &quot;restored&quot;,
+      &quot;status&quot;: &quot;PASS&quot;,
+      &quot;gate&quot;: &quot;PASS&quot;,
+      &quot;defects&quot;: [
+        {
+          &quot;state&quot;: &quot;RESOLVED&quot;,
+          &quot;hits&quot;: 2,
+          &quot;critical&quot;: 0
+        }
+      ],
+      &quot;actual&quot;: &quot;29 Şub 2024&quot;,
+      &quot;expected&quot;: &quot;29 Şub 2024&quot;
+    }
+  ],
+  &quot;tests&quot;: 635,
+  &quot;excluded&quot;: [
+    {
+      &quot;id&quot;: &quot;com.liftsafe.integration.Pdd044MigrationTest#eskiBulguZamaniVeSirketSiniriKorunur&quot;,
+      &quot;reason&quot;: &quot;missing_source&quot;,
+      &quot;report&quot;: &quot;TEST-com.liftsafe.integration.Pdd044MigrationTest.xml&quot;
+    }
+  ],
+  &quot;groups&quot;: {
+    &quot;unit&quot;: 487,
+    &quot;selenium&quot;: 20,
+    &quot;integration&quot;: 128
+  },
+  &quot;requirements&quot;: 342,
+  &quot;coverage&quot;: {
+    &quot;partial&quot;: 49,
+    &quot;missing&quot;: 14,
+    &quot;verified&quot;: 279
+  },
+  &quot;existing&quot;: [
+    &quot;DR-01&quot;,
+    &quot;NFR-01&quot;,
+    &quot;NFR-02&quot;,
+    &quot;BR-01&quot;,
+    &quot;NFR-07&quot;
+  ],
+  &quot;sourceCount&quot;: 38,
+  &quot;duplicateSignals&quot;: [],
+  &quot;search&quot;: &quot;dashboardTarih|tarihBicimle|guvenlik-uyarilari|uyari-detay|GuvenlikUyarilari|Güvenlik Uyarıları&quot;,
+  &quot;selected&quot;: &quot;FR-02&quot;,
+  &quot;requirement&quot;: {
+    &quot;source&quot;: &quot;docs/requirements/05-izlenebilirlik-matrisi.md#L14&quot;,
+    &quot;expected&quot;: &quot;Şirket paneli ve istatistikler&quot;,
+    &quot;methods&quot;: [],
+    &quot;pdd&quot;: [
+      &quot;PDD-011&quot;,
+      &quot;PDD-015&quot;
+    ],
+    &quot;classes&quot;: [],
+    &quot;module&quot;: &quot;platform&quot;,
+    &quot;priority&quot;: &quot;P2&quot;,
+    &quot;rule&quot;: &quot;needs_direct_mapping&quot;
+  },
+  &quot;missing&quot;: [
+    &quot;DR-01&quot;,
+    &quot;PDD-060-E-İlk giriş ve izolasyon&quot;,
+    &quot;PDD-061-H-Chrome, yetki, yönetim ve responsive&quot;,
+    &quot;DR-05&quot;,
+    &quot;FR-02&quot;,
+    &quot;FR-10&quot;,
+    &quot;NFR-04&quot;,
+    &quot;NFR-05&quot;,
+    &quot;NFR-06&quot;,
+    &quot;PDD-055-A ve C · Stitch, responsive form ve ön izleme&quot;,
+    &quot;PDD-056-A/C · Stitch, sekmeler, filtreler, bağlantılar&quot;,
+    &quot;PDD-060-E-JSX ve mobil form&quot;,
+    &quot;PDD-061-H-Stitch düzeni&quot;,
+    &quot;V-Yazılım doğrulama&quot;
+  ],
+  &quot;scenario&quot;: {
+    &quot;id&quot;: &quot;H2&quot;,
+    &quot;requirement&quot;: &quot;FR-02&quot;,
+    &quot;role&quot;: &quot;viewer&quot;,
+    &quot;action&quot;: &quot;render_alert&quot;,
+    &quot;precondition&quot;: &quot;March 1&quot;,
+    &quot;data&quot;: {
+      &quot;title&quot;: &quot;1 Mart tarihinden bir gün öncesi için güvenlik uyarısı sınırı test&quot;,
+      &quot;day&quot;: &quot;2024-03-01&quot;,
+      &quot;delta&quot;: &quot;-1&quot;,
+      &quot;expected&quot;: &quot;2024-02-29&quot;
+    },
+    &quot;expected&quot;: &quot;29 Şub 2024&quot;,
+    &quot;rule&quot;: &quot;local_calendar_offset&quot;,
+    &quot;priority&quot;: &quot;P2&quot;
+  },
+  &quot;diagnosis&quot;: {
+    &quot;cause&quot;: &quot;Sorgu’da kullanılan `gun.getDate() - gunFarki` ifadesi, yalnızca gün bilgisini (1) çıkarıp yeni bir tarih nesnesi oluştururken ay ve yıl ayarlamasını yapmıyor. Bu nedenle 1 Mart’ta -1 gün uygulanarak 2 Mart elde ediliyor. Ayrıca “2024‑03‑01” tarihinden bir gün öncesi 29 Şubat 2024 olmalı, fakat kod bu geçerli tarih farkını hesaplamıyor.&quot;,
+    &quot;suggestion&quot;: &quot;Tarihi işlemek için JavaScript’in `Date` nesnesi yerine `new Date(year, monthIndex, day)` kullanarak doğrudan tarih aralığını belirleyin:\n```js\nconst day = new Date(\&quot;2024-03-01\&quot;);\nconst delta = -1; // gün farkı\nconst result = new Date(day.getFullYear(), day.getMonth(), day.getDate() + delta);\nconsole.log(result.toISOString().split(&#x27;T&#x27;)[0]); // 2024-02-29\n```\nBöylece ay/ayırma, artık yıl ve geçersiz günler otomatik olarak yönetilir ve beklenen \&quot;2024‑02‑29\&quot; çıktısı elde edilir.&quot;
+  },
+  &quot;calls&quot;: 2,
+  &quot;tokens&quot;: 983,
+  &quot;verifiedCause&quot;: &quot;İşaretli fark çıkarılınca negatif değer ileri gün ekledi. Ay geçişini Date.setDate yönetiyor. Doğrulanan düzeltme gun.setDate(gun.getDate() + gunFarki). Groq yorumu ham öneridir. Yerel tarih için UTC dönüşümü gerekmez.&quot;
+}</pre>
