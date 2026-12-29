@@ -3,6 +3,7 @@ import http.client
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import subprocess
 import time
@@ -31,7 +32,9 @@ def db(sql):
     require(cluster.name == "pg" and cluster.parent.name.startswith("liftsafe-")
             and Path(marker[1]).resolve() == cluster and int(marker[3]) == port
             and port != 5432, "cluster_identity")
-    cmd = [os.environ["AGENT_PG"], "-XqAtw", "-v", "ON_ERROR_STOP=1", "-h", "127.0.0.1",
+    # resolve() changes Windows path casing. Use PostgreSQL's verified spelling for SQL equality.
+    cmd = [os.environ["AGENT_PG"], "-XqAtw", "-v", "ON_ERROR_STOP=1",
+           "-v", "VERBOSITY=sqlstate", "-v", "cluster="+marker[1], "-h", "127.0.0.1",
            "-p", str(port), "-U", "pdd044", "-d", "pdd044_test"]
     env = {k: os.environ[k] for k in ("SystemRoot", "PGPASSWORD")}
     env.update(PGCLIENTENCODING="UTF8", PGCONNECT_TIMEOUT="5")
@@ -40,12 +43,18 @@ def db(sql):
 \if :safe
 BEGIN;
 """
-    script = ("\\set cluster '" + cluster.as_posix().replace("'", "''") + "'\n" +
-              guard + sql + "\nCOMMIT;\n\\else\nSELECT 1/0;\n\\endif\n")
+    script = guard + sql + "\nCOMMIT;\n\\else\n\\echo CLUSTER_MISMATCH\nSELECT 1/0;\n\\endif\n"
     proc = subprocess.run(cmd, input=script, capture_output=True, env=env, timeout=10,
                           encoding="utf8", errors="replace")
     if proc.returncode:
-        raise Blocked("fixture_database")
+        if proc.stdout.strip() == "CLUSTER_MISMATCH":
+            raise Blocked("fixture_database:cluster_identity")
+        # Never include raw stderr, SQL or credentials in reports.
+        state = re.search(r":\s*([0-9A-Z]{5})\s*$", proc.stderr)
+        detail = "connection" if proc.returncode == 2 else "psql"
+        if state:
+            detail = "sqlstate_" + state[1]
+        raise Blocked("fixture_database:" + detail)
     return proc.stdout.strip()
 
 

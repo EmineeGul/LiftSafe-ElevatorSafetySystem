@@ -465,3 +465,7 @@ NFR-04 · [İzole Groq incelemesi](../reports/067-J4-ai-agent.md) özgün şemad
 ## PDD-067-J5
 
 DR-01, NFR-01, NFR-02, BR-01 ve NFR-07 · [İzole canlı yürütme](../reports/067-J5-ai-agent.md) beş PASS, SQLite ve Quality Gate doğrulandı. Tekrar sınırı ve BLOCKED davranışı çevrimdışı denetlendi. Beş ajan senaryosu 635 uygulama kaydına eklenmedi.
+
+## PDD-067-J6
+
+DR-01, NFR-01, NFR-02, BR-01 ve NFR-07 · [Jenkins #60 fixture düzeltmesi](../reports/067-J6-ai-agent.md) sonrası aynı beş senaryo büyük harfli TEMP yolunda geçti. SQLite ve Quality Gate doğrulandı. Yeni test eklenmedi.
