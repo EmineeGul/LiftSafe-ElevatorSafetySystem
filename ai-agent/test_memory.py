@@ -1,0 +1,97 @@
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+import memory
+import reporting
+from generator import select
+
+
+class HistoryTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.db = memory.connect(Path(folder.name)/"synthetic.sqlite")
+        self.addCleanup(self.db.close)
+        self.row = dict(id="T1", requirement="NFR-01", action="session", role="user",
+                        rule="jwt", priority="P0", data="expired", precondition="invalid",
+                        expected="no_authenticated_session", evidence={"private": "sensitive"})
+
+    def add(self, i, status=None, **kwargs):
+        rows = [] if not status else [dict(self.row, status=status, **kwargs)]
+        memory.record(self.db, str(i), f"2026-01-0{i}", 50, rows)
+
+    def state(self):
+        return tuple(self.db.execute("SELECT state,hits FROM defects").fetchone())
+
+    def test_lifecycle(self):
+        self.add(1, "FAIL")
+        self.assertEqual(self.state(), ("OPEN", 1))
+        self.add(2, "FAIL")
+        self.add(2, "FAIL")
+        self.assertEqual(self.state(), ("KNOWN", 2))
+        self.add(3)
+        self.add(4, "BLOCKED")
+        self.add(5, "PASS", data="unsigned")
+        self.assertEqual(self.state(), ("KNOWN", 2))
+        self.add(6, "PASS")
+        self.assertEqual(self.state(), ("RESOLVED", 2))
+        self.assertEqual(memory.required(self.db), {"NFR-01"})
+        self.add(7, "FAIL")
+        self.assertEqual(self.state(), ("REOPENED", 3))
+        self.assertEqual(self.db.execute("SELECT last_seen FROM defects").fetchone()[0], "2026-01-07")
+
+    def test_distinct_rules(self):
+        self.add(1, "FAIL")
+        self.add(2, "FAIL", rule="different")
+        self.assertEqual(self.db.execute("SELECT count(*) FROM defects").fetchone()[0], 2)
+
+    def test_manual(self):
+        self.add(1, "FAIL")
+        key = memory.fingerprint(self.row)
+        with patch("memory.ctypes.windll", create=True) as win, patch("memory.os.name", "nt"):
+            win.shell32.IsUserAnAdmin.return_value = False
+            with self.assertRaises(PermissionError):
+                memory.mark_false_positive(self.db, key)
+            win.shell32.IsUserAnAdmin.return_value = True
+            with patch("builtins.input", return_value=key), patch("memory.os.getlogin", return_value="reviewer"):
+                memory.mark_false_positive(self.db, key)
+        self.add(2, "FAIL")
+        self.assertEqual(self.state(), ("FALSE_POSITIVE", 2))
+        self.assertFalse(memory.required(self.db))
+
+    def test_anonymous(self):
+        self.add(1, "FAIL")
+        provider = Mock()
+        provider.generate.return_value = {"status": "BLOCKED"}
+        memory.diagnose(self.db, memory.fingerprint(self.row), provider)
+        self.assertNotIn("sensitive", str(provider.generate.call_args))
+        self.assertNotIn("NFR-01", str(provider.generate.call_args))
+
+    def test_workspace_guard(self):
+        with patch.dict("os.environ", LIFTSAFE_AGENT_DB=str(memory.ROOT/"test.sqlite")):
+            with self.assertRaises(ValueError):
+                memory.location()
+
+    def test_critical_selection(self):
+        gaps = reporting.read("gaps")
+        for g in gaps["scenarios"]:
+            if g["id"] == "AR-03":
+                g.update(regression=True, status="verified", selected=False)
+        self.assertIn("AR-03", select(reporting.read("requirements"),
+                                       reporting.read("inventory"), gaps))
+
+    def test_gate_missing_regression(self):
+        self.add(1, "FAIL", requirement="AR-03", rule="filter")
+        report = reporting.build(self.db)
+        self.assertEqual(report["gate"], "BLOCKED")
+        self.assertEqual(report["missing"], ["AR-03"])
+
+    def test_report_idempotency(self):
+        for _ in range(2):
+            report = reporting.build(self.db)
+        self.assertEqual(self.db.execute("SELECT count(*) FROM runs").fetchone()[0], 1)
+        self.assertIsNone(report["cost"])
+        self.assertIsNone(report["tokens"])
+        self.assertFalse(report["defects"])

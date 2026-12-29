@@ -201,5 +201,13 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-066-F | Denetim güvenliği ve bütünlüğü | 2026-12-28 | Entegrasyon | [Prompt](066-F-denetim-butunlugu.md) | [Rapor](../reports/066-F-denetim-butunlugu.md) | PARTIAL |
 | PDD-066-G | Denetim raporları | 2026-12-28 | Entegrasyon | [Prompt](066-G-denetim-raporu.md) | [Rapor](../reports/066-G-denetim-raporu.md) | PARTIAL |
 | PDD-066-H | Audit Log doğrulaması | 2026-12-28 | Test | [Prompt](066-H-denetim-dogrulama.md) | [Rapor](../reports/066-H-denetim-dogrulama.md) | PARTIAL |
+| PDD-067-A | AI Agent altyapı analizi | 2026-12-29 | AI Agent | [Prompt](067-A-ai-agent.md) | [Rapor](../reports/067-A-ai-agent.md) | Analiz tamamlandı |
+| PDD-067-B | Bağımsız Groq adaptörü | 2026-12-29 | AI Agent | [Prompt](067-B-ai-agent.md) | [Rapor](../reports/067-B-ai-agent.md) | PASS |
+| PDD-067-C | Gereksinimler ve envanter | 2026-12-29 | AI Agent | [Prompt](067-C-ai-agent.md) | [Rapor](../reports/067-C-ai-agent.md) | PASS |
+| PDD-067-D | Eksik senaryo analizi | 2026-12-29 | AI Agent | [Prompt](067-D-ai-agent.md) | [Rapor](../reports/067-D-ai-agent.md) | PASS |
+| PDD-067-E | Dinamik senaryo üretimi | 2026-12-29 | AI Agent | [Prompt](067-E-ai-agent.md) | [Rapor](../reports/067-E-ai-agent.md) | PASS |
+| PDD-067-F | İzole HTTP çalıştırıcısı | 2026-12-29 | AI Agent | [Prompt](067-F-ai-agent.md) | [Rapor](../reports/067-F-ai-agent.md) | PASS |
+| PDD-067-G | Kalıcı hata hafızası | 2026-12-29 | AI Agent | [Prompt](067-G-ai-agent.md) | [Rapor](../reports/067-G-ai-agent.md) | PASS |
+| PDD-067-H | Raporlama | 2026-12-29 | AI Agent | [Prompt](067-H-ai-agent.md) | [Rapor](../reports/067-H-ai-agent.md) | PASS |
 
 PDD-058 ve PDD-059 açık. PDD-059 ve PDD-060-G için Stitch karşılaştırması bekleniyor.

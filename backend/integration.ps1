@@ -1,4 +1,4 @@
-param([switch]$E2E,[switch]$Coverage)
+param([switch]$E2E,[switch]$Coverage,[switch]$AiAgent)
 $ErrorActionPreference = 'Stop'
 $bin = if ($env:PG_BIN) { $env:PG_BIN } else { 'C:\Program Files\PostgreSQL\17\bin' }
 $root = Join-Path $env:TEMP ("liftsafe-" + [guid]::NewGuid())
@@ -25,6 +25,10 @@ try {
     } finally { $socket.Stop() }
     Invoke-Checked "$bin\pg_ctl.exe" -D $data -l "$root\pg.log" -o "-h 127.0.0.1 -p $env:PDD_IZOLE_PORT" -w start
     Invoke-Checked "$bin\createdb.exe" -h 127.0.0.1 -p $env:PDD_IZOLE_PORT -U pdd044 pdd044_test
+    if ($AiAgent) {
+        & "$PSScriptRoot\..\ai-agent\isolated.ps1" -Workspace $root -PgBin $bin
+        return
+    }
     if ($E2E) {
         $env:PDD_IZOLE_TEMP = $root
         Invoke-Checked mvn.cmd test -B -Pe2e '-Dtest=GirisE2E'

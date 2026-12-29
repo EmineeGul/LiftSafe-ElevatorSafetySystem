@@ -136,3 +136,19 @@ Her raporu `PDD-001-rapor-01.md` biçiminde adlandırın. Aynı PDD kaydına ait
 [PDD-045-A/B](../prompts/045-AB-ariza-bilgilerini-duzenleme.md) · [Arıza Bilgilerini Düzenleme](045-AB-ariza-bilgilerini-duzenleme-raporu.md) · PDD-045 açık
 [PDD-045-C/D](../prompts/045-CD-form-personel-planlama-belge.md) · [Form, personel, planlama ve belge entegrasyonu](045-CD-form-personel-planlama-belge-raporu.md) · PDD-045 açık
 [PDD-045-E/F](../prompts/045-EF-degisiklik-ve-guncelleme-onayi.md) · [Dinamik karşılaştırma ve güncelleme onayı](045-EF-degisiklik-ve-guncelleme-onayi-raporu.md) · PDD-045 açık
+
+[PDD-067-A](../prompts/067-A-ai-agent.md) · [Altyapı analizi](067-A-ai-agent.md) · Tamamlandı
+
+[PDD-067-B](../prompts/067-B-ai-agent.md) · [Groq adaptörü](067-B-ai-agent.md) · PASS
+
+[PDD-067-C](../prompts/067-C-ai-agent.md) · [Gereksinimler ve envanter](067-C-ai-agent.md) · PASS
+
+[PDD-067-D](../prompts/067-D-ai-agent.md) · [Eksik senaryo analizi](067-D-ai-agent.md) · PASS
+
+[PDD-067-E](../prompts/067-E-ai-agent.md) · [Dinamik senaryo üretimi](067-E-ai-agent.md) · PASS
+
+[PDD-067-F](../prompts/067-F-ai-agent.md) · [İzole HTTP çalıştırıcısı](067-F-ai-agent.md) · PASS
+
+[PDD-067-G](../prompts/067-G-ai-agent.md) · [Hata hafızası](067-G-ai-agent.md) · PASS
+
+[PDD-067-H](../prompts/067-H-ai-agent.md) · [Raporlama](067-H-ai-agent.md) · PASS

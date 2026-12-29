@@ -378,3 +378,14 @@ Manuel tarayıcı, Stitch ve canlı Jenkins doğrulaması kullanıcıda.
 | CSV, Excel ve PDF içeriği, filtre, maskeleme, tekil kayıt ve 1.000 satır sınırı | LiftSafeIT | auditRapor (3 biçim), auditBinSiniri |
 
 Manuel tarayıcı ve Stitch doğrulaması kullanıcıda.
+
+## AI Agent
+
+- [PDD-067-A](../reports/067-A-ai-agent.md) altyapı ve deploy koşulları belge incelemesiyle değerlendirildi.
+- [PDD-067-B](../reports/067-B-ai-agent.md) için [adaptör testleri](../../ai-agent/test_agent.py) istek, bütçe, tekrar, bağlantı, kota, şema ve yapılandırmayı kapsar. Beş test ve tek gerçek strict JSON çağrısı geçti. Java test sayısına dahil edilmedi.
+- [PDD-067-C](../reports/067-C-ai-agent.md) · test_xml ile parametreli yürütmeler ve kaynaksız rapor ayrımı doğrulandı.
+- [PDD-067-D](../reports/067-D-ai-agent.md) · test_indirect_and_missing, test_selection ve test_no_raw_data ile kanıt, risk ve anonimleştirme sınandı.
+- [PDD-067-E](../reports/067-E-ai-agent.md) · test_generator.py ile seçim, şema, ret, birleştirme ve bütçe sınandı. DR-01, NFR-02 ve NFR-07 korundu. NFR-01 ve BR-01 üçüncü çağrıda kabul edildi. Uygulama kanıtı üretilmedi.
+- [PDD-067-F](../reports/067-F-ai-agent.md) · S1 DR-01 kullanıcı bağlantıları, S2 NFR-01 JWT süresi, S3 NFR-02 rol sınırı, S4 BR-01 pasif şirket, S5 NFR-07 bakım izolasyonu. Beş gerçek HTTP senaryosu geçti. 625 testten ayrı tutuldu.
+- [PDD-067-G](../reports/067-G-ai-agent.md) · test_memory.py ile hata yaşam döngüsü, yetkili karar, anonimleştirme ve kritik regresyon seçimi.
+- [PDD-067-H](../reports/067-H-ai-agent.md) · test_report_idempotency ve test_gate_missing_regression, mevcut 5/5 gerçek sonuçla masaüstü ve mobil HTML kontrolü.
