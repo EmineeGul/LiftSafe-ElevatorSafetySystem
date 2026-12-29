@@ -13,7 +13,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT, properties={"server.address=127.0.0.1","liftsafe.test-admin.etkin=false"})
+@SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.DEFINED_PORT, properties={
+        "server.port=8085","server.address=127.0.0.1","liftsafe.test-admin.etkin=false","liftsafe.jwt.sure=15s"})
 @org.springframework.test.annotation.DirtiesContext
 class GirisE2E {
     @DynamicPropertySource
@@ -36,16 +37,18 @@ class GirisE2E {
 
     @org.springframework.boot.test.web.server.LocalServerPort int port;
     static Process vite;
-    static final String BASE = "http://127.0.0.1:5176";
+    static final String BASE = "http://127.0.0.1:5175";
 
     void frontend() throws Exception {
         if (vite != null) return;
         var log = new java.io.File("target/e2e-vite.log").getAbsoluteFile();
         vite = new ProcessBuilder("node","e2e.mjs",String.valueOf(port))
                 .directory(new java.io.File("../frontend")).redirectErrorStream(true).redirectOutput(log).start();
-        for (var proc : List.of(ProcessHandle.current(),vite.toHandle()))
+        for (var proc = vite.toHandle(); proc.parent().isPresent(); proc=proc.parent().orElseThrow()) {
             System.out.println("E2E pid="+proc.pid()+" parent="+proc.parent().orElseThrow().pid()
-                    +" start="+proc.info().startInstant()+" command="+proc.info().command()+" port="+port);
+                    +" start="+proc.info().startInstant()+" command="+proc.info().command());
+            if (proc.info().command().orElse("").endsWith("powershell.exe")) break;
+        }
         new FluentWait<>(vite).withTimeout(Duration.ofSeconds(30)).until(proc -> {
             if (!proc.isAlive()) throw new IllegalStateException("See target/e2e-vite.log");
             try { return java.nio.file.Files.readString(log.toPath()).contains("VITE_READY"); }
@@ -79,6 +82,8 @@ class GirisE2E {
             """, Long.class, name, name, email, encoder.encode(password));
         assertEquals(1, db.update("insert into kullanici_rolleri select ?,id from roller where ad='SUPER_ADMIN'", id));
         browser = new ChromeDriver(new ChromeOptions().addArguments("--headless=new","--window-size=1440,960"));
+        ProcessHandle.current().descendants().forEach(p -> System.out.println("E2E child="+p.pid()
+                +" start="+p.info().startInstant()+" parent="+p.parent().map(ProcessHandle::pid)+" command="+p.info().command()));
         page = new GirisPage(browser);
     }
 
@@ -90,6 +95,13 @@ class GirisE2E {
     final String tech = UUID.randomUUID()+"@example.org";
 
     void admin(String hash) throws Exception {
+        prepareCompany();
+        page.open(hash);
+        page.login(email,password);
+        page.css("#panel-sidebar");
+    }
+
+    void prepareCompany() {
         company = db.queryForObject("insert into sirketler(ad,vergi_no) values (?,?) returning id",
                 Long.class,"Lift "+id,id.toString());
         db.update("update kullanicilar set sirket_id=? where id=?",company,id);
@@ -104,9 +116,121 @@ class GirisE2E {
                 insert into asansorler(sirket_id,olusturan_id,istek_id,kod,ad,marka,model,bina,adres)
                 values (?,?,gen_random_uuid(),?,?,?,?,?,?)
                 """,company,id,code,code,code,code,code,code);
-        page.open(hash);
+    }
+
+    Long tower() {
+        return db.queryForObject("select id from asansorler where sirket_id=? and kod='KULE'",Long.class,company);
+    }
+
+    @Test void oturumSuresiDolar() throws Exception {
+        admin("");
+        page.elevators();
+        long key = tower();
+        new WebDriverWait(browser,Duration.ofSeconds(30)).pollingEvery(Duration.ofSeconds(1)).until(d -> {
+            if (page.response("/api/asansorler",401)) return true;
+            var links = d.findElements(By.cssSelector("[data-testid=detay-geri], [data-testid='detay-"+key+"']"));
+            if (!links.isEmpty()) links.get(0).click();
+            return false;
+        });
+        page.noSession();
+    }
+
+    @Test void teknisyenAsansorYonetemez() throws Exception {
+        prepareCompany();
+        db.update("update kullanicilar set parola=? where eposta=?",encoder.encode(password),tech);
+        page.open("#/asansorler/"+tower()+"/duzenle");
+        page.login(tech,password);
+        page.text("Atanmış açık bakım bulunmuyor.");
+        assertTrue(browser.findElements(By.cssSelector("[data-testid=asansor-duzenleme-formu],[data-testid=menu-asansorler]")).isEmpty());
+    }
+
+    @Test void pasifHesapReddedilir() throws Exception {
+        assertEquals(1,db.update("update kullanicilar set aktif=false where id=?",id));
+        page.open("");
         page.login(email,password);
-        page.css("#panel-sidebar");
+        assertEquals("E-posta veya şifre hatalı.",page.visible("giris-istek-hatasi").getText());
+        page.noSession();
+    }
+
+    @Test void yabanciSirketKaydiGizlenir() throws Exception {
+        prepareCompany();
+        long foreign = tower();
+        db.update("update asansorler set ad='Gizli Kule' where id=?",foreign);
+        Long other = db.queryForObject("insert into sirketler(ad,vergi_no) values (?,?) returning id",
+                Long.class,"Other "+id,"900000"+id);
+        db.update("update kullanicilar set sirket_id=? where id=?",other,id);
+        page.open("#/asansorler/"+foreign);
+        page.login(email,password);
+        page.text("İstenen kayıt bulunamadı.");
+        assertTrue(page.response("/api/asansorler/"+foreign,404));
+        assertFalse(page.css("body").getText().contains("Gizli Kule"));
+    }
+
+    @Test void geciciParolaTekrarKullanilamaz() throws Exception {
+        db.update("update kullanicilar set parola_degistirilmeli=true where id=?",id);
+        page.open("");
+        page.login(email,password);
+        page.change(password);
+        page.text("geçici şifreden farklı olmalıdır");
+        page.visible("yeniParola").clear();
+        page.visible("tekrar").clear();
+        page.change(UUID.randomUUID().toString());
+        assertEquals(name+" "+name,page.visible("oturum-kullanici").getText());
+    }
+
+    @Test void asansorOlusturulur() throws Exception {
+        admin("");
+        page.newElevator("YENI",name);
+        page.testId("asansor-kaydet-button").click();
+        page.css("[data-testid=asansor-satir-YENI] a.asansor-kod").click();
+        page.elevatorTitle(name);
+    }
+
+    @Test void asansorGuncellenir() throws Exception {
+        admin("");
+        page.elevators();
+        page.testId("detay-"+tower()).click();
+        page.testId("asansor-duzenle").click();
+        page.set(page.visible("asansor-adi"),name);
+        page.clickReady("duzenleme-kaydet");
+        page.testId("guncelleme-basarili");
+        page.elevatorTitle(name);
+        assertEquals(name,db.queryForObject("select ad from asansorler where id=?",String.class,tower()));
+    }
+
+    @Test void mukerrerKodReddedilir() throws Exception {
+        admin("");
+        page.newElevator("KULE",name);
+        page.testId("asansor-kaydet-button").click();
+        page.text("Bu asansör kodu şirketinizde zaten kayıtlı.");
+        assertEquals(List.of("KULE"),db.queryForList("select ad from asansorler where sirket_id=? and kod='KULE'",String.class,company));
+    }
+
+    @Test void asansorArsivlenir() throws Exception {
+        admin("");
+        page.elevators();
+        long key = tower();
+        page.css("[data-testid=asansor-satir-KULE] summary").click();
+        page.testId("arsivle-"+key).click();
+        new Select(page.testId("arsiv-neden")).selectByValue("DEVIR");
+        page.clickReady("arsiv-onay");
+        page.testId("asansor-islem-mesaji");
+        page.testId("arsiv-ac").click();
+        assertTrue(page.testId("arsiv-"+key).getText().contains("KULE"));
+    }
+
+    @Test void belgeYuklenir(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
+        admin("");
+        page.newElevator("BELGE",name);
+        var file = dir.resolve("tescil.png").toFile();
+        javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(32,32,1),"png",file);
+        page.firstOption("#belge-turu");
+        browser.findElement(By.id("belge-yukleme-input")).sendKeys(file.getAbsolutePath());
+        page.text(file.getName());
+        page.testId("asansor-kaydet-button").click();
+        page.css("[data-testid=asansor-satir-BELGE] a.asansor-kod").click();
+        page.testId("sekme-dosya").click();
+        page.text(file.getName());
     }
 
     @Test void asansorFiltreleme() throws Exception {
@@ -220,6 +344,33 @@ class GirisE2E {
 }
 
 class GirisPage {
+    void elevatorTitle(String name) {
+        wait.until(ExpectedConditions.textToBePresentInElementLocated(By.cssSelector(".asansor-detay h2:has(.detay-kod)"),name));
+    }
+
+    boolean response(String path,int status) {
+        return Boolean.TRUE.equals(driver.executeScript("""
+            return performance.getEntriesByType('resource').some(e =>
+              new URL(e.name).pathname.startsWith(arguments[0]) && e.responseStatus === arguments[1])
+            """,path,status));
+    }
+
+    void clickReady(String key) {
+        wait.until(ExpectedConditions.elementToBeClickable(By.cssSelector("[data-testid='"+key+"']"))).click();
+    }
+
+    void elevators() {
+        testId("menu-asansorler").click();
+        testId("asansor-satir-KULE");
+    }
+
+    void newElevator(String code,String name) {
+        elevators();
+        testId("yeni-asansor-ekle").click();
+        visible("asansor-kodu").sendKeys(code);
+        visible("asansor-adi").sendKeys(name);
+        for (String field : List.of("marka","model","bina-adi","acik-adres")) visible(field).sendKeys("Merkez");
+    }
     private final ChromeDriver driver;
     final WebDriverWait wait;
 

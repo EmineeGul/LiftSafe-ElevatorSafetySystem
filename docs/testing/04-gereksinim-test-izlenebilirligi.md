@@ -221,6 +221,23 @@ Bakım planlama ve güncellemede açık arıza çakışmalarının sorgulanması
 | Oturumsuz arıza sayfasını engelle ve API için 401 döndür | yetkisizErisim |
 | İlk parolayı değiştir, eskiyi reddet ve yeniyi kabul et | zorunluParola |
 
+## PDD-057-C1 — Güvenlik ve asansör yönetimi
+
+[Prompt](../prompts/057-C1-selenium.md) · [GirisE2E](../../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) · [Rapor](../reports/057-C1-selenium.md)
+
+| Gereksinim | JUnit 5 metodu |
+|---|---|
+| 11. JWT süresi bitince 401 ve giriş ekranı | oturumSuresiDolar |
+| 12. Teknisyenin düzenleme bağlantısı | teknisyenAsansorYonetemez |
+| 13. Pasif hesap reddi | pasifHesapReddedilir |
+| 14. Başka şirkete ait detay için 404 | yabanciSirketKaydiGizlenir |
+| 15. Geçici parola tekrarının reddi ve değişim | geciciParolaTekrarKullanilamaz |
+| 16. Asansör oluşturma | asansorOlusturulur |
+| 17. Asansör güncelleme | asansorGuncellenir |
+| 18. Tekrarlanan kodun reddi | mukerrerKodReddedilir |
+| 19. Arşiv listesine taşıma | asansorArsivlenir |
+| 20. Teknik belge yükleme | belgeYuklenir |
+
 ## PDD-057-B1 — Gerçek HTTP üzerinden Selenium
 
 [Prompt](../prompts/057-B1-selenium.md) · [GirisE2E](../../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) · [Rapor](../reports/057-B1-selenium.md)

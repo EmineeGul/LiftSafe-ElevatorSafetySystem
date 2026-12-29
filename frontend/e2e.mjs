@@ -10,7 +10,7 @@ try {
     cacheDir,
     define: { 'import.meta.env.VITE_LIFTSAFE_API_URL': JSON.stringify('/') },
     server: {
-      host: '127.0.0.1', port: 5176, strictPort: true,
+      host: '127.0.0.1', port: 5175, strictPort: true,
       proxy: { '/api': { target, changeOrigin: true,
         configure(proxy) {
           proxy.on('proxyReq', req => req.setHeader('origin', target))
