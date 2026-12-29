@@ -62,19 +62,18 @@ Jenkins için güvenilir, kalıcı bir Windows düğümü ve ayrı workspace kul
 
 SQLite varsayılan olarak Jenkins hizmet hesabının `%LOCALAPPDATA%\LiftSafe\agent\history.sqlite3` dosyasında kalır. Alternatif olarak `LIFTSAFE_AGENT_DB` için workspace dışında, hizmet hesabına özel kalıcı mutlak yol tanımlayın. Workspace içi yol reddedilir.
 
-Jenkinsfile, Selenium sonrasında aşağıdaki komutları beş dakikalık ortak süre içinde çalıştırır. İlk komut proje kökünde, Python betikleri ai-agent dizininde, son komut yeniden kökte çalışır.
+[PDD-067-J](../docs/reports/067-J-ai-agent.md) ile Jenkins, standart kütüphane kullanan betikleri sanal ortam gerektirmeden çalıştırır. `ci-python.ps1` önce düğümde tanımlı `LIFTSAFE_PYTHON` tam yolunu kullanır. Tanımsızsa PATH içinde python.exe arar. Bulamazsa PostgreSQL 17 ile gelen `%ProgramFiles%\PostgreSQL\17\pgAdmin 4\python\python.exe` yolunu dener. Checkout sırasında `check` ile Python 3.12+ kontrol edilir.
+
+Selenium sonrasında Jenkins proje kökünde beş dakikalık ortak süre içinde aşağıdaki komutları çalıştırır. Yalnızca `generate` için Secret Text bağlanır.
 
 ```powershell
-python -m venv --without-pip ai-agent/.venv
-Set-Location ai-agent
-.\.venv\Scripts\python.exe -X utf8 analysis.py
-.\.venv\Scripts\python.exe -X utf8 ci.py tests
-.\.venv\Scripts\python.exe -X utf8 ci.py generate
-Set-Location ..
+.\ai-agent\ci-python.ps1 analysis
+.\ai-agent\ci-python.ps1 tests
+.\ai-agent\ci-python.ps1 generate
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File backend/integration.ps1 -AiAgent
 ```
 
 Güncel XML analizi ve 29 çevrimdışı Python testi sonrası Groq beş izinli senaryoyu üretir. BR-01 giriş kontrolünde pasif hesap veya şirket seçilebilir. Diğer dört kontrol tek desteklenen veri şablonunu kullanır. En fazla üç istek, istek başına toplam 2500 token. Desteklenmeyen seçim geçişi engeller. H2 çalışmaz.
 
-Kök dizinde `python -X utf8 backend/quality.py` ve `python -X utf8 ai-agent/ci.py gate` rapor ve kontrol adımlarıdır. Alt sınırlar 487 birim, 128 entegrasyon, 20 Selenium, 342 gereksinim ve 29 Python testidir. İki JaCoCo oturumu ve pozitif satır kapsamı aranır. Zorunlu regresyon eksiği, FAIL veya BLOCKED geçişi engeller.
+Kök dizinde `.\ai-agent\ci-python.ps1 dashboard` ve `.\ai-agent\ci-python.ps1 gate` rapor ve kontrol adımlarıdır. Alt sınırlar 487 birim, 128 entegrasyon, 20 Selenium, 342 gereksinim ve 29 Python testidir. İki JaCoCo oturumu ve pozitif satır kapsamı aranır. Zorunlu regresyon eksiği, FAIL veya BLOCKED geçişi engeller.
 

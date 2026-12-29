@@ -34,7 +34,7 @@ if errorlevel 1 (
                 bat(label: 'Maven sürümü', script: 'call mvn --version')
                 bat(label: 'Git sürümü', script: 'git --version')
                 bat(label: 'Node.js sürümü', script: 'node --version')
-                bat 'python --version'
+                bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 check'
                 bat(label: 'NPM sürümü', script: 'call npm --version')
             }
         }
@@ -68,7 +68,7 @@ if errorlevel 1 (
                 dir('backend') {
                     bat 'call mvn -B org.jacoco:jacoco-maven-plugin:0.8.13:report'
                 }
-                bat 'python -X utf8 ai-agent/ci.py coverage'
+                bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 coverage'
             }
         }
 
@@ -118,13 +118,10 @@ call npm ci --include=dev
             steps {
                 catchError(buildResult: 'FAILURE', stageResult: 'FAILURE', catchInterruptions: false) {
                     timeout(time: 5, unit: 'MINUTES') {
-                        bat 'python -m venv --without-pip ai-agent/.venv'
-                        dir('ai-agent') {
-                            bat '.venv\\Scripts\\python.exe -X utf8 analysis.py'
-                            bat '.venv\\Scripts\\python.exe -X utf8 ci.py tests'
-                            withCredentials([string(credentialsId: 'groq-api-key', variable: 'GROQ_API_KEY')]) {
-                                bat '@.venv\\Scripts\\python.exe -X utf8 ci.py generate'
-                            }
+                        bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 analysis'
+                        bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 tests'
+                        withCredentials([string(credentialsId: 'groq-api-key', variable: 'GROQ_API_KEY')]) {
+                            bat '@powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 generate'
                         }
                         bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File backend/integration.ps1 -AiAgent'
                     }
@@ -134,13 +131,13 @@ call npm ci --include=dev
 
         stage('Quality Dashboard') {
             steps {
-                bat 'python -X utf8 backend/quality.py'
+                bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 dashboard'
             }
         }
 
         stage('Quality Gate') {
             steps {
-                bat 'python -X utf8 ai-agent/ci.py gate'
+                bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 gate'
                 script {
                     if (currentBuild.currentResult != 'SUCCESS') {
                         error 'Mandatory stage failed'
@@ -158,7 +155,7 @@ call npm ci --include=dev
                     writeFile file: 'ai-agent/reports/index.html', text: '<h1>AI Agent BLOCKED</h1><p>Incomplete execution</p>'
                 }
                 if (fileExists('backend/quality.py') && !fileExists('backend/target/site/quality-dashboard/index.html')) {
-                    bat returnStatus: true, script: 'python -X utf8 backend/quality.py'
+                    bat returnStatus: true, script: 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 dashboard'
                 }
             }
             archiveArtifacts artifacts: 'backend/target/surefire-reports/TEST-*.xml,backend/target/failsafe-reports/TEST-*.xml,backend/target/e2e-vite.log,backend/target/jacoco.exec,backend/target/site/jacoco/**,backend/target/site/quality-dashboard/**,ai-agent/reports/*.html,ai-agent/reports/*.json', allowEmptyArchive: true

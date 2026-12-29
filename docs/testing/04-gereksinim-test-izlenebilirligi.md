@@ -445,3 +445,11 @@ FR-02 · Şirket paneli güvenlik uyarısı tespit tarihinin ay sınırında hes
 ## PDD-067-I
 
 NFR-04 · [Jenkinsfile](../../Jenkinsfile) paketlemeden önce birim, entegrasyon ve kapsam aşamalarını çalıştırır. DR-01, NFR-01, NFR-02, BR-01 ve NFR-07 için [ajan ve kalite kontrolü](../../ai-agent/ci.py) Selenium sonrasındadır. 635 kayıt, 342 gereksinim ve 29 Python testi korunur. [Statik doğrulama ve sınırlamalar](../reports/067-I-ai-agent.md).
+
+## PDD-067-J
+
+NFR-04 · [Webhook build #58](../reports/067-J-ai-agent.md) Checkout sırasında durdu. Eski XML temizliği doğrulandı. Güncel uygulama testi, Groq, SQLite ve Quality Gate kanıtı yok. Önceki 635 kayıt ve 342 gereksinimin yerel analizi canlı build kapsamına eklenmedi.
+
+## PDD-067-J2
+
+NFR-04 · [Hizmet hesabı ön kontrolü](../reports/067-J2-ai-agent.md) BLOCKED. Python dosya izinleri ve eski XML temizliği doğrulandı. Workspace eski sürümde, Groq kimliği eksik ve SQLite yazma izni belirsiz. Yeni test kaydı yok.

@@ -69,7 +69,11 @@ try {
     Write-Output "Java children: $($children.Count)"
     $env:AGENT_PG = "$PgBin\psql.exe"
     $env:AGENT_CLUSTER = "$Workspace\pg"
-    & $python "$PSScriptRoot\runner.py"
+    if ($env:JENKINS_URL -or $env:JENKINS_HOME) {
+        & "$PSScriptRoot\ci-python.ps1" runner
+    } else {
+        & $python "$PSScriptRoot\runner.py"
+    }
     if ($LASTEXITCODE) { throw 'See execution-results.json' }
 } finally {
     Pop-Location

@@ -219,5 +219,7 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-068-H | Kullanıcı yönetimi doğrulaması | 2026-12-29 | Test | [Prompt](068-H-platform-dogrulama.md) | [Rapor](../reports/068-H-platform-dogrulama.md) | Otomatik PASS |
 | PDD-067-H2 | Eksik test ve hata tespiti | 2026-12-29 | Test | [Prompt](067-H2-ai-agent.md) | [Rapor](../reports/067-H2-ai-agent.md) | Demo PASS |
 | PDD-067-I | Jenkins AI Agent entegrasyonu | 2026-12-29 | CI | [Prompt](067-I-ai-agent.md) | [Rapor](../reports/067-I-ai-agent.md) | Statik doğrulandı |
+| PDD-067-J | Jenkins canlı doğrulama | 2026-12-29 | CI | [Prompt](067-J-ai-agent.md) | [Rapor](../reports/067-J-ai-agent.md) | #58 FAILURE · AI BLOCKED |
+| PDD-067-J2 | Jenkins hizmet hesabı ön kontrolü | 2026-12-29 | CI | [Prompt](067-J2-ai-agent.md) | [Rapor](../reports/067-J2-ai-agent.md) | BLOCKED |
 
 PDD-058 ve PDD-059 açık. PDD-059 ve PDD-060-G için Stitch karşılaştırması bekleniyor.
