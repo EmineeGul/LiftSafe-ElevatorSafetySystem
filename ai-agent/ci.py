@@ -53,8 +53,23 @@ def generate():
     prompt = ("Generate five access-control cases. Select the highest-risk allowed fixture per "
               "requirement. Fields: requirement role precondition action fixture oracle. Gaps: "
               + ", ".join(g["id"]+" "+g["status"] for g in gaps["scenarios"] if g["id"] in keys))
-    result = Groq().generate(prompt, schema)
-    metrics = {k: result[k] for k in ("calls", "tokens", "unknown_usage", "elapsed_ms")}
+    client = Groq()
+    result = client.generate(prompt, schema)
+    first_error = result.get("reason", "")
+    metrics = {}
+    invalid_output = (first_error.split(":")[:2] == ["http_400", "json_validate_failed"]
+                      or first_error in {"invalid_json_or_schema", "enum", "fields", "type", "incomplete"})
+    if invalid_output and 0 < client.calls < 3:
+        # Keep the same budget and closed schema. Never echo rejected model output.
+        elapsed = result["elapsed_ms"]
+        client.retry = False
+        choices = "\n".join(k + ": " + " | ".join(v["enum"]) for k, v in slots.items())
+        result = client.generate("For each JSON field copy one complete allowed string verbatim. "
+                                 "Prefer the highest-risk fixture. Alternatives separated by |.\n"
+                                 + choices, schema)
+        result["elapsed_ms"] += elapsed
+        metrics["initial_error"] = first_error
+    metrics.update({k: result[k] for k in ("calls", "tokens", "unknown_usage", "elapsed_ms")})
     cases, errors = [], []
     if result["status"] == "PASS":
         raw = [dict(zip(("requirement","role","precondition","action","data","rule"),
@@ -67,7 +82,11 @@ def generate():
                  accepted=len(cases), **metrics)
     write("rejected", dict(batch, rejected=errors))
     write("scenarios", dict(batch, scenarios=cases))
-    require(ok, "Groq generation")
+    if not ok:
+        reason = errors[0]["reason"] if errors else "incomplete_generation"
+        write("results", dict(gate="BLOCKED", reason=reason, **metrics))
+        (REPORTS / "index.html").write_text("<h1>AI Agent BLOCKED</h1><p>Groq generation</p>", "utf8")
+        raise SystemExit("BLOCKED: Groq generation " + reason)
 
 
 def gate():
@@ -85,7 +104,10 @@ def gate():
             "requirements")
     py = read("python-tests")
     require(py["passed"] is True and py["count"] >= 29, "Python")
+    require((REPORTS / "results.json").is_file(), "incomplete agent")
     report = read("results")
+    require(report.get("gate") != "BLOCKED" and (REPORTS / "execution-results.json").is_file(),
+            "AI Agent " + report.get("reason", "incomplete execution"))
     execution = read("execution-results")
     require(report["gate"] == execution["status"] == "PASS"
             and report["run"] == execution["run_id"] and report["counts"]["PASS"] == len(KEYS)

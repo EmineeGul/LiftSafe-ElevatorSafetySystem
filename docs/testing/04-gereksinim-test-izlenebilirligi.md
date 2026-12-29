@@ -453,3 +453,15 @@ NFR-04 · [Webhook build #58](../reports/067-J-ai-agent.md) Checkout sırasında
 ## PDD-067-J2
 
 NFR-04 · [Hizmet hesabı ön kontrolü](../reports/067-J2-ai-agent.md) BLOCKED. Python dosya izinleri ve eski XML temizliği doğrulandı. Workspace eski sürümde, Groq kimliği eksik ve SQLite yazma izni belirsiz. Yeni test kaydı yok.
+
+## PDD-067-J3
+
+NFR-04 · [Jenkins #59](../reports/067-J3-ai-agent.md) 635 uygulama ve 29 Python testi geçti. HTTP 400 nedeniyle AI senaryoları yürütülmedi. SQLite yazımı doğrulanmadı. Quality Gate eksik rapor düzeltmesi canlı doğrulama bekliyor.
+
+## PDD-067-J4
+
+NFR-04 · [İzole Groq incelemesi](../reports/067-J4-ai-agent.md) özgün şemada beş senaryoyu doğruladı. Alternatif şemada json_validate_failed alındı. Yeniden üretim çevrimdışı kontrol edildi. #59 Quality Gate BLOCKED kaldı. Uygulama test sayısı değişmedi.
+
+## PDD-067-J5
+
+DR-01, NFR-01, NFR-02, BR-01 ve NFR-07 · [İzole canlı yürütme](../reports/067-J5-ai-agent.md) beş PASS, SQLite ve Quality Gate doğrulandı. Tekrar sınırı ve BLOCKED davranışı çevrimdışı denetlendi. Beş ajan senaryosu 635 uygulama kaydına eklenmedi.

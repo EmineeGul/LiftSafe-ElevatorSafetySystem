@@ -221,5 +221,8 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-067-I | Jenkins AI Agent entegrasyonu | 2026-12-29 | CI | [Prompt](067-I-ai-agent.md) | [Rapor](../reports/067-I-ai-agent.md) | Statik doğrulandı |
 | PDD-067-J | Jenkins canlı doğrulama | 2026-12-29 | CI | [Prompt](067-J-ai-agent.md) | [Rapor](../reports/067-J-ai-agent.md) | #58 FAILURE · AI BLOCKED |
 | PDD-067-J2 | Jenkins hizmet hesabı ön kontrolü | 2026-12-29 | CI | [Prompt](067-J2-ai-agent.md) | [Rapor](../reports/067-J2-ai-agent.md) | BLOCKED |
+| PDD-067-J3 | Jenkins #59 hata incelemesi | 2026-12-29 | CI | [Prompt](067-J3-ai-agent.md) | [Rapor](../reports/067-J3-ai-agent.md) | FAILURE · HTTP 400 |
+| PDD-067-J4 | Groq izole ret incelemesi | 2026-12-29 | CI | [Prompt](067-J4-ai-agent.md) | [Rapor](../reports/067-J4-ai-agent.md) | BLOCKED |
+| PDD-067-J5 | İzole canlı ajan doğrulaması | 2026-12-29 | CI | [Prompt](067-J5-ai-agent.md) | [Rapor](../reports/067-J5-ai-agent.md) | İzole READY |
 
 PDD-058 ve PDD-059 açık. PDD-059 ve PDD-060-G için Stitch karşılaştırması bekleniyor.

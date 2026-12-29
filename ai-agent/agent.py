@@ -129,6 +129,22 @@ class Groq:
                 value = json.loads(choice["message"]["content"], parse_constant=invalid_constant)
                 validate(schema, value)
                 return value
+            if status == 400:
+                # Never persist provider messages, rejected output or request contents.
+                try:
+                    error = json.loads(raw)["error"]
+                    code = error.get("code")
+                    param = error.get("param")
+                except (ValueError, KeyError, TypeError, AttributeError):
+                    raise Blocked("http_400") from None
+                reason = "http_400"
+                if code in ("json_validate_failed", "invalid_json_schema", "model_decommissioned",
+                            "invalid_request_error", "context_length_exceeded", "invalid_value"):
+                    reason += ":" + code
+                if param in ("model", "response_format", "response_format.json_schema",
+                             "reasoning_effort", "max_completion_tokens", "messages"):
+                    reason += ":" + param
+                raise Blocked(reason)
             if status == 429:
                 raise Blocked("quota")
             if not self.retry or self.calls == 3 or 0 < status < 500:
