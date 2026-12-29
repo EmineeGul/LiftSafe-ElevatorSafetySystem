@@ -1,5 +1,7 @@
 # LiftSafe AI Agent
 
+[PDD-067 A–K kapanışı](../docs/reports/067-K-ai-agent.md) · Jenkins #61’de ajan 63,593 saniyede tamamlandı. Beş senaryo geçti, Quality Gate PASS. SQLite kayıt adımı rapordan doğrulandı. Hizmet hesabındaki dosya bağımsız okunamadı.
+
 ## Hata hafızası ve raporlama
 
 ai-agent içinden `.\.venv\Scripts\python.exe reporting.py` mevcut execution-results.json verisini işler. Uygulamayı veya Groq'u çağırmaz. [Dashboard](reports/index.html) ve [JSON](reports/results.json) yerel çıktılardır. Yeni çalışmalarda runner.py aynı işlemi otomatik çağırır. Eski PDD-067-F kaydı sabit kimlikle bir kez alınır. Yeni çalışmalarda ayrı UUID kullanılır.

@@ -469,3 +469,7 @@ DR-01, NFR-01, NFR-02, BR-01 ve NFR-07 · [İzole canlı yürütme](../reports/0
 ## PDD-067-J6
 
 DR-01, NFR-01, NFR-02, BR-01 ve NFR-07 · [Jenkins #60 fixture düzeltmesi](../reports/067-J6-ai-agent.md) sonrası aynı beş senaryo büyük harfli TEMP yolunda geçti. SQLite ve Quality Gate doğrulandı. Yeni test eklenmedi.
+
+## PDD-067-K
+
+[Jenkins #61 kapanışı](../reports/067-K-ai-agent.md) · NFR-04 kapsamında 487 birim, 128 entegrasyon ve 20 Selenium testi geçti. 29 Python testi ve S1 DR-01, S2 NFR-01, S3 NFR-02, S4 BR-01, S5 NFR-07 ayrı doğrulandı. Quality Gate PASS. 342 gereksinimden 279 doğrulanmış, 49 kısmi, 14 eksik. Deploy altyapısı yok.

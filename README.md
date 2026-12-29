@@ -10,9 +10,9 @@ Jenkins CI/CD entegrasyonu ve otomatik tetikleme için GitHub webhook’u yapıl
 
 Windows düğümünde JDK17, Maven3, Node.js, Chrome, Python 3.12+, PostgreSQL 17 ve [ajan ayarları](ai-agent/README.md#pdd-067-i) gerekir. Jenkins Secret Text kimliği `groq-api-key`. Her build sonunda mevcut JUnit ve Selenium XML’leri, Vite günlüğü, JaCoCo, AI Agent ve Quality Dashboard çıktıları arşivlenir. [Statik doğrulama](docs/reports/067-I-ai-agent.md)
 
-### PDD-067-J · Canlı doğrulama
+### PDD-067-K · Jenkins #61 SUCCESS
 
-[Webhook build #58](docs/reports/067-J-ai-agent.md) Checkout sırasında Python bulunamadığı için durdu. Jenkins düğümünde gerekirse `LIFTSAFE_PYTHON` ile güvenilir yorumlayıcının tam yolunu belirtin. `groq-api-key` kaydı bulunamadı. Yerel düzeltme henüz Jenkins’te çalışmadı.
+[A–K kapanış raporu](docs/reports/067-K-ai-agent.md) · Webhook build’i 5 dk 41,854 sn sürdü. 635 uygulama testi, 29 Python testi ve 5 AI senaryosu geçti. Groq bir çağrıda 378 token kullandı. Quality Gate PASS. 49 kısmi ve 14 eksik gereksinim kaldı. Deploy altyapısı yok.
 
 Şirket yönetiminin Güvenlik ve Operasyon menüsünde Asansörler, Bakım Yönetimi, Arıza Yönetimi ve Güvenlik Denetimleri bulunur. Dashboard takvimleri ve asansör detayındaki uygunluk değerlendirmesi korunur. [PDD-048](docs/reports/048-menu-temizligi-raporu.md)
 

@@ -225,5 +225,6 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-067-J4 | Groq izole ret incelemesi | 2026-12-29 | CI | [Prompt](067-J4-ai-agent.md) | [Rapor](../reports/067-J4-ai-agent.md) | BLOCKED |
 | PDD-067-J5 | İzole canlı ajan doğrulaması | 2026-12-29 | CI | [Prompt](067-J5-ai-agent.md) | [Rapor](../reports/067-J5-ai-agent.md) | İzole READY |
 | PDD-067-J6 | Jenkins #60 fixture düzeltmesi | 2026-12-29 | CI | [Prompt](067-J6-ai-agent.md) | [Rapor](../reports/067-J6-ai-agent.md) | İzole READY |
+| PDD-067-K | AI Agent A–K kapanışı | 2026-12-29 | CI | [Prompt](067-K-ai-agent.md) | [Rapor](../reports/067-K-ai-agent.md) | #61 SUCCESS |
 
 PDD-058 ve PDD-059 açık. PDD-059 ve PDD-060-G için Stitch karşılaştırması bekleniyor.
