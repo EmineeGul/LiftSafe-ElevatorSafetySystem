@@ -1,6 +1,11 @@
 pipeline {
     agent any
 
+    parameters {
+        booleanParam(name: 'FAILURE_ADVICE', defaultValue: false, description: 'Request Groq advice from diagnostic labels on early test failure')
+        booleanParam(name: 'REVIEW_TESTS', defaultValue: false, description: 'Generate and validate one test for human review')
+    }
+
     triggers {
         githubPush()
     }
@@ -22,7 +27,32 @@ pipeline {
                 // İşte tanımlı GitHub deposunu ve dalı kullan.
                 dir('backend/target') { deleteDir() }
                 dir('ai-agent/reports') { deleteDir() }
-                checkout scm
+                script {
+                    def revision = checkout scm
+                    env.GIT_COMMIT = revision.GIT_COMMIT ?: ''
+                    env.GIT_BRANCH = revision.GIT_BRANCH ?: ''
+                    env.LIFTSAFE_GATE_PASSED = 'false'
+                }
+                // Checkout may restore tracked output files.
+                dir('backend/target') { deleteDir() }
+                dir('ai-agent/reports') { deleteDir() }
+                script {
+                    env.LIFTSAFE_OBSERVE = 'true'
+                    def paths = [] as Set
+                    def cursor = currentBuild
+                    while (cursor && (cursor.number == currentBuild.number || cursor.result != 'SUCCESS')) {
+                        for (def changes in cursor.changeSets) {
+                            for (def entry in changes.items) {
+                                for (def file in entry.affectedFiles) {
+                                    paths.add(file.path)
+                                }
+                            }
+                        }
+                        cursor = cursor.previousBuild
+                    }
+                    env.LIFTSAFE_BASELINE = cursor ? cursor.number.toString() : '0'
+                    writeFile file: 'ai-agent/reports/changes.txt', text: paths.join('\n'), encoding: 'UTF-8'
+                }
                 bat(label: 'Java sürümü', script: 'java -version')
                 bat(label: 'Java 17 doğrulaması', script: '''@echo off
 java -XshowSettings:properties -version 2>&1 | findstr /R /C:"java.specification.version = 17$" >nul
@@ -39,10 +69,19 @@ if errorlevel 1 (
             }
         }
 
+        stage('Backend Package') {
+            steps {
+                dir('backend') {
+                    // Compile once for all three Surefire runs.
+                    bat(label: 'Maven ile paketle', script: 'call mvn -B -DskipTests package')
+                }
+            }
+        }
+
         stage('Unit Test') {
             steps {
                 dir('backend') {
-                    bat 'call mvn -B org.jacoco:jacoco-maven-plugin:0.8.13:prepare-agent test -Djacoco.append=false'
+                    bat 'call mvn -B jacoco:prepare-agent surefire:test -Djacoco.destFile=target/jacoco-unit.exec -Djacoco.sessionId=unit -Djacoco.append=false'
                 }
             }
             post {
@@ -63,25 +102,10 @@ if errorlevel 1 (
             }
         }
 
-        stage('Coverage') {
-            steps {
-                dir('backend') {
-                    bat 'call mvn -B org.jacoco:jacoco-maven-plugin:0.8.13:report'
-                }
-                bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 coverage'
-            }
-        }
-
-        stage('Backend Package') {
-            steps {
-                dir('backend') {
-                    // Birim testleri önceki aşamada çalıştı, paketlerken tekrar çalıştırma.
-                    bat(label: 'Maven ile paketle', script: 'call mvn -B -DskipTests package')
-                }
-            }
-        }
-
         stage('Frontend Build') {
+            environment {
+                VITE_LIFTSAFE_API_URL = '/'
+            }
             steps {
                 dir('frontend') {
                     // Vite derlemesi için geliştirme bağımlılıklarını da yükle.
@@ -105,12 +129,21 @@ call npm ci --include=dev
                     $listeners | Select-Object LocalPort,OwningProcess
                     if ($listeners.Count) { throw 'LiftSafe port occupied' }
                 '''
-                bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File backend/integration.ps1 -E2E'
+                bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File backend/integration.ps1 -E2E -Coverage'
             }
             post {
                 always {
                     junit 'backend/target/surefire-reports/TEST-*E2E.xml'
                 }
+            }
+        }
+
+        stage('Coverage') {
+            steps {
+                dir('backend') {
+                    bat 'call mvn -B jacoco:merge@combined jacoco:report'
+                }
+                bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 coverage'
             }
         }
 
@@ -120,8 +153,12 @@ call npm ci --include=dev
                     timeout(time: 5, unit: 'MINUTES') {
                         bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 analysis'
                         bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 tests'
+                        script { env.LIFTSAFE_GENERATION_STARTED = 'true' }
                         withCredentials([string(credentialsId: 'groq-api-key', variable: 'GROQ_API_KEY')]) {
                             bat '@powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 generate'
+                        }
+                        if (params.REVIEW_TESTS) {
+                            bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 verify'
                         }
                         bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File backend/integration.ps1 -AiAgent'
                     }
@@ -142,6 +179,34 @@ call npm ci --include=dev
                     if (currentBuild.currentResult != 'SUCCESS') {
                         error 'Mandatory stage failed'
                     }
+                    env.LIFTSAFE_GATE_PASSED = 'true'
+                }
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                script {
+                    if (currentBuild.currentResult != 'SUCCESS' || env.LIFTSAFE_GATE_PASSED != 'true') {
+                        error 'Deploy BLOCKED: Quality Gate'
+                    }
+                    def command = '@powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 deploy'
+                    if (env.LIFTSAFE_DEPLOY_ENABLED == 'true' && env.LIFTSAFE_DEPLOY_REF &&
+                            env.GIT_BRANCH == env.LIFTSAFE_DEPLOY_REF && !env.CHANGE_ID) {
+                        timeout(time: 5, unit: 'MINUTES') {
+                            withCredentials([file(credentialsId: 'liftsafe-deploy-config', variable: 'LIFTSAFE_DEPLOY_CONFIG')]) {
+                                bat command
+                            }
+                        }
+                    } else {
+                        withEnv(['LIFTSAFE_DEPLOY_ENABLED=false', 'LIFTSAFE_DEPLOY_CONFIG=']) {
+                            def outcome = bat(returnStatus: true, script: command)
+                            if (outcome != 3) { error 'Release preparation failed' }
+                        }
+                        catchError(buildResult: 'SUCCESS', stageResult: 'NOT_BUILT') {
+                            error 'Deploy BLOCKED: approved target or ref unavailable'
+                        }
+                    }
                 }
             }
         }
@@ -150,18 +215,38 @@ call npm ci --include=dev
     post {
         always {
             script {
+                if (env.LIFTSAFE_OBSERVE == 'true' && fileExists('ai-agent/reports/changes.txt')) {
+                    catchError(buildResult: 'FAILURE', catchInterruptions: false) {
+                        bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 diagnose'
+                        if (fileExists('ai-agent/reports/failures.json')) {
+                            currentBuild.result = 'FAILURE'
+                            if (params.FAILURE_ADVICE && env.LIFTSAFE_GENERATION_STARTED != 'true') {
+                                withCredentials([string(credentialsId: 'groq-api-key', variable: 'GROQ_API_KEY')]) {
+                                    bat '@powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 advise'
+                                }
+                                bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 repair'
+                            }
+                        }
+                    }
+                }
                 if (!fileExists('ai-agent/reports/results.json')) {
                     writeFile file: 'ai-agent/reports/results.json', text: '{"gate":"BLOCKED","reason":"incomplete_agent"}'
-                    writeFile file: 'ai-agent/reports/index.html', text: '<h1>AI Agent BLOCKED</h1><p>Incomplete execution</p>'
+                    if (!fileExists('ai-agent/reports/index.html')) {
+                        writeFile file: 'ai-agent/reports/index.html', text: '<h1>AI Agent BLOCKED</h1><p>Incomplete execution</p>'
+                    }
+                }
+                if (env.LIFTSAFE_OBSERVE == 'true' && fileExists('ai-agent/deployment.py') &&
+                        !fileExists('ai-agent/reports/deployment.json')) {
+                    bat returnStatus: true, script: 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 deployFallback'
                 }
                 if (fileExists('backend/quality.py') && !fileExists('backend/target/site/quality-dashboard/index.html')) {
                     bat returnStatus: true, script: 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 dashboard'
                 }
             }
-            archiveArtifacts artifacts: 'backend/target/surefire-reports/TEST-*.xml,backend/target/failsafe-reports/TEST-*.xml,backend/target/e2e-vite.log,backend/target/jacoco.exec,backend/target/site/jacoco/**,backend/target/site/quality-dashboard/**,ai-agent/reports/*.html,ai-agent/reports/*.json', allowEmptyArchive: true
+            archiveArtifacts artifacts: 'backend/target/surefire-reports/TEST-*.xml,backend/target/failsafe-reports/TEST-*.xml,backend/target/e2e-vite.log,backend/target/jacoco*.exec,backend/target/site/jacoco/**,backend/target/site/quality-dashboard/**,ai-agent/reports/*.html,ai-agent/reports/*.json,ai-agent/reports/review/*.java,ai-agent/reports/repairs/*.java,ai-agent/reports/releases/*.zip', allowEmptyArchive: true
         }
         success {
-            echo 'LiftSafe CI başarılı. Backend birim testleri geçti, backend paketi ve frontend üretim çıktısı oluşturuldu.'
+            echo 'LiftSafe CI kontrolleri geçti. Dağıtım sonucu için deployment.json dosyasına bakın.'
         }
         failure {
             echo 'LiftSafe CI başarısız. Hatanın ayrıntıları için başarısız aşamanın Jenkins konsol çıktısını inceleyin.'

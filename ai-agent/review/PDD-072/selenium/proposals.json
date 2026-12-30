@@ -1,0 +1,13 @@
+{
+  "kind": "selenium",
+  "requirement": "FR-08",
+  "generated": 1,
+  "status": "accepted",
+  "provider": "offline_fixture",
+  "reason": "baseline_pass_mutation_killed",
+  "sha256": "e65372ee18c6099284bbf2a79c68e6a07a07f1ed243fa715f3cab0512b44dcac",
+  "build": 1,
+  "job": "PDD-072-offline",
+  "accepted": 1,
+  "rejected": 0
+}

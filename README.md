@@ -6,9 +6,19 @@ Jenkins CI/CD entegrasyonu ve otomatik tetikleme için GitHub webhook’u yapıl
 
 ## PDD-067-I · Jenkins kalite kontrolleri
 
-[Jenkinsfile](Jenkinsfile) GitHub webhook’u ile çalışır. Checkout → Unit Test → Integration Test → Coverage → Backend Package → Frontend Build → Selenium E2E → AI Agent → Quality Dashboard → Quality Gate. Deploy altyapısı yok. Başarısız veya eksik zorunlu kontrol yayın izni vermez.
+[Jenkinsfile](Jenkinsfile) GitHub webhook’u ile çalışır. Checkout → Backend Package → Unit Test → Integration Test → Frontend Build → Selenium E2E → Coverage → AI Agent → Quality Dashboard → Quality Gate → Deploy. Başarısız veya eksik zorunlu kontrol yayın izni vermez.
+
+[PDD-074 · Dağıtım BLOCKED](docs/reports/074-guvenli-dagitim.md) · Projede onaylı hedef ve dağıtım denetleyicisi tanımlı değil. PASS sonrasında aynı build’in JAR ve Vite çıktısı sürümlü ZIP olarak hazırlanır. Dağıtım kararını AI Agent Dashboard ve `deployment.json` gösterir. [Etkinleştirme koşulları](ai-agent/README.md#pdd-074).
 
 Windows düğümünde JDK17, Maven3, Node.js, Chrome, Python 3.12+, PostgreSQL 17 ve [ajan ayarları](ai-agent/README.md#pdd-067-i) gerekir. Jenkins Secret Text kimliği `groq-api-key`. Her build sonunda mevcut JUnit ve Selenium XML’leri, Vite günlüğü, JaCoCo, AI Agent ve Quality Dashboard çıktıları arşivlenir. [Statik doğrulama](docs/reports/067-I-ai-agent.md)
+
+[PDD-073 · Hata analizi](docs/reports/073-hata-analizi.md) test hatalarını AI Agent Dashboard’da gösterir. [İsteğe bağlı Groq önerileri](ai-agent/README.md#pdd-073) yalnız insan incelemesine sunulur. Başarısız build engelli kalır.
+
+[PDD-072 · Test önerileri](docs/reports/072-test-onerileri.md) için Jenkins’te isteğe bağlı `REVIEW_TESTS` parametresi bulunur. [İnceleme akışı](ai-agent/README.md#pdd-072) kabul edilen adayları uygulama testlerinden ayrı tutar.
+
+[PDD-071 · Kapsam regresyonu](docs/reports/071-kapsam-regresyonu.md) son başarılı Jenkins build’iyle satır, dal ve değişen Java kodu kapsamını karşılaştırır. Eksik testler ve riskler AI Agent Dashboard’da gösterilir. [Eşikler ve referans](ai-agent/README.md#pdd-071)
+
+[PDD-070 · Dinamik ajan](docs/reports/070-dinamik-ajan.md) mevcut on şablondan beşini risk, değişiklik etkisi ve zorunlu regresyonlara göre seçer. [Çalıştırma](ai-agent/README.md#pdd-070)
 
 ### PDD-067-K · Jenkins #61 SUCCESS
 
@@ -65,11 +75,14 @@ python backend/quality.py
 
 [Form](docs/reports/060-E-yeni-sirket.md) ve [atomik kayıt](docs/reports/060-F-yeni-sirket.md) doğrulandı. Kayıt için V29 ve etkin paket gerekir. [Chrome ve kapsam raporunda](docs/reports/060-G-yeni-sirket.md) Stitch karşılaştırması açık.
 
-Birleşik kapsam için backend dizininde sırasıyla çalıştırın.
+[PDD-069](docs/reports/069-jacoco.md) · Gate en az 487 birim, 128 entegrasyon ve 50 Selenium testi ister. Dashboard birleşik XML’deki oturumları gösterir. Backend dizininde temiz başlangıçla aynı sınıfları kullanın. Herhangi bir adım başarısız olursa durun.
 
 ```powershell
-mvn.cmd -B org.jacoco:jacoco-maven-plugin:0.8.13:prepare-agent test '-Djacoco.append=false' org.jacoco:jacoco-maven-plugin:0.8.13:report
-.\integration.ps1 -Coverage
+mvn.cmd -B clean package -DskipTests
+mvn.cmd -B jacoco:prepare-agent surefire:test '-Djacoco.destFile=target/jacoco-unit.exec' '-Djacoco.sessionId=unit' '-Djacoco.append=false'
+.\integration.ps1 -Coverage -DeferReport
+.\integration.ps1 -E2E -Coverage
+mvn.cmd -B 'jacoco:merge@combined' jacoco:report
 python quality.py
 ```
 

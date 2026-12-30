@@ -1,4 +1,4 @@
-param([Parameter(Mandatory)][ValidateSet('check','coverage','analysis','tests','generate','runner','dashboard','gate')][string]$Task)
+param([Parameter(Mandatory)][ValidateSet('check','coverage','analysis','tests','generate','verify','diagnose','advise','repair','deploy','deployFallback','runner','dashboard','gate')][string]$Task)
 $ErrorActionPreference = 'Stop'
 
 # Embedded Python has no venv and does not add the script directory to sys.path.
@@ -23,6 +23,9 @@ if ($Task -eq 'check') {
     }
     $arguments = @($scriptFile)
     if ($scriptFile -eq "$PSScriptRoot\ci.py") { $arguments += $Task }
+    if ($Task -eq 'analysis' -and $env:JENKINS_URL -and (Test-Path "$PSScriptRoot\reports\changes.txt")) {
+        $arguments += @('--changes', "$PSScriptRoot\reports\changes.txt")
+    }
     & $python -I -B -X utf8 -c 'import os,runpy,sys; sys.argv.pop(0); sys.path.insert(0,os.path.dirname(sys.argv[0])); runpy.run_path(sys.argv[0],run_name=__name__)' @arguments
 }
 exit $LASTEXITCODE

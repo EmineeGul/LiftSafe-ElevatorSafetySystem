@@ -104,7 +104,8 @@ def record(db, run, at, duration, rows):
                        if (k in ("http", "before", "after", "inactive_http", "active_http")
                            and type(v) is int and 100 <= v <= 599)
                        or (k in ("users_unchanged", "identity_returned", "token_returned",
-                                 "stored_role_and_company_match") and type(v) is bool)}
+                                 "stored_role_and_company_match", "own_match", "disclosed",
+                                 "template_found", "hidden", "denied", "own_only") and type(v) is bool)}
             db.execute("INSERT INTO occurrences VALUES(?,?,?,?,?,?,?)",
                        (key, run, row["id"], fixture, status, state, json.dumps(signals)))
             if status == "PASS" and state not in ("RESOLVED", "FALSE_POSITIVE"):

@@ -18,7 +18,23 @@ RULES = {
                "admin", "foreign", "list", "first last", "tenant", "no_foreign_maintenance_rows"),
     "AR-03": ("Yetkili CSV ve XLSX aktarımında filtreler korunur",
               "admin", "filtered", "export", "csv xlsx", "filter", "export_equals_filtered_faults"),
+    "FR-17": ("Şirket kapsamında salt okunur bakım detayı, plan kopyası, belge erişimi ve filtreli işlem geçmişi.",
+              "admin", "foreign", "detail", "maintenance", "maintenance_scope", "own_detail_foreign_hidden"),
+    "FR-08": ("Arıza yönetimi",
+              "admin", "foreign", "faults", "first", "fault_scope", "own_faults_only"),
+    "FR-09": ("Güvenlik denetimleri",
+              "admin", "active", "checklist", "active", "audit_template", "active_then_hidden"),
+    "FR-01": ("E-posta ve parola ile giriş, oturum bilgisi",
+              "admin", "valid", "identity", "own", "session_identity", "own_session_returned"),
+    "V-Platform yönetimi": ("Şirketler, abonelik ve paketler, ödeme ve finans kayıtları, sistem izleme ve ayarlar.",
+              "admin", "restricted", "finance", "summary", "finance_role", "company_admin_denied"),
 }
+
+# Only fixtures backed by executable checks can enter a live batch.
+LIVE = {"DR-01": ("tech",), "NFR-01": ("expired",), "NFR-02": ("add",),
+        "BR-01": ("company", "account"), "NFR-07": ("first",),
+        "FR-17": ("maintenance",), "FR-08": ("first",), "FR-09": ("active",),
+        "FR-01": ("own",), "V-Platform yönetimi": ("summary",)}
 FIELDS = "id requirement role precondition action data rule".split()
 ITEM = dict(type="object", properties={k: {"type": "string"} for k in FIELDS},
             required=FIELDS, additionalProperties=False)
@@ -27,17 +43,18 @@ SCHEMA = dict(type="object", properties={"cases": dict(type="array", items=ITEM)
               required=["cases"], additionalProperties=False)
 
 
-def select(requirements, inventory, gaps):
+def select(requirements, inventory, gaps, *, live=False):
     tests = inventory["tests"]
     if not tests or sum(inventory["counts"].values()) != len(tests):
         raise Blocked("inventory")
     candidates = {}
     pinned = {g["id"] for g in gaps["scenarios"] if g.get("regression")}
-    if pinned - RULES.keys() or len(pinned) > 5:
+    if pinned - (LIVE if live else RULES).keys() or len(pinned) > 5:
         raise Blocked("unsupported_regression")
     for gap in gaps["scenarios"]:
         key = gap["id"]
-        if key not in pinned and (key not in RULES or not gap["selected"] or gap["priority"] != "P0"
+        if key not in pinned and (key not in (LIVE if live else RULES) or not gap["selected"]
+                or (not live and gap["priority"] != "P0")
                 or gap["status"] not in ("missing", "partial")):
             continue
         if requirements[key]["expected"] != RULES[key][0]:
@@ -47,6 +64,8 @@ def select(requirements, inventory, gaps):
             raise Blocked("stale_evidence")
         candidates[key] = (not gap["impacted"], gap["status"] != "missing",
                            not gap["nonpassing"], list(RULES).index(key))
+    if live:
+        return sorted(candidates, key=lambda k: (k not in pinned, candidates[k]))
     selected = sorted(candidates, key=lambda k: (k not in pinned, candidates[k]))[:5]
     return sorted(selected, key=candidates.get)
 

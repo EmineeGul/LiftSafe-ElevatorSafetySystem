@@ -1,0 +1,5 @@
+# Allowed decreases in percentage points. Changed lines use an absolute percentage.
+line_drop = 1.0
+branch_drop = 1.0
+changed_min = 80.0
+missing_tests_max = 0

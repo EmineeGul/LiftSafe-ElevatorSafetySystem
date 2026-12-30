@@ -75,6 +75,8 @@ def analyze(entries, tests, changes=(), regressions=()):
             module = "lift"
         if key in ("FR-18", "NFR-08", "BR-08", "DR-06"):
             module = "maintenance"
+        if key == "V-Platform yönetimi":
+            module = "platform"
         if key.startswith(("AR-", "PDD-044-I")):
             module = "fault"
         if key.startswith(("PDD-066", "FR-09")):

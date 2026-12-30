@@ -27,6 +27,13 @@ class GeneratorTests(unittest.TestCase):
                 folder = Path(temp)
                 for file in ("requirements.json", "inventory.json", "gaps.json"):
                     (folder/file).write_bytes((REPORTS/file).read_bytes())
+                # Historical completion has a fixed slot order, independent of current change impact.
+                from runner import KEYS
+                gaps = json.loads((folder/"gaps.json").read_text("utf8"))
+                gaps["scenarios"] = [dict(g, impacted=False, regression=False, selected=True, status="partial",
+                                          priority="P0", nonpassing=[])
+                                     for g in gaps["scenarios"] if g["id"] in KEYS]
+                (folder/"gaps.json").write_text(json.dumps(gaps))
                 (folder/"067-E-attempt1.json").write_text(json.dumps(dict(calls=1,tokens=0,unknown_usage=1)))
                 from test_runner import sample_cases
                 old = sample_cases()[::2]
@@ -103,6 +110,41 @@ class GeneratorTests(unittest.TestCase):
             self.assertEqual(summary["accepted"], 5)
             self.assertEqual(summary["application"], "NOT_RUN")
             self.assertEqual(json.loads((folder/"rejected.json").read_text())["rejected"], [])
+
+    @patch.dict("os.environ", GROQ_API_KEY="dummy")
+    def test_dynamic_batch(self):
+        import ci
+        from analysis import analyze
+        from generator import LIVE
+        from runner import validate_batch
+        req = {k: dict(expected=RULES[k][0], methods=[]) for k in LIVE}
+        inv = dict(tests={"x": dict(status="pass", method="T.check")}, counts={"unit": 1})
+        gaps = dict(scenarios=analyze(req, inv["tests"], ["FinansController.java", "ArizaController.java"], ["FR-09"]))
+        inputs = dict(inventory=inv, requirements=req, gaps=gaps)
+        valid = ["finance_role", "fault_scope", "audit_template", "maintenance_scope", "session_identity"]
+        def send(body, key):
+            payload = json.loads(body)
+            self.assertGreater(payload["max_completion_tokens"], 100)
+            prompt = payload["messages"][0]["content"]
+            self.assertIn("changed", prompt)
+            self.assertIn("required", prompt)
+            self.assertNotIn("Controller.java", prompt)
+            picks = valid if client.calls == 2 else ["active/company", "active/account", "jwt", "role", "tenant"]
+            message = dict(content=json.dumps({f"S{i}": v for i,v in enumerate(picks, 1)}))
+            return 200, json.dumps(dict(usage=dict(total_tokens=500),
+                                    choices=[dict(finish_reason="stop", message=message)]))
+        client = Groq(send)
+        with patch.object(ci, "read", side_effect=inputs.__getitem__), patch.object(ci, "Groq", return_value=client), patch.object(ci, "write", side_effect=inputs.__setitem__):
+            ci.generate()
+        self.assertEqual(client.calls, 2)
+        candidates = select(req, inv, gaps, live=True)
+        cases = inputs["scenarios"]["scenarios"]
+        self.assertEqual(set(validate_batch(cases, candidates, gaps)), set(list(LIVE)[5:]))
+        with self.assertRaises(Blocked):
+            validate_batch(cases[:4]+cases[:1], candidates, gaps)
+        from test_runner import sample_cases
+        with self.assertRaises(Blocked):
+            validate_batch(sample_cases(), candidates, gaps)
 
     @patch.dict("os.environ", GROQ_API_KEY="dummy")
     def test_batch_budget(self):

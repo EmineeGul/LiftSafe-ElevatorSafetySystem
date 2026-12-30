@@ -30,7 +30,7 @@ details details{margin-left:14px}pre{white-space:pre-wrap;overflow-wrap:anywhere
 <h1>Test ve Kod Kalitesi</h1><small id="generated"></small></div></header>
 <main><div class="grid" id="cards"></div>
 <div class="split"><section><h2>Test grupları</h2><div id="groups"></div><small>Farklı çalıştırmaların XML sonuçları birleştirildi.</small></section>
-<section><div class="flex between"><h2>Kod kapsamı</h2><small id="stamp"></small></div><div class="rings" id="rings"></div><small>JaCoCo oturumu • Kapsanan / ölçülen • Test grubu XML’de belirtilmiyor.</small></section></div>
+<section><div class="flex between"><h2>Kod kapsamı</h2><small id="stamp"></small></div><div class="rings" id="rings"></div><small>JaCoCo oturumu • Kapsanan / ölçülen • <span id="sessions"></span></small></section></div>
 <div id="notes" class="warn"></div>
 <section><nav id="tabs"></nav><div class="flex"><input type="search" id="query" aria-label="Ara"><select id="filter" aria-label="Filtre"></select><select id="sort" aria-label="Sıralama"></select></div>
 <div id="results"></div></section></main>
@@ -57,6 +57,7 @@ put('groups',groups.map(g=>{
 }).join(''));
 const ratio=([c,m])=>c+m?100*c/(c+m):-1, pct=v=>ratio(v)<0?'—':'%'+ratio(v).toLocaleString('tr',{maximumFractionDigits:1});
 const metrics=['Satır','Dal','Metot','Sınıf','Komut'];
+put('sessions',data.groups.length ? 'JaCoCo oturumları · '+data.groups.join(' + ') : 'Test grubu bilinmiyor');
 put('stamp','Oturum sonu '+data.date);
 put('rings',data.counts.map((v,i)=>`<div><div class="ring" style="--value:${Math.max(0,ratio(v))}%;--color:${['#00897d','#286399','#14516a','#13977e','#327cb3'][i]}"><b>${pct(v)}</b></div><b>${metrics[i]}</b><br><small>${v[0]} / ${v[0]+v[1]}</small></div>`).join(''));
 if(data.suites.some(s=>s.old))data.notes.push('Bazı test raporları kaynak değişikliklerinden eski. Test listesinde işaretlendi.');

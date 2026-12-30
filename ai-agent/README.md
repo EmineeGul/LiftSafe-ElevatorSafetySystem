@@ -47,11 +47,11 @@ reports/requirements.json kaynakları ve kuralları, inventory.json XML yürütm
 
 Proje kökünden PowerShell ile `.\backend\integration.ps1 -AiAgent` çalıştırın. PostgreSQL 17 (veya PG_BIN), pgcrypto, JDK 17, çevrimdışı Maven önbelleği ve Windows süreç bilgilerine erişim gerekir. 8085 doluysa başlatma durur. Vite gerekmez.
 
-Çalıştırıcı reports/scenarios.json içindeki 067-E.1 sürümlü beş veri şablonunu destekler. Sabit HTTP yollarını ve geçici küme kimliği denetlenen SQL işlemlerini kullanır. Sonuçlar reports/execution-results.json dosyasındadır. Başlatma başarısızsa önceki çalışmanın dosyasını güncel sonuç olarak kullanmayın.
+Çalıştırıcı reports/scenarios.json içindeki 067-E.1 sürümlü on şablondan seçilen beş senaryoyu destekler. Sabit HTTP yollarını ve geçici küme kimliği denetlenen SQL işlemlerini kullanır. Sonuçlar reports/execution-results.json dosyasındadır. Başlatma başarısızsa önceki çalışmanın dosyasını güncel sonuç olarak kullanmayın.
 
 ## PDD-067-H2 · İzole demonstrasyon
 
-Proje kökünde PowerShell ile çalıştırın. Mevcut Python sanal ortamı, Node, kurulu frontend bağımlılıkları, 635 XML test kaydı, beş kayıtlı senaryo ve GROQ_API_KEY gerekir.
+Proje kökünde PowerShell ile çalıştırın. Mevcut Python sanal ortamı, Node, kurulu frontend bağımlılıkları, 665 XML test kaydı, beş kayıtlı senaryo ve GROQ_API_KEY gerekir.
 
 ```powershell
 .\ai-agent\.venv\Scripts\python.exe -X utf8 ai-agent\demo_h2.py
@@ -75,7 +75,73 @@ Selenium sonrasında Jenkins proje kökünde beş dakikalık ortak süre içinde
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File backend/integration.ps1 -AiAgent
 ```
 
-Güncel XML analizi ve 29 çevrimdışı Python testi sonrası Groq beş izinli senaryoyu üretir. BR-01 giriş kontrolünde pasif hesap veya şirket seçilebilir. Diğer dört kontrol tek desteklenen veri şablonunu kullanır. En fazla üç istek, istek başına toplam 2500 token. Desteklenmeyen seçim geçişi engeller. H2 çalışmaz.
+## PDD-070
 
-Kök dizinde `.\ai-agent\ci-python.ps1 dashboard` ve `.\ai-agent\ci-python.ps1 gate` rapor ve kontrol adımlarıdır. Alt sınırlar 487 birim, 128 entegrasyon, 20 Selenium, 342 gereksinim ve 29 Python testidir. İki JaCoCo oturumu ve pozitif satır kapsamı aranır. Zorunlu regresyon eksiği, FAIL veya BLOCKED geçişi engeller.
+Jenkins mevcut değişiklik listesindeki yolları geçici `reports/changes.txt` dosyasına yazar. Analiz yerelde yapılır. Groq yalnız izinli kural seçeneklerini, risk, durum, değişiklik etkisi, başarısız test ve zorunluluk etiketlerini alır. `ci.py generate` beş farklı gereksinim seçtirir. Eksik veya kısmi adaylara SQLite ve `--regression` zorunlulukları eklenir. Beşi aşan veya desteklenmeyen regresyonlar çalışmayı durdurur.
 
+İlk beş şablon korunur. BR-01 pasif hesap veya şirket kullanır. [Yeni beş kontrol](../docs/reports/070-dinamik-ajan.md) bakım detayı, arıza listesi, denetim şablonu, oturum ve finans erişimini sınar. S1–S5 yalnız çalışma sırasını belirtir. SQLite hata kimliği gereksinim, işlem, rol ve kuraldan oluşur.
+
+ En fazla üç istek, istek başına toplam 2500 token. Desteklenmeyen seçim geçişi engeller. H2 çalışmaz.
+
+Kök dizinde `.\ai-agent\ci-python.ps1 dashboard` ve `.\ai-agent\ci-python.ps1 gate` rapor ve kontrol adımlarıdır. Alt sınırlar 487 birim, 128 entegrasyon, 50 Selenium, 342 gereksinim ve 29 Python testidir. unit, integration ve selenium JaCoCo oturumları ve pozitif satır kapsamı aranır. Zorunlu regresyon eksiği, FAIL veya BLOCKED geçişi engeller.
+
+
+## PDD-071
+
+Coverage aşaması aynı Jenkins işindeki son SUCCESS numarasını ve aradaki başarısız çalışmalar dahil değişen yolları mevcut Jenkins kayıtlarından alır. Git komutu çalıştırmaz. Kalıcı SQLite dosyası aynı işin referans ve güncel build özetlerini saklar. İlk çalışmada veya ilgili kayıt bulunamazsa `NO_BASELINE` gösterilir. Fark hesaplanmaz. Diğer kontroller sürer. İlk başarılı kayıt sonraki çalışma için referans olur. Düğüm değişirse aynı kalıcı veritabanı gerekir.
+
+[coverage.toml](coverage.toml) varsayılan olarak satır ve dal kapsamlarında ayrı ayrı en fazla 1 yüzde puan düşüşe, değişen çalıştırılabilir Java satırlarında en az %80 kapsama ve sıfır eksik teste izin verir. Sınırın aşılması Quality Gate’i engeller. Önceki JUnit kimliği kaybolduğunda kaynak sınıf veya yöntem bulunamazsa silinmiş, aksi halde sonucu eksik olarak işaretlenir. Yeniden adlandırma da kayıp sayılabilir.
+
+`backend/src/main/java` altındaki kaynak satırlarının kenar boşlukları kırpılmış özetleri karşılaştırılır. Yeni ve değişmiş satırlarda JaCoCo'nun en az bir komutu yürütülen satırı kapsanmış sayılır. Çalıştırılabilir satır yoksa oran gösterilmez. JaCoCo ile eşleşmeyen dosya uyarı üretir. Dosya taşıma yeni dosya olarak değerlendirilebilir. Bulgular SQLite'ta iş, bulgu türü ve hedefe göre tekilleştirilir. `reports/coverage-diff.json` ve `reports/index.html` Jenkins arşivine girer.
+
+Hedefli kontrol için ai-agent dizininde `python -B -m unittest test_coverage_diff` çalıştırın.
+
+## PDD-072
+
+Jenkins’te `REVIEW_TESTS` varsayılan olarak kapalıdır. Açıldığında `generate`, beş HTTP senaryosundan sonra aynı Groq istemcisiyle en fazla bir test gövdesi ister. Ortak bütçe üç istek ve istek başına 2500 tokendır. Yalnız sabit kalıp, sentetik değerler ve görev açıklaması gönderilir. `verify` kimlik bilgisi bağlamı dışında çalışır.
+
+Dört izinli davranış [raporda](../docs/reports/072-test-onerileri.md) listelenmiştir. Eksik veya kısmi gereksinim önceliği, PDD-071 kapsam dışı değişen satırları, JaCoCo yöntem açıkları, değişiklik etkisi ve geçmeyen testler puanlanır. Java testlerinde benzer çağrı kalıpları ve SQLite’ta daha önce kabul edilmiş davranışlar elenir. Bu eleme tüm anlamsal eşdeğerlikleri garanti etmez.
+
+Yerel doğrulayıcı yalnız izinli girdiler ve önceden belirlenmiş assertion ile eşleşen gövdeyi yeniden oluşturur. JDK 17 ve [sabit bağımlılıklar](review_box.py) hizmet hesabının `.m2/repository` önbelleğinde bulunmalıdır. Derleme geçici dizinde annotation processor olmadan yapılır. Ayrı JVM yalnız geçici kopyaları okuyabilir. Ortam değişkenleri temizlenir. Ağ, gerçek DB, alt süreç, sır ve dosya yazma erişimleri kısıtlanır. Her JVM başlangıcında izin kontrolleri yapılır. Bu düzen yalnız kapalı kalıplar içindir. Serbest Java kodunu çalıştırmayın.
+
+Kabul için tek test özgün davranışta geçmeli, kontrollü mutasyonda assertion hatası vermelidir. Selenium kontrolü gerçek JSX alanından alınan değeri çevrimdışı WebDriver test çiftiyle sınar. Entegrasyon kontrolü Spring dosya bileşeniyle uygulama doğrulayıcısını birleştirir.
+
+`reports/proposals.json`, SQLite ve Dashboard sonuç ve gerekçe içerir. Reddedilen öneri veya bütçenin tükenmesi geçişi engeller. Benzersiz aday bulunmazsa üretim atlanır. Kabul edilen `reports/review/ReviewTest.java` arşivlenir ve özeti Gate tarafından kontrol edilir. İnsan onayına kadar test kaynaklarına aktarılmaz. [Çevrimdışı örnekler](review/PDD-072/) ayrı ayrı incelenmelidir.
+
+## PDD-073
+
+Jenkins checkout sonrasında son SUCCESS numarasını ve değişiklik yollarını kaydeder. `post always` içindeki `diagnose`, Surefire ve Failsafe XML’lerini, iç içe istisnaları, testin stdout/stderr çıktısını ve target ile target/logs altındaki günlüklerin son 512000 baytında sınıf ve yöntemle eşleşen satırları tarar. PDD-071 kaydı varsa test kimliğini, kaynak özetlerini ve değişen uygulama çerçevelerini karşılaştırır. Önceki kayıt yoksa referans bilgisi boş kalır.
+
+Selenium aşamasında observe.ps1, JUnit gözlemcisini geçici test çıktısına derler. Chrome kapanmadan alınabilen görüntü bellekte dört piksel aralıkla örneklenir. Yalnız UNIFORM veya NON_UNIFORM saklanır. Görüntü yoksa UNAVAILABLE kullanılır. Tek renk veya zaman aşımı tek başına hata kaynağını kanıtlamaz.
+
+APPLICATION, TEST ve ENVIRONMENT tanıları izinli istisna ve kaynak verilerine dayanır. FLAKY için aynı yürütmede başarısız denemeden sonra geçiş bildiren XML gerekir. Belirsiz durum UNKNOWN kalır. SQLite test_incidents aynı iş ve test için build başına bir kez sayar. OPEN → KNOWN → RESOLVED → REOPENED akışında yalnız hatasız ve atlanmamış aynı test çözüm kanıtıdır.
+
+`FAILURE_ADVICE` varsayılan olarak kapalıdır. Etkinleştirildiğinde normal üretim başlamadan kesilen build için en fazla bir Groq isteği yapılır. Her sınıftan bir örneğin sınırlı kanıt etiketleri gönderilir. Ham metin, yol, kod veya piksel gönderilmez. Model kapalı öneri listesinden seçim yapar. Üç çağrı ve istek başına 2500 token sınırı korunur.
+
+Çalıştırılabilir tek onarım kalıbı DosyaBicimiTest.guvenliEtiketOlusturulmali için bozulmuş 30 karakterlik girdinin 300’e dönüşüdür. Tam test dosyasının başarılı referans özetiyle eşleşmesi ve uygulama sınıfının değişmemesi gerekir. Model kodu çalıştırılmaz. Kısıtlı JDK 17 ortamı önce hatayı üretir, sonra düzeltmeyi ve mutasyonu sınar. Başarılı öneri `reports/repairs/ReviewTest.java` altında kalır. `reports/failures.json` ve Dashboard sonucu BLOCKED tutar. Otomatik kaynak değişikliği yoktur.
+
+## PDD-074
+
+**Dağıtım BLOCKED.** Projede hedef servisi bulunmuyor. [İstemci](deployment.py) aşağıdaki HTTPS sözleşmesini gerektirir. Servis sağlanıp doğrulanana ve yayın yetkisi verilene kadar dağıtımı etkinleştirmeyin.
+
+Jenkins önce Quality Gate sonucunu iş, build ve checkout SHA ile eşleştirir. Unit, Integration, Selenium ve AI Agent zorunludur. Başarısız, eksik veya kararsız sonuç yayını engeller. Vite üretim derlemesi `VITE_LIFTSAFE_API_URL=/` kullanır. Hedef aynı kökenden statik dosyaları sunmalı ve `/api` isteklerini Spring Boot’a iletmelidir. ZIP içinde backend/liftsafe.jar, frontend, frontend/release.json ve manifest.json bulunur. Dosya adı build numarası ve SHA’nın ilk 12 karakterini içerir.
+
+Yalnız güvenilir Jenkins işinde yönetici tarafından tanımlanan `LIFTSAFE_DEPLOY_ENABLED=true` ve checkout dalıyla birebir eşleşen `LIFTSAFE_DEPLOY_REF` otomatik geçişi açar. Değişiklik isteklerinde geçiş kapalıdır. Jenkins Secret File kimliği `liftsafe-deploy-config` yalnız Deploy aşamasında bağlanır. JSON alanları `job`, `ref`, `control`, `site`, `token` olmalıdır. Kontrol ve yayın adresleri farklı HTTPS kökenleridir. Kimlik dosyası proje dışında kalır. İstemci yönlendirme izlemez. Bearer yalnız kontrol servisine gider. DB ve JWT sırlarını bu dosyaya koymayın.
+
+Hedefteki sır yöneticisi `LIFTSAFE_DB_URL`, `LIFTSAFE_DB_USER`, `LIFTSAFE_DB_PASSWORD` ve `LIFTSAFE_JWT_SECRET` sağlamalıdır. Test yöneticisi kapalı, Hibernate validate, uygulama rolü DDL yetkisiz ve çalışma anında `SPRING_FLYWAY_ENABLED=false` olmalıdır. Denetleyici Flyway geçmişini ayrı doğrular. Bekleyen veya uyuşmayan migration geçişi engeller. Şema değişiklikleri yedek ve önceki sürümle uyumluluk doğrulanarak ayrı onaylı işlemle yönetilir. Geri dönüş DB’yi silmez veya eski yedeği otomatik yüklemez.
+
+### Hedef servis sözleşmesi
+
+Kontrol kökeninde `/v1/liftsafe/` altında HTTP 200 ve JSON yanıtı beklenir. Hedefte ilk kurulum ve önceki doğrulanmış sürüm ayrıca gereklidir.
+
+| İstek | Hedefin sorumluluğu |
+|---|---|
+| POST preflight | Manifest ve ZIP özetini alır. active içinde version, commit, backend ve index özetlerini verir. validatedMigrations eşleşmeli, pending sıfır olmalıdır. backupVerified, runtimeValidated, rollbackLease, schemaCompatible ve flywayValid doğrulanmalıdır. |
+| PUT releases/{version} | ZIP’i etkin sürümden ayrı ve değiştirilemez olarak saklar. Dosya bütünlüğünü ve Flyway geçmişini denetler. archive, ready, validatedMigrations ve migrationDisabled döndürür. |
+| POST activate | previous hâlâ aktifse version ve archive ile eşleşen çifti birlikte devreye alır. active döndürür. Eski sürümü korur. Onay zaman aşımında kendiliğinden geri döner. |
+| GET health | Gerçek çalışan JAR ve DB sağlığından status ve database için UP, çalışan version, commit ve backend SHA-256 döndürür. Genel Actuator erişimi açılmaz. |
+| POST confirm veya rollback | Sadece aynı sürüm işlemini koşullu ve tekrarlanabilir biçimde tamamlar. confirmed veya önceki active sürümünü döndürür. Daha yeni sürümün üzerine yazmaz. |
+
+İstemci geçişten önce, sonra ve geri dönüşte sağlık, ana sayfa özeti, boş gövdeli giriş isteğinin HTTP 400 ile reddi ve release.json SHA eşleşmesini denetler. API kontrolü başarılı oturum açmayı sınamaz. Başarısız geçiş geri alınsa bile sonuç FAIL kalır. UNVERIFIED durumunda otomatik tekrar yerine operatör doğrulaması gerekir. Eksik hedefte Deploy aşaması çalıştırılmamış olarak işaretlenir, CI sonucu ayrı kalır. `reports/deployment.json` ve Dashboard bu ayrımı gösterir.
+
+Çevrimdışı kontrol için ai-agent dizininde `python -B -m unittest test_deployment` çalıştırın.

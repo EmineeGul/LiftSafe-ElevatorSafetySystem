@@ -30,7 +30,7 @@ def build(db):
     gaps = read("gaps")
     priorities = {g["id"]: g["priority"] for g in gaps["scenarios"]}
     cases = {c["id"]: c for c in batch["scenarios"]}
-    if len(cases) != len(batch["scenarios"]):
+    if len(cases) != len(batch["scenarios"]) or len({c["requirement"] for c in cases.values()}) != len(cases):
         raise ValueError("Duplicate scenario")
     at = execution.get("at") or datetime.fromtimestamp(
         (REPORTS/"execution-results.json").stat().st_mtime, timezone.utc).isoformat()
@@ -80,6 +80,16 @@ def build(db):
 def publish():
     with closing(connect()) as db:
         data = build(db)
+    if (REPORTS/"coverage-diff.json").is_file():
+        data["coverage"] = read("coverage-diff")
+        if data["coverage"]["status"] == "BLOCKED" and data["gate"] == "PASS":
+            data["gate"] = "BLOCKED"
+    if (REPORTS/"proposals.json").is_file():
+        data["proposal"] = read("proposals")
+        if data["proposal"]["status"] == "rejected" and data["gate"] == "PASS":
+            data["gate"] = "BLOCKED"
+    if (REPORTS/"deployment.json").is_file():
+        data["deployment"] = read("deployment")
     text = json.dumps(data, ensure_ascii=False, indent=2)
     page = (ROOT/"dashboard.html").read_text("utf8").replace("__REPORT__", text.replace("<", r"\u003c"))
     for name, content in (("results.json", text), ("index.html", page)):

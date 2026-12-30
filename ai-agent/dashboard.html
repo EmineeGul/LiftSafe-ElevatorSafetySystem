@@ -34,17 +34,77 @@ const esc=v=>String(v??'Bilinmiyor').replaceAll('&','&amp;').replaceAll('<','&lt
 const badge=s=>'<span class="pill '+(['PASS','BLOCKED','FAIL'].includes(s)?s:'')+'">'+esc(s)+'</span>'
 const date=t=>new Date(t).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',dateStyle:'medium',timeStyle:'short'})
 const stats=arr=>'<div class="stats">'+arr.map(([k,v,cl])=>'<div><strong class="'+(cl||'')+'">'+esc(v)+'</strong><small>'+k+'</small></div>').join('')+'</div>'
-const names={'DR-01':'Kullanıcı, şirket ve rol eşleşmesi','NFR-01':'JWT süresi dolduğunda oturum reddi','NFR-02':'Teknisyenin kullanıcı ekleme yetkisi','BR-01':'Pasif şirketle giriş engeli','NFR-07':'Bakım kayıtlarında şirket izolasyonu'}
+const names={'DR-01':'Kullanıcı, şirket ve rol eşleşmesi','NFR-01':'JWT süresi dolduğunda oturum reddi','NFR-02':'Teknisyenin kullanıcı ekleme yetkisi','BR-01':'Pasif hesap veya şirketle giriş engeli','NFR-07':'Bakım kayıtlarında şirket izolasyonu',
+'FR-17':'Bakım detayında şirket sınırı','FR-08':'Arıza listesinde şirket sınırı','FR-09':'Pasif denetim şablonunu gizleme',
+'FR-01':'Oturum kimliği','V-Platform yönetimi':'Şirket yöneticisine finans erişimi engeli'}
 const req=d.requirements, total=Object.values(req).reduce((a,b)=>a+b,0), n=d.results.length
 const pct=100*c.PASS/Math.max(n,1), fail=pct+100*c.FAIL/Math.max(n,1)
 const seconds=t=>t==null?'Bilinmiyor':(t/1000).toLocaleString('tr-TR',{maximumFractionDigits:3})+' sn'
 const info=v=>'<pre>'+esc(JSON.stringify(v,null,2))+'</pre>'
-document.querySelector('#app').innerHTML=
+function deploymentPanel(p){
+ if(!p)return ''
+ const checks=x=>Object.entries({health:'HTTP sağlık',frontend:'Frontend',api:'API',commit:'Commit SHA'}).map(([k,label])=>label+' '+(x?.[k]===true?badge('PASS'):x?.[k]===false?badge('FAIL'):'—')).join(' · ')
+ return `<section class="card" style="overflow-wrap:anywhere"><h2>Dağıtım · ${badge(p.status)}</h2>
+ <p>${esc(p.version||'—')} · ${seconds(p.duration_ms)} · ${esc(p.reason)}</p>
+ <p class="meta">${esc(p.commit||'—')}</p><p>${checks(p.checks)}</p>
+ <p>Geri dönüş · ${esc(p.rollback)} ${esc(p.previous||'')}</p>
+ ${p.rollback_checks?checks(p.rollback_checks):''}</section>`
+}
+function incidentPanel(report){
+ if(!report)return ''
+ const advice={check_service_contract:'Değişen servis sözleşmesini son başarılı sürümle karşılaştırın.',
+ inspect_exception_origin:'İlk uygulama çerçevesinde istisnayı üreten girdiyi kontrol edin.',
+ check_dependencies:'Bağlantıyı ve bağımlı servislerin hazır olmasını kontrol edin.',
+ verify_runtime:'JDK, sürücü ve çalışma ortamını doğrulayın.',
+ collect_evidence:'Sınıflandırma için aynı çalışmadan ek kanıt gerekli.',
+ check_timing:'Zamanlama ve hazır olma koşullarını kontrol edin.',
+ check_isolation:'Paylaşılan test verisini ve test sırası bağımlılığını kontrol edin.',
+ check_fixture:'Test girdisini önceki başarılı sürümle karşılaştırın.',
+ check_mock_setup:'Mock çağrılarıyla hazırlanan girdileri eşleştirin.',
+ restore_input:'Dosya adı girdisini son başarılı testteki 300 karaktere döndürün.'}
+ return `<section class="card" style="overflow-wrap:anywhere"><h2>Test hataları · #${esc(report.build)} ${badge(report.gate)}</h2>
+ <p class="meta">${report.baseline?'Referans #'+esc(report.baseline):'Referans yok'} · Groq ${esc(report.calls)} çağrı · ${esc(report.tokens)} bilinen token</p>
+ ${report.failures.map(r=>`<details><summary>${esc(r.category)} · ${esc(r.test)} · ${esc(r.state)} × ${esc(r.hits)}</summary>
+ <p>${esc(advice[r.action]||'Otomatik öneri yok')}</p>
+ ${r.repair==='REVIEW_ONLY'?'<a href="repairs/ReviewTest.java">İnceleme için öneri</a>':''}
+ ${info(r)}</details>`).join('')}</section>`
+}
+function proposalPanel(p){
+ if(!p) return ''
+ const status=p.accepted?'PASS':p.rejected?'BLOCKED':'Atlandı'
+ return `<section class="card"><h2>Test önerileri · ${badge(status)}</h2>
+ ${stats([['Üretilen',p.generated],['İncelemeye kabul',p.accepted,'PASS'],['Reddedilen',p.rejected,'FAIL']])}
+ <p>${esc(p.requirement||'—')} · ${esc(p.kind||'—')} · ${esc(p.reason)}</p>
+ <p class="meta">Risk puanı · ${esc(p.score??'—')} · ${esc((p.reasons||[]).join(', '))}</p>
+ ${p.kind==='selenium'?'<p>Çevrimdışı WebDriver sözleşmesi · Tarayıcı çalıştırılmadı.</p>':''}
+ ${p.accepted?'<a href="review/ReviewTest.java">İnsan incelemesi için Java dosyası</a>':''}</section>`
+}
+function coveragePanel(x){
+ if(!x) return ''
+ const num=v=>v==null?'—':v.toLocaleString('tr-TR',{maximumFractionDigits:2})
+ const rate=v=>v==null?'—':'%'+num(v)
+ const labels={drop:'Kapsam düştü',deleted_test:'Silinen test',missing_test:'JUnit sonucu eksik',untested:'Kapsanmayan kod',unmapped:'JaCoCo eşlemesi yok',low_changed:'Değişen kod eşik altında'}
+ const row=(k,label)=>`<p>${label} · ${rate(x.previous?.[k])} → ${rate(x.current[k])} · Δ ${num(x.delta[k])} puan</p>`
+ return `<section class="card" style="overflow-wrap:anywhere"><h2>Kod kapsamı · #${esc(x.build)} &nbsp; ${badge(x.status)}</h2>
+ <p class="meta">${x.reference?'Son başarılı build #'+esc(x.reference):'Başarılı build yok'} · ${x.paths.length} değişiklik yolu</p>
+ ${x.status==='NO_BASELINE'?'<p>Referans raporu yok. Karşılaştırma yapılmadı.</p>':''}
+ ${row('LINE','Satır')}${row('BRANCH','Dal')}
+ <p>Değişen çalıştırılabilir satırlar · ${rate(x.changed?.rate)} ${x.changed?.total?'('+x.changed.covered+'/'+x.changed.total+')':''}</p>
+ <p class="meta">İzin verilen düşüş · Satır ${num(x.limits.line_drop)} puan · Dal ${num(x.limits.branch_drop)} puan · Değişen kod alt sınırı ${rate(x.limits.changed_min)} · Eksik test sınırı ${num(x.limits.missing_tests_max)}</p>
+ <h2>Riskler ve eksik testler · ${x.findings.length}</h2>
+ ${x.findings.map(f=>`<p>${badge(f.critical?'BLOCKED':'Uyarı')} ${esc(labels[f.kind])} · ${esc(f.subject)} ${f.new?'(yeni)':''} ${f.lines?'· Satır '+esc(f.lines.join(', ')):''}</p>`).join('')}
+ <details><summary>Git değişiklikleri</summary>${info([x.reference_revision,x.revision,...x.paths])}</details></section>`
+}
+document.querySelector('#app').innerHTML=d.coverageOnly?deploymentPanel(d.deployment)+incidentPanel(d.incidents)+coveragePanel(d.coverage):
 `<div class="title"><div><h1>Senaryo doğrulaması</h1><p class="meta">${esc(d.run)} · ${date(d.at)} TSİ</p></div><div>Quality Gate &nbsp; ${badge(d.gate)}</div></div>
 <div class="grid"><div class="card row"><div class="ring" style="background:conic-gradient(#53e1bc ${pct}%,#ff8297 0 ${fail}%,#ffc96b 0)"><div><strong>${c.PASS}/${n}</strong><small>Başarılı</small></div></div>
 <div class="wide"><h2>HTTP testleri</h2>${stats([['PASS',c.PASS,'PASS'],['FAIL',c.FAIL,'FAIL'],['BLOCKED',c.BLOCKED,'BLOCKED']])}</div></div>
 <div class="card"><h2>Gereksinim analizi · ${total}</h2><div class="bar">${['verified','partial','missing'].map(k=>'<i style="flex:'+(Number(req[k])||0)+'"></i>').join('')}</div>
 ${stats([['Doğrulanmış',req.verified],['Kısmi',req.partial,'BLOCKED'],['Eksik',req.missing,'FAIL']])}</div></div>
+${deploymentPanel(d.deployment)}
+${incidentPanel(d.incidents)}
+${coveragePanel(d.coverage)}
+${proposalPanel(d.proposal)}
 <section class="card"><div class="labels"><h2 style="color:white">Senaryolar</h2><span>Geçerli ${d.generated} &nbsp; · &nbsp; Reddedilen ${d.rejected.length} &nbsp; · &nbsp; Çalıştırılan ${d.executed} &nbsp; · &nbsp; ${seconds(d.duration_ms)}</span></div>
 ${d.results.map(r=>`<details><summary><code>${esc(r.requirement)}</code><span class="name">${esc(names[r.requirement]||r.id)}</span><span class="time">${esc(r.elapsed_ms)} ms</span>${badge(r.status)}</summary>
 <div class="info"><b>Beklenen</b>${esc(r.expected)}<br><b>Gerçek</b>${esc(r.actual)}<br><b>Kanıt</b>${info(r.evidence)}</div></details>`).join('')}
@@ -55,5 +115,5 @@ ${stats([['API çağrısı',d.calls],['Bilinen token',d.known_tokens]])}<p class
 <div class="card"><h2>Hata geçmişi</h2><p class="meta">${d.defects.length} hata · ${d.mandatory.length} zorunlu regresyon</p>
 ${d.defects.map(x=>'<details><summary>'+esc(x.requirement)+' · '+esc(x.state)+' · '+esc(x.hits)+' kez</summary>'+info(x)+info(d.history.filter(y=>y.fingerprint===x.fingerprint))+'</details>').join('')}
 <h2 style="margin-top:18px">AI analizi</h2><p class="meta">${d.defects.some(x=>x.analysis)?d.defects.filter(x=>x.analysis).map(x=>esc(x.analysis)).join('<br>'):'Kayıtlı kök neden analizi yok.'}</p></div></div>
-<footer>AI Agent sonuçları Java ve Selenium test toplamından ve JaCoCo kapsamından ayrı değerlendirilir.</footer>`
+<footer>Kritik kapsam bulguları Quality Gate geçişini engeller.</footer>`
 </script></html>

@@ -108,7 +108,9 @@ else:
         notes.append('JaCoCo HTML ve XML paket listeleri uyuşmuyor.')
     if root is not None and abs((jac/'index.html').stat().st_mtime - (jac/'jacoco.xml').stat().st_mtime) > 60:
         notes.append('JaCoCo HTML ve XML farklı zamanlarda üretildi.')
-data = dict(suites=suites, packages=packages, notes=notes, index=index, date=date(stamp),
+sessions = {s.get('id') for s in root.findall('sessioninfo')} if root is not None else set()
+groups = [label for key, label in [('unit', 'Birim'), ('integration', 'Entegrasyon'), ('selenium', 'Selenium')] if key in sessions]
+data = dict(groups=groups, suites=suites, packages=packages, notes=notes, index=index, date=date(stamp),
             generated=date(datetime.now().timestamp()), counts=counters(root) if root is not None else [])
 output.parent.mkdir(parents=True, exist_ok=True)
 template = (base/'quality.html').read_text(encoding='utf8')

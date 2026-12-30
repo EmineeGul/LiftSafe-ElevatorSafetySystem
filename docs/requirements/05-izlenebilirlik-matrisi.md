@@ -204,3 +204,27 @@ Bakım planlama, görev çakışması, bakım tamamlama, arıza ve müdahale son
 Denetim planı, açık kritik bulgu, sonuç filtresi, kullanıcı yetkileri, kota ve yönetici koruması · [PDD-057-C3 senaryoları 31–40](../testing/04-gereksinim-test-izlenebilirligi.md#pdd-057-c3) · [Kapsam sınırları](../reports/057-C3-selenium.md)
 
 Super Admin genel bakış, şirket, paket, kota, fatura, ödeme, parola politikası ve merkezi işlem geçmişi · [PDD-057-C4 senaryoları 41–50](../testing/04-gereksinim-test-izlenebilirligi.md#pdd-057-c4) · [Doğrulama](../reports/057-C4-selenium.md)
+
+## PDD-069
+
+[Birleşik JaCoCo](../reports/069-jacoco.md) · Jenkinsfile ve backend/integration.ps1 → backend/pom.xml → backend/quality.py ve ai-agent/ci.py. Gate alt sınırları 487 birim + 128 entegrasyon + 50 Selenium = 665 uygulama testi.
+
+## PDD-070
+
+[İzole ajan kanıtı](../reports/070-dinamik-ajan.md) · ai-agent/runner.py içinde FR-17 → maintenance, FR-08 → tenant (faults), FR-09 → checklist, FR-01 → identity, V-Platform yönetimi → finance. Bu kontroller gereksinimlerin yalnız belirtilen davranışlarını sınar.
+
+## PDD-071
+
+[Kapsam regresyon raporu](../reports/071-kapsam-regresyonu.md) · Jenkinsfile → ai-agent/coverage_diff.py → ci.py ve dashboard.html. [CoverageTests](../../ai-agent/test_coverage_diff.py) son başarılı referansı, satır ve dal düşüşünü, yeni ve değişen kodu, test kaybını, SQLite tekilleştirmesini ve Gate kararını doğrular.
+
+## PDD-072
+
+[İnceleme ve kanıt](../reports/072-test-onerileri.md) · NFR-03 → dosya adı ve fotoğraf türü, DR-01 → rol varlık sorgusu, FR-08 → arıza dosya alanı. [Aday seçimi](../../ai-agent/proposals.py) → [JDK 17 doğrulaması](../../ai-agent/review_box.py) → [Gate testleri](../../ai-agent/test_review.py). Öneriler mevcut test toplamına eklenmez.
+
+## PDD-073
+
+[Hata analizi kanıtı](../reports/073-hata-analizi.md) · Jenkinsfile ve FailureScreen.java → [failures.py](../../ai-agent/failures.py) → SQLite, Dashboard ve Gate. [FailureTests](../../ai-agent/test_failures.py) sınıflandırma, yaşam döngüsü, onarım engelleri ve NFR-03 dosya adı örneğini kapsar.
+
+## PDD-074
+
+[Dağıtım kanıtı](../reports/074-guvenli-dagitim.md) · Jenkinsfile → ci.py Quality Gate → [deployment.py](../../ai-agent/deployment.py) → deployment.json ve AI Agent Dashboard. [ReleaseTests](../../ai-agent/test_deployment.py) sürüm kimliği, hedef yokluğu, Flyway, sağlık ve geri dönüş kararlarını çevrimdışı sınar. Canlı doğrulama BLOCKED.

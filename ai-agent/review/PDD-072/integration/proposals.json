@@ -1,0 +1,13 @@
+{
+  "kind": "integration",
+  "requirement": "NFR-03",
+  "generated": 1,
+  "status": "accepted",
+  "provider": "offline_fixture",
+  "reason": "baseline_pass_mutation_killed",
+  "sha256": "8d5811334b6b2cfa6a1c8aed2983bb353f7b79b5b97134bb21939b8ae3272061",
+  "build": 1,
+  "job": "PDD-072-offline",
+  "accepted": 1,
+  "rejected": 0
+}

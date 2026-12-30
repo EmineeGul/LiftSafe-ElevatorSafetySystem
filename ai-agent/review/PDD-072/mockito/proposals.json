@@ -1,0 +1,13 @@
+{
+  "kind": "mockito",
+  "requirement": "DR-01",
+  "generated": 1,
+  "status": "accepted",
+  "provider": "offline_fixture",
+  "reason": "baseline_pass_mutation_killed",
+  "sha256": "470c06d0019b777aeb4861ad037ee8a14185fd08117857b7f92640dedf7924a5",
+  "build": 1,
+  "job": "PDD-072-offline",
+  "accepted": 1,
+  "rejected": 0
+}

@@ -14,4 +14,10 @@ planlanan_baslangic_saati,tahmini_bitis_saati,tahmini_sure_dakika,sablon_id,sabl
 SELECT c.id,c.id,'BK-'||c.id,s.tur,'PLANLANDI','NORMAL',current_date,c.id+2,c.id,
 gen_random_uuid(),'Bakim','10:00','11:00',60,s.id,to_jsonb(s)
 FROM sirketler c CROSS JOIN bakim_sablonlari s WHERE s.id=1;
+INSERT INTO arizalar(sirket_id,asansor_id,ariza_numarasi,baslik,aciklama,ariza_turu,
+bildirim_kaynagi,oncelik,olusturan_kullanici_id,bildirim_zamani)
+SELECT id,id,'AR-'||id,ad,ad,'DIGER','Test','NORMAL',id,now()-interval '1 hour'
+FROM sirketler ORDER BY id;
+INSERT INTO denetim_sablonlari(sirket_id,ad,surum,denetim_turu,aktif,kategoriler)
+VALUES(1,'Test',1,'Genel',true,'[{"kod":"K","ad":"Kabin","zorunlu":true,"maddeler":["Kapi"]}]');
 SELECT count(*) FROM bakimlar;

@@ -229,5 +229,11 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-067-J5 | İzole canlı ajan doğrulaması | 2026-12-29 | CI | [Prompt](067-J5-ai-agent.md) | [Rapor](../reports/067-J5-ai-agent.md) | İzole READY |
 | PDD-067-J6 | Jenkins #60 fixture düzeltmesi | 2026-12-29 | CI | [Prompt](067-J6-ai-agent.md) | [Rapor](../reports/067-J6-ai-agent.md) | İzole READY |
 | PDD-067-K | AI Agent A–K kapanışı | 2026-12-29 | CI | [Prompt](067-K-ai-agent.md) | [Rapor](../reports/067-K-ai-agent.md) | #61 SUCCESS |
+| PDD-069 | Birleşik JaCoCo | 2026-12-30 | CI | [Prompt](069-jacoco.md) | [Rapor](../reports/069-jacoco.md) | İzole kontrol |
+| PDD-070 | Dinamik ajan | 2026-12-30 | CI | [Prompt](070-dinamik-ajan.md) | [Rapor](../reports/070-dinamik-ajan.md) | 5 HTTP geçti, Groq çevrimdışı |
+| PDD-071 | Kapsam regresyonu | 2026-12-30 | CI | [Prompt](071-kapsam-regresyonu.md) | [Rapor](../reports/071-kapsam-regresyonu.md) | 5 izole test geçti |
+| PDD-072 | Test önerileri | 2026-12-30 | CI | [Prompt](072-test-onerileri.md) | [Rapor](../reports/072-test-onerileri.md) | 4 çevrimdışı örnek kabul edildi |
+| PDD-073 | Test hatası analizi | 2026-12-30 | CI | [Prompt](073-hata-analizi.md) | [Rapor](../reports/073-hata-analizi.md) | 14 hedefli test geçti |
+| PDD-074 | Güvenli dağıtım | 2026-12-30 | CI | [Prompt](074-guvenli-dagitim.md) | [Rapor](../reports/074-guvenli-dagitim.md) | BLOCKED · Hedef yok |
 
 PDD-058 ve PDD-059 açık. PDD-059 ve PDD-060-G için Stitch karşılaştırması bekleniyor.

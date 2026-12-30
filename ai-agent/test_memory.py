@@ -25,6 +25,17 @@ class HistoryTests(unittest.TestCase):
     def state(self):
         return tuple(self.db.execute("SELECT state,hits FROM defects").fetchone())
 
+    def test_new_rules_survive_slot_changes(self):
+        from generator import LIVE, RULES
+        for i, key in enumerate(list(LIVE)[5:], 1):
+            _, role, pre, action, data, rule, expected = RULES[key]
+            row = dict(requirement=key, role=role, precondition=pre, action=action, data=data,
+                       rule=rule, expected=expected, evidence={"own_match": False, "raw": "private"})
+            memory.record(self.db, f"fail{i}", f"2026-01-0{i}T01:00:00", 50, [dict(row, status="FAIL", id=f"S{i}", priority="P0")])
+            memory.record(self.db, f"pass{i}", f"2026-01-0{i}T02:00:00", 50, [dict(row, status="PASS", id=f"S{6-i}", priority="P0")])
+        self.assertEqual(memory.required(self.db), set(list(LIVE)[5:]))
+        self.assertEqual(self.db.execute("SELECT count(*) FROM defects WHERE state='RESOLVED'").fetchone()[0], 5)
+
     def test_lifecycle(self):
         self.add(1, "FAIL")
         self.assertEqual(self.state(), ("OPEN", 1))

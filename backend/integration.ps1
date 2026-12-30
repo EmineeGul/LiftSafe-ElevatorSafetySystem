@@ -35,12 +35,22 @@ try {
                  elseif ($C2) { "BakimArizaE2E" }
                  else { "GirisE2E,BakimArizaE2E,DenetimKullaniciE2E,PlatformE2E" }
         $env:PDD_IZOLE_TEMP = $root
-        Invoke-Checked mvn.cmd test -B -Pe2e "-Dtest=$suite"
+        if ($Coverage) {
+            # SpringBootTest runs inside the Surefire fork.
+            $observe = @()
+            if ($env:LIFTSAFE_OBSERVE -eq 'true') {
+                & "$PSScriptRoot\..\ai-agent\observe.ps1"
+                $observe = @('-Djunit.jupiter.extensions.autodetection.enabled=true')
+            }
+            Invoke-Checked mvn.cmd -B -Pe2e @observe compiler:testCompile jacoco:prepare-agent surefire:test "-Dtest=$suite" '-Djacoco.sessionId=selenium' '-Djacoco.destFile=target/jacoco-selenium.exec' '-Djacoco.append=false'
+        } else {
+            Invoke-Checked mvn.cmd test -B -Pe2e "-Dtest=$suite"
+        }
         return
     }
     if ($Coverage) {
-        $goals = @('-B','org.jacoco:jacoco-maven-plugin:0.8.13:prepare-agent','test','-Dtest=*IT','-Djacoco.append=true')
-        if (!$DeferReport) { $goals += 'org.jacoco:jacoco-maven-plugin:0.8.13:report' }
+        $goals = @('-B','jacoco:prepare-agent','surefire:test','-Dtest=*IT','-Djacoco.sessionId=integration','-Djacoco.destFile=target/jacoco-integration.exec','-Djacoco.append=false')
+        if (!$DeferReport) { $goals = @('test-compile') + $goals + @('jacoco:report','-Djacoco.dataFile=target/jacoco-integration.exec') }
         Invoke-Checked mvn.cmd @goals
     } else {
         Invoke-Checked mvn.cmd test -B '-Dtest=*IT'

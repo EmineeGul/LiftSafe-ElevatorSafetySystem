@@ -9,12 +9,16 @@ import subprocess
 import time
 import uuid
 
-from generator import REPORTS, ROOT, RULES, FIELDS, review, Blocked
+from generator import REPORTS, ROOT, RULES, LIVE, FIELDS, review, select, Blocked
 
 KEYS = ["DR-01", "NFR-01", "NFR-02", "BR-01", "NFR-07"]
 FIXTURES = ["tech", "expired", "add", "company", "first"]
 ROUTES = {"login": ("POST", "/api/auth/giris"), "session": ("GET", "/api/auth/oturum"),
           "create": ("POST", "/api/sirket-admin/kullanicilar"),
+          "detail": ("GET", "/api/bakimlar/1"),
+          "faults": ("GET", "/api/arizalar?sayfa=1"),
+          "checklist": ("GET", "/api/denetimler/planlama/kontrol-listeleri?asansor=1&tur=Genel"),
+          "finance": ("GET", "/api/super-admin/sirketler/finans/ozet"),
           "list": ("GET", "/api/bakimlar?sayfa=1")}
 PASSWORD = secrets.token_hex(16)+"aA9!"
 USERS = "SELECT md5(string_agg(to_jsonb(k)::text,',' ORDER BY id)) FROM kullanicilar k;"
@@ -136,31 +140,79 @@ def inactive(e, fixture="company"):
         require(db(f"UPDATE {table} SET aktif=true WHERE id=2 RETURNING id;") == "2", "restore")
 
 
-def tenant(e):
-    for name, number in [("b", "BK-2"), ("a", "BK-1")]:
-        status, data = request("list", login(name))
+def tenant(e, op="list", prefix="BK-"):
+    for name, number in [("b", prefix+"2"), ("a", prefix+"1")]:
+        status, data = request(op, login(name))
         rows = data.get("kayitlar", [])
         own = [row["numara"] for row in rows] == [number]
         e[name] = dict(http=status, rows=len(rows), own_only=own, total=data.get("toplam"),
                        page=data.get("sayfa"))
-    return all(v == dict(http=200, rows=1, own_only=True, total=1, page=1) for v in e.values())
+    ok = all(v == dict(http=200, rows=1, own_only=True, total=1, page=1) for v in e.values())
+    e["own_only"] = ok
+    return ok
 
 
 CHECKS = dict(zip(KEYS, (links, expired, restricted, inactive, tenant), strict=True))
 
 
-def execute(i, case, ready):
+def maintenance(e):
+    before, own = request("detail", login("a"))
+    after, foreign = request("detail", login("b"))
+    e.update(before=before, after=after, own_match=own.get("numara") == "BK-1",
+             disclosed="BK-1" in json.dumps(foreign))
+    return before == 200 and e["own_match"] and after == 404 and not e["disclosed"]
+
+
+def checklist(e):
+    before, active = request("checklist", login("a"))
+    try:
+        require(db("UPDATE denetim_sablonlari SET aktif=false WHERE sirket_id=1 AND aktif RETURNING id;") == "1",
+                "audit_fixture")
+        after, hidden = request("checklist", login("a"))
+        e.update(before=before, after=after, template_found="Kapi" in json.dumps(active), hidden=hidden == [])
+        return before == after == 200 and e["template_found"] and e["hidden"]
+    finally:
+        require(db("UPDATE denetim_sablonlari SET aktif=true WHERE id=1 RETURNING id;") == "1", "restore")
+
+
+def identity(e):
+    status, data = request("session", login("a"))
+    e.update(http=status, own_match=data.get("eposta") == "a@example.org")
+    return status == 200 and e["own_match"]
+
+
+def finance(e):
+    status, data = request("finance", login("a"))
+    e.update(http=status, denied=status == 403)
+    return e["denied"]
+
+
+CHECKS.update({"FR-17": maintenance, "FR-08": lambda e: tenant(e, "faults", "AR-"),
+               "FR-09": checklist, "FR-01": identity, "V-Platform yönetimi": finance})
+
+
+def validate_batch(cases, candidates, gaps):
+    keys = [c["requirement"] for c in cases]
+    pinned = {g["id"] for g in gaps["scenarios"] if g.get("regression")}
+    require(len(keys) == len(set(keys)) == 5 and pinned <= set(keys) <= set(candidates), "invalid_selection")
+    raw = [{field: c[field] for field in FIELDS} for c in cases]
+    require(review(keys, raw) == (cases, []) and all(c["data"] in LIVE[c["requirement"]] for c in cases),
+            "invalid_batch")
+    return keys
+
+
+def execute(i, case, ready, keys=KEYS):
     start = time.monotonic()
-    key = KEYS[i]
+    key = keys[i]
     evidence = {}
     expected = RULES[key][-1]
     status = "BLOCKED"
     try:
         require(ready is True, ready)
         raw = {field: case[field] for field in FIELDS}
-        valid, errors = review([key], [raw], order=KEYS)
+        valid, errors = review([key], [raw], order=keys)
         require(not errors and valid == [case] and
-                (key == "BR-01" or case["data"] == FIXTURES[i]), "unsupported_case")
+                case["data"] in LIVE[key], "unsupported_case")
         ok = inactive(evidence, case["data"]) if key == "BR-01" else CHECKS[key](evidence)
         status = "PASS" if ok else "FAIL"
         actual = expected if ok else "expectation_not_met"
@@ -178,17 +230,20 @@ def main():
     from reporting import publish
     start = time.monotonic()
     cases = {}
+    keys = KEYS
     try:
         source = json.loads((REPORTS/"scenarios.json").read_text("utf8"))
         cases = {c["id"]: c for c in source["scenarios"]}
         require(source["generation"] == "GENERATED" and len(cases) == len(source["scenarios"]) == 5
                 and set(cases) == {"S1","S2","S3","S4","S5"}, "invalid_batch")
+        inputs = [json.loads((REPORTS/(n+".json")).read_text("utf8")) for n in ("requirements","inventory","gaps")]
+        keys = validate_batch(source["scenarios"], select(*inputs, live=True), inputs[2])
         setup = "\\set pw '"+PASSWORD+"'\n"+(ROOT/"fixtures.sql").read_text("utf8")
         require(db(setup) == "2", "maintenance_fixture")
         ready = True
     except Exception as error:
         ready = str(error) if isinstance(error, Blocked) else type(error).__name__
-    results = [execute(i, cases.get(f"S{i+1}"), ready) for i in range(len(KEYS))]
+    results = [execute(i, cases.get(f"S{i+1}"), ready, keys) for i in range(len(keys))]
     status = next((s for s in ("FAIL", "BLOCKED") if any(r["status"] == s for r in results)), "PASS")
     report = dict(status=status, elapsed_ms=round((time.monotonic()-start)*1000), results=results,
                   run_id=uuid.uuid4().hex, at=datetime.now(timezone.utc).isoformat())
