@@ -1,5 +1,15 @@
 # LiftSafe – Asansör Güvenlik ve Bakım Uygunluk Denetim Sistemi
 
+[PDD-075-D3 · Java ve onarım](docs/reports/075-D3-groq.md) · [Dashboard](ai-agent/review/PDD-075-D3/index.html) · 3 çağrı, 1084 token, 2 mutasyon yakalandı.
+
+[PDD-075-D2 · Anonim Groq](docs/reports/075-D2-groq.md) · [Dashboard](ai-agent/review/PDD-075-D2/index.html) · 3 çağrı, 1699 token. Java ve onarım BLOCKED.
+
+[PDD-075-D · Hedefli doğrulama](docs/reports/075-D-dogrulama.md) · [Dashboard](ai-agent/review/PDD-075-D/index.html) · Docker kontrolleri geçti. Canlı Groq BLOCKED.
+
+[PDD-075-C2 · Canlı Docker doğrulaması](docs/reports/075-C2-docker.md) · 5/5 geçti.
+
+[PDD-075-C · Docker izolasyonu](docs/reports/075-C-docker.md) · AI test ve onarım doğrulaması Docker olmadan BLOCKED döner.
+
 [PDD-075-B · Jenkins ve Selenium](docs/reports/075-B-jenkins-selenium.md) · İnceleme koşulu `script` içinde çalışır. Şirketi arayarak seçen `askidaAudit` gerçek Chrome ile üç kez geçti.
 
 LiftSafe, asansörlerin bakım kayıtları, arıza geçmişleri ve güvenlik kontrol listeleri üzerinden kullanım uygunluğunun değerlendirilmesini amaçlayan web tabanlı bir uygulamadır. Proje, yazılım test otomasyonu ve CI/CD süreçleri odaklı geliştirilecektir.

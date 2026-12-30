@@ -77,7 +77,7 @@ class FailureTests(unittest.TestCase):
             with self.assertRaises(Blocked):
                 f.restoration(changed.replace(f.GOOD,f.BAD), f.digest(f.BODY))
 
-    def prepare(self):
+    def prepare_evidence(self):
         original = (f.ROOT.parent/"backend"/f.RELATIVE).read_text("utf-8-sig")
         source = self.target.parent/f.RELATIVE
         source.parent.mkdir(parents=True)
@@ -95,6 +95,10 @@ class FailureTests(unittest.TestCase):
             db.execute("CREATE TABLE coverage_snapshots(job,build,payload)")
             db.execute("INSERT INTO coverage_snapshots VALUES('demo',1,?)",(zlib.compress(json.dumps(old).encode()),))
         f.analyze()
+        return source
+
+    def prepare(self):
+        source = self.prepare_evidence()
         def transport(body, key):
             self.assertNotIn(b"PRIVATE",body)
             self.assertNotIn(b"DosyaBicimi",body)

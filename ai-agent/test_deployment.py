@@ -47,6 +47,24 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(json.loads(archive.read("frontend/release.json"))["commit"],"b"*40)
             self.assertIn("backend/liftsafe.jar",archive.namelist())
 
+    def test_failed_and_blocked_reports_stop_before_packaging(self):
+        from collections import Counter
+        from reporting import quality_gate
+
+        for status in ("FAIL", "BLOCKED"):
+            with self.subTest(status=status):
+                gate = quality_gate(["S1"], [{"status": status}], Counter([status]), [],
+                                    dict(generation="GENERATED"), dict(status=status), [])
+                self.assertEqual(gate, status)
+                (self.reports/"quality-gate.json").write_text(json.dumps(dict(self.release, status=gate)))
+                with patch.object(d, "package") as package, patch.object(d, "Controller") as controller:
+                    with self.assertRaises(SystemExit):
+                        d.run()
+                    package.assert_not_called()
+                    controller.assert_not_called()
+                result = json.loads((self.reports/"deployment.json").read_text())
+                self.assertEqual(result["reason"], "gate_mismatch")
+
     def test_gate_and_stale_build(self):
         for name, value in (("LIFTSAFE_GATE_PASSED","false"),("BUILD_NUMBER","8")):
             with patch.dict(os.environ,{name:value}), patch.object(d,"package") as package, self.assertRaises(SystemExit):

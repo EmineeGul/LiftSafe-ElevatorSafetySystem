@@ -1,0 +1,3 @@
+{"task": "selection", "status": "PASS", "calls": 1, "tokens": 766, "unknown": 0, "s1": "B", "s2": "C", "s3": "E", "s4": "A", "s5": "D", "subject": "account"}
+{"task": "java", "status": "BLOCKED", "calls": 2, "tokens": 669, "unknown": 0, "reason": "statement_rejected"}
+{"task": "diagnosis", "status": "PASS", "calls": 3, "tokens": 264, "unknown": 0, "action": "change_limit", "cause": "fixture"}

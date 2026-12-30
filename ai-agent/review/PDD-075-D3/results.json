@@ -1,0 +1,40 @@
+{
+  "run": "PDD-075-D3",
+  "gate": "BLOCKED",
+  "calls": 3,
+  "known_tokens": 1084,
+  "counts": {},
+  "requirements": {},
+  "results": [],
+  "verification": {
+    "groq": "PASS",
+    "note": "Java ve onarım doğrulandı. Kontrollü hata nedeniyle Gate kapalı kaldı. Önceki beş senaryo tekrarlanmadı.",
+    "selected": [],
+    "javaAvailable": true,
+    "mutations": 2,
+    "usage": [
+      {
+        "label": "Java kabul edildi",
+        "tokens": 460
+      },
+      {
+        "label": "İlk onarım reddedildi",
+        "tokens": 339
+      },
+      {
+        "label": "İkinci onarım kabul edildi",
+        "tokens": 285
+      }
+    ],
+    "checks": [
+      {
+        "status": "PASS",
+        "label": "Modelin Java satırı aynen derlendi. Son ek mutasyonu yakalandı."
+      },
+      {
+        "status": "PASS",
+        "label": "Hata tekrarlandı. Model 300 karakterlik girdiyi seçti. Yerel onarım 355 sınırını yakaladı."
+      }
+    ]
+  }
+}

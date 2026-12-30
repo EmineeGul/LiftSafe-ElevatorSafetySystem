@@ -1,0 +1,61 @@
+{
+  "provider": "Groq",
+  "application": "NOT_RUN",
+  "scenarios": [
+    {
+      "id": "S1",
+      "requirement": "NFR-01",
+      "role": "user",
+      "precondition": "invalid",
+      "action": "session",
+      "rule": "jwt",
+      "data": "expired",
+      "expected": "no_authenticated_session",
+      "version": "067-E.1"
+    },
+    {
+      "id": "S2",
+      "requirement": "NFR-02",
+      "role": "tech",
+      "precondition": "restricted",
+      "action": "manage",
+      "rule": "role",
+      "data": "add",
+      "expected": "denied_and_users_unchanged",
+      "version": "067-E.1"
+    },
+    {
+      "id": "S3",
+      "requirement": "NFR-07",
+      "role": "admin",
+      "precondition": "foreign",
+      "action": "list",
+      "rule": "tenant",
+      "data": "first",
+      "expected": "no_foreign_maintenance_rows",
+      "version": "067-E.1"
+    },
+    {
+      "id": "S4",
+      "requirement": "DR-01",
+      "role": "admin",
+      "precondition": "own",
+      "action": "create",
+      "rule": "links",
+      "data": "tech",
+      "expected": "stored_company_and_role_equal_input",
+      "version": "067-E.1"
+    },
+    {
+      "id": "S5",
+      "requirement": "BR-01",
+      "role": "admin",
+      "precondition": "inactive",
+      "action": "login",
+      "rule": "active",
+      "data": "account",
+      "expected": "login_denied_no_token",
+      "version": "067-E.1"
+    }
+  ]
+}

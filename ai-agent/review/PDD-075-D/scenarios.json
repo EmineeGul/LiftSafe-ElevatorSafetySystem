@@ -1,0 +1,63 @@
+{
+  "provider": "LOCAL",
+  "application": "NOT_RUN",
+  "calls": 0,
+  "tokens": 0,
+  "scenarios": [
+    {
+      "id": "S1",
+      "requirement": "DR-01",
+      "role": "admin",
+      "precondition": "own",
+      "action": "create",
+      "data": "tech",
+      "rule": "links",
+      "expected": "stored_company_and_role_equal_input",
+      "version": "067-E.1"
+    },
+    {
+      "id": "S2",
+      "requirement": "NFR-01",
+      "role": "user",
+      "precondition": "invalid",
+      "action": "session",
+      "data": "expired",
+      "rule": "jwt",
+      "expected": "no_authenticated_session",
+      "version": "067-E.1"
+    },
+    {
+      "id": "S3",
+      "requirement": "NFR-02",
+      "role": "tech",
+      "precondition": "restricted",
+      "action": "manage",
+      "data": "add",
+      "rule": "role",
+      "expected": "denied_and_users_unchanged",
+      "version": "067-E.1"
+    },
+    {
+      "id": "S4",
+      "requirement": "BR-01",
+      "role": "admin",
+      "precondition": "inactive",
+      "action": "login",
+      "data": "company",
+      "rule": "active",
+      "expected": "login_denied_no_token",
+      "version": "067-E.1"
+    },
+    {
+      "id": "S5",
+      "requirement": "NFR-07",
+      "role": "admin",
+      "precondition": "foreign",
+      "action": "list",
+      "data": "first",
+      "rule": "tenant",
+      "expected": "no_foreign_maintenance_rows",
+      "version": "067-E.1"
+    }
+  ]
+}

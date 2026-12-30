@@ -552,3 +552,23 @@ DR-01, NFR-01, NFR-02, BR-01 ve NFR-07 · [Jenkins #60 fixture düzeltmesi](../r
 ## PDD-074
 
 [Dağıtım kanıtı](../reports/074-guvenli-dagitim.md) · Jenkinsfile → ci.py Quality Gate → [deployment.py](../../ai-agent/deployment.py) → deployment.json ve AI Agent Dashboard. [ReleaseTests](../../ai-agent/test_deployment.py) sürüm kimliği, hedef yokluğu, Flyway, sağlık ve geri dönüş kararlarını çevrimdışı sınar. Canlı doğrulama BLOCKED.
+
+## PDD-075-C
+
+[Test ve onarım izolasyonu](../reports/075-C-docker.md) · proposals.verify ve failures.repair → [review_box.py](../../ai-agent/review_box.py) → ReviewLauncher → SQLite öneri kaydı veya failures.json → Dashboard ve Quality Gate. [çevrimdışı kontroller](../../ai-agent/test_review_box.py) ve [Docker doğrulaması](../../ai-agent/live_review_box.py) ayrı çalışır.
+
+## PDD-075-C2
+
+[Canlı doğrulama](../reports/075-C2-docker.md) · live_review_box → review_box → ReviewLauncher. Dört öneri ve bir onarım mutasyonu yakalandı. Süre aşımı BLOCKED döndürdü.
+
+## PDD-075-D
+
+[Hedefli kanıt](../reports/075-D-dogrulama.md) · DR-01 → RolServisi.rolMevcutMu → [Mockito](../../ai-agent/review/PDD-075-D/review/ReviewTest.java). DosyaBicimi.temizAd → [onarım](../../ai-agent/review/PDD-075-D/repairs/ReviewTest.java). FAIL ve BLOCKED → test_failed_and_blocked_reports_stop_before_packaging. Canlı Groq BLOCKED.
+
+## PDD-075-D2
+
+[Anonim canlı doğrulama](../reports/075-D2-groq.md) · NFR-01, NFR-02, NFR-07, DR-01, BR-01 → [senaryolar](../../ai-agent/review/PDD-075-D2/scenarios.json) → validate_batch geçti. Java kalıp kontrolü ve onarım BLOCKED.
+
+## PDD-075-D3
+
+NFR-03 → DosyaBicimi.temizAd → [Java](../../ai-agent/review/PDD-075-D3/review/ReviewTest.java) ve [onarım](../../ai-agent/review/PDD-075-D3/repairs/ReviewTest.java) → [iki mutasyon kanıtı](../reports/075-D3-groq.md). Gate BLOCKED.

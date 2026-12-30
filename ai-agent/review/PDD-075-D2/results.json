@@ -1,0 +1,53 @@
+{
+  "run": "PDD-075-D2",
+  "gate": "BLOCKED",
+  "calls": 3,
+  "known_tokens": 1699,
+  "counts": {},
+  "requirements": {},
+  "results": [],
+  "verification": {
+    "groq": "PASS",
+    "note": "Anonim aktarım tamamlandı. Java doğrulaması ve güvenli onarım engellendi.",
+    "selected": [
+      "NFR-01",
+      "NFR-02",
+      "NFR-07",
+      "DR-01",
+      "BR-01"
+    ],
+    "repairAvailable": false,
+    "usage": [
+      {
+        "label": "Senaryo seçimi",
+        "tokens": 766
+      },
+      {
+        "label": "Java üretimi",
+        "tokens": 669
+      },
+      {
+        "label": "Hata analizi",
+        "tokens": 264
+      }
+    ],
+    "checks": [
+      {
+        "status": "PASS",
+        "label": "Beş benzersiz senaryo ve zorunlu regresyon doğrulandı."
+      },
+      {
+        "status": "BLOCKED",
+        "label": "Java yanıtı izinli kalıba uymadı. Docker ve mutasyon çalıştırılmadı."
+      },
+      {
+        "status": "PASS",
+        "label": "Kök neden doğru belirlendi. Test girdisi kısaltılmıştı."
+      },
+      {
+        "status": "BLOCKED",
+        "label": "Uygulama sınırını değiştirme önerisi reddedildi."
+      }
+    ]
+  }
+}

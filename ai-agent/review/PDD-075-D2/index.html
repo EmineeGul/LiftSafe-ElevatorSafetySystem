@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline'">
+<title>LiftSafe · AI Agent</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#09101b;color:#edf4ff;font:15px/1.5 "Segoe UI",sans-serif;--mint:#53e1bc;--line:#263449;--muted:#a4b6ce}
+main,header{max-width:1170px;margin:auto;padding:0 28px}header,.row,.title,.stats,summary,.labels{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{height:74px;border-bottom:1px solid var(--line)}.brand{font-size:21px;font-weight:700;letter-spacing:-.6px;display:flex;align-items:center;gap:9px}
+b,small,.meta,.labels{color:var(--muted)}small,.meta,.labels{font-size:13px}.brand span,em,.PASS{color:var(--mint)}em{font-style:normal}a{color:#ccdaed;text-decoration:none;border:1px solid #354860;border-radius:9px;padding:7px 13px;font-size:13px}
+h1,h2,p{margin:0}h1{font-size:32px;letter-spacing:-1px}h2{font-size:18px;letter-spacing:-.35px}.title{margin:28px 0 22px}
+.card{border:1px solid var(--line);background:#111c2c;border-radius:16px;padding:21px 24px;min-width:0}
+.grid{display:grid;grid-template-columns:1.06fr 1fr;gap:18px;margin-bottom:18px}
+.ring{width:128px;height:128px;flex:none;border-radius:50%;padding:10px}.ring div{background:#111c2c;border-radius:50%;height:100%;display:grid;place-content:center;text-align:center}
+strong{font-size:28px;line-height:1.25;font-weight:650;letter-spacing:-.5px}.row{justify-content:flex-start;gap:28px}.wide{flex:1}
+.stats{margin-top:17px}.stats div{display:grid;gap:4px}.stats strong{font-size:24px}.FAIL{color:#ff8297}.BLOCKED{color:#ffc96b}
+.pill{font:700 12px "Segoe UI";letter-spacing:.5px;padding:5px 11px;border-radius:7px;background:#243345;white-space:nowrap}.pill.PASS{background:#113c39}.pill.FAIL{background:#412434}
+.bar{display:flex;height:9px;border-radius:4px;overflow:hidden;gap:3px;margin:19px 0 0}
+.bar i{background:#809fff}.bar i+i{background:#ffc96b}.bar i+i+i{background:#ff8297}
+section{margin-bottom:18px}summary{cursor:pointer;list-style:none;padding:14px 0}summary:after{content:"+";font-size:19px;color:var(--muted)}details[open] summary:after{content:"−"}
+details{border-top:1px solid var(--line)}.labels{margin-bottom:16px;flex-wrap:wrap}
+code{font:13px Consolas,monospace;color:#a9c3ff}summary code{width:66px}.name{flex:1;font-weight:600}.time{font-variant-numeric:tabular-nums;color:#b8c8df}
+.info{padding:12px;background:#0a1422;border-radius:8px;margin-bottom:12px;overflow-wrap:anywhere}
+.info b{display:inline-block;min-width:106px}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#bacfec;font:13px Consolas,monospace;margin:6px 0}
+footer{margin:16px 0 32px;color:var(--muted);font-size:13px}a:hover,summary:hover{color:var(--mint)}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.row{gap:20px}}
+@media(max-width:560px){main,header{padding:0 14px}.title{align-items:start;flex-direction:column;gap:8px}h1{font-size:26px}.card{padding:16px}.ring{width:88px;height:88px;padding:7px}.ring strong{font-size:21px}.stats{gap:7px}.stats strong{font-size:19px}.stats small{font-size:11px}.row{gap:15px}.brand{font-size:17px}summary{display:grid;grid-template-columns:1fr auto auto;gap:5px}.name{grid-column:1/4;grid-row:2}summary:after{display:none}.time{font-size:13px}.labels{gap:7px}.meta{font-size:12px}.pill{font-size:11px}h2{font-size:16px}}
+</style>
+<header><div class="brand"><svg width="26" height="30" viewBox="0 0 32 36" fill="none" stroke="#53e1bc" stroke-width="2.6"><path d="M2 3H30V22Q30 28 16 34Q2 28 2 22Z M10 23V10M5 15L10 10L15 15M22 10V23M17 18L22 23L27 18"/></svg><div>Lift<span>Safe</span></div><small> / AI Agent</small></div><a href="results.json" download>JSON indir ↓</a></header>
+<main id="app"></main>
+<script type="application/json" id="payload">{
+  "run": "PDD-075-D2",
+  "gate": "BLOCKED",
+  "calls": 3,
+  "known_tokens": 1699,
+  "counts": {},
+  "requirements": {},
+  "results": [],
+  "verification": {
+    "groq": "PASS",
+    "note": "Anonim aktarım tamamlandı. Java doğrulaması ve güvenli onarım engellendi.",
+    "selected": [
+      "NFR-01",
+      "NFR-02",
+      "NFR-07",
+      "DR-01",
+      "BR-01"
+    ],
+    "repairAvailable": false,
+    "usage": [
+      {
+        "label": "Senaryo seçimi",
+        "tokens": 766
+      },
+      {
+        "label": "Java üretimi",
+        "tokens": 669
+      },
+      {
+        "label": "Hata analizi",
+        "tokens": 264
+      }
+    ],
+    "checks": [
+      {
+        "status": "PASS",
+        "label": "Beş benzersiz senaryo ve zorunlu regresyon doğrulandı."
+      },
+      {
+        "status": "BLOCKED",
+        "label": "Java yanıtı izinli kalıba uymadı. Docker ve mutasyon çalıştırılmadı."
+      },
+      {
+        "status": "PASS",
+        "label": "Kök neden doğru belirlendi. Test girdisi kısaltılmıştı."
+      },
+      {
+        "status": "BLOCKED",
+        "label": "Uygulama sınırını değiştirme önerisi reddedildi."
+      }
+    ]
+  }
+}</script>
+<script>
+const d=JSON.parse(document.querySelector('#payload').textContent), c=d.counts
+const esc=v=>String(v??'Bilinmiyor').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const badge=s=>'<span class="pill '+(['PASS','BLOCKED','FAIL'].includes(s)?s:'')+'">'+esc(s)+'</span>'
+const date=t=>new Date(t).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',dateStyle:'medium',timeStyle:'short'})
+const stats=arr=>'<div class="stats">'+arr.map(([k,v,cl])=>'<div><strong class="'+(cl||'')+'">'+esc(v)+'</strong><small>'+k+'</small></div>').join('')+'</div>'
+const names={'DR-01':'Kullanıcı, şirket ve rol eşleşmesi','NFR-01':'JWT süresi dolduğunda oturum reddi','NFR-02':'Teknisyenin kullanıcı ekleme yetkisi','BR-01':'Pasif hesap veya şirketle giriş engeli','NFR-07':'Bakım kayıtlarında şirket izolasyonu',
+'FR-17':'Bakım detayında şirket sınırı','FR-08':'Arıza listesinde şirket sınırı','FR-09':'Pasif denetim şablonunu gizleme',
+'FR-01':'Oturum kimliği','V-Platform yönetimi':'Şirket yöneticisine finans erişimi engeli'}
+const req=d.requirements, total=Object.values(req).reduce((a,b)=>a+b,0), n=d.results.length
+const pct=100*c.PASS/Math.max(n,1), fail=pct+100*c.FAIL/Math.max(n,1)
+const seconds=t=>t==null?'Bilinmiyor':(t/1000).toLocaleString('tr-TR',{maximumFractionDigits:3})+' sn'
+const info=v=>'<pre>'+esc(JSON.stringify(v,null,2))+'</pre>'
+function deploymentPanel(p){
+ if(!p)return ''
+ const checks=x=>Object.entries({health:'HTTP sağlık',frontend:'Frontend',api:'API',commit:'Commit SHA'}).map(([k,label])=>label+' '+(x?.[k]===true?badge('PASS'):x?.[k]===false?badge('FAIL'):'—')).join(' · ')
+ return `<section class="card" style="overflow-wrap:anywhere"><h2>Dağıtım · ${badge(p.status)}</h2>
+ <p>${esc(p.version||'—')} · ${seconds(p.duration_ms)} · ${esc(p.reason)}</p>
+ <p class="meta">${esc(p.commit||'—')}</p><p>${checks(p.checks)}</p>
+ <p>Geri dönüş · ${esc(p.rollback)} ${esc(p.previous||'')}</p>
+ ${p.rollback_checks?checks(p.rollback_checks):''}</section>`
+}
+function incidentPanel(report){
+ if(!report)return ''
+ const advice={check_service_contract:'Değişen servis sözleşmesini son başarılı sürümle karşılaştırın.',
+ inspect_exception_origin:'İlk uygulama çerçevesinde istisnayı üreten girdiyi kontrol edin.',
+ check_dependencies:'Bağlantıyı ve bağımlı servislerin hazır olmasını kontrol edin.',
+ verify_runtime:'JDK, sürücü ve çalışma ortamını doğrulayın.',
+ collect_evidence:'Sınıflandırma için aynı çalışmadan ek kanıt gerekli.',
+ check_timing:'Zamanlama ve hazır olma koşullarını kontrol edin.',
+ check_isolation:'Paylaşılan test verisini ve test sırası bağımlılığını kontrol edin.',
+ check_fixture:'Test girdisini önceki başarılı sürümle karşılaştırın.',
+ check_mock_setup:'Mock çağrılarıyla hazırlanan girdileri eşleştirin.',
+ restore_input:'Dosya adı girdisini son başarılı testteki 300 karaktere döndürün.'}
+ return `<section class="card" style="overflow-wrap:anywhere"><h2>Test hataları · #${esc(report.build)} ${badge(report.gate)}</h2>
+ <p class="meta">${report.baseline?'Referans #'+esc(report.baseline):'Referans yok'} · Groq ${esc(report.calls)} çağrı · ${esc(report.tokens)} bilinen token</p>
+ ${report.failures.map(r=>`<details><summary>${esc(r.category)} · ${esc(r.test)} · ${esc(r.state)} × ${esc(r.hits)}</summary>
+ <p>${esc(advice[r.action]||'Otomatik öneri yok')}</p>
+ ${r.repair==='REVIEW_ONLY'?'<a href="repairs/ReviewTest.java">İnceleme için öneri</a>':''}
+ ${info(r)}</details>`).join('')}</section>`
+}
+function proposalPanel(p){
+ if(!p) return ''
+ const status=p.accepted?'PASS':p.rejected?'BLOCKED':'Atlandı'
+ return `<section class="card"><h2>Test önerileri · ${badge(status)}</h2>
+ ${stats([['Üretilen',p.generated],['İncelemeye kabul',p.accepted,'PASS'],['Reddedilen',p.rejected,'FAIL']])}
+ <p>${esc(p.requirement||'—')} · ${esc(p.kind||'—')} · ${esc(p.reason)}</p>
+ <p class="meta">Risk puanı · ${esc(p.score??'—')} · ${esc((p.reasons||[]).join(', '))}</p>
+ ${p.kind==='selenium'?'<p>Çevrimdışı WebDriver sözleşmesi · Tarayıcı çalıştırılmadı.</p>':''}
+ ${p.accepted?'<a href="review/ReviewTest.java">İnsan incelemesi için Java dosyası</a>':''}</section>`
+}
+function coveragePanel(x){
+ if(!x) return ''
+ const num=v=>v==null?'—':v.toLocaleString('tr-TR',{maximumFractionDigits:2})
+ const rate=v=>v==null?'—':'%'+num(v)
+ const labels={drop:'Kapsam düştü',deleted_test:'Silinen test',missing_test:'JUnit sonucu eksik',untested:'Kapsanmayan kod',unmapped:'JaCoCo eşlemesi yok',low_changed:'Değişen kod eşik altında'}
+ const row=(k,label)=>`<p>${label} · ${rate(x.previous?.[k])} → ${rate(x.current[k])} · Δ ${num(x.delta[k])} puan</p>`
+ return `<section class="card" style="overflow-wrap:anywhere"><h2>Kod kapsamı · #${esc(x.build)} &nbsp; ${badge(x.status)}</h2>
+ <p class="meta">${x.reference?'Son başarılı build #'+esc(x.reference):'Başarılı build yok'} · ${x.paths.length} değişiklik yolu</p>
+ ${x.status==='NO_BASELINE'?'<p>Referans raporu yok. Karşılaştırma yapılmadı.</p>':''}
+ ${row('LINE','Satır')}${row('BRANCH','Dal')}
+ <p>Değişen çalıştırılabilir satırlar · ${rate(x.changed?.rate)} ${x.changed?.total?'('+x.changed.covered+'/'+x.changed.total+')':''}</p>
+ <p class="meta">İzin verilen düşüş · Satır ${num(x.limits.line_drop)} puan · Dal ${num(x.limits.branch_drop)} puan · Değişen kod alt sınırı ${rate(x.limits.changed_min)} · Eksik test sınırı ${num(x.limits.missing_tests_max)}</p>
+ <h2>Riskler ve eksik testler · ${x.findings.length}</h2>
+ ${x.findings.map(f=>`<p>${badge(f.critical?'BLOCKED':'Uyarı')} ${esc(labels[f.kind])} · ${esc(f.subject)} ${f.new?'(yeni)':''} ${f.lines?'· Satır '+esc(f.lines.join(', ')):''}</p>`).join('')}
+ <details><summary>Git değişiklikleri</summary>${info([x.reference_revision,x.revision,...x.paths])}</details></section>`
+}
+function verificationPanel(v){
+ return `<div class="title"><h1>${esc(d.run)} · Hedefli doğrulama</h1>Quality Gate ${badge(d.gate)}</div>
+ <section class="card"><h2>Canlı Groq · ${badge(v.groq)}</h2>
+ <p>${esc(v.note)}</p>${stats([['API çağrısı',d.calls],['Token',d.known_tokens],['Seçilen senaryo',v.selected.length]])}
+ ${(v.usage||[]).map(x=>'<p class="meta">'+esc(x.label)+' · '+esc(x.tokens)+' token</p>').join('')}
+ <p>${v.selected.map(esc).join(' · ')}</p><p class="meta">HTTP senaryoları çalıştırılmadı.</p></section>
+ ${proposalPanel(d.proposal)}
+ <section class="card"><h2>Docker ve kontrol sonuçları</h2>
+ ${v.checks.map(x=>'<p>'+badge(x.status)+' '+esc(x.label)+'</p>').join('')}
+ ${v.repairAvailable===false?'':'<a href="repairs/ReviewTest.java">Onarım önerisi · Yalnız inceleme</a>'}</section>`
+}
+document.querySelector('#app').innerHTML=d.verification?verificationPanel(d.verification):d.coverageOnly?deploymentPanel(d.deployment)+incidentPanel(d.incidents)+coveragePanel(d.coverage):
+`<div class="title"><div><h1>Senaryo doğrulaması</h1><p class="meta">${esc(d.run)} · ${date(d.at)} TSİ</p></div><div>Quality Gate &nbsp; ${badge(d.gate)}</div></div>
+<div class="grid"><div class="card row"><div class="ring" style="background:conic-gradient(#53e1bc ${pct}%,#ff8297 0 ${fail}%,#ffc96b 0)"><div><strong>${c.PASS}/${n}</strong><small>Başarılı</small></div></div>
+<div class="wide"><h2>HTTP testleri</h2>${stats([['PASS',c.PASS,'PASS'],['FAIL',c.FAIL,'FAIL'],['BLOCKED',c.BLOCKED,'BLOCKED']])}</div></div>
+<div class="card"><h2>Gereksinim analizi · ${total}</h2><div class="bar">${['verified','partial','missing'].map(k=>'<i style="flex:'+(Number(req[k])||0)+'"></i>').join('')}</div>
+${stats([['Doğrulanmış',req.verified],['Kısmi',req.partial,'BLOCKED'],['Eksik',req.missing,'FAIL']])}</div></div>
+${deploymentPanel(d.deployment)}
+${incidentPanel(d.incidents)}
+${coveragePanel(d.coverage)}
+${proposalPanel(d.proposal)}
+<section class="card"><div class="labels"><h2 style="color:white">Senaryolar</h2><span>Geçerli ${d.generated} &nbsp; · &nbsp; Reddedilen ${d.rejected.length} &nbsp; · &nbsp; Çalıştırılan ${d.executed} &nbsp; · &nbsp; ${seconds(d.duration_ms)}</span></div>
+${d.results.map(r=>`<details><summary><code>${esc(r.requirement)}</code><span class="name">${esc(names[r.requirement]||r.id)}</span><span class="time">${esc(r.elapsed_ms)} ms</span>${badge(r.status)}</summary>
+<div class="info"><b>Beklenen</b>${esc(r.expected)}<br><b>Gerçek</b>${esc(r.actual)}<br><b>Kanıt</b>${info(r.evidence)}</div></details>`).join('')}
+</section>
+<div class="grid"><div class="card"><h2>Senaryo üretimi</h2><p class="meta">${esc(d.provider)} · ${esc(d.model)} · ${seconds(d.generation_ms)}</p>
+${stats([['API çağrısı',d.calls],['Bilinen token',d.known_tokens]])}<p class="meta">Toplam token · ${esc(d.tokens)} &nbsp; / &nbsp; Maliyet · ${esc(d.cost)}</p>
+<details><summary>Üretim sırasında reddedilenler</summary>${info(d.rejected)}</details></div>
+<div class="card"><h2>Hata geçmişi</h2><p class="meta">${d.defects.length} hata · ${d.mandatory.length} zorunlu regresyon</p>
+${d.defects.map(x=>'<details><summary>'+esc(x.requirement)+' · '+esc(x.state)+' · '+esc(x.hits)+' kez</summary>'+info(x)+info(d.history.filter(y=>y.fingerprint===x.fingerprint))+'</details>').join('')}
+<h2 style="margin-top:18px">AI analizi</h2><p class="meta">${d.defects.some(x=>x.analysis)?d.defects.filter(x=>x.analysis).map(x=>esc(x.analysis)).join('<br>'):'Kayıtlı kök neden analizi yok.'}</p></div></div>
+<footer>Kritik kapsam bulguları Quality Gate geçişini engeller.</footer>`
+</script></html>

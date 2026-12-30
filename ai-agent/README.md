@@ -102,7 +102,19 @@ Jenkins’te `REVIEW_TESTS` varsayılan olarak kapalıdır. Açıldığında `ge
 
 Dört izinli davranış [raporda](../docs/reports/072-test-onerileri.md) listelenmiştir. Eksik veya kısmi gereksinim önceliği, PDD-071 kapsam dışı değişen satırları, JaCoCo yöntem açıkları, değişiklik etkisi ve geçmeyen testler puanlanır. Java testlerinde benzer çağrı kalıpları ve SQLite’ta daha önce kabul edilmiş davranışlar elenir. Bu eleme tüm anlamsal eşdeğerlikleri garanti etmez.
 
-Yerel doğrulayıcı yalnız izinli girdiler ve önceden belirlenmiş assertion ile eşleşen gövdeyi yeniden oluşturur. JDK 17 ve [sabit bağımlılıklar](review_box.py) hizmet hesabının `.m2/repository` önbelleğinde bulunmalıdır. Derleme geçici dizinde annotation processor olmadan yapılır. Ayrı JVM yalnız geçici kopyaları okuyabilir. Ortam değişkenleri temizlenir. Ağ, gerçek DB, alt süreç, sır ve dosya yazma erişimleri kısıtlanır. Her JVM başlangıcında izin kontrolleri yapılır. Bu düzen yalnız kapalı kalıplar içindir. Serbest Java kodunu çalıştırmayın.
+Yerel doğrulayıcı yalnız izinli girdiler ve önceden belirlenmiş assertion ile eşleşen gövdeyi yeniden oluşturur. [Sabit bağımlılıklar](review_box.py) hizmet hesabının .m2/repository önbelleğinde bulunmalıdır. PDD-075-C için Docker Desktop Linux Engine, cgroup v2 ve önceden sağlanmış güvenilir `eclipse-temurin:17-jdk-jammy` imajı gerekir. Jenkins hesabının Linux Engine kanalına erişimi olmalıdır. Otomatik imaj indirme ve yerel JVM yedeği yoktur.
+
+Yalnız izinli kaynak ve bağımlılık kopyaları /input altında salt okunur bağlanır. Derleme ve test /work üzerinde yapılır. Her deneme 1 CPU, 512 MiB RAM, 64 PID, 128 MiB tmpfs ve 30 saniye ile sınırlıdır. Docker istemci sınırı 45 saniyedir. Kapsayıcı kontrolleri veya JVM izin denetimleri başarısız olursa Gate BLOCKED kalır. Serbest Java desteklenmez.
+
+[PDD-075-D3](../docs/reports/075-D3-groq.md) · [Dashboard](review/PDD-075-D3/index.html). anonymous_review.py --retry-failed yalnız Java ve onarım ister. --retry-repair tek ek onarım hakkını kullanır. Kayıtlar yeni çağrıları engeller. verify_anonymous.py kayıtlı yanıtları Docker ile doğrular.
+
+[PDD-075-D2](../docs/reports/075-D2-groq.md) · [Anonim Groq sonuçları](review/PDD-075-D2/index.html). anonymous_review.py yalnız sabit sentetik girdileri kullanır. usage.jsonl mevcutken yeni çağrı başlatmaz.
+
+[PDD-075-D](../docs/reports/075-D-dogrulama.md) · [Yerel doğrulama paneli](review/PDD-075-D/index.html) üretim kaynağını, risk seçimini, mutasyon ve Gate sonuçlarını gösterir.
+
+[PDD-075-C2 canlı kanıtı](../docs/reports/075-C2-docker.md) · Beş senaryo geçti. Jenkins LocalSystem hesabıyla Docker Engine sürüm sorgusu geçti.
+
+ai-agent içinde `python -m unittest test_review_box test_review test_failures` çevrimdışı çalışır. `python -m unittest live_review_box` dört test türünü ve onarım akışını Docker ile sınar.
 
 Kabul için tek test özgün davranışta geçmeli, kontrollü mutasyonda assertion hatası vermelidir. Selenium kontrolü gerçek JSX alanından alınan değeri çevrimdışı WebDriver test çiftiyle sınar. Entegrasyon kontrolü Spring dosya bileşeniyle uygulama doğrulayıcısını birleştirir.
 

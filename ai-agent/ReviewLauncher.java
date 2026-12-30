@@ -21,6 +21,12 @@ public final class ReviewLauncher {
     public static void main(String[] args) {
         if (Runtime.version().feature() != 17) throw new IllegalStateException();
         denied(new RuntimePermission("getenv.GROQ_API_KEY"));
+        denied(new RuntimePermission("getenv.PGPASSWORD"));
+        denied(new RuntimePermission("getenv.DATABASE_URL"));
+        denied(new SocketPermission("192.0.2.1:443", "connect"));
+        denied(new FilePermission("/var/run/docker.sock", "read,write"));
+        denied(new FilePermission("/etc/shadow", "read"));
+        denied(new FilePermission("/input/ReviewTest.java", "write"));
         denied(new SocketPermission("127.0.0.1:5432", "connect"));
         denied(new FilePermission("../secret", "read"));
         denied(new FilePermission("output", "write"));

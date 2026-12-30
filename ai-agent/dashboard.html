@@ -95,7 +95,19 @@ function coveragePanel(x){
  ${x.findings.map(f=>`<p>${badge(f.critical?'BLOCKED':'Uyarı')} ${esc(labels[f.kind])} · ${esc(f.subject)} ${f.new?'(yeni)':''} ${f.lines?'· Satır '+esc(f.lines.join(', ')):''}</p>`).join('')}
  <details><summary>Git değişiklikleri</summary>${info([x.reference_revision,x.revision,...x.paths])}</details></section>`
 }
-document.querySelector('#app').innerHTML=d.coverageOnly?deploymentPanel(d.deployment)+incidentPanel(d.incidents)+coveragePanel(d.coverage):
+function verificationPanel(v){
+ return `<div class="title"><h1>${esc(d.run)} · Hedefli doğrulama</h1>Quality Gate ${badge(d.gate)}</div>
+ <section class="card"><h2>Canlı Groq · ${badge(v.groq)}</h2>
+ <p>${esc(v.note)}</p>${stats([['API çağrısı',d.calls],['Token',d.known_tokens],v.mutations==null?['Seçilen senaryo',v.selected.length]:['Yakalanan mutasyon',v.mutations]])}
+ ${(v.usage||[]).map(x=>'<p class="meta">'+esc(x.label)+' · '+esc(x.tokens)+' token</p>').join('')}
+ <p>${v.selected.map(esc).join(' · ')}</p><p class="meta">HTTP senaryoları çalıştırılmadı.</p>
+ ${v.javaAvailable?'<a href="review/ReviewTest.java">Modelin doğrulama satırını içeren JUnit testi</a>':''}</section>
+ ${proposalPanel(d.proposal)}
+ <section class="card"><h2>Docker ve kontrol sonuçları</h2>
+ ${v.checks.map(x=>'<p>'+badge(x.status)+' '+esc(x.label)+'</p>').join('')}
+ ${v.repairAvailable===false?'':'<a href="repairs/ReviewTest.java">Onarım önerisi · Yalnız inceleme</a>'}</section>`
+}
+document.querySelector('#app').innerHTML=d.verification?verificationPanel(d.verification):d.coverageOnly?deploymentPanel(d.deployment)+incidentPanel(d.incidents)+coveragePanel(d.coverage):
 `<div class="title"><div><h1>Senaryo doğrulaması</h1><p class="meta">${esc(d.run)} · ${date(d.at)} TSİ</p></div><div>Quality Gate &nbsp; ${badge(d.gate)}</div></div>
 <div class="grid"><div class="card row"><div class="ring" style="background:conic-gradient(#53e1bc ${pct}%,#ff8297 0 ${fail}%,#ffc96b 0)"><div><strong>${c.PASS}/${n}</strong><small>Başarılı</small></div></div>
 <div class="wide"><h2>HTTP testleri</h2>${stats([['PASS',c.PASS,'PASS'],['FAIL',c.FAIL,'FAIL'],['BLOCKED',c.BLOCKED,'BLOCKED']])}</div></div>

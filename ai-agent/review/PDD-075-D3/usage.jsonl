@@ -1,0 +1,2 @@
+{"task": "java", "calls": 1, "tokens": 460, "unknown": 0, "status": "PASS", "accepted": {"expectedStem": 249, "statement": "assertEquals(\"x\".repeat(249) + \".abcde\", clean(\"x\".repeat(256) + \".abcde\"));", "suffix": "abcde"}}
+{"task": "repair", "calls": 2, "tokens": 339, "unknown": 0, "status": "BLOCKED", "reason": "not_exact_restoration"}

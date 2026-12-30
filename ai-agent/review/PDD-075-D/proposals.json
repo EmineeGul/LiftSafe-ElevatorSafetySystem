@@ -1,0 +1,18 @@
+{
+  "kind": "mockito",
+  "requirement": "DR-01",
+  "score": 13,
+  "reasons": [
+    "missing",
+    "coverage_gap"
+  ],
+  "status": "accepted",
+  "generated": 1,
+  "provider": "LOCAL",
+  "reason": "baseline_pass_mutation_killed",
+  "sha256": "470c06d0019b777aeb4861ad037ee8a14185fd08117857b7f92640dedf7924a5",
+  "build": 1,
+  "job": "PDD-075-D",
+  "accepted": 1,
+  "rejected": 0
+}
