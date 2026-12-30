@@ -95,6 +95,9 @@ class PlatformE2E extends E2EDestek {
 
     @Test void askidaAudit() throws Exception {
         enter("/sirketler");
+        // The shared suite can put this company beyond the first ten rows.
+        ui.css("input[aria-label='Şirket ara']").sendKeys(firm);
+        ui.css(".sy-liste [aria-busy='false'] summary[aria-label='"+firm+" işlemleri']");
         ui.menu(firm,"Askıya al");
         ui.css("dialog[open] textarea").sendKeys("Sözleşme incelemesi");
         ui.css("dialog[open] input[type=checkbox]").click();

@@ -157,8 +157,10 @@ call npm ci --include=dev
                         withCredentials([string(credentialsId: 'groq-api-key', variable: 'GROQ_API_KEY')]) {
                             bat '@powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 generate'
                         }
-                        if (params.REVIEW_TESTS) {
-                            bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 verify'
+                        script {
+                            if (params.REVIEW_TESTS) {
+                                bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 verify'
+                            }
                         }
                         bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File backend/integration.ps1 -AiAgent'
                     }

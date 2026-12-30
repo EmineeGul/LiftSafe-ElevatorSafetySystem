@@ -545,6 +545,10 @@ DR-01, NFR-01, NFR-02, BR-01 ve NFR-07 · [Jenkins #60 fixture düzeltmesi](../r
 
 [Hata analizi kanıtı](../reports/073-hata-analizi.md) · Jenkinsfile ve FailureScreen.java → [failures.py](../../ai-agent/failures.py) → SQLite, Dashboard ve Gate. [FailureTests](../../ai-agent/test_failures.py) sınıflandırma, yaşam döngüsü, onarım engelleri ve NFR-03 dosya adı örneğini kapsar.
 
+## PDD-075-B
+
+[#64 ve #63 doğrulaması](../reports/075-B-jenkins-selenium.md) · [Jenkinsfile](../../Jenkinsfile) → AI Agent → REVIEW_TESTS. [PlatformE2E.askidaAudit](../../backend/src/e2e/java/com/liftsafe/e2e/PlatformE2E.java) → Şirket ara → /liste → Askıya al → durum mesajı ve sirket_durum_audit. Chrome ve geçici PostgreSQL ile 3/3 geçti.
+
 ## PDD-074
 
 [Dağıtım kanıtı](../reports/074-guvenli-dagitim.md) · Jenkinsfile → ci.py Quality Gate → [deployment.py](../../ai-agent/deployment.py) → deployment.json ve AI Agent Dashboard. [ReleaseTests](../../ai-agent/test_deployment.py) sürüm kimliği, hedef yokluğu, Flyway, sağlık ve geri dönüş kararlarını çevrimdışı sınar. Canlı doğrulama BLOCKED.
