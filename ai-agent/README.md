@@ -88,7 +88,7 @@ Kök dizinde `.\ai-agent\ci-python.ps1 dashboard` ve `.\ai-agent\ci-python.ps1 g
 
 ## PDD-071
 
-Coverage aşaması aynı Jenkins işindeki son SUCCESS numarasını ve aradaki başarısız çalışmalar dahil değişen yolları mevcut Jenkins kayıtlarından alır. Git komutu çalıştırmaz. Kalıcı SQLite dosyası aynı işin referans ve güncel build özetlerini saklar. İlk çalışmada veya ilgili kayıt bulunamazsa `NO_BASELINE` gösterilir. Fark hesaplanmaz. Diğer kontroller sürer. İlk başarılı kayıt sonraki çalışma için referans olur. Düğüm değişirse aynı kalıcı veritabanı gerekir.
+Coverage aşaması aynı Jenkins işindeki son SUCCESS numarasını ve aradaki başarısız çalışmalar dahil değişen yolları mevcut Jenkins kayıtlarından alır. Git komutu çalıştırmaz. Kalıcı SQLite dosyası aynı işin referans ve güncel build özetlerini saklar. Son SUCCESS varsa karşılaştırma PASS olmalıdır. Kayıt eksikse NO_BASELINE Gate'i durdurur. Aynı düğümü ve hizmet hesabını kullanın veya doğrulanmış SQLite yedeğini geri yükleyin. XML tek başına kaynak satır özetlerini içermez. Önceki SUCCESS bulunmayan yeni işte ilk tam başarılı çalışma referansı oluşturur. Dağıtımı kapalı tutup sonraki çalışmada gerçek karşılaştırmayı doğrulayın. [#66 kanıtı](../docs/reports/075-F2-on-kontrol.md)
 
 [coverage.toml](coverage.toml) varsayılan olarak satır ve dal kapsamlarında ayrı ayrı en fazla 1 yüzde puan düşüşe, değişen çalıştırılabilir Java satırlarında en az %80 kapsama ve sıfır eksik teste izin verir. Sınırın aşılması Quality Gate’i engeller. Önceki JUnit kimliği kaybolduğunda kaynak sınıf veya yöntem bulunamazsa silinmiş, aksi halde sonucu eksik olarak işaretlenir. Yeniden adlandırma da kayıp sayılabilir.
 
@@ -134,7 +134,7 @@ APPLICATION, TEST ve ENVIRONMENT tanıları izinli istisna ve kaynak verilerine 
 
 ## PDD-074
 
-**Dağıtım BLOCKED.** Projede hedef servisi bulunmuyor. [İstemci](deployment.py) aşağıdaki HTTPS sözleşmesini gerektirir. Servis sağlanıp doğrulanana ve yayın yetkisi verilene kadar dağıtımı etkinleştirmeyin.
+[PDD-075-E yerel Docker denetleyicisi](../deploy/README.md) için Secret File içinde `mode=local-compose` kullanılır. Aşağıdaki HTTPS sözleşmesi yalnız uzak hedefe aittir. Dağıtım varsayılan olarak kapalıdır.
 
 Jenkins önce Quality Gate sonucunu iş, build ve checkout SHA ile eşleştirir. Unit, Integration, Selenium ve AI Agent zorunludur. Başarısız, eksik veya kararsız sonuç yayını engeller. Vite üretim derlemesi `VITE_LIFTSAFE_API_URL=/` kullanır. Hedef aynı kökenden statik dosyaları sunmalı ve `/api` isteklerini Spring Boot’a iletmelidir. ZIP içinde backend/liftsafe.jar, frontend, frontend/release.json ve manifest.json bulunur. Dosya adı build numarası ve SHA’nın ilk 12 karakterini içerir.
 

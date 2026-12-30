@@ -43,9 +43,10 @@ const seconds=t=>t==null?'Bilinmiyor':(t/1000).toLocaleString('tr-TR',{maximumFr
 const info=v=>'<pre>'+esc(JSON.stringify(v,null,2))+'</pre>'
 function deploymentPanel(p){
  if(!p)return ''
- const checks=x=>Object.entries({health:'HTTP sağlık',frontend:'Frontend',api:'API',commit:'Commit SHA'}).map(([k,label])=>label+' '+(x?.[k]===true?badge('PASS'):x?.[k]===false?badge('FAIL'):'—')).join(' · ')
+ const checks=x=>Object.entries({health:'Sağlık',frontend:'Frontend',api:'API',database:'DB',commit:'Commit SHA'}).map(([k,label])=>label+' '+(x?.[k]===true?badge('PASS'):x?.[k]===false?badge('FAIL'):'—')).join(' · ')
  return `<section class="card" style="overflow-wrap:anywhere"><h2>Dağıtım · ${badge(p.status)}</h2>
  <p>${esc(p.version||'—')} · ${seconds(p.duration_ms)} · ${esc(p.reason)}</p>
+ <p>${esc(p.site||'—')} · ${esc(p.warning||'')}</p>
  <p class="meta">${esc(p.commit||'—')}</p><p>${checks(p.checks)}</p>
  <p>Geri dönüş · ${esc(p.rollback)} ${esc(p.previous||'')}</p>
  ${p.rollback_checks?checks(p.rollback_checks):''}</section>`

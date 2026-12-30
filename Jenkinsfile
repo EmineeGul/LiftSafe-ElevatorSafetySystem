@@ -195,7 +195,7 @@ call npm ci --include=dev
                     def command = '@powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 deploy'
                     if (env.LIFTSAFE_DEPLOY_ENABLED == 'true' && env.LIFTSAFE_DEPLOY_REF &&
                             env.GIT_BRANCH == env.LIFTSAFE_DEPLOY_REF && !env.CHANGE_ID) {
-                        timeout(time: 5, unit: 'MINUTES') {
+                        timeout(time: 10, unit: 'MINUTES') {
                             withCredentials([file(credentialsId: 'liftsafe-deploy-config', variable: 'LIFTSAFE_DEPLOY_CONFIG')]) {
                                 bat command
                             }

@@ -36,6 +36,9 @@ class ReleaseTests(unittest.TestCase):
         self.previous = dict(commit="a"*40,version="6-"+"a"*12,index="c"*64,backend="d"*64)
 
     def test_missing_target_never_connects(self):
+        path, _ = d.package(self.root,self.release,self.reports/"releases")
+        (self.reports/"quality-gate.json").write_text(json.dumps(
+            dict(self.release,status="PASS",archive=d.sha(path.read_bytes()))))
         with patch.object(d,"Controller") as controller, self.assertRaises(SystemExit) as stop:
             d.run()
         self.assertEqual(stop.exception.code,3)

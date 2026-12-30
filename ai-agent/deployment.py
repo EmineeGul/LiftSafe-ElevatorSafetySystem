@@ -200,8 +200,13 @@ def run(fallback=False):
         release = identity()
         report.update(version=release["version"],commit=release["commit"])
         stamp = json.loads((REPORTS/"quality-gate.json").read_text("utf8"))
+        digest = stamp.pop("archive", None)
         require(stamp == dict(release,status="PASS"), "gate_mismatch")
-        path, manifest = package(PROJECT, release, REPORTS/"releases")
+        path = REPORTS/"releases"/(release["version"]+".zip")
+        require(digest and path.is_file() and sha(path.read_bytes()) == digest, "archive_mismatch")
+        with zipfile.ZipFile(path) as z:
+            manifest = json.loads(z.read("manifest.json"))
+        require(all(manifest[k] == release[k] for k in ("commit","version")), "manifest_mismatch")
         report["archive"] = sha(path.read_bytes())
         require(os.getenv("LIFTSAFE_DEPLOY_ENABLED") == "true", "target_not_configured")
         require(os.getenv("LIFTSAFE_DEPLOY_REF") == os.getenv("GIT_BRANCH") and os.getenv("GIT_BRANCH")
@@ -209,7 +214,12 @@ def run(fallback=False):
         config_path = Path(os.environ["LIFTSAFE_DEPLOY_CONFIG"]).resolve(strict=True)
         require(not config_path.is_relative_to(PROJECT.resolve()), "credential_in_workspace")
         config = json.loads(config_path.read_text("utf-8-sig"))
-        promote(Controller(config,release), path, manifest, report, save)
+        if config.get("mode") == "local-compose":
+            from local_deploy import deploy
+            deploy(config, release, path, manifest, report, save)
+        else:
+            report["site"] = "https://" + origin(config["site"])
+            promote(Controller(config,release), path, manifest, report, save)
     except Stop as error:
         report["reason"] = str(error)
     except Exception as error:

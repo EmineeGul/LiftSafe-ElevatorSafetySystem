@@ -569,6 +569,18 @@ DR-01, NFR-01, NFR-02, BR-01 ve NFR-07 · [Jenkins #60 fixture düzeltmesi](../r
 
 [Anonim canlı doğrulama](../reports/075-D2-groq.md) · NFR-01, NFR-02, NFR-07, DR-01, BR-01 → [senaryolar](../../ai-agent/review/PDD-075-D2/scenarios.json) → validate_batch geçti. Java kalıp kontrolü ve onarım BLOCKED.
 
+## PDD-075-F2
+
+[İstek](../prompts/075-F2-on-kontrol.md) → SYSTEM Engine ve Nginx, Jenkins kimliği, #66 referansı → [Docker testi](../../ai-agent/test_local_deploy.py) · [Gate testi](../../ai-agent/test_coverage_diff.py) · [Rapor](../reports/075-F2-on-kontrol.md)
+
+## PDD-075-F1
+
+[Ön kontrol](../prompts/075-F1-on-kontrol.md) → SYSTEM Docker erişimi, credential, Compose, canlı doğrulayıcı ve #66 kapsam referansı → [PASS/BLOCKED kanıtları](../reports/075-F1-on-kontrol.md).
+
+## PDD-075-E
+
+Jenkins Gate → ZIP ve SHA → [Compose denetleyicisi](../../ai-agent/local_deploy.py) → DB, frontend, API ve rollback → deployment.json ve Dashboard. [Çevrimdışı testler](../../ai-agent/test_local_deploy.py) · [Rapor](../reports/075-E-deploy.md)
+
 ## PDD-075-D3
 
 NFR-03 → DosyaBicimi.temizAd → [Java](../../ai-agent/review/PDD-075-D3/review/ReviewTest.java) ve [onarım](../../ai-agent/review/PDD-075-D3/repairs/ReviewTest.java) → [iki mutasyon kanıtı](../reports/075-D3-groq.md). Gate BLOCKED.

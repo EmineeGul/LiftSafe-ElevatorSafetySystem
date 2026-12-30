@@ -42,7 +42,7 @@ def coverage(*, check=False):
                 and diff["build"] == int(os.environ["BUILD_NUMBER"])
                 and (diff["reference"] or 0) == int(os.environ["LIFTSAFE_BASELINE"])
                 and diff["limits"] == coverage_diff.limits()
-                and diff["status"] in ("PASS", "NO_BASELINE")
+                and (diff["status"] == "PASS" if diff["reference"] else diff["status"] == "NO_BASELINE")
                 and not any(f["critical"] for f in diff["findings"]), "coverage regression")
     else:
         diff = coverage_diff.run(TARGET, root)
@@ -170,7 +170,9 @@ def gate():
             "AI Agent")
     require((TARGET / "site/quality-dashboard/index.html").stat().st_size
             and (REPORTS / "index.html").stat().st_size, "HTML")
-    write("quality-gate", dict(deployment.identity(),status="PASS"))
+    release = deployment.identity()
+    archive, _ = deployment.package(ROOT.parent, release, REPORTS/"releases")
+    write("quality-gate", dict(release, status="PASS", archive=deployment.sha(archive.read_bytes())))
     print("Quality Gate PASS", dict(groups), len(requirements), py["count"])
 
 

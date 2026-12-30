@@ -235,6 +235,9 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-072 | Test önerileri | 2026-12-30 | CI | [Prompt](072-test-onerileri.md) | [Rapor](../reports/072-test-onerileri.md) | 4 çevrimdışı örnek kabul edildi |
 | PDD-073 | Test hatası analizi | 2026-12-30 | CI | [Prompt](073-hata-analizi.md) | [Rapor](../reports/073-hata-analizi.md) | 14 hedefli test geçti |
 | PDD-074 | Güvenli dağıtım | 2026-12-30 | CI | [Prompt](074-guvenli-dagitim.md) | [Rapor](../reports/074-guvenli-dagitim.md) | BLOCKED · Hedef yok |
+| PDD-075-F2 | Docker ve kapsam referansı | 2026-12-30 | CI | [Prompt](075-F2-on-kontrol.md) | [Rapor](../reports/075-F2-on-kontrol.md) | SYSTEM ve #66 PASS · Yayın BLOCKED |
+| PDD-075-F1 | Dağıtım ön kontrolü | 2026-12-30 | CI | [Prompt](075-F1-on-kontrol.md) | [Rapor](../reports/075-F1-on-kontrol.md) | BLOCKED · #66 referans hazır |
+| PDD-075-E | Yerel Compose dağıtımı | 2026-12-30 | CI | [Prompt](075-E-deploy.md) | [Rapor](../reports/075-E-deploy.md) | 14 test geçti · Canlı doğrulama bekliyor |
 | PDD-075-D3 | Anonim Java ve onarım | 2026-12-30 | AI/CI | [Prompt](075-D3-groq.md) | [Rapor](../reports/075-D3-groq.md) | 2 mutasyon · REVIEW_ONLY |
 | PDD-075-D2 | Anonim canlı Groq | 2026-12-30 | AI/CI | [Prompt](075-D2-groq.md) | [Rapor](../reports/075-D2-groq.md) | 5 senaryo · Java ve onarım BLOCKED |
 | PDD-075-D | Risk bazlı test ve onarım | 2026-12-30 | AI/CI | [Prompt](075-D-dogrulama.md) | [Rapor](../reports/075-D-dogrulama.md) | Docker geçti · Groq BLOCKED |

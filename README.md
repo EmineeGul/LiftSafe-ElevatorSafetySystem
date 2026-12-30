@@ -20,7 +20,9 @@ Jenkins CI/CD entegrasyonu ve otomatik tetikleme için GitHub webhook’u yapıl
 
 [Jenkinsfile](Jenkinsfile) GitHub webhook’u ile çalışır. Checkout → Backend Package → Unit Test → Integration Test → Frontend Build → Selenium E2E → Coverage → AI Agent → Quality Dashboard → Quality Gate → Deploy. Başarısız veya eksik zorunlu kontrol yayın izni vermez.
 
-[PDD-074 · Dağıtım BLOCKED](docs/reports/074-guvenli-dagitim.md) · Projede onaylı hedef ve dağıtım denetleyicisi tanımlı değil. PASS sonrasında aynı build’in JAR ve Vite çıktısı sürümlü ZIP olarak hazırlanır. Dağıtım kararını AI Agent Dashboard ve `deployment.json` gösterir. [Etkinleştirme koşulları](ai-agent/README.md#pdd-074).
+[PDD-075-F2 · Dağıtım ön kontrolü](docs/reports/075-F2-on-kontrol.md) · [Jenkins doğrulaması ve Secret file kurulumu](deploy/README.md#pdd-075-f2--manuel-jenkins-adımları)
+
+[PDD-075-E · Yerel Docker dağıtımı](deploy/README.md) varsayılan olarak kapalıdır. Jenkins Quality Gate PASS sonrası sürümlü ZIP doğrulanır. AI Agent Dashboard ve `deployment.json` dağıtım sonucunu gösterir. [Doğrulama raporu](docs/reports/075-E-deploy.md)
 
 Windows düğümünde JDK17, Maven3, Node.js, Chrome, Python 3.12+, PostgreSQL 17 ve [ajan ayarları](ai-agent/README.md#pdd-067-i) gerekir. Jenkins Secret Text kimliği `groq-api-key`. Her build sonunda mevcut JUnit ve Selenium XML’leri, Vite günlüğü, JaCoCo, AI Agent ve Quality Dashboard çıktıları arşivlenir. [Statik doğrulama](docs/reports/067-I-ai-agent.md)
 

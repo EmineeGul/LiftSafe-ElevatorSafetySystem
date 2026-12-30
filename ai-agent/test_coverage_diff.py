@@ -51,6 +51,9 @@ class CoverageTests(unittest.TestCase):
             self.policy["missing_tests_max"] = 1
             report.update(self.assess(2, 1))
             ci.coverage(check=True)
+            with patch.dict(report, status="NO_BASELINE"):
+                with self.assertRaisesRegex(SystemExit, "coverage regression"):
+                    ci.coverage(check=True)
             with patch.dict(os.environ, BUILD_NUMBER="3"):
                 with self.assertRaises(SystemExit):
                     ci.coverage(check=True)

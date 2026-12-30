@@ -1,0 +1,58 @@
+name: liftsafe-release
+x-api: &api
+  image: eclipse-temurin:17-jdk-jammy
+  restart: unless-stopped
+  user: "10001:10001"
+  command: ["java","-jar","/app.jar"]
+  volumes:
+    - "${LS_JAR:?}:/app.jar:ro"
+  environment:
+    LIFTSAFE_DB_URL: jdbc:postgresql://db:5432/release
+    LIFTSAFE_DB_USER: release
+    LIFTSAFE_DB_PASSWORD: ${LS_PASSWORD:?}
+    LIFTSAFE_JWT_SECRET: ${LS_KEY:?}
+    LIFTSAFE_TEST_ADMIN_ENABLED: "false"
+    SPRING_FLYWAY_ENABLED: ${LS_INIT:-false}
+  healthcheck:
+    test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/8085 && printf 'POST /api/auth/giris HTTP/1.0\\r\\nContent-Type: application/json\\r\\nContent-Length: 0\\r\\n\\r\\n' >&3 && read -r line <&3 && [[ $$line == *' 400 '* ]]"]
+    interval: 5s
+    timeout: 4s
+    retries: 24
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: release
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${LS_ADMIN:?}
+      APP_PASSWORD: ${LS_PASSWORD:?}
+    volumes:
+      - data:/var/lib/postgresql/data
+      - backups:/backups
+      - ./init.sql:/docker-entrypoint-initdb.d/01-role.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "release", "-d", "release"]
+      interval: 3s
+      retries: 20
+  blue: *api
+  green: *api
+  frontend:
+    networks: [default, edge]
+    image: nginx:alpine
+    restart: unless-stopped
+    ports: ["127.0.0.1:8185:80"]
+    volumes:
+      - "${LS_SITES:?}:/sites:ro"
+      - routing:/state
+      - ./default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./route.sh:/route.sh:ro
+    entrypoint: ["/bin/sh", "-ec", "tr -d '\\r' </route.sh >/tmp/route && exec sh /tmp/route serve"]
+volumes:
+  data: {}
+  backups: {}
+  routing: {}
+networks:
+  edge: {}
+  default:
+    internal: true
