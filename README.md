@@ -143,3 +143,5 @@ PDD-061-H **PARTIAL** · Satır kapsamı %75,48’den %76,22’ye yükseldi. V29
 [PDD-075-G2.4 · Push READY](docs/reports/075-G2.4-jenkins.md) · #68 blue sağlıklı, rol testi HTTP 200 ile 3/3 geçti. [Önceki engel](docs/reports/075-G2.3-jenkins.md) giderildi.
 
 [PDD-076-B · Jenkins optimizasyonu](docs/reports/076-B-optimizasyon.md) · Tek ajanda paralel paketleme, SHA-256 doğrulamalı AI çalıştırıcısı ve sınırlı assertion seçimi. [Önceki ölçümler](docs/reports/076-A-analiz.md).
+
+[PDD-078-A · Türkçe AI Agent paneli](docs/reports/078-A-panel.md) · Proje kökünden `.\ai-agent\panel.cmd` ile başlatın ve [localhost:8501](http://localhost:8501) adresini açın.

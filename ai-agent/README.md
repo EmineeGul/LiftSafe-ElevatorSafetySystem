@@ -1,5 +1,9 @@
 # LiftSafe AI Agent
 
+## Türkçe kontrol paneli
+
+Proje kökünde `.\ai-agent\panel.cmd` ile [yerel paneli](http://localhost:8501) başlatın. İlk çalıştırma Streamlit’i ayrı bir sanal ortama kurar. Jenkins arşivini seçip **Ajanı çalıştır → Çevrimdışı analiz** ile başlayın. Manuel üretim için başlatmadan önce GROQ_API_KEY ortam değişkeni sağlanmalı ve panelden çağrı onaylanmalıdır. [İşletim ve doğrulama](../docs/reports/078-A-panel.md).
+
 [PDD-067 A–K kapanışı](../docs/reports/067-K-ai-agent.md) · Jenkins #61’de ajan 63,593 saniyede tamamlandı. Beş senaryo geçti, Quality Gate PASS. SQLite kayıt adımı rapordan doğrulandı. Hizmet hesabındaki dosya bağımsız okunamadı.
 
 ## Hata hafızası ve raporlama
