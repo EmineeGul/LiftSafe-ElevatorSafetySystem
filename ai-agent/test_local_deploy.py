@@ -65,8 +65,8 @@ class LocalTests(unittest.TestCase):
     def test_live_evidence(self, sql, request, compose):
         for db, digest, passed in [("release","f",True),("dev","f",False),("release","c",False)]:
             sql.return_value = db
-            compose.side_effect = ["green", digest*64+"  /app.jar"]
-            request.side_effect = [(200,b"index"), (400,b""), (200,json.dumps(
+            compose.side_effect = ["green healthy\ndb healthy", digest*64+"  /app.jar"]
+            request.side_effect = [(200,b"index"), (401,json.dumps({"mesaj":"E-posta veya şifre hatalı."})), (200,json.dumps(
                 {k:self.item[k] for k in ("commit","version")}))]
             checks = {}
             if passed:
@@ -75,6 +75,24 @@ class LocalTests(unittest.TestCase):
             else:
                 with self.assertRaises(d.Stop):
                     local.probe(self.item, checks)
+
+    @patch("local_deploy.compose")
+    @patch("local_deploy.request")
+    @patch("local_deploy.sql", return_value="release")
+    def test_running_is_not_healthy(self, sql, request, compose):
+        for states in ("green unhealthy\ndb healthy", "green healthy\ndb starting", "green healthy"):
+            compose.side_effect = [states, "f"*64+"  /app.jar"]
+            request.side_effect = [(200,b"index"), (401,json.dumps({"mesaj":"E-posta veya şifre hatalı."})),
+                                   (200,json.dumps({k:self.item[k] for k in ("commit","version")}))]
+            with self.assertRaisesRegex(d.Stop, "health_mismatch"):
+                local.probe(self.item, {})
+
+    @patch("local_deploy.compose")
+    def test_jenkins_never_bootstraps(self, compose):
+        for config in ({}, {"bootstrap": True}, {"bootstrap": "false"}):
+            with self.assertRaisesRegex(d.Stop, "bootstrap_disabled"):
+                local.deploy(config, {}, None, {}, {}, Mock())
+        compose.assert_not_called()
 
     @patch("local_deploy.compose")
     def test_archive_tampering(self, compose):

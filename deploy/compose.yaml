@@ -14,7 +14,15 @@ x-api: &api
     LIFTSAFE_TEST_ADMIN_ENABLED: "false"
     SPRING_FLYWAY_ENABLED: ${LS_INIT:-false}
   healthcheck:
-    test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/8085 && printf 'POST /api/auth/giris HTTP/1.0\\r\\nContent-Type: application/json\\r\\nContent-Length: 0\\r\\n\\r\\n' >&3 && read -r line <&3 && [[ $$line == *' 400 '* ]]"]
+    test:
+      - CMD
+      - bash
+      - -c
+      - |
+        exec 3<>/dev/tcp/localhost/8085 || exit 1
+        printf 'GET /api/auth/oturum HTTP/1.0\r\n\r\n' >&3
+        read -r line <&3 && [[ $$line == HTTP/*' 401 '* ]] || exit 1
+        grep -iq '^www-authenticate: Bearer[[:space:]]*$$' <&3
     interval: 5s
     timeout: 4s
     retries: 24

@@ -238,6 +238,10 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-075-F2 | Docker ve kapsam referansı | 2026-12-30 | CI | [Prompt](075-F2-on-kontrol.md) | [Rapor](../reports/075-F2-on-kontrol.md) | SYSTEM ve #66 PASS · Yayın BLOCKED |
 | PDD-075-F3 | Jenkins ve dağıtım hazırlığı | 2026-12-31 | CI/CD | [Prompt](075-F3-jenkins.md) | [Rapor](../reports/075-F3-jenkins.md) | BLOCKED |
 | PDD-075-F4 | Yerel ChromeDriver ve oturum temizliği | 2026-12-31 | Selenium | [Prompt](075-F4-selenium.md) | [Rapor](../reports/075-F4-selenium.md) | 9/9 PASS · Yayın BLOCKED |
+| PDD-075-F5 | Jenkins #68 denetimi | 2026-12-31 | CI | [Prompt](075-F5-denetim.md) | [Rapor](../reports/075-F5-denetim.md) | 665/665 PASS · Deploy BLOCKED |
+| PDD-075-G1 | İlk yerel yayın | 2026-12-31 | CD | [Prompt](075-G1-yerel.md) | [Rapor](../reports/075-G1-yerel.md) | #68 blue PASS |
+| PDD-075-G2 | Otomatik güncelleme hazırlığı | 2026-12-31 | CD | [Prompt](075-G2-hazirlik.md) | [Rapor](../reports/075-G2-hazirlik.md) | Blue READY · Otomatik yayın BLOCKED |
+| PDD-075-G2.1 | Jenkins deploy ortamı | 2026-12-31 | CD | [Prompt](075-G2.1-jenkins.md) | [Rapor](../reports/075-G2.1-jenkins.md) | Yerel ayarlar READY |
 | PDD-075-F1 | Dağıtım ön kontrolü | 2026-12-30 | CI | [Prompt](075-F1-on-kontrol.md) | [Rapor](../reports/075-F1-on-kontrol.md) | BLOCKED · #66 referans hazır |
 | PDD-075-E | Yerel Compose dağıtımı | 2026-12-30 | CI | [Prompt](075-E-deploy.md) | [Rapor](../reports/075-E-deploy.md) | 14 test geçti · Canlı doğrulama bekliyor |
 | PDD-075-D3 | Anonim Java ve onarım | 2026-12-30 | AI/CI | [Prompt](075-D3-groq.md) | [Rapor](../reports/075-D3-groq.md) | 2 mutasyon · REVIEW_ONLY |

@@ -58,7 +58,8 @@ def backup(version):
 def request(path, slot=None):
     conn = http.client.HTTPConnection("127.0.0.1", 8185, timeout=6)
     try:
-        conn.request("POST" if path.startswith("/api/") else "GET", path, b"",
+        login = path == "/api/auth/giris"
+        conn.request("POST" if login else "GET", path, b"{}" if login else b"",
                      {"Content-Type":"application/json"})
         response = conn.getresponse()
         if slot:
@@ -74,9 +75,12 @@ def probe(expected, checks):
     checks["database"] = sql("SELECT current_database()") == "release"
     status, index = request("/")
     checks["frontend"] = status == 200 and sha(index) == expected["index"]
-    checks["api"] = request("/api/auth/giris", slot)[0] == 400
+    status, body = request("/api/auth/giris", slot)
+    checks["api"] = status == 401 and json.loads(body) == {"mesaj": "E-posta veya şifre hatalı."}
     status, data = request("/release.json")
-    checks["health"] = compose("ps", "--status", "running", "--services", slot) == slot
+    states = compose("ps", "--status", "running", "--format",
+                     "{{.Service}} {{.Health}}", slot, "db").splitlines()
+    checks["health"] = sorted(states) == sorted([slot+" healthy", "db healthy"])
     digest = compose("exec", "-T", slot, "sha256sum", "/app.jar", timeout=12)
     checks["commit"] = (status == 200 and digest.split()[0] == expected["backend"]
                         and json.loads(data) == {k:expected[k] for k in ("version","commit")})
@@ -105,6 +109,7 @@ def activate(item, old, report, save):
 
 
 def deploy(config, release, path, manifest, report, save):
+    require(config.get("bootstrap") is False, "bootstrap_disabled_for_updates")
     require(config["job"] == release["job"] and config["ref"] == os.environ["GIT_BRANCH"]
             and os.getenv("JENKINS_URL") and config["site"] == SITE, "unapproved_local_target")
     require(re.fullmatch("[A-Za-z0-9_-]{32,128}", config["password"])
@@ -140,7 +145,9 @@ def rollout(base, config, path, item, report, save):
     compose.env.update(LS_JAR=jar.as_posix(), LS_SITES=site.parent.as_posix(),
                        LS_ADMIN=secrets.token_urlsafe(48), LS_PASSWORD=config["password"],
                        LS_KEY=config["jwt"], COMPOSE_DISABLE_ENV_FILE="1")
-    compose("up", "-d", "--wait", "--no-recreate", "db", "frontend")
+    # Updates require an existing gateway and confirmed route.
+    if config.get("bootstrap") is True:
+        compose("up", "-d", "--wait", "--no-recreate", "db", "frontend")
     active = route("active")
     old = None
     if active:
@@ -150,18 +157,25 @@ def rollout(base, config, path, item, report, save):
                 and history(jar) == old["history"], "migration_review_required")
         report["previous"] = old["version"]
         probe(old, report.setdefault("preflight_checks", {}))
+        fingerprint = compose("exec", "-T", old["slot"], "sh", "-ec",
+                              'printf "%s:%s" "$LIFTSAFE_DB_PASSWORD" "$LIFTSAFE_JWT_SECRET" | sha256sum')
+        require(fingerprint.split()[0] == sha((config["password"]+":"+config["jwt"]).encode()),
+                "active_credentials_mismatch")
         backup(version)
+        report["backup_verified"] = True
     else:
         require(config.get("bootstrap") is True and
                 sql("SELECT count(*) FROM pg_tables WHERE schemaname='public'") == "0", "bootstrap_blocked")
         compose.env["LS_INIT"] = "true"
     slot = "green" if old and old["slot"] == "blue" else "blue"
+    report["slot"] = slot
     (site/(slot+".slot")).touch()
     try:
         compose("up", "-d", "--no-deps", "--wait", "--force-recreate", slot)
         item.update(slot=slot, history=history(jar))
         if old:
             require(item["history"] == old["history"], "history_changed")
+        report["checks"]["flyway"] = True
         (folder/"manifest.json").write_text(json.dumps(item), "utf8")
         activate(item, old, report, save)
     except Exception:

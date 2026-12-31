@@ -10,6 +10,10 @@
 
 [PDD-075-C · Docker izolasyonu](docs/reports/075-C-docker.md) · AI test ve onarım doğrulaması Docker olmadan BLOCKED döner.
 
+[PDD-075-G2.1 · Jenkins deploy ortamı](docs/reports/075-G2.1-jenkins.md) · [Blue-green hazırlığı](docs/reports/075-G2-hazirlik.md) · [Dağıtım geçmişi](deploy/history.md). Yerel Jenkinsfile otomatik güncellemeyi LiftSafe-CI-CD ve origin/main için etkinleştirir. Jenkins arayüzüne ek parametre girilmez.
+
+[PDD-075-G1 · İlk yerel yayın](docs/reports/075-G1-yerel.md) · [LiftSafe #68](http://127.0.0.1:8185/) blue üzerinde doğrulandı. [Jenkins #68 denetimi](docs/reports/075-F5-denetim.md) ve [yerel Dashboard](backend/target/site/quality-dashboard/index.html) 665/665 ve Gate PASS gösteriyor.
+
 [PDD-075-B · Jenkins ve Selenium](docs/reports/075-B-jenkins-selenium.md) · İnceleme koşulu `script` içinde çalışır. Şirketi arayarak seçen `askidaAudit` gerçek Chrome ile üç kez geçti.
 
 LiftSafe, asansörlerin bakım kayıtları, arıza geçmişleri ve güvenlik kontrol listeleri üzerinden kullanım uygunluğunun değerlendirilmesini amaçlayan web tabanlı bir uygulamadır. Proje, yazılım test otomasyonu ve CI/CD süreçleri odaklı geliştirilecektir.

@@ -573,6 +573,22 @@ DR-01, NFR-01, NFR-02, BR-01 ve NFR-07 · [Jenkins #60 fixture düzeltmesi](../r
 
 [İstek](../prompts/075-F2-on-kontrol.md) → SYSTEM Engine ve Nginx, Jenkins kimliği, #66 referansı → [Docker testi](../../ai-agent/test_local_deploy.py) · [Gate testi](../../ai-agent/test_coverage_diff.py) · [Rapor](../reports/075-F2-on-kontrol.md)
 
+## PDD-075-G2.1
+
+[İstek](../prompts/075-G2.1-jenkins.md) → [Deploy ortamı ve yetkilendirme koşulları](../../Jenkinsfile) → [Statik doğrulama](../reports/075-G2.1-jenkins.md)
+
+## PDD-075-G2
+
+[İstek](../prompts/075-G2-hazirlik.md) → [Gate engelleri](../../ai-agent/test_deployment.py) ve [bootstrap, sağlık, geri dönüş](../../ai-agent/test_local_deploy.py) → [Hazırlık raporu](../reports/075-G2-hazirlik.md) · [Geçmiş](../../deploy/history.md)
+
+## PDD-075-G1
+
+[İstek](../prompts/075-G1-yerel.md) → [#68 Gate](../reports/075-F5-denetim.md) → [Compose](../../deploy/compose.yaml) ve [yayın denetleyicisi](../../ai-agent/local_deploy.py) → Flyway, volume, HTTP, API, SHA, SYSTEM SQLite ve Dashboard → [Yayın kanıtı](../reports/075-G1-yerel.md)
+
+## PDD-075-F5
+
+[İstek](../prompts/075-F5-denetim.md) → [#68 arşivi](http://localhost:8080/job/LiftSafe-CI-CD/68/artifact/) → 665 JUnit sonucu, #66 kapsam farkı, ajan ve Gate kanıtı, yerel Dashboard uyarıları → [Denetim raporu](../reports/075-F5-denetim.md)
+
 ## PDD-075-F4
 
 [İstek](../prompts/075-F4-selenium.md) → [yerel sürücü](../../backend/chrome-local.ps1) ve [oturum temizliği](../../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) → [BakimArizaE2E](../../backend/src/e2e/java/com/liftsafe/e2e/BakimArizaE2E.java) personelCakismasi, kritikAriza, planGecmisi → [9/9 ve ön koşullar](../reports/075-F4-selenium.md)

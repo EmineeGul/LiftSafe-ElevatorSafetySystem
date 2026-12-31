@@ -1,6 +1,23 @@
 # PDD-075-E · Yerel dağıtım
 
-Varsayılan durum kapalıdır. [Jenkinsfile](../Jenkinsfile) içindeki Deploy aşaması tek giriş noktasıdır. Compose dosyasını tek başına başlatmayın. Hedef Windows üzerinde Docker Desktop Linux, proje adı liftsafe-release, yayın adresi http://127.0.0.1:8185. Yalnız Nginx port yayımlar. Java 17, PostgreSQL 17 ve Nginx imajları gerekir. Geliştirme DB ayarları kullanılmaz.
+[Jenkinsfile](../Jenkinsfile) içindeki Deploy aşaması yalnız LiftSafe-CI-CD işi ve origin/main için otomatik güncellemeye ayarlandı. Compose dosyasını tek başına başlatmayın. Hedef Windows üzerinde Docker Desktop Linux, proje adı liftsafe-release, yayın adresi http://127.0.0.1:8185. Yalnız Nginx port yayımlar. Java 17, PostgreSQL 17 ve Nginx imajları gerekir. Geliştirme DB ayarları kullanılmaz.
+
+## PDD-075-G2 · Mevcut blue üzerinden güncelleme
+
+1. [Geçmişi](history.md) ve çalışan rotayı doğrulayın. #68 blue etkin. Aynı `C:\LiftSafeRelease` dizinini ve `liftsafe-release_data` birimini koruyun. Jenkins güncellemeleri yalnız JSON boolean `bootstrap=false` kabul eder. Aşağıdaki F2 ilk kurulum adımları mevcut hedef için geçersizdir.
+2. Manage Jenkins → Credentials → ilgili depo → `liftsafe-deploy-config` → Update ekranında kayıtlı dosya doğrulanamıyorsa G1 ile aynı korumalı dosyayı kullanın. Kind Secret file, job LiftSafe-CI-CD, ref origin/main, mode local-compose, site http://127.0.0.1:8185, storage C:/LiftSafeRelease. Sırları değiştirmeyin. Groq için `groq-api-key` Secret text olmalı.
+3. PDD-075-G2.1 kapsamında aşağıdaki değerler Deploy aşamasında tanımlandı. Jenkins arayüzüne parametre veya global değişken eklemeyin.
+
+```groovy
+environment {
+    LIFTSAFE_DEPLOY_REF = 'origin/main'
+    LIFTSAFE_DEPLOY_ENABLED = 'true'
+}
+```
+
+4. PR ve güvenilmeyen tetikleyicileri dışlayın. Değişen Jenkinsfile için yetkili doğrulayıcıdan PASS 200 alın. Önceki build veya G1 onayı yeni yayını yetkilendirmez.
+5. Canlı beş senaryo için Groq üretimi zaten açık. Java önerisi ve Docker mutasyonu için onaylı çalışmada Build with Parameters → REVIEW_TESTS işaretleyin. Webhook için Jenkinsfile parametre varsayılanını ayrıca true yapıp Jenkins işine uygulandığını doğrulayın. İlk webhook kayıtlı eski varsayılanı kullanabilir. FAILURE_ADVICE ayrı ve isteğe bağlıdır.
+6. Gate PASS, arşiv özeti, etkin rota, aynı sırlar, Flyway geçmişi ve geri yüklenebilen yedek zorunlu. Green sağlıklı olduğunda geçici rotada API, frontend, JAR ve release.json kontrol edilir. Başarıda geçiş onaylanır ve eski yuva durur. Otomasyonu kapatmak için Deploy aşamasında LIFTSAFE_DEPLOY_ENABLED değerini 'false' yapın.
 
 ## Etkinleştirme öncesi
 
@@ -12,7 +29,7 @@ Kalıcı kurulum için önce onay alın. Güvenilir Jenkins işi ve korumalı da
 2. [Boş şablonu](credential.example.json) proje dışındaki erişimi kısıtlı bir dizine kopyalayın. Yalnız kopyayı düzenleyin. ref için onaylı checkout GIT_BRANCH değerini, storage için hizmetin yazabildiği, Docker ile paylaşılabilen ayrı kalıcı dizinin mutlak yolunu girin. Yeni izin gerekiyorsa önce onay alın.
 3. Parola yöneticisiyle password ve jwt için ayrı ayrı 48 rastgele bayt oluşturup aşağıdaki biçimlerde kodlayın. Değerleri yöneticide saklayın. İlk kurulumda yalnız boş hedef için bootstrap true kullanın.
 4. Jenkins → Manage Jenkins → Credentials → System → Global credentials → Add Credentials ekranında Secret file seçin. Varsa güvenilir işe özel depoyu tercih edin. UTF-8 kopyayı yükleyin, ID olarak `liftsafe-deploy-config` girin. Kaydettikten sonra geçici kopyayı kaldırın. İlk başarılı kurulumdan sonra aynı sırlarla bootstrap false olacak şekilde güncelleyin.
-5. İşin ortamında LIFTSAFE_DEPLOY_REF değerini ref ile eşleştirin. Yayın onayı ve güncel kontroller tamamlanana kadar LIFTSAFE_DEPLOY_ENABLED kapalı kalsın.
+5. Güncel iş ve dal eşleşmesi için yukarıdaki G2.1 ayarlarını kullanın.
 
 Jenkins Secret File kimliği `liftsafe-deploy-config` için UTF-8 JSON alanları aşağıdadır. Gerçek değerleri çalışma alanına yazmayın.
 
@@ -24,9 +41,9 @@ Jenkins Secret File kimliği `liftsafe-deploy-config` için UTF-8 JSON alanları
 | storage | Önceden oluşturulmuş mutlak dizin yolu |
 | password | Ayrı DB için 32–128 karakter rastgele Base64URL, dolgusuz |
 | jwt | En az 32 rastgele baytın standart Base64 karşılığı |
-| bootstrap | Yalnız ilk boş kurulum için true, ardından false |
+| bootstrap | Jenkins güncellemesinde zorunlu false |
 
-İş ayarlarında LIFTSAFE_DEPLOY_REF dal ile aynı, LIFTSAFE_DEPLOY_ENABLED true olmalıdır. PR kapalıdır. Secret File yalnız Deploy sırasında bağlanır. Docker yöneticileri konteyner ortamındaki sırları okuyabilir. Gerçek sırlarla Compose config çıktısı üretmeyin. PostgreSQL rolü ilk kurulumda oluşur, credential değişikliği rol parolasını değiştirmez.
+PR kapalıdır. Secret File yalnız uygun Deploy sırasında bağlanır. Docker yöneticileri konteyner ortamındaki sırları okuyabilir. Gerçek sırlarla Compose config çıktısı üretmeyin. PostgreSQL rolü ilk kurulumda oluşur, credential değişikliği rol parolasını değiştirmez.
 
 ## Geçiş ve kurtarma
 
