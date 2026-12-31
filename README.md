@@ -26,13 +26,13 @@ Jenkins CI/CD entegrasyonu ve otomatik tetikleme için GitHub webhook’u yapıl
 
 [PDD-075-F2 · Dağıtım ön kontrolü](docs/reports/075-F2-on-kontrol.md) · [Jenkins doğrulaması ve Secret file kurulumu](deploy/README.md#pdd-075-f2--manuel-jenkins-adımları)
 
-[PDD-075-E · Yerel Docker dağıtımı](deploy/README.md) varsayılan olarak kapalıdır. Jenkins Quality Gate PASS sonrası sürümlü ZIP doğrulanır. AI Agent Dashboard ve `deployment.json` dağıtım sonucunu gösterir. [Doğrulama raporu](docs/reports/075-E-deploy.md)
+[PDD-075-E · Yerel Docker dağıtımı](deploy/README.md) uygun origin/main çalışmaları için açıktır. Jenkins Quality Gate PASS sonrası sürümlü ZIP doğrulanır. AI Agent Dashboard ve `deployment.json` dağıtım sonucunu gösterir. [Doğrulama raporu](docs/reports/075-E-deploy.md)
 
 Windows düğümünde JDK17, Maven3, Node.js, Chrome, yerel ChromeDriver, Python 3.12+, PostgreSQL 17 ve [ajan ayarları](ai-agent/README.md#pdd-067-i) gerekir. Jenkins Secret Text kimliği `groq-api-key`. Her build sonunda mevcut JUnit ve Selenium XML’leri, Vite günlüğü, JaCoCo, AI Agent ve Quality Dashboard çıktıları arşivlenir. [Statik doğrulama](docs/reports/067-I-ai-agent.md)
 
 [PDD-073 · Hata analizi](docs/reports/073-hata-analizi.md) test hatalarını AI Agent Dashboard’da gösterir. [İsteğe bağlı Groq önerileri](ai-agent/README.md#pdd-073) yalnız insan incelemesine sunulur. Başarısız build engelli kalır.
 
-[PDD-072 · Test önerileri](docs/reports/072-test-onerileri.md) için Jenkins’te isteğe bağlı `REVIEW_TESTS` parametresi bulunur. [İnceleme akışı](ai-agent/README.md#pdd-072) kabul edilen adayları uygulama testlerinden ayrı tutar.
+[PDD-072 · Test önerileri](docs/reports/072-test-onerileri.md) için Jenkins’te varsayılanı açık `REVIEW_TESTS` parametresi bulunur. [İnceleme akışı](ai-agent/README.md#pdd-072) kabul edilen adayları uygulama testlerinden ayrı tutar.
 
 [PDD-071 · Kapsam regresyonu](docs/reports/071-kapsam-regresyonu.md) son başarılı Jenkins build’iyle satır, dal ve değişen Java kodu kapsamını karşılaştırır. Eksik testler ve riskler AI Agent Dashboard’da gösterilir. [Eşikler ve referans](ai-agent/README.md#pdd-071)
 
@@ -137,3 +137,7 @@ PDD-061-H **PARTIAL** · Satır kapsamı %75,48’den %76,22’ye yükseldi. V29
 ## PDD-068-H · Super Admin kullanıcı yönetimi
 
 [Otomatik doğrulama](docs/reports/068-H-platform-dogrulama.md) · 487 birim ve 128 entegrasyon testi geçti. V43/V44 izole PostgreSQL 17 üzerinde doğrulandı. [Quality Dashboard](backend/target/site/quality-dashboard/index.html) önceki 20 Selenium sonucuyla birlikte 635 test gösterir. [JaCoCo](backend/target/site/jacoco/index.html) satır %80,23, dal %61,41. Chrome ve Stitch kontrolü kullanıcıda.
+
+[PDD-075-G2.2 · Jenkins #69](docs/reports/075-G2.2-jenkins.md) · Rol testi düzeltildi ve hedefli geçti. #68 paket özeti eşleşti. Canlı yayın doğrulanamadı.
+
+[PDD-075-G2.4 · Push READY](docs/reports/075-G2.4-jenkins.md) · #68 blue sağlıklı, rol testi HTTP 200 ile 3/3 geçti. [Önceki engel](docs/reports/075-G2.3-jenkins.md) giderildi.

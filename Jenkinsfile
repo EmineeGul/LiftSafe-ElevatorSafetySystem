@@ -2,8 +2,8 @@ pipeline {
     agent any
 
     parameters {
-        booleanParam(name: 'FAILURE_ADVICE', defaultValue: false, description: 'Request Groq advice from diagnostic labels on early test failure')
-        booleanParam(name: 'REVIEW_TESTS', defaultValue: false, description: 'Generate and validate one test for human review')
+        booleanParam(name: 'FAILURE_ADVICE', defaultValue: true, description: 'Request Groq advice from diagnostic labels on early test failure')
+        booleanParam(name: 'REVIEW_TESTS', defaultValue: true, description: 'Generate and validate one test for human review')
     }
 
     triggers {
@@ -28,6 +28,10 @@ pipeline {
                 dir('backend/target') { deleteDir() }
                 dir('ai-agent/reports') { deleteDir() }
                 script {
+                    // A webhook can inherit the previous job defaults on its first run.
+                    def push = !currentBuild.getBuildCauses('com.cloudbees.jenkins.GitHubPushCause').isEmpty()
+                    env.REVIEW_TESTS = (push || params.REVIEW_TESTS).toString()
+                    env.FAILURE_ADVICE = (push || params.FAILURE_ADVICE).toString()
                     def revision = checkout scm
                     env.GIT_COMMIT = revision.GIT_COMMIT ?: ''
                     env.GIT_BRANCH = revision.GIT_BRANCH ?: ''
@@ -158,7 +162,7 @@ call npm ci --include=dev
                             bat '@powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 generate'
                         }
                         script {
-                            if (params.REVIEW_TESTS) {
+                            if (env.REVIEW_TESTS == 'true') {
                                 bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 verify'
                             }
                         }
@@ -227,7 +231,7 @@ call npm ci --include=dev
                         bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 diagnose'
                         if (fileExists('ai-agent/reports/failures.json')) {
                             currentBuild.result = 'FAILURE'
-                            if (params.FAILURE_ADVICE && env.LIFTSAFE_GENERATION_STARTED != 'true') {
+                            if (env.FAILURE_ADVICE == 'true' && env.LIFTSAFE_GENERATION_STARTED != 'true') {
                                 withCredentials([string(credentialsId: 'groq-api-key', variable: 'GROQ_API_KEY')]) {
                                     bat '@powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 advise'
                                 }

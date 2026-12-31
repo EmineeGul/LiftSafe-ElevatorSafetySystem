@@ -98,7 +98,7 @@ Hedefli kontrol için ai-agent dizininde `python -B -m unittest test_coverage_di
 
 ## PDD-072
 
-Jenkins’te `REVIEW_TESTS` varsayılan olarak kapalıdır. Açıldığında `generate`, beş HTTP senaryosundan sonra aynı Groq istemcisiyle en fazla bir test gövdesi ister. Ortak bütçe üç istek ve istek başına 2500 tokendır. Yalnız sabit kalıp, sentetik değerler ve görev açıklaması gönderilir. `verify` kimlik bilgisi bağlamı dışında çalışır.
+Jenkins’te `REVIEW_TESTS` varsayılan olarak açıktır. Webhook bu seçeneği etkin tutar. Açıldığında `generate`, beş HTTP senaryosundan sonra aynı Groq istemcisiyle en fazla bir test gövdesi ister. Ortak bütçe üç istek ve istek başına 2500 tokendır. Yalnız sabit kalıp, sentetik değerler ve görev açıklaması gönderilir. `verify` kimlik bilgisi bağlamı dışında çalışır.
 
 Dört izinli davranış [raporda](../docs/reports/072-test-onerileri.md) listelenmiştir. Eksik veya kısmi gereksinim önceliği, PDD-071 kapsam dışı değişen satırları, JaCoCo yöntem açıkları, değişiklik etkisi ve geçmeyen testler puanlanır. Java testlerinde benzer çağrı kalıpları ve SQLite’ta daha önce kabul edilmiş davranışlar elenir. Bu eleme tüm anlamsal eşdeğerlikleri garanti etmez.
 
@@ -128,7 +128,7 @@ Selenium aşamasında observe.ps1, JUnit gözlemcisini geçici test çıktısın
 
 APPLICATION, TEST ve ENVIRONMENT tanıları izinli istisna ve kaynak verilerine dayanır. FLAKY için aynı yürütmede başarısız denemeden sonra geçiş bildiren XML gerekir. Belirsiz durum UNKNOWN kalır. SQLite test_incidents aynı iş ve test için build başına bir kez sayar. OPEN → KNOWN → RESOLVED → REOPENED akışında yalnız hatasız ve atlanmamış aynı test çözüm kanıtıdır.
 
-`FAILURE_ADVICE` varsayılan olarak kapalıdır. Etkinleştirildiğinde normal üretim başlamadan kesilen build için en fazla bir Groq isteği yapılır. Her sınıftan bir örneğin sınırlı kanıt etiketleri gönderilir. Ham metin, yol, kod veya piksel gönderilmez. Model kapalı öneri listesinden seçim yapar. Üç çağrı ve istek başına 2500 token sınırı korunur.
+`FAILURE_ADVICE` varsayılan olarak açıktır. Webhook bu seçeneği etkin tutar. Etkinleştirildiğinde normal üretim başlamadan kesilen build için en fazla bir Groq isteği yapılır. Her sınıftan bir örneğin sınırlı kanıt etiketleri gönderilir. Ham metin, yol, kod veya piksel gönderilmez. Model kapalı öneri listesinden seçim yapar. Üç çağrı ve istek başına 2500 token sınırı korunur.
 
 Çalıştırılabilir tek onarım kalıbı DosyaBicimiTest.guvenliEtiketOlusturulmali için bozulmuş 30 karakterlik girdinin 300’e dönüşüdür. Tam test dosyasının başarılı referans özetiyle eşleşmesi ve uygulama sınıfının değişmemesi gerekir. Model kodu çalıştırılmaz. Kısıtlı JDK 17 ortamı önce hatayı üretir, sonra düzeltmeyi ve mutasyonu sınar. Başarılı öneri `reports/repairs/ReviewTest.java` altında kalır. `reports/failures.json` ve Dashboard sonucu BLOCKED tutar. Otomatik kaynak değişikliği yoktur.
 

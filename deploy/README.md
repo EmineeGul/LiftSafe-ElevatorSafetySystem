@@ -16,7 +16,7 @@ environment {
 ```
 
 4. PR ve güvenilmeyen tetikleyicileri dışlayın. Değişen Jenkinsfile için yetkili doğrulayıcıdan PASS 200 alın. Önceki build veya G1 onayı yeni yayını yetkilendirmez.
-5. Canlı beş senaryo için Groq üretimi zaten açık. Java önerisi ve Docker mutasyonu için onaylı çalışmada Build with Parameters → REVIEW_TESTS işaretleyin. Webhook için Jenkinsfile parametre varsayılanını ayrıca true yapıp Jenkins işine uygulandığını doğrulayın. İlk webhook kayıtlı eski varsayılanı kullanabilir. FAILURE_ADVICE ayrı ve isteğe bağlıdır.
+5. Jenkinsfile içinde REVIEW_TESTS ve FAILURE_ADVICE varsayılanı true. GitHubPushCause ile gelen webhook iki seçeneği eski iş varsayılanlarında da açar. Manuel çalışmada seçimler korunur.
 6. Gate PASS, arşiv özeti, etkin rota, aynı sırlar, Flyway geçmişi ve geri yüklenebilen yedek zorunlu. Green sağlıklı olduğunda geçici rotada API, frontend, JAR ve release.json kontrol edilir. Başarıda geçiş onaylanır ve eski yuva durur. Otomasyonu kapatmak için Deploy aşamasında LIFTSAFE_DEPLOY_ENABLED değerini 'false' yapın.
 
 ## Etkinleştirme öncesi

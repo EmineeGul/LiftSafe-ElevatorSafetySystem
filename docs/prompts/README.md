@@ -242,6 +242,9 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-075-G1 | İlk yerel yayın | 2026-12-31 | CD | [Prompt](075-G1-yerel.md) | [Rapor](../reports/075-G1-yerel.md) | #68 blue PASS |
 | PDD-075-G2 | Otomatik güncelleme hazırlığı | 2026-12-31 | CD | [Prompt](075-G2-hazirlik.md) | [Rapor](../reports/075-G2-hazirlik.md) | Blue READY · Otomatik yayın BLOCKED |
 | PDD-075-G2.1 | Jenkins deploy ortamı | 2026-12-31 | CD | [Prompt](075-G2.1-jenkins.md) | [Rapor](../reports/075-G2.1-jenkins.md) | Yerel ayarlar READY |
+| PDD-075-G2.2 | Jenkins #69 | 2026-12-31 | CI | [Prompt](075-G2.2-jenkins.md) | [Rapor](../reports/075-G2.2-jenkins.md) | rolVeYetki 1/1 PASS |
+| PDD-075-G2.3 | #69 yarış ve #68 sağlık | 2026-12-31 | CI/CD | [Prompt](075-G2.3-jenkins.md) | [Rapor](../reports/075-G2.3-jenkins.md) | Push BLOCKED |
+| PDD-075-G2.4 | #68 ve webhook | 2026-12-31 | CI/CD | [Prompt](075-G2.4-jenkins.md) | [Rapor](../reports/075-G2.4-jenkins.md) | Push READY |
 | PDD-075-F1 | Dağıtım ön kontrolü | 2026-12-30 | CI | [Prompt](075-F1-on-kontrol.md) | [Rapor](../reports/075-F1-on-kontrol.md) | BLOCKED · #66 referans hazır |
 | PDD-075-E | Yerel Compose dağıtımı | 2026-12-30 | CI | [Prompt](075-E-deploy.md) | [Rapor](../reports/075-E-deploy.md) | 14 test geçti · Canlı doğrulama bekliyor |
 | PDD-075-D3 | Anonim Java ve onarım | 2026-12-30 | AI/CI | [Prompt](075-D3-groq.md) | [Rapor](../reports/075-D3-groq.md) | 2 mutasyon · REVIEW_ONLY |

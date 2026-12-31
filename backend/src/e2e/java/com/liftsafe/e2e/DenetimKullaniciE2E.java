@@ -143,8 +143,14 @@ class DenetimKullaniciE2E extends E2EDestek {
     }
 
     void platform(String suffix) throws Exception {
+        platform(suffix, false);
+    }
+
+    void platform(String suffix, boolean workerLogin) throws Exception {
         prepareCompany();
         worker=db.queryForObject("select id from kullanicilar where eposta=?",Long.class,tech);
+        // V44 increments the account version on every update. Finish setup before opening the form.
+        if (workerLogin) db.update("update kullanicilar set parola=? where id=?",encoder.encode(password),worker);
         db.update("insert into platform_sirket_profili(sirket_id,kullanici_limiti,abonelik_durumu) values(?,3,'AKTIF')",company);
         String account=UUID.randomUUID()+"@example.org";
         manager=db.queryForObject("""
@@ -182,15 +188,21 @@ class DenetimKullaniciE2E extends E2EDestek {
     }
 
     @Test void rolVeYetki() throws Exception {
-        platform("/WORKER/duzenle");
-        db.update("update kullanicilar set parola=? where id=?",encoder.encode(password),worker);
+        platform("/WORKER/duzenle", true);
         page.centeredClick(By.xpath("//button[strong[contains(.,'Şirket Yöneticisi')]]"));
         By old=By.xpath("//button[strong[contains(.,'Teknisyen')] and @aria-pressed='true']");
         if (!browser.findElements(old).isEmpty()) page.centeredClick(old);
         reason();
+        browser.executeScript("performance.clearResourceTimings()");
         page.button("İncele ve Kaydet");
         page.wait.until(ExpectedConditions.alertIsPresent()).accept();
         page.text("Kullanıcı Detayı");
+        // The next login loads a new document and discards this resource timeline.
+        String endpoint = "/api/super-admin/kullanicilar/" + worker + "/guncelle";
+        Object status = page.wait.until(driver -> browser.executeScript(
+                "return performance.getEntriesByName(location.origin + arguments[0]).at(-1)?.responseStatus ?? null",
+                endpoint));
+        assertEquals(200L, status);
         count(1,"kullanici_rolleri k join roller r on r.id=k.rol_id where k.kullanici_id=? and r.ad='SIRKET_ADMIN'",worker);
         page.logout();
         login("",tech);

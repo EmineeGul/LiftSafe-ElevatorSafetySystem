@@ -604,3 +604,15 @@ Jenkins Gate → ZIP ve SHA → [Compose denetleyicisi](../../ai-agent/local_dep
 ## PDD-075-D3
 
 NFR-03 → DosyaBicimi.temizAd → [Java](../../ai-agent/review/PDD-075-D3/review/ReviewTest.java) ve [onarım](../../ai-agent/review/PDD-075-D3/repairs/ReviewTest.java) → [iki mutasyon kanıtı](../reports/075-D3-groq.md). Gate BLOCKED.
+
+## PDD-075-G2.2
+
+[İstek](../prompts/075-G2.2-jenkins.md) → V44 hesap sürümü → [rolVeYetki](../../backend/src/e2e/java/com/liftsafe/e2e/DenetimKullaniciE2E.java) → [#69 ve hedefli PASS](../reports/075-G2.2-jenkins.md)
+
+## PDD-075-G2.3
+
+[İstek](../prompts/075-G2.3-jenkins.md) → V44 ve PlatformHesapYonetimi → [HTTP 409, Chrome tekrarları ve #68 yayın denetimi](../reports/075-G2.3-jenkins.md) → BLOCKED
+
+## PDD-075-G2.4
+
+[İstek](../prompts/075-G2.4-jenkins.md) → rolVeYetki HTTP 200 ve [Jenkinsfile](../../Jenkinsfile) → [3/3 PASS, SYSTEM ve #68 doğrulaması](../reports/075-G2.4-jenkins.md) → READY
