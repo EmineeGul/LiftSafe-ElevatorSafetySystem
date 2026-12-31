@@ -19,21 +19,40 @@ class ContainerTests(unittest.TestCase):
                 box.invoke(Path("input"), "")
             self.assertEqual(cli.call_count, 1)
 
+    def test_stage_only(self):
+        failure = subprocess.CompletedProcess([], 1, "", "LS_STAGE_limits\nLS_STAGE_compile\nprivate")
+        with patch.object(box, "docker", side_effect=[response("sha256:"+"a"*64), response(), response(), failure, response(), response()]):
+            with self.assertRaises(box.Blocked) as caught:
+                box.invoke(Path("input"), "")
+            self.assertEqual(caught.exception.diagnostic, dict(stage="compile", exit_code=1))
+
     def test_limits_and_cleanup(self):
         for outcome in (response(code=1), subprocess.TimeoutExpired("docker", 45)):
             with patch.object(box, "docker", side_effect=[
-                    response("sha256:"+"a"*64), outcome, response()]) as cli:
+                    response("sha256:"+"a"*64), response(), response(), outcome, response(), response()]) as cli:
                 with self.assertRaisesRegex(box.Blocked, "BLOCKED"):
                     box.invoke(Path("input"), "")
-                run = cli.call_args_list[1]
+                run = cli.call_args_list[3]
                 self.assertEqual(run.kwargs["timeout"], 45)
                 for flag in ("--network=none", "--user=65534:65534", "--cap-drop=ALL",
                              "--read-only", "--security-opt=no-new-privileges",
                              "--cpus=1", "--memory=512m", "--pids-limit=64",
-                             "type=bind,src=input,dst=/input,readonly", "-i"):
+                             "--volumes-from", run.args[2]+"-input:ro", "-i"):
                     self.assertIn(flag, run.args)
-                self.assertEqual(run.args.count("--mount"), 1)
-                cli.assert_called_with("rm", "-f", run.args[2])
+                self.assertNotIn("--mount",run.args)
+                self.assertEqual(cli.call_args_list[4].args,("rm","-fv",run.args[2]))
+                cli.assert_called_with("rm", "-fv", run.args[2]+"-input")
+
+    def test_copy_failure_never_starts_worker(self):
+        replies = [response("sha256:"+"a"*64), response(), response(code=1), response(), response()]
+        with patch.object(box, "docker", side_effect=replies) as cli:
+            with self.assertRaisesRegex(box.Blocked, "BLOCKED:input_copy"):
+                box.invoke(Path("input"), "")
+            calls = [call.args for call in cli.call_args_list]
+            self.assertEqual([args[0] for args in calls], ["image","create","cp","rm","rm"])
+            self.assertIn("type=volume,dst=/input,volume-nocopy",calls[1])
+            self.assertEqual(calls[2],("cp","input/.",calls[1][2]+":/input"))
+            self.assertEqual(calls[-1],("rm","-fv",calls[1][2]))
 
     def test_mutation_verdicts(self):
         body = proposals.BODIES["junit"].replace("VALUE", "abcde")

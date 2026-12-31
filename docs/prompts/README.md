@@ -248,6 +248,9 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-076-A | Jenkins süreleri | 2026-12-31 | CI | [Prompt](076-A-analiz.md) | [Rapor](../reports/076-A-analiz.md) | Analiz |
 | PDD-076-B | AI ve CI optimizasyonu | 2026-12-31 | CI | [Prompt](076-B-optimizasyon.md) | [Rapor](../reports/076-B-optimizasyon.md) | Hedefli PASS |
 | PDD-078-A | Türkçe Streamlit paneli | 2026-12-31 | AI | [Prompt](078-A-panel.md) | [Rapor](../reports/078-A-panel.md) | Chrome ve çevrimdışı analiz doğrulandı |
+| PDD-078-B | Gereksinim ayrıntıları ve hedefli test | 2026-12-31 | AI | [Prompt](078-B-panel.md) | [Rapor](../reports/078-B-panel.md) | Chrome ve 12 test geçti, canlı zincir ve #71 kısmi |
+| PDD-078-C | DR-01 canlı zinciri ve Docker | 2026-12-31 | AI | [Prompt](078-C-panel.md) | [Rapor](../reports/078-C-panel.md) | Zincir PASS, #71 PARTIAL |
+| PDD-078-C2/D | SYSTEM ve DR-01 onay akışı | 2026-12-31 | AI | [Prompt](078-C2-D-panel.md) | [Rapor](../reports/078-C2-D-panel.md) | SYSTEM, mutasyon ve onaylı Maven testi geçti |
 | PDD-075-F1 | Dağıtım ön kontrolü | 2026-12-30 | CI | [Prompt](075-F1-on-kontrol.md) | [Rapor](../reports/075-F1-on-kontrol.md) | BLOCKED · #66 referans hazır |
 | PDD-075-E | Yerel Compose dağıtımı | 2026-12-30 | CI | [Prompt](075-E-deploy.md) | [Rapor](../reports/075-E-deploy.md) | 14 test geçti · Canlı doğrulama bekliyor |
 | PDD-075-D3 | Anonim Java ve onarım | 2026-12-30 | AI/CI | [Prompt](075-D3-groq.md) | [Rapor](../reports/075-D3-groq.md) | 2 mutasyon · REVIEW_ONLY |

@@ -56,8 +56,10 @@ DOCKER = ["docker", "--host", ("npipe:////./pipe/dockerDesktopLinuxEngine"
 # Only fixed commands go through sh. Fixture values are positional arguments.
 WORKER = r"""
 set -eu
+echo LS_STAGE_isolation >&2
 test "$(id -u)" = 65534
 test "$(id -G)" = 65534
+grep -Eq ' /input ro(,| )' /proc/self/mountinfo
 test ! -w /input
 test ! -w /input/ReviewTest.java
 test -z "${GROQ_API_KEY-}${DATABASE_URL-}${PGPASSWORD-}${JENKINS_URL-}"
@@ -82,15 +84,19 @@ test -w /work
 grep -Eq '^NoNewPrivs:[[:space:]]+1$' /proc/self/status
 grep -Eq '^CapEff:[[:space:]]+0+$' /proc/self/status
 grep -Eq '^Seccomp:[[:space:]]+2$' /proc/self/status
+echo LS_STAGE_limits >&2
 cd /sys/fs/cgroup
 test "$(cat memory.max)" = 536870912
 test "$(cat memory.swap.max)" = 0
 test "$(cat pids.max)" = 64
 test "$(cat cpu.max)" = "100000 100000"
 cd /work
+echo LS_STAGE_jdk >&2
 javac -version | grep -q '^javac 17[.]'
 cp -R /input/* /work/
+echo LS_STAGE_compile >&2
 javac -J-Xmx192m -proc:none --release 17 -encoding UTF-8 -classpath '.:lib/*' -d . *.java
+echo LS_STAGE_junit >&2
 exec java -Xmx128m -XX:ActiveProcessorCount=1 -XX:+DisableAttachMechanism \
     -Djava.security.manager -Djava.security.policy==sandbox.policy \
     -Duser.home=. -Djava.io.tmpdir=. -Dfile.encoding=UTF-8 "-Dfixture.accept=$1" \
@@ -114,22 +120,39 @@ def invoke(d, fixture):
         digest = image.stdout.strip()
         if image.returncode or not re.fullmatch("sha256:[a-f0-9]{64}", digest):
             raise Blocked("BLOCKED:docker_or_image")
+        limits = ("--pull=never", "--network=none", "--ipc=none",
+                  "--user=65534:65534", "--cap-drop=ALL", "--security-opt=no-new-privileges",
+                  "--read-only", "--cpus=1", "--memory=512m", "--memory-swap=512m",
+                  "--pids-limit=64", "--log-driver=none", "--cgroupns=private")
+        staging = name+"-input"
         try:
+            # Avoid binding a private SYSTEM temp directory. Only
+            # the client reads it. This holder never starts and owns one anonymous volume.
+            created = docker("create", "--name", staging, *limits,
+                             "--mount", "type=volume,dst=/input,volume-nocopy",
+                             "--entrypoint=/usr/bin/false", digest)
+            if created.returncode:
+                raise Blocked("BLOCKED:input_create")
+            if docker("cp", str(d)+"/.", staging+":/input").returncode:
+                raise Blocked("BLOCKED:input_copy")
             result = docker(
-                "run", "--name", name, "--pull=never", "--network=none", "--ipc=none",
-                "--user=65534:65534", "--cap-drop=ALL", "--security-opt=no-new-privileges",
-                "--read-only", "--cpus=1", "--memory=512m", "--memory-swap=512m",
-                "--pids-limit=64", "--log-driver=none", "--cgroupns=private",
-                "--mount", f"type=bind,src={d},dst=/input,readonly",
+                "run", "--name", name, *limits, "--volumes-from", staging+":ro",
                 "--tmpfs", "/work:rw,noexec,nosuid,nodev,size=128m,uid=65534,gid=65534,mode=700",
                 "--workdir=/work", "--entrypoint=/usr/bin/env", digest,
                 "-i", "HOME=/work", "TMPDIR=/work", "PATH=/opt/java/openjdk/bin:/usr/bin:/bin",
                 "timeout", "-k", "2", "30", "sh", "-c", WORKER, "review", fixture, timeout=45)
         finally:
-            if docker("rm", "-f", name).returncode:
-                raise Blocked("BLOCKED:cleanup:" + name)
+            try:
+                if docker("rm", "-fv", name).returncode:
+                    raise Blocked("BLOCKED:cleanup:" + name)
+            finally:
+                if docker("rm", "-fv", staging).returncode:
+                    raise Blocked("BLOCKED:cleanup:" + staging)
         if result.returncode:
-            raise Blocked("BLOCKED:container_execution")
+            stages = re.findall(r"^LS_STAGE_(isolation|limits|jdk|compile|junit)$", result.stderr or "", re.M)
+            error = Blocked("BLOCKED:container_execution")
+            error.diagnostic = dict(stage=stages[-1] if stages else "startup", exit_code=result.returncode)
+            raise error
         return result.stdout.strip()
     except (OSError, subprocess.SubprocessError) as exc:
         raise Blocked("BLOCKED:docker_unavailable") from exc
@@ -176,7 +199,12 @@ def check(kind, source, *, broken=None):
                 d.chmod(0o755)
                 for entry in d.rglob("*"):
                     entry.chmod(0o755 if entry.is_dir() else 0o644)
-            result = invoke(d, "" if files else (after if mutant else before))
+            try:
+                result = invoke(d, "" if files else (after if mutant else before))
+            except Blocked as error:
+                if hasattr(error, "diagnostic"):
+                    error.diagnostic["mutation"] = bool(mutant)
+                raise
             if mutant is None:
                 if result != "ASSERTION":
                     raise Blocked("failure_not_reproduced")

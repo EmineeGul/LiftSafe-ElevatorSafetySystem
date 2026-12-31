@@ -260,3 +260,7 @@ Jenkins Gate → ZIP ve SHA → [Compose denetleyicisi](../../ai-agent/local_dep
 ## PDD-075-D3
 
 NFR-03 → DosyaBicimi.temizAd → [Java](../../ai-agent/review/PDD-075-D3/review/ReviewTest.java) ve [onarım](../../ai-agent/review/PDD-075-D3/repairs/ReviewTest.java) → [iki mutasyon kanıtı](../reports/075-D3-groq.md). Gate BLOCKED.
+
+## PDD-078-C2/D
+
+DR-01 · Rol varlığı alt davranışı → [ReviewTest.mockitoBoundary](../../backend/src/test/java/com/liftsafe/service/ReviewTest.java) → [hedefli sonuç](../reports/078-C2-D-panel.md).

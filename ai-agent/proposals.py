@@ -120,12 +120,14 @@ def history(db):
                                          (os.environ["JOB_NAME"],))}
 
 
-def propose(client, gaps, diff):
+def propose(client, gaps, diff, target=None):
     backend = ROOT.parent/"backend"
     xml = ET.parse(backend/"target/site/jacoco/jacoco.xml").getroot()
     ranked = candidates(gaps, diff, xml, backend)
     with closing(connect()) as db:
         known = history(db)
+    if target is not None:
+        ranked = [row for row in ranked if row["requirement"] == target]
     pick = next((c for c in ranked if fingerprint(c["kind"]) not in known), None)
     if not pick:
         return dict(status="skipped", reason="no_unique_target")
@@ -193,6 +195,8 @@ def verify():
                             sha256=hashlib.sha256((folder/"ReviewTest.java").read_bytes()).hexdigest())
             except Blocked as error:
                 item.update(status="rejected", reason=str(error))
+                if hasattr(error, "diagnostic"):
+                    item["diagnostic"] = error.diagnostic
             except (OSError, subprocess.SubprocessError) as error:
                 item.update(status="rejected", reason=type(error).__name__)
         item.update(build=int(os.environ["BUILD_NUMBER"]), job=os.environ["JOB_NAME"],

@@ -620,3 +620,17 @@ NFR-03 → DosyaBicimi.temizAd → [Java](../../ai-agent/review/PDD-075-D3/revie
 ## PDD-076-B
 
 [076-A](../reports/076-A-analiz.md) → [076-B](../prompts/076-B-optimizasyon.md) → DR-01 [şema ve bütçe](../../ai-agent/test_review.py), NFR-01 [oturum](../../ai-agent/test_runner.py), [JAR](../../ai-agent/verified-jar.ps1), [Chrome](../../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) → [ölçümler](../reports/076-B-optimizasyon.md).
+
+## PDD-078-B
+
+[İstek](../prompts/078-B-panel.md) → DR-01, FR-08, NFR-03 → [hedef](../../ai-agent/test_review.py), [kanıt ve ekleme](../../ai-agent/test_panel_details.py), [Docker tanısı](../../ai-agent/test_review_box.py) → [rapor](../reports/078-B-panel.md).
+
+## PDD-078-C
+
+[İstek](../prompts/078-C-panel.md) → DR-01 P0 rol sorgusu → [izolasyon ve temizlik](../../ai-agent/test_review_box.py), [canlı mutasyon](../../ai-agent/live_review_box.py) → [sonuçlar ve #71](../reports/078-C-panel.md).
+
+## PDD-078-C2/D
+
+[İstek](../prompts/078-C2-D-panel.md) → DR-01 → RolServisi.rolMevcutMu → [SYSTEM girdi kontrolü ve izole mutasyon](../reports/078-C2-D-panel.md).
+
+DR-01 → [ReviewTest.mockitoBoundary](../../backend/src/test/java/com/liftsafe/service/ReviewTest.java) → [birim testi envanteri](02-unit-test-envanteri.md#reviewtest) → hedefli Maven 1/1 PASS. Rol bağlantılarının tümü bu testle doğrulanmaz.

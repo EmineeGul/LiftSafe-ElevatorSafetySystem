@@ -80,12 +80,12 @@ def runs():
                   reverse=True)
 
 
-def start(task, source, prior=0):
+def start(task, source, prior=0, target=None):
     if task not in PLANS or source not in archives() or busy():
         raise ValueError("Jenkins")
     folder = RUNS / str(time.time_ns())
     folder.mkdir(parents=True)
-    write(folder, "state", dict(task=task, source=source, prior=prior, start=time.time(),
+    write(folder, "state", dict(task=task, source=source, prior=prior, target=target, start=time.time(),
                                 status="QUEUED", steps=[]))
     env = {k:v for k,v in os.environ.items() if k.upper() in {
         "PATH","TEMP","TMP","LOCALAPPDATA","APPDATA","USERPROFILE","SYSTEMROOT","COMSPEC",

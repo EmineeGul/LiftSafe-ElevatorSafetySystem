@@ -145,3 +145,9 @@ PDD-061-H **PARTIAL** · Satır kapsamı %75,48’den %76,22’ye yükseldi. V29
 [PDD-076-B · Jenkins optimizasyonu](docs/reports/076-B-optimizasyon.md) · Tek ajanda paralel paketleme, SHA-256 doğrulamalı AI çalıştırıcısı ve sınırlı assertion seçimi. [Önceki ölçümler](docs/reports/076-A-analiz.md).
 
 [PDD-078-A · Türkçe AI Agent paneli](docs/reports/078-A-panel.md) · Proje kökünden `.\ai-agent\panel.cmd` ile başlatın ve [localhost:8501](http://localhost:8501) adresini açın.
+
+[PDD-078-B · Gereksinim ayrıntıları](docs/reports/078-B-panel.md) · Eksik test analizinde satırın solundaki kutuyu seçin. Desteklenen hedeflerde Groq onayından sonra Mutasyon doğrulaması bölümünde adayı inceleyin. Başarılı yerel kaydı seçerek testi ayrı onayla ekleyebilirsiniz.
+
+[PDD-078-C · Canlı DR-01 doğrulaması ve Docker bulguları](docs/reports/078-C-panel.md) · Mutasyon için Docker Desktop Linux Engine ve yerel JDK imajı gerekir.
+
+[PDD-078-C2/D · LocalSystem Docker kontrolü ve DR-01](docs/reports/078-C2-D-panel.md)

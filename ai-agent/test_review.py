@@ -41,6 +41,13 @@ class ReviewTests(unittest.TestCase):
         file.write_text('assertEquals("a.abcde", DosyaBicimi.temizAd("a.abcde"));')
         self.assertEqual(order(), ["mockito"])
 
+    def test_target_no_fallback(self):
+        client = unittest.mock.Mock(calls=0)
+        self.assertEqual(p.propose(client,self.gaps,self.diff,"FR-08")["status"], "skipped")
+        client.generate.assert_not_called()
+        client.generate.return_value = dict(status="PASS",data=dict(value="TEKNISYEN",expected="assertTrue"))
+        self.assertEqual(p.propose(client,self.gaps,self.diff,"DR-01")["kind"], "mockito")
+
     def test_closed_code(self):
         good = p.BODIES["junit"].replace("VALUE", "abcde")
         for bad in ("assertTrue(true);", "System.exit(0);", good+" /* extra */",

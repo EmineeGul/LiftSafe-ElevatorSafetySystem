@@ -163,3 +163,5 @@ Kontrol kökeninde `/v1/liftsafe/` altında HTTP 200 ve JSON yanıtı beklenir. 
 İstemci geçişten önce, sonra ve geri dönüşte sağlık, ana sayfa özeti, boş gövdeli giriş isteğinin HTTP 400 ile reddi ve release.json SHA eşleşmesini denetler. API kontrolü başarılı oturum açmayı sınamaz. Başarısız geçiş geri alınsa bile sonuç FAIL kalır. UNVERIFIED durumunda otomatik tekrar yerine operatör doğrulaması gerekir. Eksik hedefte Deploy aşaması çalıştırılmamış olarak işaretlenir, CI sonucu ayrı kalır. `reports/deployment.json` ve Dashboard bu ayrımı gösterir.
 
 Çevrimdışı kontrol için ai-agent dizininde `python -B -m unittest test_deployment` çalıştırın.
+
+[PDD-078-C](../docs/reports/078-C-panel.md) · Docker istemcisi hazırlanan girdileri geçici anonim birime kopyalar. Çalıştırıcı /input bağlantısının salt okunur olduğunu denetler. Canlı sınama için ai-agent dizininde `python -B -m unittest live_review_box` çalıştırılır.

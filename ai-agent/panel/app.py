@@ -11,6 +11,10 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import core as c
+sys.path.append(str(c.AGENT))
+import proposals
+from details import explain, test_sources, module_name, result_name, approved_source, install
+supported = {rule[0] for rule in proposals.RULES.values()}
 
 st.set_page_config(page_title="LiftSafe · Ajan merkezi", page_icon="◈", layout="wide")
 st.markdown("""<style>
@@ -40,6 +44,8 @@ colors = {"PASS":"#55dfbf","FAIL":"#fb8094","BLOCKED":"#ffc76a"}
 reasons = {
     "incomplete_agent":"Ajan tüm adımları tamamlayamadı.",
     "test_failure":"Uygulama testlerinde hata bulundu.",
+    "BLOCKED:input_create":"Docker girdi birimi oluşturulamadı.",
+    "BLOCKED:input_copy":"Yalıtılmış test girdileri Docker birimine kopyalanamadı.",
     "BLOCKED:container_execution":"Docker doğrulama işlemi tamamlanamadı.",
     "BLOCKED:docker_or_image":"Docker motoru veya onaylı imaj kullanılamıyor.",
     "unsafe_or_invalid_assertion":"Öneri izinli doğrulama kuralıyla eşleşmedi.",
@@ -64,9 +70,9 @@ def table(rows, empty="Bu kaynakta kayıt yok."):
         st.caption(empty)
 
 
-def launch(task, prior=0):
+def launch(task, prior=0, target=None):
     try:
-        folder, proc = c.start(task, build, prior)
+        folder, proc = c.start(task, build, prior, target)
     except (OSError, ValueError):
         st.error("İşlem başlatılamadı. Jenkins durumunu ve dizin izinlerini kontrol edin.")
         return
@@ -165,26 +171,27 @@ def tests():
             st.code(java.read_text("utf8"), language="java")
 
 
-def action(task):
+def action(task, target=None):
     st.caption(f"Kaynak #{build} · Sonuçlar ayrı bir yerel kayda yazılır. Jenkins ve uygulama başlatılmaz.")
     allowed = not blocked
     if "generate" in c.PLANS[task]:
         if not os.getenv("GROQ_API_KEY","").strip():
             st.info("Groq anahtarı işlem ortamında yok. Üretim kapalı.")
             allowed = False
-        confirm = st.checkbox("Bu işlem için Groq kullanımını onaylıyorum · En fazla 3 çağrı, çağrı başına 2.500 token", disabled=not allowed)
+        confirm = st.checkbox("Bu işlem için Groq kullanımını onaylıyorum · En fazla 3 çağrı, çağrı başına 2.500 token", disabled=not allowed, key=f"consent-{task}-{build}-{target}")
         allowed = allowed and confirm
     prior = 0
     if task=="verify":
         pending = [p for p in manual if (p/"proposal.tmp").is_file() and
                    c.read(p,"state").get("source")==build and c.read(p,"state").get("status")=="PASS"]
         if pending:
-            prior = st.selectbox("Bekleyen yerel öneri", pending, format_func=stamp).name
+            prior = st.selectbox("Bekleyen yerel öneri", pending, format_func=lambda p: stamp(p)+" · "+(c.read(p,"state").get("target") or "Genel")).name
+            st.code((c.RUNS/prior/"preview.java").read_text("utf8"), language="java")
         else:
             st.info("Bekleyen öneri yok. Önce aynı kaynak için yeni test üretin.")
             allowed = False
     if st.button(tasks[task]+" başlat", type="primary", disabled=not allowed):
-        launch(task, prior)
+        launch(task, prior, target)
 
 
 if page==pages[0]:
@@ -234,10 +241,47 @@ elif page==pages[1]:
             "Saniye":s.get("seconds")} for p in manual[:15] if (s:=c.read(p,"state"))])
 elif page==pages[2]:
     action("gaps")
-    selected = st.multiselect("Durum",["missing","partial","verified"],default=["missing","partial"],format_func=labels.get)
-    table([{"Gereksinim":x["id"],"Öncelik":x["priority"],"Durum":labels.get(x["status"],x["status"]),
-            "Modül":x["module"],"Konu":x["topic"],"Doğrudan kanıt":len(x["evidence"]),
-            "Eksik metot":", ".join(x.get("missing_methods",[]))} for x in gaps.get("scenarios",[]) if x["status"] in selected])
+    reqs = get("requirements")
+    rows = gaps.get("scenarios", [])
+    search = st.text_input("Gereksinim, açıklama veya test ara").lower().replace("̇","")
+    left, right = st.columns(2)
+    selected = left.multiselect("Durum", ["missing","partial","verified"], format_func=labels.get)
+    modules = right.multiselect("Modül", sorted({x["module"] for x in rows}), format_func=module_name)
+    priorities = left.multiselect("Öncelik", ["P0","P1","P2"])
+    categories = right.multiselect("Eksiklik türü", ["Test kaynağı eksik","Kanıt eksik","Başarısız sonuç","Doğrulandı"])
+    sources = test_sources()
+    matches = []
+    for x in rows:
+        key = x["id"]
+        req = reqs.get(key,{})
+        category, why = explain(x,req,sources)
+        if ((selected and x["status"] not in selected) or (modules and x["module"] not in modules)
+            or (priorities and x["priority"] not in priorities) or (categories and category not in categories)
+            or search not in str((x,req,category,module_name(x["module"]))).lower().replace("̇","")):
+            continue
+        matches.append((x,req,category,why))
+    st.caption(f"{len(matches)} / {len(rows)} gereksinim · JUnit sonuçları seçilen kayıttan, kaynak kontrolü güncel yerel testlerden.")
+    if matches:
+        event = st.dataframe([{"Gereksinim":x["id"],"Öncelik":x["priority"],"Durum":labels[x["status"]],
+            "Değerlendirme":cat,"Modül":module_name(x["module"]),"Doğrudan kanıt":len(x["evidence"]),
+            "Beklenen davranış":r.get("expected","")} for x,r,cat,_ in matches],
+            hide_index=True,on_select="rerun",selection_mode="single-row",key="grid"+str(folder)+str([v[0]["id"] for v in matches]))
+        st.caption("Ayrıntılar için bir satıra tıklayın.")
+        x,r,cat,why = matches[(event.selection.rows or [0])[0]]
+        key = x["id"]
+        st.subheader(key+" · "+cat)
+        st.write(r.get("expected","Açıklama kayıtlı değil."))
+        st.caption(r.get("source",""))
+        st.write(why)
+        st.write("Eşlenen metot ve sınıflar", ", ".join(r.get("methods",[])+r.get("classes",[])) or "Eşleme yok")
+        for title,field in [("Doğrudan testler","evidence"),("Dolaylı testler","indirect")]:
+            with st.expander(f"{title} ({len(x[field])})", expanded=field=="evidence"):
+                table([{"Test":tid,"Sonuç":result_name(inv.get("tests",{}).get(tid,{}).get("status"))} for tid in x[field]])
+        if key in supported:
+            st.subheader(key+" için Java testi üret")
+            action("generate",key)
+        else:
+            st.info("Bu gereksinim için izinli Java şablonu yok. Desteklenenler · "+", ".join(sorted(supported)))
 elif page==pages[3]:
     action("generate")
     st.subheader("Üretilen testler")
@@ -246,9 +290,27 @@ elif page==pages[4]:
     action("verify")
     st.subheader("Docker sonucu")
     if proposal:
+        if diag := proposal.get("diagnostic"):
+            stage = {"startup":"Başlatma","isolation":"Yalıtım","limits":"Kaynak sınırları",
+                     "jdk":"JDK ve kopyalama","compile":"Derleme","junit":"JUnit"}.get(diag["stage"],"Bilinmiyor")
+            st.warning(f'{stage} · Çıkış kodu {diag["exit_code"]} · '+("Mutasyon" if diag["mutation"] else "Temel test"))
         st.write("Gereksinim",proposal.get("requirement","—"),"·",proposal.get("kind","—"))
         st.write(labels.get(proposal["status"],proposal["status"]),reasons.get(proposal.get("reason"),proposal.get("reason","")))
         tests()
+        if choice != "archive" and state.get("status") == "PASS" and proposal.get("status") == "accepted":
+            source = approved_source(folder,proposal)
+            if source:
+                st.code(source,language="java")
+                consent = st.checkbox("Bu testi backend test kaynaklarına eklemeyi onaylıyorum",key="add"+choice+proposal["sha256"])
+                if st.button("Test dosyasını ekle",disabled=blocked or not consent):
+                    try:
+                        with c.lock():
+                            install(folder,proposal,source)
+                        st.success("ReviewTest.java eklendi.")
+                    except (OSError,ValueError):
+                        st.error("Kayıt değişti, Jenkins meşgul veya hedef mevcut. Yazma durduruldu.")
+            else:
+                st.warning("Test bütünlüğü doğrulanamadı.")
     else:
         st.caption("Bu kayıtta mutasyon raporu yok.")
 elif page==pages[5]:

@@ -85,7 +85,21 @@ def run(folder, scratch):
             # Only the proposal selector needs an alternate evidence tree.
             proposals.ROOT = scratch/"ai-agent"
             try:
-                ci.generate(True)
+                target_id = state.get("target")
+                if target_id:
+                    require(target_id in entries and any(rule[0] == target_id for rule in proposals.RULES.values()),
+                            "Desteklenmeyen gereksinim.")
+                    client = ci.Groq()
+                    item = proposals.propose(client, {"scenarios": gaps}, diff, target_id)
+                    write(folder, "scenarios", dict(scenarios=[], calls=client.calls, tokens=client.tokens,
+                                                    unknown_usage=client.unknown))
+                    if item["status"] != "pending":
+                        write(folder, "proposals", item)
+                        raise RuntimeError("Uygun benzersiz aday yok veya üretim reddedildi.")
+                    import json
+                    (folder/"proposal.tmp").write_text(json.dumps(item), "utf8")
+                else:
+                    ci.generate(True)
             finally:
                 os.environ.pop("GROQ_API_KEY", None)
             import json
@@ -104,6 +118,13 @@ def run(folder, scratch):
                 require(previous.get("source") == source and previous.get("status") == "PASS"
                         and previous.get("task") == "generate", "Doğrulanacak üretim bulunamadı.")
                 require((prior/"preview.java").is_file(), "Doğrulanabilir Java adayı yok.")
+                import json
+                candidate = json.loads((prior/"proposal.tmp").read_text("utf8"))
+                require(candidate.get("status") == "pending" and
+                        proposals.RULES[candidate["kind"]][0] == candidate["requirement"] and
+                        previous.get("target") in (None, candidate["requirement"]) and
+                        proposals.render(candidate["kind"], candidate["body"]) == (prior/"preview.java").read_text("utf8"),
+                        "Önizleme değişti.")
                 (prior/"proposal.tmp").rename(folder/"proposal.tmp")
             item = proposals.verify()
             require(proposals.gate(item) and item["status"] == "accepted",

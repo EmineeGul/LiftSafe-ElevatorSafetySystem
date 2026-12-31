@@ -288,3 +288,11 @@ Hedef sınıf [DosyaBicimi](../../backend/src/main/java/com/liftsafe/service/Dos
 | onMbUstuDosyaOkunmadanReddedilir | 10 MB üstü dosyanın okunmadan reddi | 1 |
 | pngIcerigiFarkliMimeIleBildirilemez | PNG için yanlış MIME bildirimi | 1 |
 | belgeIcerigiSirketArizaVeDosyaKapsamindaAranir | Şirket, arıza ve belge kimlikleriyle içerik erişimi | 1 |
+
+## [ReviewTest](../../backend/src/test/java/com/liftsafe/service/ReviewTest.java)
+
+Hedef sınıf [RolServisi](../../backend/src/main/java/com/liftsafe/service/RolServisi.java) · Rol varlık sorgusu
+
+| Metot | Tür | Amaç | Beklenen davranış | Gereksinim | PDD |
+|---|---|---|---|---|---|
+| `mockitoBoundary` | Mockito | Rol varlığını sorgulama | Depo TEKNISYEN için true döndürdüğünde servis true döndürür | DR-01 | PDD-078-D |
