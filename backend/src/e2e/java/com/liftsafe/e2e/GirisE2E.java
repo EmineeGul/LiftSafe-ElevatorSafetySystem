@@ -68,6 +68,7 @@ abstract class E2EDestek {
     @Autowired JdbcTemplate db;
     @Autowired PasswordEncoder encoder;
     ChromeDriver browser;
+    private ChromeDriverService service;
     GirisPage page;
     final String name = UUID.randomUUID().toString();
     final String email = name + "@example.org";
@@ -81,14 +82,26 @@ abstract class E2EDestek {
             values (?,?,?,?,false) returning id
             """, Long.class, name, name, email, encoder.encode(password));
         assertEquals(1, db.update("insert into kullanici_rolleri select ?,id from roller where ad='SUPER_ADMIN'", id));
-        browser = new ChromeDriver(new ChromeOptions().addArguments("--headless=new","--window-size=1440,960"));
+        var profile = java.nio.file.Files.createTempDirectory(
+                java.nio.file.Path.of(Objects.requireNonNull(System.getenv("PDD_IZOLE_TEMP"))), "chrome-");
+        var options = new ChromeOptions().setBinary(Objects.requireNonNull(System.getenv("LIFTSAFE_CHROME")))
+                .addArguments("--headless=new","--window-size=1440,960","--user-data-dir="+profile,
+                        "--no-first-run","--no-default-browser-check","--remote-debugging-pipe");
+        service = new ChromeDriverService.Builder()
+                .usingDriverExecutable(new java.io.File(Objects.requireNonNull(System.getenv("LIFTSAFE_CHROMEDRIVER"))))
+                .usingAnyFreePort().build();
+        browser = new ChromeDriver(service, options);
         ProcessHandle.current().descendants().forEach(p -> System.out.println("E2E child="+p.pid()
                 +" start="+p.info().startInstant()+" parent="+p.parent().map(ProcessHandle::pid)+" command="+p.info().command()));
         page = new GirisPage(browser);
     }
 
     @AfterEach void stop() {
-        if (browser != null) browser.quit();
+        try {
+            if (browser != null) browser.quit();
+        } finally {
+            if (service != null) service.stop();
+        }
     }
 
     Long id, company;

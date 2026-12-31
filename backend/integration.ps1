@@ -1,5 +1,11 @@
-param([switch]$E2E,[switch]$C2,[switch]$C3,[switch]$C4,[switch]$Coverage,[switch]$AiAgent,[switch]$DeferReport)
+param([switch]$E2E,[switch]$C2,[switch]$C3,[switch]$C4,[switch]$Coverage,[switch]$AiAgent,[switch]$DeferReport,[switch]$Regression67)
 $ErrorActionPreference = 'Stop'
+if ($Regression67 -or $E2E -or $C2 -or $C3 -or $C4) {
+    if ($Regression67 -and ($Coverage -or $E2E -or $C2 -or $C3 -or $C4 -or $AiAgent)) { throw 'Standalone regression only' }
+    if ([Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners() |
+        Where-Object Port -in 8085,5175) { throw 'LiftSafe port occupied' }
+    . "$PSScriptRoot\chrome-local.ps1"
+}
 $bin = if ($env:PG_BIN) { $env:PG_BIN } else { 'C:\Program Files\PostgreSQL\17\bin' }
 $root = Join-Path $env:TEMP ("liftsafe-" + [guid]::NewGuid())
 $data = Join-Path $root 'pg'
@@ -29,8 +35,9 @@ try {
         & "$PSScriptRoot\..\ai-agent\isolated.ps1" -Workspace $root -PgBin $bin
         return
     }
-    if ($E2E -or $C2 -or $C3 -or $C4) {
-        $suite = if ($C4) { "PlatformE2E" }
+    if ($Regression67 -or $E2E -or $C2 -or $C3 -or $C4) {
+        $suite = if ($Regression67) { "BakimArizaE2E#personelCakismasi+kritikAriza+planGecmisi" }
+                 elseif ($C4) { "PlatformE2E" }
                  elseif ($C3) { "DenetimKullaniciE2E" }
                  elseif ($C2) { "BakimArizaE2E" }
                  else { "GirisE2E,BakimArizaE2E,DenetimKullaniciE2E,PlatformE2E" }

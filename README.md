@@ -24,7 +24,7 @@ Jenkins CI/CD entegrasyonu ve otomatik tetikleme için GitHub webhook’u yapıl
 
 [PDD-075-E · Yerel Docker dağıtımı](deploy/README.md) varsayılan olarak kapalıdır. Jenkins Quality Gate PASS sonrası sürümlü ZIP doğrulanır. AI Agent Dashboard ve `deployment.json` dağıtım sonucunu gösterir. [Doğrulama raporu](docs/reports/075-E-deploy.md)
 
-Windows düğümünde JDK17, Maven3, Node.js, Chrome, Python 3.12+, PostgreSQL 17 ve [ajan ayarları](ai-agent/README.md#pdd-067-i) gerekir. Jenkins Secret Text kimliği `groq-api-key`. Her build sonunda mevcut JUnit ve Selenium XML’leri, Vite günlüğü, JaCoCo, AI Agent ve Quality Dashboard çıktıları arşivlenir. [Statik doğrulama](docs/reports/067-I-ai-agent.md)
+Windows düğümünde JDK17, Maven3, Node.js, Chrome, yerel ChromeDriver, Python 3.12+, PostgreSQL 17 ve [ajan ayarları](ai-agent/README.md#pdd-067-i) gerekir. Jenkins Secret Text kimliği `groq-api-key`. Her build sonunda mevcut JUnit ve Selenium XML’leri, Vite günlüğü, JaCoCo, AI Agent ve Quality Dashboard çıktıları arşivlenir. [Statik doğrulama](docs/reports/067-I-ai-agent.md)
 
 [PDD-073 · Hata analizi](docs/reports/073-hata-analizi.md) test hatalarını AI Agent Dashboard’da gösterir. [İsteğe bağlı Groq önerileri](ai-agent/README.md#pdd-073) yalnız insan incelemesine sunulur. Başarısız build engelli kalır.
 
@@ -73,6 +73,8 @@ Komut test çalıştırmadan mevcut Surefire, Failsafe ve JaCoCo raporlarını o
 ## Selenium ile uçtan uca testler (PDD-057-C4)
 
 Java 17, Maven, Chrome, PostgreSQL 17 araçları (gerekirse PG_BIN), Node.js ve kurulu frontend bağımlılıkları gerekir. 8085 ve 5175 portları boşken proje kökünde çalıştırın.
+
+[PDD-075-F4](docs/reports/075-F4-selenium.md) kapsamında [yerel sürücü kontrolü](backend/chrome-local.ps1) Chrome'u Program Files altında arar. Chrome güncellendiğinde ilk üç sürüm bileşeni eşleşen güvenilir ChromeDriver'ı önceden `%USERPROFILE%\.cache\selenium\chromedriver\win64\<sürüm>\chromedriver.exe` konumuna kurun. Jenkins LocalSystem için profil kökü `%SystemRoot%\SysWOW64\config\systemprofile`. Eşleşme yoksa test indirme yapmadan durur. #67 için tek tur komutu `powershell.exe -NoProfile -File backend/integration.ps1 -Regression67`. Tam CI paketi için `-E2E -Coverage` kullanılır.
 
 ```powershell
 powershell.exe -NoProfile -File backend/integration.ps1 -C4

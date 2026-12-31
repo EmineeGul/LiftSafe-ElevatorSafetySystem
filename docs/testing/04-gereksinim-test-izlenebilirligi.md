@@ -573,6 +573,10 @@ DR-01, NFR-01, NFR-02, BR-01 ve NFR-07 · [Jenkins #60 fixture düzeltmesi](../r
 
 [İstek](../prompts/075-F2-on-kontrol.md) → SYSTEM Engine ve Nginx, Jenkins kimliği, #66 referansı → [Docker testi](../../ai-agent/test_local_deploy.py) · [Gate testi](../../ai-agent/test_coverage_diff.py) · [Rapor](../reports/075-F2-on-kontrol.md)
 
+## PDD-075-F4
+
+[İstek](../prompts/075-F4-selenium.md) → [yerel sürücü](../../backend/chrome-local.ps1) ve [oturum temizliği](../../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) → [BakimArizaE2E](../../backend/src/e2e/java/com/liftsafe/e2e/BakimArizaE2E.java) personelCakismasi, kritikAriza, planGecmisi → [9/9 ve ön koşullar](../reports/075-F4-selenium.md)
+
 ## PDD-075-F1
 
 [Ön kontrol](../prompts/075-F1-on-kontrol.md) → SYSTEM Docker erişimi, credential, Compose, canlı doğrulayıcı ve #66 kapsam referansı → [PASS/BLOCKED kanıtları](../reports/075-F1-on-kontrol.md).
