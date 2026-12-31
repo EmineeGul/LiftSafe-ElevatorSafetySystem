@@ -1,5 +1,7 @@
 # LiftSafe – Asansör Güvenlik ve Bakım Uygunluk Denetim Sistemi
 
+[PDD konu ve modül dizini](prompts/README.md) · [376 gereksinim](prompts/traceability.md) · [PDD-082 raporu](docs/reports/082-pdd-hiyerarsisi.md)
+
 **[PDD-081-E · #76 green canlı · Proje PARTIAL](docs/reports/081-E-demo.md)** · [Demo rehberi](docs/reports/081-B-final.md) · Hazırlık için proje kökünde `python -I -B deploy/demo.py --start-docker`.
 
 [PDD-075-D3 · Java ve onarım](docs/reports/075-D3-groq.md) · [Dashboard](ai-agent/review/PDD-075-D3/index.html) · 3 çağrı, 1084 token, 2 mutasyon yakalandı.
