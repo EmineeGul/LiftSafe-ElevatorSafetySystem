@@ -1,5 +1,7 @@
 # LiftSafe – Asansör Güvenlik ve Bakım Uygunluk Denetim Sistemi
 
+**[PDD-081-C · Final PARTIAL](docs/reports/081-C-docker.md)** · [#74 blue](http://127.0.0.1:8185/) yeniden erişilebilir. [Panel](http://127.0.0.1:8501/) ve [Jenkins](http://127.0.0.1:8080/login) HTTP 200. #75 FAIL, Gate dağıtımı engelledi. Sunum öncesinde proje kökünde `python -I -B deploy/check_74.py` çalıştırın.
+
 [PDD-075-D3 · Java ve onarım](docs/reports/075-D3-groq.md) · [Dashboard](ai-agent/review/PDD-075-D3/index.html) · 3 çağrı, 1084 token, 2 mutasyon yakalandı.
 
 [PDD-075-D2 · Anonim Groq](docs/reports/075-D2-groq.md) · [Dashboard](ai-agent/review/PDD-075-D2/index.html) · 3 çağrı, 1699 token. Java ve onarım BLOCKED.
@@ -140,7 +142,7 @@ PDD-061-H **PARTIAL** · Satır kapsamı %75,48’den %76,22’ye yükseldi. V29
 
 [PDD-075-G2.2 · Jenkins #69](docs/reports/075-G2.2-jenkins.md) · Rol testi düzeltildi ve hedefli geçti. #68 paket özeti eşleşti. Canlı yayın doğrulanamadı.
 
-[PDD-075-G2.4 · Push READY](docs/reports/075-G2.4-jenkins.md) · #68 blue sağlıklı, rol testi HTTP 200 ile 3/3 geçti. [Önceki engel](docs/reports/075-G2.3-jenkins.md) giderildi.
+[PDD-075-G2.4 · Push READY](docs/reports/075-G2.4-jenkins.md) · #68 blue o tarihte sağlıklı, rol testi HTTP 200 ile 3/3 geçti. [Önceki engel](docs/reports/075-G2.3-jenkins.md) giderildi.
 
 [PDD-076-B · Jenkins optimizasyonu](docs/reports/076-B-optimizasyon.md) · Tek ajanda paralel paketleme, SHA-256 doğrulamalı AI çalıştırıcısı ve sınırlı assertion seçimi. [Önceki ölçümler](docs/reports/076-A-analiz.md).
 
@@ -159,4 +161,6 @@ PDD-061-H **PARTIAL** · Satır kapsamı %75,48’den %76,22’ye yükseldi. V29
 
 [PDD-080-B · Panel ve süre ölçümü](docs/reports/080-B-panel.md) · FR-17 HTTP kanıtı ve rollback görünümü Chrome’da doğrulandı. 128 entegrasyon ve 10 Selenium testi geçti.
 
-[PDD-081-A · Final teknik raporu](docs/reports/081-A-jenkins.md) · #74 CI/CD PASS, 666/666, AI 5/5, blue sağlıklı. Genel durum PARTIAL. 96 gereksinim kısmi veya eksik.
+[PDD-081-B · Teslim kontrolü ve demo](docs/reports/081-B-final.md) · #75 FAILURE, Gate BLOCKED, Deploy atlandı. 081-B kontrolünde 8185 erişilemedi. [376 madde](docs/reports/081-B-matris.md) · 280 doğrulanmış, 50 kısmi, 46 eksik.
+
+[PDD-081-A · Final teknik raporu](docs/reports/081-A-jenkins.md) · #74 CI/CD PASS, 666/666, AI 5/5, blue o tarihte sağlıklı. Genel durum PARTIAL. 96 gereksinim kısmi veya eksik.

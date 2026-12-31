@@ -642,4 +642,8 @@ DR-01 → [ReviewTest.mockitoBoundary](../../backend/src/test/java/com/liftsafe/
 
 [PDD-080-B · Panel ve süre ölçümü](../reports/080-B-panel.md) · FR-17 HTTP kanıtı ve rollback görünümü Chrome’da doğrulandı. 128 entegrasyon ve 10 Selenium testi geçti.
 
-[PDD-081-A · Final teknik raporu](../reports/081-A-jenkins.md) · #74 CI/CD PASS, 666/666, AI 5/5, blue sağlıklı. Genel durum PARTIAL. 96 gereksinim kısmi veya eksik.
+[PDD-081-C · Final PARTIAL](../reports/081-C-docker.md) · #75 envanteri 666 geçiş, FR-08 önerisi engelli. #74 blue, mevcut PostgreSQL birimi ve 44 Flyway kaydı doğrulandı. 376 madde için sınıflandırma değişmedi.
+
+[PDD-081-B · Teslim kontrolü ve demo](../reports/081-B-final.md) · #75 FAILURE, Gate BLOCKED, Deploy atlandı. 081-B kontrolünde 8185 erişilemedi. [376 madde](../reports/081-B-matris.md) · 280 doğrulanmış, 50 kısmi, 46 eksik.
+
+[PDD-081-A · Final teknik raporu](../reports/081-A-jenkins.md) · #74 CI/CD PASS, 666/666, AI 5/5, blue o tarihte sağlıklı. Genel durum PARTIAL. 96 gereksinim kısmi veya eksik.
