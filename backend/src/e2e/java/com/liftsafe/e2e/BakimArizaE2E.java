@@ -96,7 +96,7 @@ class BakimArizaE2E extends E2EDestek {
         prepareCompany();
         template();
         long plan = seedPlan(day.minusDays(2));
-        db.update("update kullanicilar set parola=? where eposta=?",encoder.encode(password),tech);
+        db.update("update kullanicilar set parola=? where eposta=?",passwordHash,tech);
         page.open("#/bakimlar/"+plan);
         page.login(tech,password);
         page.button("Başlat");

@@ -150,13 +150,13 @@ class DenetimKullaniciE2E extends E2EDestek {
         prepareCompany();
         worker=db.queryForObject("select id from kullanicilar where eposta=?",Long.class,tech);
         // V44 increments the account version on every update. Finish setup before opening the form.
-        if (workerLogin) db.update("update kullanicilar set parola=? where id=?",encoder.encode(password),worker);
+        if (workerLogin) db.update("update kullanicilar set parola=? where id=?",passwordHash,worker);
         db.update("insert into platform_sirket_profili(sirket_id,kullanici_limiti,abonelik_durumu) values(?,3,'AKTIF')",company);
         String account=UUID.randomUUID()+"@example.org";
         manager=db.queryForObject("""
             insert into kullanicilar(ad,soyad,eposta,parola,parola_degistirilmeli)
             values ('Platform','Test',?,?,false) returning id
-            """,Long.class,account,encoder.encode(password));
+            """,Long.class,account,passwordHash);
         db.update("insert into kullanici_rolleri select ?,id from roller where ad='SUPER_ADMIN'",manager);
         login(users+suffix.replace("WORKER",worker.toString()).replace("COMPANY","LS-"+company),account);
     }

@@ -151,3 +151,10 @@ PDD-061-H **PARTIAL** · Satır kapsamı %75,48’den %76,22’ye yükseldi. V29
 [PDD-078-C · Canlı DR-01 doğrulaması ve Docker bulguları](docs/reports/078-C-panel.md) · Mutasyon için Docker Desktop Linux Engine ve yerel JDK imajı gerekir.
 
 [PDD-078-C2/D · LocalSystem Docker kontrolü ve DR-01](docs/reports/078-C2-D-panel.md)
+
+
+[PDD-079 · Jenkins #73](docs/reports/079-jenkins.md) · DR-01 ReviewTest.mockitoBoundary ve canlı S1 PASS. 666 test, Gate ve green dağıtımı PASS. SQLite doğrulaması BLOCKED.
+
+[PDD-080-A · Güvenilirlik](docs/reports/080-A-jenkins.md) · SYSTEM SQLite doğrulandı. İzole FR-17 hatası Gate’i durdurdu. Rollback doğrulandı. Panelde hata ayrıntısı ve rollback eksik.
+
+[PDD-080-B · Panel ve süre ölçümü](docs/reports/080-B-panel.md) · FR-17 HTTP kanıtı ve rollback görünümü Chrome’da doğrulandı. 128 entegrasyon ve 10 Selenium testi geçti.

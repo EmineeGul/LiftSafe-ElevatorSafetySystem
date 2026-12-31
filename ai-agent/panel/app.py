@@ -11,6 +11,7 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import core as c
+import evidence
 sys.path.append(str(c.AGENT))
 import proposals
 from details import explain, test_sources, module_name, result_name, approved_source, install
@@ -35,7 +36,7 @@ h1,h2,h3{letter-spacing:-.035em}h1{font-size:2rem!important}
 [data-testid=stVerticalBlockBorderWrapper]{border-radius:14px}
 </style>""", unsafe_allow_html=True)
 pages = ["Genel bakış", "Ajanı çalıştır", "Eksik test analizi", "Yeni test üretimi",
-         "Mutasyon doğrulaması", "Hata analizi", "SQLite hafızası"]
+         "Mutasyon doğrulaması", "Hata analizi", "SQLite hafızası", "Dağıtım ve rollback"]
 tasks = {"scan":"Çevrimdışı analiz", "agent":"Analiz, üretim ve mutasyon",
          **{k:c.LABEL[k] for k in ("gaps","generate","verify","errors")}}
 labels = {"missing":"Eksik","partial":"Kısmi","verified":"Doğrulandı","accepted":"Kabul edildi",
@@ -149,7 +150,8 @@ if choice=="archive" and build:
     if match:
         duration = int(match[1])/1000
 
-st.markdown(f'<div class="kicker">{"JENKINS" if not state else "YEREL İŞLEM"} &nbsp; / &nbsp; #{build or "—"}</div>', unsafe_allow_html=True)
+if page != pages[7]:
+    st.markdown(f'<div class="kicker">{"JENKINS" if choice=="archive" else "YEREL İŞLEM"} &nbsp; / &nbsp; #{build or "—"}</div>', unsafe_allow_html=True)
 st.title(page)
 if not build:
     st.warning("Tamamlanmış LiftSafe-CI-CD arşivi bulunamadı. Manuel işlemler kapalı.")
@@ -314,6 +316,15 @@ elif page==pages[4]:
     else:
         st.caption("Bu kayıtta mutasyon raporu yok.")
 elif page==pages[5]:
+    st.subheader("Seçili kayıt · HTTP hataları")
+    failed = [r for r in report.get("results", []) if r.get("status") in ("FAIL","BLOCKED")]
+    for row in failed:
+        evidence.http_failure(row)
+    if not failed:
+        st.caption("Bu kayıtta HTTP hata kanıtı yok.")
+    evidence.local_record("http")
+    st.divider()
+    st.subheader("Seçili kayıt · JUnit analizi")
     action("errors")
     st.subheader("Bulgular")
     for reason in (report.get("reason"),proposal.get("reason") if proposal.get("status")=="rejected" else None):
@@ -321,6 +332,8 @@ elif page==pages[5]:
             st.warning(reasons.get(reason,"Ajan bulgusu")+" · "+reason)
     table([{"Test":x["test"],"Grup":x["group"],"Kategori":x["category"],"İşaretler":", ".join(x["signals"]),
             "Durum":x.get("state","—")} for x in errors.get("failures",[])], "Bu kayıtta JUnit hata bulgusu yok.")
+elif page==pages[7]:
+    evidence.history(numbers)
 else:
     st.caption("Salt okunur · Her tabloda en fazla 100 kayıt")
     db = st.radio("Bellek", ["Ajan geçmişi","Panel geçmişi"], horizontal=True)

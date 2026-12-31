@@ -251,6 +251,9 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-078-B | Gereksinim ayrıntıları ve hedefli test | 2026-12-31 | AI | [Prompt](078-B-panel.md) | [Rapor](../reports/078-B-panel.md) | Chrome ve 12 test geçti, canlı zincir ve #71 kısmi |
 | PDD-078-C | DR-01 canlı zinciri ve Docker | 2026-12-31 | AI | [Prompt](078-C-panel.md) | [Rapor](../reports/078-C-panel.md) | Zincir PASS, #71 PARTIAL |
 | PDD-078-C2/D | SYSTEM ve DR-01 onay akışı | 2026-12-31 | AI | [Prompt](078-C2-D-panel.md) | [Rapor](../reports/078-C2-D-panel.md) | SYSTEM, mutasyon ve onaylı Maven testi geçti |
+| PDD-079 | Jenkins #73 | 2026-12-31 | CI/CD | [Prompt](079-jenkins.md) | [Rapor](../reports/079-jenkins.md) | Gate ve deploy PASS, SQLite BLOCKED |
+| PDD-080-A | Güvenilirlik | 2026-12-31 | CI/CD | [Prompt](080-A-jenkins.md) | [Rapor](../reports/080-A-jenkins.md) | SQLite, Gate ve rollback PASS, panel ayrıntıları FAIL |
+| PDD-080-B | Panel ve test hazırlığı | 2026-12-31 | AI | [Prompt](080-B-panel.md) | [Rapor](../reports/080-B-panel.md) | Chrome PASS, 128 entegrasyon ve 10 Selenium PASS |
 | PDD-075-F1 | Dağıtım ön kontrolü | 2026-12-30 | CI | [Prompt](075-F1-on-kontrol.md) | [Rapor](../reports/075-F1-on-kontrol.md) | BLOCKED · #66 referans hazır |
 | PDD-075-E | Yerel Compose dağıtımı | 2026-12-30 | CI | [Prompt](075-E-deploy.md) | [Rapor](../reports/075-E-deploy.md) | 14 test geçti · Canlı doğrulama bekliyor |
 | PDD-075-D3 | Anonim Java ve onarım | 2026-12-30 | AI/CI | [Prompt](075-D3-groq.md) | [Rapor](../reports/075-D3-groq.md) | 2 mutasyon · REVIEW_ONLY |

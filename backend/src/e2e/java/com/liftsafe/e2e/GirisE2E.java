@@ -58,7 +58,7 @@ abstract class E2EDestek {
                     +" start="+proc.info().startInstant()+" command="+proc.info().command());
             if (proc.info().command().orElse("").endsWith("powershell.exe")) break;
         }
-        new FluentWait<>(vite).withTimeout(Duration.ofSeconds(30)).until(proc -> {
+        new FluentWait<>(vite).withTimeout(Duration.ofSeconds(30)).pollingEvery(Duration.ofMillis(100)).until(proc -> {
             if (!proc.isAlive()) throw new IllegalStateException("See target/e2e-vite.log");
             try { return java.nio.file.Files.readString(log.toPath()).contains("VITE_READY"); }
             catch (java.io.IOException ex) { throw new java.io.UncheckedIOException(ex); }
@@ -82,6 +82,7 @@ abstract class E2EDestek {
     final String name = UUID.randomUUID().toString();
     final String email = name + "@example.org";
     final String password = UUID.randomUUID().toString();
+    String passwordHash;
 
     @BeforeEach void start() throws Exception {
         frontend();
@@ -97,10 +98,11 @@ abstract class E2EDestek {
                 .usingDriverExecutable(new java.io.File(Objects.requireNonNull(System.getenv("LIFTSAFE_CHROMEDRIVER"))))
                 .usingAnyFreePort().build();
         browser = new ChromeDriver(service, options);
+        passwordHash = hash.join();
         id = db.queryForObject("""
             insert into kullanicilar(ad,soyad,eposta,parola,parola_degistirilmeli)
             values (?,?,?,?,false) returning id
-            """, Long.class, name, name, email, hash.join());
+            """, Long.class, name, name, email, passwordHash);
         assertEquals(1, db.update("insert into kullanici_rolleri select ?,id from roller where ad='SUPER_ADMIN'", id));
         ProcessHandle.current().descendants().forEach(p -> System.out.println("E2E child="+p.pid()
                 +" start="+p.info().startInstant()+" parent="+p.parent().map(ProcessHandle::pid)+" command="+p.info().command()));
@@ -164,7 +166,7 @@ class GirisE2E extends E2EDestek {
 
     @Test void teknisyenAsansorYonetemez() throws Exception {
         prepareCompany();
-        db.update("update kullanicilar set parola=? where eposta=?",encoder.encode(password),tech);
+        db.update("update kullanicilar set parola=? where eposta=?",passwordHash,tech);
         page.open("#/asansorler/"+tower()+"/duzenle");
         page.login(tech,password);
         page.text("Atanmış açık bakım bulunmuyor.");
@@ -442,7 +444,7 @@ class GirisPage {
 
     GirisPage(ChromeDriver driver) {
         this.driver = driver;
-        wait = new WebDriverWait(driver, Duration.ofSeconds(12));
+        wait = new WebDriverWait(driver, Duration.ofSeconds(12), Duration.ofMillis(100));
     }
 
     void open(String hash) {

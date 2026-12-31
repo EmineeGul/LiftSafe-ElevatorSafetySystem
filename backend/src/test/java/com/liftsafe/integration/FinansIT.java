@@ -24,6 +24,7 @@ class FinansIT {
     private final ObjectMapper json=new ObjectMapper().findAndRegisterModules();
     private final LocalDate today=LocalDate.now(ZoneId.of("Europe/Istanbul"));
     private JdbcTemplate db;
+    private com.zaxxer.hikari.HikariDataSource pool;
     private TransactionTemplate tx;
     private TahsilatServisi yaz;
     private FinansServisi oku;
@@ -35,7 +36,11 @@ class FinansIT {
         assertTrue(port>=10000 && port<=65535);
         var ds=new DriverManagerDataSource("jdbc:postgresql://127.0.0.1:"+port+"/pdd044_test?currentSchema="+schema,
             "pdd044",Objects.requireNonNull(System.getenv("PDD_IZOLE_PAROLA")));
-        db=new JdbcTemplate(ds);
+        pool=new com.zaxxer.hikari.HikariDataSource();
+        pool.setDataSource(ds);
+        pool.setMaximumPoolSize(4);
+        pool.setMinimumIdle(1);
+        db=new JdbcTemplate(pool);
         assertEquals("pdd044_test",db.queryForObject("select current_database()",String.class));
         db.execute("create schema "+schema);
         var cfg=Flyway.configure().dataSource(ds).schemas(schema);
@@ -49,13 +54,17 @@ class FinansIT {
             """);
         flyway=cfg.target("37").load();
         assertEquals(3,flyway.migrate().migrationsExecuted);
-        tx=new TransactionTemplate(new DataSourceTransactionManager(ds));
+        tx=new TransactionTemplate(new DataSourceTransactionManager(pool));
         yaz=new TahsilatServisi(db,new FaturaPdf(""));
         oku=new FinansServisi(db,new AbonelikServisi(db,null));
     }
 
     @AfterAll void kapat() {
-        if (db!=null) db.execute("drop schema if exists "+schema+" cascade");
+        try {
+            if (db!=null) db.execute("drop schema if exists "+schema+" cascade");
+        } finally {
+            if (pool!=null) pool.close();
+        }
     }
 
     @BeforeEach void sirket() {

@@ -1,0 +1,43 @@
+{
+  "pre": [
+    "[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 20.78 s -- in com.liftsafe.integration.FinansIT",
+    "[INFO] Tests run: 118, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 44.17 s -- in com.liftsafe.integration.LiftSafeIT",
+    "[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.660 s -- in com.liftsafe.integration.Pdd044MigrationIT",
+    "[INFO] Tests run: 128, Failures: 0, Errors: 0, Skipped: 0",
+    "[INFO] BUILD SUCCESS",
+    "[INFO] Total time:  01:13 min",
+    "[INFO] Finished at: 2026-12-31T15:19:10+03:00"
+  ],
+  "post": [
+    "[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.350 s -- in com.liftsafe.integration.FinansIT",
+    "[INFO] Tests run: 118, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 54.33 s -- in com.liftsafe.integration.LiftSafeIT",
+    "[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.824 s -- in com.liftsafe.integration.Pdd044MigrationIT",
+    "[INFO] Tests run: 128, Failures: 0, Errors: 0, Skipped: 0",
+    "[INFO] BUILD SUCCESS",
+    "[INFO] Total time:  01:17 min",
+    "[INFO] Finished at: 2026-12-31T15:22:26+03:00"
+  ],
+  "repeat": [
+    "[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.959 s -- in com.liftsafe.integration.FinansIT",
+    "[INFO] Tests run: 118, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 36.24 s -- in com.liftsafe.integration.LiftSafeIT",
+    "[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.835 s -- in com.liftsafe.integration.Pdd044MigrationIT",
+    "[INFO] Tests run: 128, Failures: 0, Errors: 0, Skipped: 0",
+    "[INFO] BUILD SUCCESS",
+    "[INFO] Total time:  52.173 s",
+    "[INFO] Finished at: 2026-12-31T15:25:00+03:00"
+  ],
+  "cpre": [
+    "[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 64.23 s -- in com.liftsafe.e2e.DenetimKullaniciE2E",
+    "[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0",
+    "[INFO] BUILD SUCCESS",
+    "[INFO] Total time:  01:11 min",
+    "[INFO] Finished at: 2026-12-31T15:20:43+03:00"
+  ],
+  "cpost": [
+    "[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 54.29 s -- in com.liftsafe.e2e.DenetimKullaniciE2E",
+    "[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0",
+    "[INFO] BUILD SUCCESS",
+    "[INFO] Total time:  01:01 min",
+    "[INFO] Finished at: 2026-12-31T15:23:47+03:00"
+  ]
+}

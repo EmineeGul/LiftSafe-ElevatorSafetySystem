@@ -1,0 +1,16 @@
+{
+  "source": "080-A-jenkins.md",
+  "http": {
+    "id": "S4", "requirement": "FR-17", "status": "FAIL",
+    "expected": "Kendi şirketi 200, diğer şirket 404",
+    "actual": "Kendi şirketi 200, diğer şirket 200",
+    "evidence": {"before": 200, "after": 200, "disclosed": true},
+    "cause": "İzole HTTP uygulamasında şirket izolasyonu kasıtlı olarak kapatıldı. Diğer şirket BK-1 kaydını okuyabildi.",
+    "repair": "Şirket filtresini geri yükleyin. Diğer şirket için 404 ve yanıtta BK-1 bulunmadığını doğrulayın."
+  },
+  "deployment": {
+    "status": "FAIL", "reason": "health_mismatch", "rollback": "VERIFIED",
+    "checks": {"slot": "blue", "http": 503},
+    "rollback_checks": {"slot": "green", "http": 200}
+  }
+}

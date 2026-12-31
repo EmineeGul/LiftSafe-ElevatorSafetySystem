@@ -1,0 +1,94 @@
+{
+  "check": [
+    [
+      "ok"
+    ]
+  ],
+  "fk": 0,
+  "defects": [],
+  "duplicates": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "runs_total_pass": {
+    "60": [
+      5,
+      0
+    ],
+    "61": [
+      5,
+      5
+    ],
+    "62": [
+      5,
+      5
+    ],
+    "66": [
+      5,
+      5
+    ],
+    "68": [
+      5,
+      5
+    ],
+    "70": [
+      5,
+      5
+    ],
+    "72": [
+      5,
+      5
+    ],
+    "73": [
+      5,
+      5
+    ]
+  },
+  "duration_ms": {
+    "68": {
+      "Tool Install": 123,
+      "Checkout": 7641,
+      "Backend Package": 17030,
+      "Unit Test": 19327,
+      "Integration Test": 101562,
+      "Frontend Build": 6404,
+      "Selenium E2E": 244422,
+      "Coverage": 8547,
+      "AI Agent": 67025,
+      "Quality Dashboard": 1426,
+      "Quality Gate": 1911,
+      "Deploy": 1287,
+      "Post Actions": 2118
+    },
+    "71": {
+      "Tool Install": 127,
+      "Checkout": 5943,
+      "Build": 14832,
+      "Unit Test": 17897,
+      "Integration Test": 97800,
+      "Selenium E2E": 226395,
+      "Coverage": 6599,
+      "AI Agent": 18680,
+      "Quality Dashboard": 1327,
+      "Quality Gate": 1463,
+      "Deploy": 38,
+      "Post Actions": 3422
+    },
+    "73": {
+      "Tool Install": 136,
+      "Checkout": 7243,
+      "Build": 26840,
+      "Unit Test": 29021,
+      "Integration Test": 107966,
+      "Selenium E2E": 247458,
+      "Coverage": 15380,
+      "AI Agent": 65459,
+      "Quality Dashboard": 1431,
+      "Quality Gate": 1934,
+      "Deploy": 39208,
+      "Post Actions": 2842
+    }
+  }
+}

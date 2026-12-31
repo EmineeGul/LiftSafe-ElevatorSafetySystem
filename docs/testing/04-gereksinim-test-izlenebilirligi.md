@@ -634,3 +634,10 @@ NFR-03 → DosyaBicimi.temizAd → [Java](../../ai-agent/review/PDD-075-D3/revie
 [İstek](../prompts/078-C2-D-panel.md) → DR-01 → RolServisi.rolMevcutMu → [SYSTEM girdi kontrolü ve izole mutasyon](../reports/078-C2-D-panel.md).
 
 DR-01 → [ReviewTest.mockitoBoundary](../../backend/src/test/java/com/liftsafe/service/ReviewTest.java) → [birim testi envanteri](02-unit-test-envanteri.md#reviewtest) → hedefli Maven 1/1 PASS. Rol bağlantılarının tümü bu testle doğrulanmaz.
+
+
+[PDD-079 · Jenkins #73](../reports/079-jenkins.md) · DR-01 ReviewTest.mockitoBoundary ve canlı S1 PASS. 666 test, Gate ve green dağıtımı PASS. SQLite doğrulaması BLOCKED.
+
+[PDD-080-A · Güvenilirlik](../reports/080-A-jenkins.md) · SYSTEM SQLite doğrulandı. İzole FR-17 hatası Gate’i durdurdu. Rollback doğrulandı. Panelde hata ayrıntısı ve rollback eksik.
+
+[PDD-080-B · Panel ve süre ölçümü](../reports/080-B-panel.md) · FR-17 HTTP kanıtı ve rollback görünümü Chrome’da doğrulandı. 128 entegrasyon ve 10 Selenium testi geçti.

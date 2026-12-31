@@ -46,6 +46,13 @@ class LiftSafeIT {
     @Autowired Flyway flyway;
     @Autowired jakarta.persistence.EntityManager entityManager;
     static final String PASS = UUID.randomUUID().toString();
+    private static String fixtureHash;
+
+    // Only the immutable credential follows the suite-scoped random password.
+    private static synchronized String fixtureHash(PasswordEncoder encoder) {
+        if (fixtureHash == null) fixtureHash = encoder.encode(PASS);
+        return fixtureHash;
+    }
     static final String USERS = "/api/sirket-admin/kullanicilar";
     static final String ACTION = "/api/arizalar/1/mudahale";
     static final String PROFILE = """
@@ -65,7 +72,7 @@ class LiftSafeIT {
             select setval(pg_get_serial_sequence('denetim_sablonlari','id'),1,false);
             insert into sirketler(ad,vergi_no) values ('A','1'),('B','2');
             insert into kullanicilar(sirket_id,ad,soyad,eposta,parola,parola_degistirilmeli)
-            select s,n,'Test',n||'@example.org','x',false from
+            select s,n,'Test',n||'@example.org',?,false from
             (values (1,'a'),(2,'b'),(1,'t'),(1,'u')) v(s,n) order by n;
             insert into kullanici_rolleri select k.id,r.id from kullanicilar k join roller r
             on r.ad=case when k.id<3 then 'SIRKET_ADMIN' else 'TEKNISYEN' end;
@@ -81,8 +88,10 @@ class LiftSafeIT {
                 '10:00','11:00',60,id,to_jsonb(s) from bakim_sablonlari s where id=1;
             insert into denetim_sablonlari(sirket_id,ad,surum,denetim_turu,aktif,kategoriler)
             values(1,'Test',1,'Genel',true,'[{"kod":"K","ad":"Kabin","zorunlu":true,"maddeler":["Kapi"]}]');
-            """);
-        db.update("update kullanicilar set parola=?", encoder.encode(PASS));
+            """, (org.springframework.jdbc.core.PreparedStatementCallback<Boolean>) statement -> {
+                statement.setString(1, fixtureHash(encoder));
+                return statement.execute();
+            });
         admin = login("a", PASS, 200);
     }
 
