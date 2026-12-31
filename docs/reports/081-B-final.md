@@ -1,5 +1,25 @@
 # PDD-081-B · Final teslim ve demo · 31.12.2026
 
+## Güncel teslim ve demonstrasyon · PDD-081-E
+
+**#76 SUCCESS · Genel PARTIAL** · [CI/CD](081-D-jenkins.md) · [Canlı kontrol](081-E-demo.md) · 280 doğrulanmış, 50 kısmi, 46 eksik.
+
+Proje kökünde sunumdan önce ve uykudan dönüşte çalıştırın.
+
+```powershell
+python -I -B deploy/demo.py --start-docker
+```
+
+Komut çalışan Jenkins’i kontrol eder. Gerekirse Docker Desktop’ı açar, mevcut konteynerleri bekler ve sürümü doğrular. Ardından kurulu paneli gerekirse başlatır. Docker açma izni vermek istemiyorsanız bayrağı kaldırın. Yalnızca dağıtımı okumak için `python -I -B deploy/check_74.py` kullanın. BLOCKED durumunda arşive geçin. SYSTEM erişimi ayrıca UAC gerektirir.
+
+1. [Jenkins #76](http://127.0.0.1:8080/job/LiftSafe-CI-CD/76/) üzerinden push nedenini, SHA’yı ve süreyi gösterin. [Raporları](http://127.0.0.1:8080/job/LiftSafe-CI-CD/76/artifact/ai-agent/reports/) açın.
+2. inventory.json ve coverage-diff.json ile 666 geçişi ve #74 karşılaştırmasını gösterin. results.json ve execution-results.json üzerinden 869 token ile S1–S5 sonuçlarını inceleyin.
+3. proposals.json içindeki FR-08 mutasyonunu #75 engeliyle karşılaştırın. quality-gate.json ve deployment.json üzerinden aynı SHA, Flyway ve #74 blue → #76 green geçişini gösterin.
+4. [Sürüm](http://127.0.0.1:8185/release.json) ile dağıtım SHA’sını karşılaştırın. [Uygulamayı](http://127.0.0.1:8185/) ve [paneli](http://127.0.0.1:8501/) açın. Jenkins arşivinden #76 sonuçlarını gösterin. Yeni çalışma başlatmayın.
+5. [SYSTEM SQLite özetindeki](081-E-sqlite.json) run değerini execution-results.json içindeki run_id ile eşleştirin. Beş PASS, quick_check ok ve sıfır FK ihlalini gösterin.
+
+## Tarihsel kayıt · #75 ve #74
+
 [İstek](../prompts/081-B-final.md) · [376 satır](081-B-matris.md) · [#75 konsol](http://localhost:8080/job/LiftSafe-CI-CD/75/console) · [#75 arşiv](http://localhost:8080/job/LiftSafe-CI-CD/75/artifact/ai-agent/reports/) · [#74 başarılı akış](081-A-jenkins.md)
 
 [081-C güncellemesi](081-C-docker.md) · 8185 geri geldi, panel ve Jenkins erişilebilir. Aşağıdaki durum ilk kontroldür.
@@ -32,7 +52,7 @@ Başarılı yolu [#74 arşivinde](http://localhost:8080/job/LiftSafe-CI-CD/74/ar
 - **Kalan 13 eksik** · Altı PDD tasarım/arayüz ve davranış kaydı için kabul kanıtı gerekli. V-Yazılım doğrulama ve NFR-04 için CI kanıtı mevcut, paketleme sırası ayrıca incelenmeli. DR-05 matriste geliştirilmiş, doğrudan eşleme eksik. FR-02 yukarıda. FR-10 uygunluk değerlendirmesi ve NFR-05 eşzamanlı geri alma açık. NFR-06 süreç denetimi kısmi.
 - **50 kısmi** · FR-08 eski matriste planlı görünse de ArizaController ve BakimArizaE2E mevcut. #75 öneri engeli işlev hatası kanıtlamıyor. FR-17 için geçmiş izolasyon bulgusu güncel çalışmada yeniden doğrulanmadı. Diğer kısmi maddelerde eksik kabul koşulu ayrı gösterilmeden ürün kusuru sayısı verilemez.
 
-## Sunum sırası
+## Önceki sunum sırası · #75
 
 1. Proje kökünde PowerShell ile `.\ai-agent\panel.cmd` çalıştırın. Python ve Streamlit gerekir, ilk kurulum bağımlılık indirebilir. [Panel](http://127.0.0.1:8501) → Jenkins arşivi → #75 → Genel bakış. Erişim yoksa yukarıdaki arşiv dosyalarını açın.
 2. **Eksik test analizi** ekranında FR-08 ile FR-02 kanıtlarını karşılaştırın. Ajanı çalıştır → Çevrimdışı analiz seçeneğini gösterin. Yeni çalışma başlatmayın.
@@ -57,7 +77,7 @@ Yerel geliştirme için Java 17, Maven, PostgreSQL 17 (varsayılan localhost:543
 - **SQLite neden var?** Çalışmaları ve tekrar eden bulguları ilişkilendirir. Uygulama verisi PostgreSQL’dedir.
 - **Rollback veri kaybını önler mi?** Trafiği önceki sürüme almak veritabanını geri yüklemez. Şema uyumu ve yedek ayrıca doğrulanmalıdır.
 
-## Final teslim kontrol listesi
+## #75 teslim kontrol listesi · tarihsel
 
 - [x] #75 sonuçları ve #74 başarı kanıtları ayrıldı.
 - [x] Prompt, indeks, README, izlenebilirlik ve demo adımları kaydedildi.

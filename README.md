@@ -1,6 +1,6 @@
 # LiftSafe – Asansör Güvenlik ve Bakım Uygunluk Denetim Sistemi
 
-**[PDD-081-C · Final PARTIAL](docs/reports/081-C-docker.md)** · [#74 blue](http://127.0.0.1:8185/) yeniden erişilebilir. [Panel](http://127.0.0.1:8501/) ve [Jenkins](http://127.0.0.1:8080/login) HTTP 200. #75 FAIL, Gate dağıtımı engelledi. Sunum öncesinde proje kökünde `python -I -B deploy/check_74.py` çalıştırın.
+**[PDD-081-E · #76 green canlı · Proje PARTIAL](docs/reports/081-E-demo.md)** · [Demo rehberi](docs/reports/081-B-final.md) · Hazırlık için proje kökünde `python -I -B deploy/demo.py --start-docker`.
 
 [PDD-075-D3 · Java ve onarım](docs/reports/075-D3-groq.md) · [Dashboard](ai-agent/review/PDD-075-D3/index.html) · 3 çağrı, 1084 token, 2 mutasyon yakalandı.
 
