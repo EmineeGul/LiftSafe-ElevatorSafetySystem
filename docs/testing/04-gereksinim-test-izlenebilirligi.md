@@ -641,3 +641,5 @@ DR-01 → [ReviewTest.mockitoBoundary](../../backend/src/test/java/com/liftsafe/
 [PDD-080-A · Güvenilirlik](../reports/080-A-jenkins.md) · SYSTEM SQLite doğrulandı. İzole FR-17 hatası Gate’i durdurdu. Rollback doğrulandı. Panelde hata ayrıntısı ve rollback eksik.
 
 [PDD-080-B · Panel ve süre ölçümü](../reports/080-B-panel.md) · FR-17 HTTP kanıtı ve rollback görünümü Chrome’da doğrulandı. 128 entegrasyon ve 10 Selenium testi geçti.
+
+[PDD-081-A · Final teknik raporu](../reports/081-A-jenkins.md) · #74 CI/CD PASS, 666/666, AI 5/5, blue sağlıklı. Genel durum PARTIAL. 96 gereksinim kısmi veya eksik.
