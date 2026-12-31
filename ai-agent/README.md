@@ -98,7 +98,9 @@ Hedefli kontrol için ai-agent dizininde `python -B -m unittest test_coverage_di
 
 ## PDD-072
 
-Jenkins’te `REVIEW_TESTS` varsayılan olarak açıktır. Webhook bu seçeneği etkin tutar. Açıldığında `generate`, beş HTTP senaryosundan sonra aynı Groq istemcisiyle en fazla bir test gövdesi ister. Ortak bütçe üç istek ve istek başına 2500 tokendır. Yalnız sabit kalıp, sentetik değerler ve görev açıklaması gönderilir. `verify` kimlik bilgisi bağlamı dışında çalışır.
+Jenkins’te `REVIEW_TESTS` varsayılan olarak açıktır. Webhook bu seçeneği etkin tutar. Beş HTTP senaryosundan sonra model yalnız izinli `value` ve `expected` değerlerini seçer. Beklenen sonuç yerel kuralla eşleşirse Java gövdesi sabit şablondan oluşturulur. Biçim veya seçim hatasında bütçe kalırsa bir kez daha istenir. Ortak sınır üç istek ve istek başına 2500 tokendır. `verify` kimlik bilgisi bağlamı dışında çalışır.
+
+[PDD-076-B](../docs/reports/076-B-optimizasyon.md) kapsamında AI çalıştırıcısı aynı build’in tek JAR dosyasını geçici dizine kopyalar. Jenkins paketleme aşamasında hesaplanan `LIFTSAFE_PACKAGE_SHA256` olmadan veya kopya eşleşmeden Java başlatılmaz. Yerel çalışmada güvenilir paketleme adımının özetini aynı değişkende sağlayın.
 
 Dört izinli davranış [raporda](../docs/reports/072-test-onerileri.md) listelenmiştir. Eksik veya kısmi gereksinim önceliği, PDD-071 kapsam dışı değişen satırları, JaCoCo yöntem açıkları, değişiklik etkisi ve geçmeyen testler puanlanır. Java testlerinde benzer çağrı kalıpları ve SQLite’ta daha önce kabul edilmiş davranışlar elenir. Bu eleme tüm anlamsal eşdeğerlikleri garanti etmez.
 

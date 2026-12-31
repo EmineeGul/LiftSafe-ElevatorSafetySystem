@@ -73,11 +73,42 @@ if errorlevel 1 (
             }
         }
 
-        stage('Backend Package') {
-            steps {
-                dir('backend') {
-                    // Compile once for all three Surefire runs.
-                    bat(label: 'Maven ile paketle', script: 'call mvn -B -DskipTests package')
+        stage('Build') {
+            parallel {
+                stage('Backend Package') {
+                    steps {
+                        dir('backend') {
+                            // Compile once for all three Surefire runs.
+                            bat(label: 'Maven ile paketle', script: 'call mvn -B -DskipTests package')
+                            script {
+                                env.LIFTSAFE_PACKAGE_SHA256 = powershell(returnStdout: true, script: '''
+                                    $ErrorActionPreference = 'Stop'
+                                    $jars = @(Get-ChildItem -LiteralPath target -File -Filter '*.jar')
+                                    if ($jars.Count -ne 1) { throw 'Unexpected jar count' }
+                                    (Get-FileHash -LiteralPath $jars[0].FullName -Algorithm SHA256).Hash
+                                ''').trim()
+                            }
+                        }
+                    }
+                }
+
+                stage('Frontend Build') {
+                    environment {
+                        VITE_LIFTSAFE_API_URL = '/'
+                    }
+                    steps {
+                        dir('frontend') {
+                            // Vite derlemesi için geliştirme bağımlılıklarını da yükle.
+                            bat(label: 'Kilit dosyasını denetle ve npm ci çalıştır', script: '''@echo off
+if not exist package-lock.json (
+    echo frontend/package-lock.json bulunamadi.
+    exit /b 1
+)
+call npm ci --include=dev
+''')
+                            bat(label: 'Vite ile üretim derlemesi', script: 'call npm run build')
+                        }
+                    }
                 }
             }
         }
@@ -102,25 +133,6 @@ if errorlevel 1 (
             post {
                 always {
                     junit 'backend/target/surefire-reports/TEST-*IT.xml'
-                }
-            }
-        }
-
-        stage('Frontend Build') {
-            environment {
-                VITE_LIFTSAFE_API_URL = '/'
-            }
-            steps {
-                dir('frontend') {
-                    // Vite derlemesi için geliştirme bağımlılıklarını da yükle.
-                    bat(label: 'Kilit dosyasını denetle ve npm ci çalıştır', script: '''@echo off
-if not exist package-lock.json (
-    echo frontend/package-lock.json bulunamadi.
-    exit /b 1
-)
-call npm ci --include=dev
-''')
-                    bat(label: 'Vite ile üretim derlemesi', script: 'call npm run build')
                 }
             }
         }

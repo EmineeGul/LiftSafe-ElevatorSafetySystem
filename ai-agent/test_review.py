@@ -48,13 +48,37 @@ class ReviewTests(unittest.TestCase):
             with self.assertRaises(Blocked):
                 p.render("junit", bad)
 
+    def test_mockito_closed_choices_and_retry(self):
+        def transport(body, key):
+            schema = json.loads(body)["response_format"]["json_schema"]["schema"]
+            self.assertEqual(set(schema["required"]), {"value", "expected"})
+            self.assertNotIn("body", schema["properties"])
+            data = dict(value="TEKNISYEN", expected=next(answers))
+            reply = dict(finish_reason="stop", message=dict(content=json.dumps(data)))
+            return 200, json.dumps(dict(choices=[reply], usage=dict(total_tokens=400)))
+
+        with patch.object(p, "candidates", return_value=[dict(kind="mockito")]):
+            for used, options, expected in [
+                    (1, ["assertFalse", "assertTrue"], "pending"),
+                    (1, ["assertTrue();", "assertFalse"], "rejected"),
+                    (2, ["assertFalse"], "rejected")]:
+                answers = iter(options)
+                client = Groq(transport)
+                client.calls = used
+                item = p.propose(client, self.gaps, self.diff)
+                self.assertEqual((client.calls, item["status"]), (3, expected))
+                if expected == "pending":
+                    self.assertEqual(item["body"], p.BODIES["mockito"].replace("VALUE", "TEKNISYEN"))
+                else:
+                    self.assertNotIn("body", item)
+
     def test_budget_history_and_integrity(self):
         def transport(body, key):
             payload = json.loads(body)
             self.assertGreater(payload["max_completion_tokens"], 200)
             self.assertNotIn("fixture", payload["messages"][0]["content"])
-            java = p.BODIES["junit"].replace("VALUE", "abcde")
-            reply = dict(finish_reason="stop", message=dict(content=json.dumps(dict(body=java))))
+            self.assertFalse(payload["response_format"]["json_schema"]["schema"]["additionalProperties"])
+            reply = dict(finish_reason="stop", message=dict(content=json.dumps(dict(value="abcde", expected="249"))))
             return 200, json.dumps(dict(choices=[reply], usage=dict(total_tokens=400)))
         client = Groq(transport)
         client.calls = 2

@@ -14,6 +14,14 @@ def sample_cases():
 
 
 class RunnerTests(unittest.TestCase):
+    def test_expiry_poll(self):
+        fresh = (200, {"eposta": "a@example.org"})
+        with patch("runner.login", return_value="fake"), patch("runner.request", side_effect=[
+                fresh, fresh, (401, {})]), patch("runner.time.monotonic", side_effect=[0, 0, 6]), \
+                patch("runner.time.sleep") as wait:
+            self.assertTrue(runner.expired({}))
+            self.assertEqual([call.args[0] for call in wait.call_args_list], [6, 0.25])
+
     def setUp(self):
         self.cases = sample_cases()
 

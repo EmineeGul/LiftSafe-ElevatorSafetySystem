@@ -616,3 +616,7 @@ NFR-03 → DosyaBicimi.temizAd → [Java](../../ai-agent/review/PDD-075-D3/revie
 ## PDD-075-G2.4
 
 [İstek](../prompts/075-G2.4-jenkins.md) → rolVeYetki HTTP 200 ve [Jenkinsfile](../../Jenkinsfile) → [3/3 PASS, SYSTEM ve #68 doğrulaması](../reports/075-G2.4-jenkins.md) → READY
+
+## PDD-076-B
+
+[076-A](../reports/076-A-analiz.md) → [076-B](../prompts/076-B-optimizasyon.md) → DR-01 [şema ve bütçe](../../ai-agent/test_review.py), NFR-01 [oturum](../../ai-agent/test_runner.py), [JAR](../../ai-agent/verified-jar.ps1), [Chrome](../../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) → [ölçümler](../reports/076-B-optimizasyon.md).

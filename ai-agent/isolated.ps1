@@ -20,21 +20,16 @@ if (!(Test-Path "$Workspace\pg\postmaster.pid") -or
 $before = @(Get-AgentListeners)
 Write-Output "Before: $($before | ConvertTo-Json -Compress) PG=$env:PDD_IZOLE_PORT"
 if ($before.LocalPort -contains 8085) { throw '8085 occupied' }
-Copy-Item "$backend\pom.xml" $Workspace
-New-Item -ItemType Directory "$Workspace\src" | Out-Null
-Copy-Item "$backend\src\main" "$Workspace\src" -Recurse
+. "$PSScriptRoot\verified-jar.ps1"
+$jar = Copy-VerifiedAgentJar "$backend\target" $Workspace $env:LIFTSAFE_PACKAGE_SHA256
 Copy-Item "$PSScriptRoot\AgentHost.java" $Workspace
 Push-Location $Workspace
 $proc = $null
 $identity = $null
 try {
-    & mvn.cmd -o -q -B '-Dmaven.test.skip=true' package
-    if ($LASTEXITCODE) { throw 'Isolated build failed' }
-    $jar = @(Get-ChildItem target -Filter '*.jar')
-    if ($jar.Count -ne 1) { throw 'Unexpected jar count' }
     $info = [Diagnostics.ProcessStartInfo]::new((Get-Command java.exe).Source)
     $info.WorkingDirectory = $Workspace
-    $info.Arguments = '-cp "' + $jar[0].FullName + '" AgentHost.java --server.address=127.0.0.1 --server.port=8085 --liftsafe.jwt.sure=6s --liftsafe.test-admin.etkin=false'
+    $info.Arguments = '-cp "' + $jar + '" AgentHost.java --server.address=127.0.0.1 --server.port=8085 --liftsafe.jwt.sure=6s --liftsafe.test-admin.etkin=false'
     $info.UseShellExecute = $false
     $info.CreateNoWindow = $true
     $info.RedirectStandardInput = $true

@@ -15,8 +15,17 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.DEFINED_PORT, properties={
         "server.port=8085","server.address=127.0.0.1","liftsafe.test-admin.etkin=false","liftsafe.jwt.sure=15s"})
-@org.springframework.test.annotation.DirtiesContext
+@org.junit.jupiter.api.extension.ExtendWith(E2EDestek.Suite.class)
+@org.junit.jupiter.api.parallel.Isolated
 abstract class E2EDestek {
+    // Share only the local servers inside this isolated Surefire invocation.
+    static final class Suite implements org.junit.jupiter.api.extension.BeforeAllCallback {
+        public void beforeAll(org.junit.jupiter.api.extension.ExtensionContext context) {
+            context.getRoot().getStore(org.junit.jupiter.api.extension.ExtensionContext.Namespace.create(Suite.class))
+                    .getOrComputeIfAbsent(Suite.class, key ->
+                            (org.junit.jupiter.api.extension.ExtensionContext.Store.CloseableResource) E2EDestek::shutdown);
+        }
+    }
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry r) {
         int port = Integer.parseInt(System.getenv("PDD_IZOLE_PORT"));
@@ -56,7 +65,7 @@ abstract class E2EDestek {
         });
     }
 
-    @AfterAll static void shutdown() throws Exception {
+    static void shutdown() throws Exception {
         if (vite != null && vite.isAlive()) {
             vite.getOutputStream().close();
             if (!vite.waitFor(12,java.util.concurrent.TimeUnit.SECONDS)) {
@@ -77,20 +86,22 @@ abstract class E2EDestek {
     @BeforeEach void start() throws Exception {
         frontend();
         assertEquals("pdd044_test", db.queryForObject("select current_database()", String.class));
-        id = db.queryForObject("""
-            insert into kullanicilar(ad,soyad,eposta,parola,parola_degistirilmeli)
-            values (?,?,?,?,false) returning id
-            """, Long.class, name, name, email, encoder.encode(password));
-        assertEquals(1, db.update("insert into kullanici_rolleri select ?,id from roller where ad='SUPER_ADMIN'", id));
+        var hash = java.util.concurrent.CompletableFuture.supplyAsync(() -> encoder.encode(password));
         var profile = java.nio.file.Files.createTempDirectory(
                 java.nio.file.Path.of(Objects.requireNonNull(System.getenv("PDD_IZOLE_TEMP"))), "chrome-");
         var options = new ChromeOptions().setBinary(Objects.requireNonNull(System.getenv("LIFTSAFE_CHROME")))
                 .addArguments("--headless=new","--window-size=1440,960","--user-data-dir="+profile,
-                        "--no-first-run","--no-default-browser-check","--remote-debugging-pipe");
+                        "--no-first-run","--no-default-browser-check","--remote-debugging-pipe",
+                        "--disable-extensions","--disable-default-apps","--disable-sync");
         service = new ChromeDriverService.Builder()
                 .usingDriverExecutable(new java.io.File(Objects.requireNonNull(System.getenv("LIFTSAFE_CHROMEDRIVER"))))
                 .usingAnyFreePort().build();
         browser = new ChromeDriver(service, options);
+        id = db.queryForObject("""
+            insert into kullanicilar(ad,soyad,eposta,parola,parola_degistirilmeli)
+            values (?,?,?,?,false) returning id
+            """, Long.class, name, name, email, hash.join());
+        assertEquals(1, db.update("insert into kullanici_rolleri select ?,id from roller where ad='SUPER_ADMIN'", id));
         ProcessHandle.current().descendants().forEach(p -> System.out.println("E2E child="+p.pid()
                 +" start="+p.info().startInstant()+" parent="+p.parent().map(ProcessHandle::pid)+" command="+p.info().command()));
         page = new GirisPage(browser);

@@ -132,8 +132,11 @@ def propose(client, gaps, diff):
     if client.calls >= 3:
         return dict(pick, status="rejected", reason="call_budget", generated=0)
     kind = pick["kind"]
-    schema = dict(type="object", required=["body"], additionalProperties=False,
-                  properties=dict(body=dict(type="string")))
+    choices = {"junit": ["249", "250"], "mockito": ["assertTrue", "assertFalse"],
+               "integration": ["400", "415"], "selenium": ["getDomAttribute", "getText"]}
+    schema = dict(type="object", required=["value", "expected"], additionalProperties=False,
+                  properties=dict(value=dict(type="string", enum=RULES[kind][-1]),
+                                  expected=dict(type="string", enum=choices[kind])))
     tasks = {
         "junit": ("The filename is truncated to 255 chars preserving its extension. "
                   "Calculate EXPECTED, the number of remaining stem characters.", "249"),
@@ -145,19 +148,26 @@ def propose(client, gaps, diff):
                      "accept attribute.", "getDomAttribute"),
     }
     task, oracle = tasks[kind]
-    prompt = ("Generate a Java test body only. "+task+" Follow the permitted pattern exactly. "
-              "If present, replace VALUE consistently with one of "+", ".join(RULES[kind][-1])+
-              ". Preserve line breaks. No markdown or extra statements.\n"
-              + BODIES[kind].replace(oracle, "EXPECTED"))
+    prompt = "Select value and expected as JSON strings. No Java or markdown. " + task
+    if kind == "junit":
+        prompt += " The extension is a dot and five letters."
     client.retry = False
-    result = client.generate(prompt, schema)
-    if result["status"] != "PASS":
-        return dict(pick, status="rejected", reason=result["reason"], generated=0)
-    body = result["data"]["body"]
-    try:
-        render(kind, body)
-    except Blocked as error:
-        return dict(pick, status="rejected", reason=str(error), generated=1)
+    for attempt in range(2):
+        result = client.generate(prompt, schema)
+        if result["status"] == "PASS":
+            data = result["data"]
+            if data["expected"] == oracle and data["value"] in RULES[kind][-1]:
+                body = BODIES[kind].replace("VALUE", data["value"])
+                render(kind, body)
+                break
+            reason = "unsafe_or_invalid_assertion"
+        else:
+            reason = result["reason"]
+        recoverable = reason in {"unsafe_or_invalid_assertion", "enum", "fields", "type",
+                                 "invalid_json_or_schema", "incomplete"} or reason.startswith("http_400:json_validate_failed")
+        if attempt or client.calls >= 3 or not recoverable:
+            return dict(pick, status="rejected", reason=reason, generated=int(result["status"] == "PASS"))
+        prompt += " Previous selection invalid. Recheck the expected result and schema."
     return dict(pick, status="pending", body=body, generated=1)
 
 

@@ -112,8 +112,18 @@ def expired(e):
     status, data = request("session", token)
     require(status == 200 and data.get("eposta") == "a@example.org", "fresh_session")
     e.update(before=status, ttl_seconds=6)
-    time.sleep(7)
-    status, data = request("session", token)
+    # Do not count an early authentication failure as proof of expiry.
+    expires = time.monotonic() + e["ttl_seconds"]
+    deadline = expires + 1
+    while True:
+        now = time.monotonic()
+        if now >= deadline:
+            break
+        time.sleep(expires-now if now < expires else min(0.25, deadline-now))
+        status, data = request("session", token)
+        if status != 200:
+            break
+        require(data.get("eposta") == "a@example.org", "session_identity")
     e.update(after=status, identity_returned=bool(data.get("eposta") or data.get("token")))
     return status == 401 and not e["identity_returned"]
 
