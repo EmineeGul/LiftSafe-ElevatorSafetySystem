@@ -531,3 +531,27 @@ Rapor ve ekler · [082-pdd-hiyerarsisi](../../docs/reports/082-pdd-hiyerarsisi.m
 ## PDD-089-B
 
 [Özgün istek](../../docs/prompts/089-AB-pr.md) · [Rapor](../../docs/reports/089-AB-pr.md)
+
+## PDD-090-A
+
+[Özgün istek](../../docs/prompts/090-A-test-analizi.md) · [Rapor](../../docs/reports/090-A-test-analizi.md)
+
+## PDD-090-B
+
+[Özgün istek](../../docs/prompts/090-B-unit.md) · [Rapor](../../docs/reports/090-B-unit.md)
+
+## PDD-090-B2
+
+[Özgün istek](../../docs/prompts/090-B2-unit.md) · [Rapor](../../docs/reports/090-B2-unit.md)
+
+## PDD-090-C
+
+[Ortak özgün istek](../../docs/prompts/090-CD-testler.md) · [Entegrasyon raporu](../../docs/reports/090-C-integration.md)
+
+## PDD-090-D
+
+[Ortak özgün istek](../../docs/prompts/090-CD-testler.md) · [Selenium raporu](../../docs/reports/090-D-selenium.md)
+
+## PDD-090-F1
+
+[Özgün istek](../../docs/prompts/090-F1-dashboard.md) · [Rapor](../../docs/reports/090-F1-dashboard.md)

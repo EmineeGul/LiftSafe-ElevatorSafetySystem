@@ -52,12 +52,10 @@ class GuvenlikYapilandirmasiTest {
         Jwt jwt = cozucu.decode(token);
 
         // Assert: İmzalanan kimlik, yayımlayıcı ve son kullanma bilgilerini doğrula.
-        assertAll(
-                () -> assertEquals("HS256", jwt.getHeaders().get("alg")),
-                () -> assertEquals(KULLANICI_ID, jwt.getSubject()),
-                () -> assertEquals(YAYIMCI, jwt.getClaimAsString("iss")),
-                () -> assertEquals(sonaErme, jwt.getExpiresAt())
-        );
+        assertEquals("HS256", jwt.getHeaders().get("alg"));
+        assertEquals(KULLANICI_ID, jwt.getSubject());
+        assertEquals(YAYIMCI, jwt.getClaimAsString("iss"));
+        assertEquals(sonaErme, jwt.getExpiresAt());
     }
 
     @Test

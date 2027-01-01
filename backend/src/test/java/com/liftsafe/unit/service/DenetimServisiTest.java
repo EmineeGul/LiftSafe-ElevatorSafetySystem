@@ -2,14 +2,11 @@ package com.liftsafe.unit.service;
 
 import com.liftsafe.dto.DenetimYaniti.*;
 import com.liftsafe.dto.OturumBilgisi;
-import com.liftsafe.exception.AsansorApiException;
 import com.liftsafe.repository.DenetimRepository;
 import com.liftsafe.service.DenetimServisi;
 import java.time.*;
 import java.util.List;
-import java.util.Map;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.HttpStatus;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -26,40 +23,6 @@ class DenetimServisiTest {
         return new Satir(id, 1, "D"+id, "A1", "B", "Yıllık", null, bugun.plusDays(gun),
                 tamam ? bugun : null, durum, tamam ? "UYGUN" : null, false, kritik, kritik, kritik,
                 gun < 0 && durum.equals("PLANLANDI"));
-    }
-
-    @Test
-    void yakinPlanlarBugunVeYedinciGunuIcerirIptalleriDislar() {
-        when(repo.kayitlar(9, bugun)).thenReturn(List.of(satir(1,"PLANLANDI",0,0),
-                satir(2,"PLANLANDI",7,0), satir(3,"PLANLANDI",8,0), satir(4,"IPTAL_EDILDI",2,5),
-                satir(5,"TAMAMLANDI",-1,0)));
-        var ozet = servis.ozet(admin);
-        assertEquals(2, ozet.yakin());
-        assertEquals(0, ozet.kritik());
-        assertEquals(Map.of("UYGUN", 1L), ozet.dagilim());
-        assertEquals(new Ay(bugun.minusMonths(1),1,0,0), ozet.aylar().get(4));
-        assertEquals(new Ay(bugun,3,1,0), ozet.aylar().get(5));
-    }
-
-    @Test
-    void uyariSayisiTumunuKapsarIlkUcKritikSayisiVeTariheGoreSiralidir() {
-        var geciken = satir(1,"PLANLANDI",-1,0);
-        var ilk = satir(2,"PLANLANDI",4,3);
-        var erken = satir(3,"PLANLANDI",1,1);
-        var gec = satir(4,"PLANLANDI",3,1);
-        when(repo.kayitlar(9, bugun)).thenReturn(List.of(geciken, gec, erken, ilk));
-        var ozet = servis.ozet(admin);
-        assertEquals(4L, ozet.sayilar().get("UYARI"));
-        assertEquals(List.of(ilk, erken, gec), ozet.uyarilar());
-        assertEquals(1L, ozet.sayilar().get("GECIKEN"));
-    }
-
-    @Test
-    void tersTarihAraligiAktarimdaDaReddedilir() {
-        var q = new Sorgu(null,null,null,null,null,null,"planlanan",bugun,bugun.minusDays(1),1,10);
-        assertEquals(HttpStatus.BAD_REQUEST, assertThrows(AsansorApiException.class,
-                () -> servis.aktarilacaklar(admin,q)).getDurum());
-        verifyNoInteractions(repo);
     }
 
     @Test

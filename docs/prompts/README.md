@@ -6,6 +6,12 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 
 | PDD numarası | Başlık | Tarih | İlgili modül | Prompt dosyası | İlgili rapor | Durum |
 | --- | --- | --- | --- | --- | --- | --- |
+| PDD-090-F1 | Yerel Quality Dashboard | 2027-01-01 | JaCoCo | [Prompt](090-F1-dashboard.md) | [Rapor](../reports/090-F1-dashboard.md) | Chrome 215/215 · eşikler korunuyor |
+| PDD-090-D | YDG Selenium | 2027-01-01 | Selenium | [Ortak prompt](090-CD-testler.md) | [Rapor](../reports/090-D-selenium.md) | FULL 30/30 · FAST 18/18 geçti |
+| PDD-090-C | YDG Entegrasyon | 2027-01-01 | Entegrasyon | [Ortak prompt](090-CD-testler.md) | [Rapor](../reports/090-C-integration.md) | 60/60 geçti · betik eşiği 118 |
+| PDD-090-B2 | YDG birim test seçimi | 2027-01-01 | Unit | [Prompt](090-B2-unit.md) | [Rapor](../reports/090-B2-unit.md) | 125/125 geçti · kapsam azaldı |
+| PDD-090-B | Birim testlerini sadeleştirme | 2027-01-01 | Unit | [Prompt](090-B-unit.md) | [Rapor](../reports/090-B-unit.md) | 451/451 geçti · CI eşikleri değişmedi |
+| PDD-090-A | YDG test analizi | 2027-01-01 | Testler | [Prompt](090-A-test-analizi.md) | [Rapor](../reports/090-A-test-analizi.md) | Statik inceleme |
 | PDD-089-A | Eksik test PR | 2027-01-01 | AI Agent | [Prompt](089-AB-pr.md) | [Rapor](../reports/089-AB-pr.md) | Yerel doğrulama · canlı yayın kapalı |
 | PDD-089-B | Test onarım PR | 2027-01-01 | AI Agent | [Prompt](089-AB-pr.md) | [Rapor](../reports/089-AB-pr.md) | Yerel doğrulama · canlı yayın kapalı |
 | PDD-088-D | #82 arşiv denetimi | 2027-01-01 | CI | [Prompt](088-D-jenkins.md) | [Rapor](../reports/088-D-jenkins.md) | FULL PASS · SQLite BLOCKED · Mutasyon SKIPPED |

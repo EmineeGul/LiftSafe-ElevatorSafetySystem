@@ -22,9 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.util.ReflectionTestUtils.setField;
-import jakarta.persistence.LockModeType;
 import org.junit.jupiter.api.function.Executable;
-import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.http.HttpStatus;
 
 @ExtendWith(MockitoExtension.class)
@@ -39,6 +37,13 @@ class AsansorArsivServisiTest extends ArsivTestVerisi {
     }
 
     @Captor ArgumentCaptor<AsansorIslemi> gecmis;
+
+    private void durumHazirla(KayitDurumu durum) {
+        // Yeni kayıt aktiftir. Pasif kayıt için açık bir ayarlayıcı yok.
+        if (durum == KayitDurumu.PASIF) {
+            setField(kayit, "kayitDurumu", durum);
+        }
+    }
 
     void kilitHazirla() {
         when(repo.yuklemeIcinKilitle(ID, SIRKET)).thenReturn(Optional.of(kayit));
@@ -70,18 +75,15 @@ class AsansorArsivServisiTest extends ArsivTestVerisi {
         verifyNoMoreInteractions(repo);
     }
 
-    @ParameterizedTest
-    @EnumSource(value = KayitDurumu.class, names = {"AKTIF", "PASIF"})
-    @DisplayName("Yönetici kaydı önceki durum, gerekçe, ekler ve teknik bilgiler korunarak arşivler")
-    void arsivlemeBilgileriKorur(KayitDurumu durum) {
-        setField(kayit, "kayitDurumu", durum);
+    @Test
+    void arsivlemeBilgileriKorur() {
         var once = kayit.bilgileri();
         yazmaHazirla();
 
         servis.arsivle(oturum, ID, ISTEK);
 
         assertEquals(KayitDurumu.ARSIVLENMIS, kayit.getKayitDurumu());
-        assertThat(kayit).extracting("oncekiDurum", "arsivleyen", "guncelleyen").containsExactly(durum, kim, kim);
+        assertThat(kayit).extracting("oncekiDurum", "arsivleyen", "guncelleyen").containsExactly(KayitDurumu.AKTIF, kim, kim);
         assertEquals(AN, kayit.getArsivTarihi());
         assertEquals(OffsetDateTime.parse("2025-02-28T01:15:00+03:00"), kayit.getSilmeTarihi());
         assertEquals(Neden.DEVIR, kayit.getArsivNedeni());
@@ -102,7 +104,7 @@ class AsansorArsivServisiTest extends ArsivTestVerisi {
         var hata = assertThrows(AsansorApiException.class, () -> servis.arsivle(oturum, ID, ISTEK));
 
         assertEquals(HttpStatus.CONFLICT, hata.getDurum());
-        assertThat(hata.getMessage()).contains("bakımı");
+        assertTrue(hata.getMessage().contains("bakımı"));
         assertEquals(once, kayit.getKayitDurumu());
         assertNull(kayit.getArsivTarihi());
         assertNull(kayit.getSilmeTarihi());
@@ -110,15 +112,14 @@ class AsansorArsivServisiTest extends ArsivTestVerisi {
         verify(em, never()).persist(any());
     }
 
-    @ParameterizedTest
-    @CsvSource({"AKTIF,0", "PASIF,0", "AKTIF,366", "PASIF,366"})
-    @DisplayName("Süre öncesi ve sonrası dönüş eski durumu getirir ve arşiv alanlarını temizler")
-    void geriYuklemeKimligiVeDurumuKorur(KayitDurumu durum, int gun) {
+    @Test
+    void geriYuklemeKimligiVeDurumuKorur() {
+        var durum = KayitDurumu.PASIF;
         setField(kayit, "kayitDurumu", durum);
         var once = kayit.bilgileri();
         arsivHazirla(365);
         yazmaHazirla();
-        var sonra = new AsansorServisi(repo, em, Clock.offset(SAAT, Duration.ofDays(gun)));
+        var sonra = new AsansorServisi(repo, em, Clock.offset(SAAT, Duration.ofDays(366)));
 
         sonra.geriYukle(oturum, ID, DONUS);
 
@@ -129,36 +130,6 @@ class AsansorArsivServisiTest extends ArsivTestVerisi {
         tekGecmis("Asansör geri yüklendi", "Önceki durum geri getirildi: " + durum);
     }
 
-    @ParameterizedTest
-    @NullAndEmptySource
-    @ValueSource(strings = {"  "})
-    @DisplayName("Diğer nedeni anlamlı açıklama olmadan kaydedilemez")
-    void digerAciklamaGerektirir(String metin) {
-        kilitHazirla();
-        reddet(HttpStatus.BAD_REQUEST, () -> servis.arsivle(oturum, ID, new Arsiv.Istek(3L, Neden.DIGER, metin)));
-        assertFalse(kayit.arsivde());
-    }
-
-    @Test
-    @DisplayName("İkinci arşivleme mevcut tarihi ve açıklamayı değiştiremez")
-    void tekrarArsivlenemez() {
-        kayit.arsivle(kim, AN.minusDays(4), 7, Neden.DIGER, "Eski");
-        kilitHazirla();
-        reddet(HttpStatus.CONFLICT, () -> servis.arsivle(oturum, ID, ISTEK));
-        assertEquals(AN.minusDays(4), kayit.getArsivTarihi());
-        assertEquals("Eski", kayit.getArsivAciklamasi());
-    }
-
-    @ParameterizedTest
-    @EnumSource(value = KayitDurumu.class, names = {"AKTIF", "PASIF"})
-    @DisplayName("Arşiv dışındaki kayıt geri yüklenemez")
-    void arsivDisindanDonulemez(KayitDurumu durum) {
-        setField(kayit, "kayitDurumu", durum);
-        kilitHazirla();
-        reddet(HttpStatus.CONFLICT, () -> servis.geriYukle(oturum, ID, DONUS));
-        assertEquals(durum, kayit.getKayitDurumu());
-    }
-
     @Test
     @DisplayName("Arşiv kaydında güncelleme kontrolü form işlenmeden önce devreye girer")
     void arsivdeDuzenlemeEngellenir() {
@@ -167,59 +138,46 @@ class AsansorArsivServisiTest extends ArsivTestVerisi {
         var form = mock(AsansorGuncellemeIstegi.class);
         var hata = assertThrows(AsansorApiException.class, () -> servis.guncelle(oturum, ID, form));
         assertEquals(HttpStatus.CONFLICT, hata.getDurum());
-        assertThat(hata).hasMessageContaining("salt okunur");
+        assertTrue(hata.getMessage().contains("salt okunur"));
         verifyNoInteractions(form, em);
         verify(repo).findByIdAndSirket_Id(ID, SIRKET);
         verifyNoMoreInteractions(repo);
     }
 
-    enum Islem { ARSIVLE, DON, SIL, DETAY, UYGUNLUK, LISTE }
+    enum Islem { ARSIVLE, DON, SIL }
 
     void uygula(Islem islem, OturumBilgisi o) {
         switch (islem) {
             case ARSIVLE -> servis.arsivle(o, ID, ISTEK);
             case DON -> servis.geriYukle(o, ID, DONUS);
             case SIL -> servis.kaliciSil(o, ID, SIL);
-            case DETAY -> servis.detay(o, ID);
-            case UYGUNLUK -> servis.silmeUygunlugu(o, ID);
-            case LISTE -> servis.arsiv(o, new Arsiv.Sorgu(null,null,null,null,null,null,null,null));
         }
     }
 
-    @ParameterizedTest
-    @EnumSource(value = Islem.class, names = {"ARSIVLE","DON","SIL"})
-    @DisplayName("Sürüm çakışması değişiklik ve geçmiş yazımını engeller")
-    void eskiSurumReddedilir(Islem islem) {
-        if (islem != Islem.ARSIVLE) arsivHazirla(1);
+    @Test
+    void eskiSurumReddedilir() {
+        arsivHazirla(1);
         setField(kayit, "surum", 4L);
         kilitHazirla();
-        var hata = reddet(HttpStatus.CONFLICT, () -> uygula(islem, oturum));
-        assertThat(hata).hasMessageContaining("Kayıt değişti");
-        assertEquals(islem != Islem.ARSIVLE, kayit.arsivde());
+        var hata = reddet(HttpStatus.CONFLICT, () -> servis.kaliciSil(oturum, ID, SIL));
+        assertTrue(hata.getMessage().contains("Kayıt değişti"));
+        assertTrue(kayit.arsivde());
     }
 
     @ParameterizedTest
-    @EnumSource(value = Islem.class, mode = EnumSource.Mode.EXCLUDE, names = "LISTE")
+    @CsvSource({"ARSIVLE", "DON", "SIL"})
     @DisplayName("Başka şirketin oturumunda kapsam dışı kayıt bulunamadı olarak döner")
     void digerSirketKaydaErisemez(Islem islem) {
         // Kapsamlı arama boş döner. Kimlik tek başına sorgulanmamalı.
         var hata = assertThrows(AsansorApiException.class, () -> uygula(islem, yonetici(20L)));
         assertEquals(HttpStatus.NOT_FOUND, hata.getDurum());
-        if (islem == Islem.DETAY || islem == Islem.UYGUNLUK) verify(repo).findByIdAndSirket_Id(ID, 20L);
-        else verify(repo).yuklemeIcinKilitle(ID, 20L);
+        verify(repo).yuklemeIcinKilitle(ID, 20L);
         verifyNoMoreInteractions(repo);
         verifyNoInteractions(em);
     }
 
     @ParameterizedTest
-    @EnumSource(value = Islem.class, names = {"ARSIVLE","DON","SIL"})
-    @DisplayName("Bulunmayan asansörde değişiklik yapılmaz")
-    void olmayanKayitReddedilir(Islem islem) {
-        reddet(HttpStatus.NOT_FOUND, () -> uygula(islem, oturum));
-    }
-
-    @ParameterizedTest
-    @EnumSource(Islem.class)
+    @CsvSource({"ARSIVLE", "DON", "SIL"})
     @DisplayName("Teknisyen ve şirketi olmayan yönetici veri katmanına ulaşamaz")
     void yetkisizIslemReddedilir(Islem islem) {
         var teknisyen = new OturumBilgisi(KIM, "Ada", "Test", "", List.of("TEKNISYEN"), oturum.sirket());
@@ -229,38 +187,6 @@ class AsansorArsivServisiTest extends ArsivTestVerisi {
             assertEquals(HttpStatus.FORBIDDEN, hata.getDurum());
         }
         verifyNoInteractions(repo, em);
-    }
-
-    @Test
-    @DisplayName("Kilit sorgusunun hatası yutulmaz ve başarılı işlem kaydı yazılmaz")
-    void depoHatasiIletilir() {
-        var hata = new DataAccessResourceFailureException("Kilit alınamadı");
-        when(repo.yuklemeIcinKilitle(ID, SIRKET)).thenThrow(hata);
-        assertSame(hata, assertThrows(DataAccessResourceFailureException.class, () -> servis.arsivle(oturum, ID, ISTEK)));
-        verifyNoInteractions(em);
-    }
-
-    @ParameterizedTest
-    @ValueSource(longs = {10, 20})
-    @DisplayName("Arşiv kodu normalize edilerek kendi şirketinde korunur, diğer şirkette kullanılabilir")
-    void kodSirketBazindaKorunur(long kapsam) {
-        arsivHazirla(365);
-        var o = yonetici(kapsam);
-        var hedef = kapsam == SIRKET ? sirket : new Sirket("Diğer", "2222222222");
-        when(em.find(Sirket.class, kapsam, LockModeType.PESSIMISTIC_WRITE)).thenReturn(hedef);
-        when(em.getReference(Kullanici.class, KIM)).thenReturn(kim);
-        when(repo.kodVar(kapsam, "AS-01")).thenReturn(kapsam == SIRKET);
-        var yeni = istek("  as-01 ");
-        if (kapsam == SIRKET) {
-            var hata = assertThrows(AsansorApiException.class, () -> servis.olustur(o, yeni));
-            assertEquals(HttpStatus.CONFLICT, hata.getDurum());
-            assertThat(hata.getAlanlar()).containsKey("kod");
-            verify(repo, never()).saveAndFlush(any());
-        } else {
-            when(repo.saveAndFlush(any(Asansor.class))).thenAnswer(c -> c.getArgument(0));
-            assertEquals("AS-01", servis.olustur(o, yeni).asansor().kod());
-        }
-        verify(repo).kodVar(kapsam, kayit.bilgileri().kod());
     }
 
     private AsansorApiException reddet(HttpStatus durum, Executable islem) {

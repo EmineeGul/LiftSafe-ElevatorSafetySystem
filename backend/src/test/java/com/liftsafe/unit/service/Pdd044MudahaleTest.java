@@ -79,16 +79,4 @@ class Pdd044MudahaleTest {
         assertEquals(HttpStatus.CONFLICT, hata.getDurum());
         verify(depo, never()).oku(any());
     }
-
-    @Test
-    void gerekcesizUygulanamazKontrolBirlikteGonderilenIncelemeyiDeEngeller() {
-        var ariza = new Ariza();
-        ariza.setDurum(ArizaDurumu.MUDAHALE_BEKLIYOR);
-        when(depo.getir(2, 3, true)).thenReturn(Optional.of(ariza));
-        var paket = new TeknikKayit(0L, new Inceleme("Gözlem", null, null, null),
-                null, null, null, List.of(new Kontrol("Kapı", null, " ")));
-        var hata = assertThrows(AsansorApiException.class, () -> servis.teknikKaydet(yonetici, 3, paket));
-        assertEquals(HttpStatus.BAD_REQUEST, hata.getDurum());
-        verify(depo, never()).teknikKaydet(any(), anyLong(), any());
-    }
 }

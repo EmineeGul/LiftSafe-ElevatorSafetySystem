@@ -38,18 +38,8 @@ class PlatformE2E extends E2EDestek {
         assertEquals(1,db.queryForObject("select count(*) from "+query,Integer.class,params));
     }
 
-    @Test void genelBakis() throws Exception {
-        db.update("update sirketler set aktif=false where id=?",company);
-        enter("");
-        int total=db.queryForObject("select count(*) from sirketler",Integer.class);
-        int active=db.queryForObject("select count(*) from sirketler where aktif",Integer.class);
-        ui.kpi(1,total);
-        ui.kpi(2,active);
-        assertTrue(total>active);
-        ui.text(firm);
-    }
-
-    @Test void sirketVeIlkYonetici() throws Exception {
+    @Test
+    void sirketVeIlkYonetici() throws Exception {
         enter("/sirketler/yeni");
         String title="Atlas Servis "+id;
         ui.fill("Şirket unvanı",title);
@@ -80,20 +70,8 @@ class PlatformE2E extends E2EDestek {
             """,title,pack);
     }
 
-    @Test void detayKotalari() throws Exception {
-        db.update("""
-            insert into asansorler(sirket_id,olusturan_id,istek_id,kod,ad,marka,model,bina,adres)
-            values(?,?,gen_random_uuid(),'C4','Kule','A','B','C','D')
-            """,company,id);
-        enter("/sirketler/LS-"+company);
-        ui.text(firm);
-        ui.click("Kullanım ve Kotalar");
-        ui.contains(".sd-kotalar > div:nth-child(2)","Kalan 9");
-        ui.contains(".sd-kotalar > div:first-child","Kalan 5");
-        one("asansorler a join platform_sirket_profili p using(sirket_id) where a.sirket_id=? and p.asansor_limiti=10",company);
-    }
-
-    @Test void askidaAudit() throws Exception {
+    @Test
+    void askidaAudit() throws Exception {
         enter("/sirketler");
         // The shared suite can put this company beyond the first ten rows.
         ui.css("input[aria-label='Şirket ara']").sendKeys(firm);
@@ -117,18 +95,8 @@ class PlatformE2E extends E2EDestek {
             """,company,pack,today,today.plusMonths(1));
     }
 
-    @Test void paketFiyati() throws Exception {
-        contract();
-        enter("/abonelikler");
-        ui.menu(tariff,"Fiyat Güncelle");
-        ui.change("aylik","175");
-        ui.apply();
-        one("platform_paket where id=? and aylik=175",pack);
-        one("paket_yonetim_audit where paket_id=? and islem_sahibi=?",pack,id);
-        one("sirket_yapilandirma where sirket_id=? and hesap->>'fiyat'='100'",company);
-    }
-
-    @Test void abonelikKotasi() throws Exception {
+    @Test
+    void abonelikKotasi() throws Exception {
         contract();
         enter("/abonelikler");
         ui.menu(firm,"Özel Kota Tanımla");
@@ -144,20 +112,8 @@ class PlatformE2E extends E2EDestek {
         new Select(ui.css("select[aria-label='Şirket']")).selectByValue("LS-"+company);
     }
 
-    @Test void faturaVergisi() throws Exception {
-        finance();
-        ui.click("Fatura oluştur");
-        ui.field("numara","FAT-"+id);
-        ui.change("donem","C4");
-        ui.set(ui.css("[name=vade]"),today.plusDays(7).toString());
-        ui.field("oran","20");
-        ui.field("tutar","120");
-        ui.submitFinance();
-        ui.text("Fatura oluşturuldu");
-        one("sirket_fatura where sirket_id=? and numara=? and tutar=120 and vergi=20 and vergi_orani=20",company,"FAT-"+id);
-    }
-
-    @Test void odemeTekrari() throws Exception {
+    @Test
+    void odemeTekrari() throws Exception {
         db.update("insert into sirket_fatura(sirket_id,numara,donem,tarih,vade,tutar) values (?,'C4-F','C4',?,?,100)",company,today,today.plusDays(7));
         db.update("""
             insert into sirket_tahsilat(sirket_id,referans,fatura_no,zaman,tutar,yontem,istek,durum)
@@ -176,42 +132,6 @@ class PlatformE2E extends E2EDestek {
         ui.submitFinance();
         ui.text("Manuel ödeme doğrulandı");
         one("sirket_tahsilat where sirket_id=? and durum='DOGRULANDI' and tutar=100 and dogrulama is not null",company);
-    }
-
-    @Test void parolaPolitikasi() throws Exception {
-        enter("/sistem-ayarlari");
-        WebElement limit=ui.label("En az parola uzunluğu","input");
-        ui.wait.until(ExpectedConditions.elementToBeClickable(limit));
-        ui.set(limit,"11");
-        ui.click("Doğrula");
-        ui.text("Parola alt sınırı 12–20 karakter olmalıdır.");
-        one("platform_ayarlari where minimum=12");
-        assertEquals(0,db.queryForObject("select count(*) from platform_ayar_audit",Integer.class));
-    }
-
-    @Test void merkeziAudit() throws Exception {
-        db.update("""
-            with other_firm as (insert into sirketler(ad,vergi_no) values ('Kontrol',?) returning id)
-            insert into sirket_durum_audit(sirket_id,eski_durum,yeni_durum,gerekce,islem_sahibi)
-            select id,'Pasif','Aktif','Kontrol kaydı',? from other_firm
-            ""","9"+id,id);
-        long event=db.queryForObject("""
-            insert into sirket_durum_audit(sirket_id,eski_durum,yeni_durum,gerekce,islem_sahibi)
-            values(?,'Pasif','Aktif','Gizli işlem açıklaması',?) returning id
-            """,Long.class,company,id);
-        enter("/islem-gecmisi");
-        By rows=By.xpath("//table[thead//th[text()='İşlem no']]/tbody/tr[td/button]");
-        ui.wait.until(d -> d.findElements(rows).size()>=2);
-        ui.field("sirket",company.toString());
-        new Select(ui.css("select[name=kaynak]")).selectByValue("DRM");
-        ui.click("Filtrele");
-        ui.wait.until(ExpectedConditions.numberOfElementsToBe(rows,1));
-        ui.centeredClick(By.xpath("//table[thead//th[text()='İşlem no']]//button[text()='DRM-"+event+"']"));
-        ui.contains("#ig-detay","Şirket durumu değişti");
-        ui.contains("#ig-detay","LS-"+company);
-        ui.contains("#ig-detay","***");
-        assertFalse(ui.css("#ig-detay").getText().contains("Gizli işlem açıklaması"));
-        one("merkezi_denetim where no=? and sirket=? and kullanici=? and onem='Kritik'","DRM-"+event,company,id);
     }
 }
 
@@ -232,10 +152,6 @@ class PlatformPage extends GirisPage {
 
     void contains(String selector,String value) {
         wait.until(ExpectedConditions.textToBePresentInElementLocated(By.cssSelector(selector),value));
-    }
-
-    void kpi(int index,int expected) {
-        wait.until(ExpectedConditions.textToBe(By.cssSelector(".sa-kpi section:nth-child("+index+") strong"),String.valueOf(expected)));
     }
 
     void menu(String title,String action) {

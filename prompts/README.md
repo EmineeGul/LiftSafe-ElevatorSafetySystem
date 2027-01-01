@@ -1,5 +1,13 @@
 # LiftSafe geliştirme dizini
 
+[PDD-090-C/D · Entegrasyon ve Selenium](../docs/prompts/090-CD-testler.md)
+
+[PDD-090-B2 · YDG birim test seçimi](../docs/prompts/090-B2-unit.md)
+
+[PDD-090-B · Birim testleri](../docs/prompts/090-B-unit.md)
+
+[PDD-090-A · YDG test analizi](../docs/prompts/090-A-test-analizi.md)
+
 [PDD-084 raporu](../docs/reports/084-denetim.md) · [373 gereksinimin izlenebilirliği](traceability.md) · [Kronolojik arşiv](history/README.md) · [Rol ve ekranlar](screens/README.md) · [PDD-082 raporu](../docs/reports/082-pdd-hiyerarsisi.md)
 
 Her modülde kapsamdan gereksinimlere, yetkiye, iş kurallarına, kaynaklara ve testlere geçebilirsiniz. Ortak testler birden fazla alanı kapsayabilir. Eşleme eksikliği tek başına ürün kusuru göstermez.

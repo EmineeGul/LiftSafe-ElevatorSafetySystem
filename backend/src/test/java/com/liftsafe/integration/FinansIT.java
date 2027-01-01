@@ -117,17 +117,8 @@ class FinansIT {
         return istek("IADE_TAMAM","odeme",n,"talep",t,"asama","ISLEM","referans",ref,"teyit",teyit);
     }
 
-    @Test void v34TahsilatiKorunurVeGecisTekrarlanabilir() {
-        flyway.validate();
-        assertEquals(0,flyway.migrate().migrationsExecuted);
-        assertEquals(1,db.queryForObject("""
-            select count(*) from sirket_tahsilat where sirket_id=1 and tutar=20.15
-            and dogrulama=zaman and durum='DOGRULANDI' and odeme_id is not null
-            """,Integer.class));
-        assertThrows(org.springframework.dao.DataAccessException.class,()->db.update("delete from sirket_fatura where sirket_id=1"));
-    }
-
-    @Test void dekontYuklemeRetVeSirketSiniri() throws Exception {
+    @Test
+    void dekontYuklemeRetVeSirketSiniri() throws Exception {
         long n=odeme("A","20.03");
         var out=new java.io.ByteArrayOutputStream();
         javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(2,2,1),"png",out);
@@ -148,7 +139,8 @@ class FinansIT {
         tutar("tahsilat","100.01");
     }
 
-    @Test void kismiOdemeLimitVeAudit() {
+    @Test
+    void kismiOdemeLimitVeAudit() {
         long n=odeme("A","35.79");
         assertThrows(AsansorApiException.class,()->odeme("B","64.23"));
         assertThrows(DataIntegrityViolationException.class,()->odeme("A","0.01"));
@@ -163,19 +155,8 @@ class FinansIT {
             """,Integer.class,id));
     }
 
-    @Test void iadeOnayRetVeHariciTeyit() {
-        long n=dogrula();
-        long t=talep(n,"15");
-        uygula(istek("IADE_RET","odeme",n,"talep",t,"asama","TALEP"));
-        assertThrows(AsansorApiException.class,()->uygula(istek("IADE_ONAY","odeme",n,"talep",t,"asama","TALEP")));
-        long acik=isle(n,"15");
-        assertThrows(AsansorApiException.class,()->uygula(tamam(n,acik,"REF",false)));
-        assertThrows(DataIntegrityViolationException.class,()->talep(n,"1"));
-        tutar("iade","0");
-        tutar("net","100.01");
-    }
-
-    @Test void kismiVeTamIadeMukkerrerReferans() {
+    @Test
+    void kismiVeTamIadeMukkerrerReferans() {
         long n=dogrula();
         var ilk=tamam(n,isle(n,"35.79"),"X",true);
         uygula(ilk);
@@ -192,7 +173,8 @@ class FinansIT {
         assertThrows(AsansorApiException.class,()->talep(n,"0.01"));
     }
 
-    @Test void duzeltmeVeIptalGecmisiKorur() {
+    @Test
+    void duzeltmeVeIptalGecmisiKorur() {
         uygula(istek("DUZELT","fatura",fatura,"numara","D","donem","IT","tarih",today.toString(),
             "vade",today.toString(),"tutar","89.99"));
         tutar("fatura","89.99");
@@ -206,7 +188,8 @@ class FinansIT {
         assertEquals(yeni,db.queryForObject("select yerine from finans_fatura_iptal where fatura_id=?",Long.class,fatura));
     }
 
-    @Test void auditTekrariTumYazimiGeriAlir() {
+    @Test
+    void auditTekrariTumYazimiGeriAlir() {
         var q=istek("ODEME","fatura",fatura,"tutar","10","referans","A","yontem","Kart");
         uygula(q);
         long n=no("sirket_tahsilat","odeme_id");
@@ -215,7 +198,8 @@ class FinansIT {
         assertEquals("BEKLIYOR",db.queryForObject("select durum from sirket_tahsilat where odeme_id=?",String.class,n));
     }
 
-    @Test void eszamanliTahsilattaBakiyeAsilamaz() throws Exception {
+    @Test
+    void eszamanliTahsilattaBakiyeAsilamaz() throws Exception {
         var pool=Executors.newFixedThreadPool(2);
         var basla=new CyclicBarrier(2);
         try {

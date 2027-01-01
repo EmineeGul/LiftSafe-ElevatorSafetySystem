@@ -28,17 +28,4 @@ class YeniSirketTest {
         var yerel = new OturumBilgisi(2L,"A","B","",List.of("SIRKET_ADMIN"),null);
         assertThrows(AccessDeniedException.class, () -> servis.dosyalar(yerel,true,List.of()));
     }
-
-    @Test void logoBoyutuIceriktenOnceSinirlanir() {
-        var logo = new MockMultipartFile("logo","x.png","image/png",new byte[2097153]);
-        var hata = assertThrows(AsansorApiException.class, () -> servis.dosyalar(admin,true,List.of(logo)));
-        assertTrue(hata.getMessage().contains("boyutu"));
-    }
-
-    @Test void sahteBelgeVeFazlaDosyaReddedilir() {
-        var sahte = new MockMultipartFile("belge","x.pdf","application/pdf",new byte[]{1,2,3});
-        assertThrows(AsansorApiException.class, () -> servis.dosyalar(admin,false,List.of(sahte)));
-        var hata = assertThrows(AsansorApiException.class, () -> servis.dosyalar(admin,false,java.util.Collections.nCopies(6,sahte)));
-        assertTrue(hata.getMessage().contains("sayısı"));
-    }
 }

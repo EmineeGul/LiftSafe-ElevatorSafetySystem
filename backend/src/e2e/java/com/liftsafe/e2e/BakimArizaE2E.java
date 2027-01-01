@@ -1,15 +1,10 @@
 package com.liftsafe.e2e;
 
 import java.util.*;
-import java.time.Duration;
 import org.junit.jupiter.api.*;
 import org.openqa.selenium.*;
 import org.openqa.selenium.chrome.*;
 import org.openqa.selenium.support.ui.*;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -41,14 +36,8 @@ class BakimArizaE2E extends E2EDestek {
         page.text(name);
     }
 
-    @Test void talimatliPlan() throws Exception {
-        plan();
-        page.css("textarea[aria-label='Özel Bakım Talimatları']").sendKeys("Freni incele");
-        submitPlan();
-        one("bakimlar where sirket_id=? and bakim_durumu='PLANLANDI' and ozel_talimatlar='Freni incele'");
-    }
-
-    @Test void planDuzenle() throws Exception {
+    @Test
+    void planDuzenle() throws Exception {
         plan();
         submitPlan();
         page.css("a[href$='/duzenle']").click();
@@ -77,7 +66,8 @@ class BakimArizaE2E extends E2EDestek {
             """,name);
     }
 
-    @Test void personelCakismasi() throws Exception {
+    @Test
+    void personelCakismasi() throws Exception {
         plan();
         template();
         seedPlan(day);
@@ -92,7 +82,8 @@ class BakimArizaE2E extends E2EDestek {
         one("bakimlar b join kullanicilar u on u.id=b.sorumlu_personel_id where b.sirket_id=? and b.planlanan_baslangic_saati='11:00' and u.ad='Teknik'");
     }
 
-    @Test void bakimTamamla() throws Exception {
+    @Test
+    void bakimTamamla() throws Exception {
         prepareCompany();
         template();
         long plan = seedPlan(day.minusDays(2));
@@ -112,7 +103,8 @@ class BakimArizaE2E extends E2EDestek {
         one("bakimlar where sirket_id=? and bakim_durumu='TAMAMLANDI'");
     }
 
-    @Test void planGecmisi() throws Exception {
+    @Test
+    void planGecmisi() throws Exception {
         plan();
         submitPlan();
         page.wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//h2[text()='"+name+"']")));
@@ -122,7 +114,8 @@ class BakimArizaE2E extends E2EDestek {
         one("bakim_islem_gecmisi where sirket_id=? and islem_turu='BAKIM_PLANLANDI'");
     }
 
-    @Test void kritikAriza() throws Exception {
+    @Test
+    void kritikAriza() throws Exception {
         admin("#/arizalar/yeni");
         page.firstOption("[name=asansor]");
         page.firstOption("[name=tur]");
@@ -138,65 +131,4 @@ class BakimArizaE2E extends E2EDestek {
         page.text("Arıza detayına git");
         one("arizalar where sirket_id=? and oncelik='KRITIK' and oncelik_gerekcesi='Kabin hareket riski'");
     }
-
-    void fault(String action) throws Exception {
-        prepareCompany();
-        long key=db.queryForObject("""
-            insert into arizalar(sirket_id,asansor_id,ariza_numarasi,baslik,aciklama,ariza_turu,
-                bildirim_kaynagi,oncelik,olusturan_kullanici_id,bildirim_zamani,tespit_zamani)
-            values (?,?,?,'Kapı sorunu','Kapı kapanmıyor','DIGER','Telefon','NORMAL',?,
-                now()-interval '1 hour',now()-interval '2 hours') returning id
-            """,Long.class,company,tower(),"AR-"+id,id);
-        page.open("#/arizalar/"+key+"/"+action);
-        page.login(email,password);
-    }
-
-    @Test void arizaDuzenle() throws Exception {
-        fault("duzenle");
-        page.field("baslik",Keys.chord(Keys.CONTROL,"a")+"Kilit sorunu");
-        page.field("gerekce","Arıza kaynağı netleşti");
-        page.button("Arıza Bilgilerini Güncelle");
-        page.button("Değişiklikleri Onayla");
-        page.wait.until(ExpectedConditions.urlMatches(".*/#/arizalar/[0-9]+$"));
-        one("arizalar where sirket_id=? and baslik='Kilit sorunu'");
-    }
-
-    void intervention(boolean finding) throws Exception {
-        fault("mudahale");
-        page.field("teknikInceleme","Kapı kilidi incelendi");
-        String action = finding?"Teknik Bulgu Ekle":"Teknik Müdahale Ekle";
-        page.centeredClick(By.xpath("//button[contains(.,'"+action+"')]"));
-        page.set(page.css("[name=an]"),LocalDateTime.now(ZoneId.of("Europe/Istanbul"))
-                .minusMinutes(5).withSecond(0).withNano(0).toString());
-        if (finding) page.firstOption("select[name=oncelik]");
-        else page.field("sonucNotu","Ayar kontrol edildi");
-        page.css("form[data-bolum="+(finding?"tespit":"islem")+"] textarea[name=aciklama]").sendKeys("Kilit ayarı");
-    }
-
-    @Test void teknikBulgu() throws Exception {
-        intervention(true);
-        page.button("Taslağı Kaydet");
-        page.text("Taslak kaydedildi");
-        one("ariza_teknik_bulgulari b join ariza_mudahaleleri m on m.id=b.mudahale_id where b.sirket_id=? and b.aciklama='Kilit ayarı' and m.teknik_inceleme='Kapı kilidi incelendi' and m.sonuc='TASLAK'");
-    }
-
-    void finish(boolean success) throws Exception {
-        intervention(false);
-        page.field("madde","Kapı kilidi");
-        new Select(page.css("[name=uygun]")).selectByValue(String.valueOf(success));
-        if (!success) page.css("[data-bolum=kontroller] textarea").sendKeys("Kilit takılıyor");
-        String result=success?"COZUMLENDI":"COZUMLENEMEDI";
-        page.centeredClick(By.cssSelector("[name=teknikSonuc][value="+result+"]"));
-        page.field(success?"cozumAciklamasi":"gerekce",success?"Kilit ayarlandı":"Parça gerekli");
-        page.button("Taslağı Kaydet");
-        page.text("Taslak kaydedildi");
-        page.button("Müdahaleyi Tamamla");
-        page.button("Onayla ve Tamamla");
-        page.text(success?"Arıza çözümlendi.":"Arıza açık bırakıldı.");
-        one("arizalar a join ariza_mudahaleleri m on m.ariza_id=a.id where a.sirket_id=? and a.durum='"
-            +(success?"COZUMLENDI":"MUDAHALE_EDILIYOR")+"' and m.teknik_sonuc='"+result+"' and m.sonuc='"+(success?"COZULDU":"BASARISIZ")+"' and a.cozum_zamani is "+(success?"not null":"null"));
-    }
-
-    @Test void acikKalir() throws Exception { finish(false); }
-    @Test void cozum() throws Exception { finish(true); }
 }

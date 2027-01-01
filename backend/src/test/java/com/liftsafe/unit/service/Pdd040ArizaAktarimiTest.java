@@ -6,8 +6,7 @@ import com.liftsafe.service.ArizaAktarimi;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import java.util.ArrayList;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -26,19 +25,22 @@ class Pdd040ArizaAktarimiTest {
                 OffsetDateTime.parse("2025-12-31T21:00Z"), null, null, null);
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"=1+1", "+2", "-3", "@SUM(A1)", " ＝1", "\u200B＋2", "＠A", "－3",
-            "\tmetin", "\rmetin", "\nmetin", " \t=1"})
-    void csvRiskliAlaniMetneCevirir(String baslik) {
-        String csv = new String(aktarim.olustur("csv", List.of(atanmis(baslik))), StandardCharsets.UTF_8);
-        assertTrue(csv.contains("\"Bina\";\"'" + baslik + "\";\"DIGER\""));
-    }
-
     @Test
-    void csvTirnakVeAyraciAlanIcindeTutarAtamayaSureVermez() {
-        String csv = new String(aktarim.olustur("csv", List.of(atanmis("Kapı\";=1"))), StandardCharsets.UTF_8);
-        assertTrue(csv.endsWith("\"AR-1\";\"A1\";\"Bina\";\"Kapı\"\";=1\";\"DIGER\";\"Telefon\";"
-                + "\"01.01.2026 00:00:00\";\"KRITIK\";\"Ali Can\";\"\";\"MUDAHALE_BEKLIYOR\"\r\n"));
+    void csvRiskliAlaniMetneCevirir() {
+        // Tek raporda her satırın başlığı güvenli metin olarak kalmalı.
+        var basliklar = List.of("=1+1", "+2", "-3", "@SUM(A1)", " ＝1", "\u200B＋2",
+                "＠A", "－3", "\tmetin", "\rmetin", "\nmetin", " \t=1");
+        var satirlar = new ArrayList<Satir>();
+        for (String baslik : basliklar) {
+            satirlar.add(atanmis(baslik));
+        }
+
+        byte[] rapor = aktarim.olustur("csv", satirlar);
+        String csv = new String(rapor, StandardCharsets.UTF_8);
+
+        for (String baslik : basliklar) {
+            assertTrue(csv.contains("\"Bina\";\"'" + baslik + "\";\"DIGER\""), baslik);
+        }
     }
 
     @Test

@@ -10,14 +10,11 @@ import com.liftsafe.repository.DenetimRepository;
 import com.liftsafe.service.BakimPlanlamaServisi;
 import com.liftsafe.service.DenetimPlanlamaServisi;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -64,48 +61,11 @@ class DenetimPlanlamaServisiTest {
     }
 
     @Test
-    void takvimPersoneliReddederseGorevleriSorgulanmaz() {
-        var p = plan("F");
-        var aralik = new Aralik(11L, p.tarih(), p.baslangic(), p.bitis(), 4L);
-        when(takvim.musaitlik(admin, aralik)).thenThrow(new AsansorApiException(NOT_FOUND, "Personel"));
-        assertThrows(AsansorApiException.class, () -> servis.program(admin, aralik));
-        verifyNoInteractions(gorevler);
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"arizaId", "bakimId"})
-    void asansoreAitOlmayanBaglantiKaydiEngeller(String alan) {
-        when(repo.arizaVar(9, 11, 5)).thenReturn(alan.equals("bakimId"));
-        var hata = assertThrows(AsansorApiException.class, () -> servis.planla(admin, plan("F")));
-        assertTrue(hata.getAlanlar().containsKey(alan));
-        verify(repo, never()).planla(anyLong(), anyLong(), any(), any());
-    }
-
-    @Test
-    void bozukSablonlarSecimeSunulmaz() {
-        var bos = new Kategori("B", "Boş", false, List.of(" "));
-        when(repo.sablonlar(9, 11, "Yıllık", null)).thenReturn(List.of(sablon,
-                new Sablon(4, "Tekrar", 1, List.of(fren, fren)),
-                new Sablon(5, "Eksik", 1, List.of(bos))));
-        assertEquals(List.of(sablon), servis.sablonlar(admin, 11, "Yıllık"));
-    }
-
-    @Test
     void degisenSablonSurumuIlePlanYazilmaz() {
         iliskiler();
         when(repo.sablonlar(9, 11, "Yıllık", 3L)).thenReturn(List.of(new Sablon(3, "Kontrol", 3, List.of(fren))));
         var hata = assertThrows(AsansorApiException.class, () -> servis.planla(admin, plan("F")));
         assertTrue(hata.getAlanlar().containsKey("sablonId"));
-        verify(repo, never()).planla(anyLong(), anyLong(), any(), any());
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"K", "F,F", "F,X"})
-    void zorunluEksikTekrarliVeyaYabanciKategoriReddedilir(String kodlar) {
-        iliskiler();
-        when(repo.sablonlar(9, 11, "Yıllık", 3L)).thenReturn(List.of(sablon));
-        var hata = assertThrows(AsansorApiException.class, () -> servis.planla(admin, plan(kodlar.split(","))));
-        assertTrue(hata.getAlanlar().containsKey("kategoriKodlari"));
         verify(repo, never()).planla(anyLong(), anyLong(), any(), any());
     }
 
@@ -128,15 +88,5 @@ class DenetimPlanlamaServisiTest {
                 new Aralik(11L, p.tarih(), p.baslangic(), p.bitis(), 4L), null);
         sira.verify(repo).planla(9, 7, p, kapsam);
         sira.verify(repo).belge(9, 81, "fren.jpg", "image/jpeg", veri);
-    }
-
-    @Test
-    void toplamBoyutSiniriAsilincaDosyalarOkunmadanDurulur() {
-        var ek = mock(MultipartFile.class);
-        when(ek.getSize()).thenReturn(2L * 1024 * 1024 + 1);
-        var hata = assertThrows(AsansorApiException.class,
-                () -> servis.belgeliPlanla(admin, plan("F"), Collections.nCopies(5, ek)));
-        assertTrue(hata.getAlanlar().containsKey("belgeler"));
-        verifyNoInteractions(takvim, repo);
     }
 }

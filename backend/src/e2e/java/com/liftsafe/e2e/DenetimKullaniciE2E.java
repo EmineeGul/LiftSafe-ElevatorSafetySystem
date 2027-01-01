@@ -55,28 +55,12 @@ class DenetimKullaniciE2E extends E2EDestek {
         page.text(number);
     }
 
-    @Test void guvenlikPlani() throws Exception {
+    @Test
+    void guvenlikPlani() throws Exception {
         inspection();
         plan();
         save();
         count(1,"guvenlik_denetimleri where sirket_id=? and oncelik='NORMAL' and jsonb_array_length(sablon_kopyasi->'kategoriler')=1",company);
-    }
-
-    @Test void denetciUygunlugu() throws Exception {
-        inspection();
-        db.update("""
-            insert into guvenlik_denetimleri(sirket_id,asansor_id,numara,tur,personel_id,planlanan,
-                planlanan_baslangic,planlanan_bitis,durum)
-            select ?,id,'DN-1','Genel',?,?,'10:00','11:00','PLANLANDI' from asansorler
-            where sirket_id=? and kod='BLOK'
-            """,company,worker,day,company);
-        plan();
-        page.text("Çakışma var");
-        assertFalse(page.css(".yp-alt button[type=submit]").isEnabled());
-        page.set(page.css("input[type=time][value='11:00']"),"12:00");
-        page.set(page.css("input[type=time][value='10:00']"),"11:00");
-        save();
-        count(1,"guvenlik_denetimleri where sirket_id=? and personel_id=? and planlanan_baslangic='11:00'",company,worker);
     }
 
     long completed(String number,String result) {
@@ -93,21 +77,8 @@ class DenetimKullaniciE2E extends E2EDestek {
             """,company,key,company,key);
     }
 
-    @Test void bulguVeKontrolListesi() throws Exception {
-        inspection();
-        finding(completed("DN-2","Uygunsuz"));
-        plan();
-        page.text("Fren sapması");
-        assertFalse(page.css(".yd-bulgular").getText().contains("Giderilmiş sorun"));
-        WebElement required=page.css("input[aria-label=Kabin]");
-        assertTrue(required.isSelected() && !required.isEnabled());
-        page.centeredClick(By.cssSelector("input[aria-label=Fren]"));
-        page.text("2 kategori · 2 madde");
-        save();
-        count(1,"guvenlik_denetimleri where sirket_id=? and sablon_kopyasi->'kategoriler'->1->>'kod'='F'",company);
-    }
-
-    @Test void kritikUyari() throws Exception {
+    @Test
+    void kritikUyari() throws Exception {
         inspection();
         finding(completed("DN-3","Uygunsuz"));
         completed("DN-4","Uygun");
@@ -117,29 +88,6 @@ class DenetimKullaniciE2E extends E2EDestek {
         page.wait.until(d -> d.findElements(By.cssSelector("table tbody tr")).size()==1);
         assertTrue(page.css("table tbody").getText().contains("DN-3"));
         count(1,"denetim_bulgulari where sirket_id=? and kritik and kapanis_tarihi is null",company);
-    }
-
-    @Test void tamamlananSonuc() throws Exception {
-        inspection();
-        completed("DN-5","Uygun");
-        completed("DN-6","Uygunsuz");
-        login("#/denetimler",email);
-        page.button("Tamamlanan (");
-        new Select(page.css("select[aria-label='Teknik sonuç']")).selectByVisibleText("Uygun");
-        page.wait.until(d -> d.findElements(By.cssSelector("table tbody tr")).size()==1 &&
-                d.findElement(By.cssSelector("table tbody")).getText().contains("DN-5"));
-        assertTrue(page.css("table tbody").getText().contains("Uygun"));
-        count(1,"guvenlik_denetimleri where sirket_id=? and durum='TAMAMLANDI' and teknik_sonuc='Uygun' and gerceklesen is not null",company);
-    }
-
-    @Test void sirketHesapDurumu() throws Exception {
-        admin("");
-        page.testId("menu-kullanicilar").click();
-        page.centeredClick(By.xpath("//tr[contains(.,'"+tech+"')]//summary"));
-        page.centeredClick(By.xpath("//details[@open]//button[text()='Pasifleştir']"));
-        page.wait.until(ExpectedConditions.alertIsPresent()).accept();
-        page.text("pasifleştirildi.");
-        count(1,"kullanicilar where eposta=? and not aktif",tech);
     }
 
     void platform(String suffix) throws Exception {
@@ -161,33 +109,8 @@ class DenetimKullaniciE2E extends E2EDestek {
         login(users+suffix.replace("WORKER",worker.toString()).replace("COMPANY","LS-"+company),account);
     }
 
-    @Test void merkeziFiltre() throws Exception {
-        platform("?sirket=COMPANY");
-        page.css("input[placeholder^='Ad, soyad']").sendKeys("#"+worker);
-        By rows=By.cssSelector("tr:has(th[scope=row] .pk-profil)");
-        page.wait.until(d -> d.findElements(rows).size()==1 && d.findElement(rows).getText().contains("#"+worker));
-        assertTrue(browser.findElement(rows).getText().contains("Teknik Personel"));
-        count(1,"kullanicilar where sirket_id=? and eposta=? and id=?",company,tech,worker);
-    }
-
-    @Test void kotaSiniri() throws Exception {
-        platform("/yeni?sirket=COMPANY");
-        page.text("Kalan kapasite · 1");
-        page.css(".pk-alanlar input[type=text]").sendKeys("Deniz");
-        page.wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("(//input[@type='text'])[2]"))).sendKeys("Can");
-        page.centeredClick(By.xpath("//button[strong[contains(.,'Denetçi')]]"));
-        page.centeredClick(By.xpath("//button[text()='Güçlü parola oluştur']"));
-        page.button("Kullanıcı Oluştur");
-        page.text("Kullanıcı oluşturuldu");
-        count(1,"kullanicilar where sirket_id=? and ad='Deniz' and soyad='Can' and parola_degistirilmeli",company);
-        page.css("section[role=status] a:last-child").click();
-        page.css("a[href*='/kullanicilar/yeni']").click();
-        page.text("Kullanıcı kotası dolu.");
-        assertFalse(page.css(".pk-alt button").isEnabled());
-        count(3,"kullanicilar where sirket_id=?",company);
-    }
-
-    @Test void rolVeYetki() throws Exception {
+    @Test
+    void rolVeYetki() throws Exception {
         platform("/WORKER/duzenle", true);
         page.centeredClick(By.xpath("//button[strong[contains(.,'Şirket Yöneticisi')]]"));
         By old=By.xpath("//button[strong[contains(.,'Teknisyen')] and @aria-pressed='true']");
@@ -217,7 +140,8 @@ class DenetimKullaniciE2E extends E2EDestek {
         page.css("input[autocomplete=current-password]").sendKeys(password);
     }
 
-    @Test void sonYoneticiAudit() throws Exception {
+    @Test
+    void sonYoneticiAudit() throws Exception {
         platform("/"+id);
         page.button("Hesabı pasifleştir");
         reason();

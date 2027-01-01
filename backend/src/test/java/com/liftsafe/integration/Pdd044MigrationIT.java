@@ -99,7 +99,8 @@ class Pdd044MigrationIT {
         }
     }
 
-    @Test void eskiSozlesmeKorunurVeAyniSurumuTekYazarDegistirir() throws Exception {
+    @Test
+    void eskiSozlesmeKorunurVeAyniSurumuTekYazarDegistirir() throws Exception {
         int port=Integer.parseInt(System.getenv("PDD_IZOLE_PORT"));
         assertTrue(port>=10000);
         String sema="pdd_"+UUID.randomUUID().toString().replace("-","");

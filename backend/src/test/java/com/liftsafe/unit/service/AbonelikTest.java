@@ -3,7 +3,6 @@ package com.liftsafe.unit.service;
 import com.liftsafe.dto.OturumBilgisi;
 import com.liftsafe.exception.AsansorApiException;
 import com.liftsafe.service.*;
-import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -29,16 +28,6 @@ class AbonelikTest {
     @Test void eksikYonetimSemasiYazmayiEngeller() {
         assertThrows(AsansorApiException.class,()->yaz.paketIslemi(yetkili,1,null));
         verify(db).queryForObject("select to_regclass('paket_yonetim_audit') is not null",Boolean.class);
-        verifyNoMoreInteractions(db);
-    }
-
-    @Test void altiTakvimAyiSiniriVeTersAralik() {
-        String kontrol="select to_regclass('abonelik_kaynagi') is not null";
-        when(db.queryForObject(kontrol,Boolean.class)).thenReturn(true);
-        var ilk=LocalDate.of(2024,1,31);
-        for(var son:List.of(ilk.minusDays(1),LocalDate.of(2024,7,1)))
-            assertThrows(AsansorApiException.class,()->servis.panel(yetkili,ilk,son,true));
-        verify(db,times(2)).queryForObject(kontrol,Boolean.class);
         verifyNoMoreInteractions(db);
     }
 }

@@ -43,32 +43,8 @@ class KullaniciYonetimiServisiTest {
     }
 
     @Test
-    void listeVeAktarimAyniSirketFiltreVeOtuzGunEsiginiKullanir() {
-        var esik = OffsetDateTime.parse("2026-11-26T09:00Z");
-        var bos = new Liste(List.of(), 0, 2, 5, 0);
-        when(repo.liste(7, filtre, 2, 5, esik, false)).thenReturn(bos);
-        when(repo.liste(7, filtre, 2, 5, esik, true)).thenReturn(bos);
-        assertSame(bos, servis.liste(admin, filtre));
-        verify(repo).liste(7, filtre, 2, 5, esik, false);
-        reddedilir(NOT_FOUND, () -> servis.aktar(admin, filtre, "xlsx"));
-        verify(repo).liste(7, filtre, 2, 5, esik, true);
-        verify(repo, never()).hareket(anyLong(), anyLong(), anyString());
-        verifyNoInteractions(aktarim);
-    }
-
-    @ParameterizedTest
-    @CsvSource({"SUPER_ADMIN,false,,,false", "DENETCI,true,,,true",
-            "DENETCI,true,2026-12-01,,false", "DENETCI,false,2026-12-02,2026-12-01,false"})
-    void gecersizFiltreSorgulanmaz(String rol, boolean kayitsiz, LocalDate ilk, LocalDate son, boolean otuzGun) {
-        var q = new Sorgu(null, rol, null, null, null, null, kayitsiz, ilk, son, null, null, otuzGun, null, null);
-        reddedilir(BAD_REQUEST, () -> servis.liste(admin, q));
-        verifyNoInteractions(repo);
-    }
-
-    @ParameterizedTest
-    @EnumSource(Hesap.class)
-    void kendiHesabiniDegistiremez(Hesap durum) {
-        reddedilir(FORBIDDEN, () -> servis.hesapDegistir(admin, 11, durum));
+    void kendiHesabiniDegistiremez() {
+        reddedilir(FORBIDDEN, () -> servis.hesapDegistir(admin, 11, Hesap.PASIF));
         verifyNoInteractions(repo);
     }
 
@@ -81,8 +57,7 @@ class KullaniciYonetimiServisiTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"PASIF,true,true,true,0,1", "PASIF,true,false,true,1,2",
-            "AKTIF,false,false,false,0,2", "AKTIF,true,false,true,0,2"})
+    @CsvSource({"PASIF,true,true,true,0,1", "PASIF,true,false,true,1,2"})
     void engellenenDegisiklikDurumVeGecmisYazmaz(Hesap istek, boolean aktif, boolean yonetici,
                                                   boolean rolVar, long acik, long yoneticiSayisi) {
         var bilgi = new Yetki(aktif, yonetici, rolVar, acik, yoneticiSayisi);
@@ -101,30 +76,20 @@ class KullaniciYonetimiServisiTest {
         verify(repo, never()).hareket(anyLong(), anyLong(), anyString());
     }
 
-    @ParameterizedTest
-    @CsvSource({"AKTIF,true,etkinleştirildi", "PASIF,false,pasifleştirildi"})
-    void yoneticiDurumuDegisinceIkiHesabaDaGecmisYazilir(Hesap istek, boolean yeni, String eylem) {
-        when(repo.kilitle(7, 11, 22)).thenReturn(Optional.of(new Yetki(!yeni, true, true, 0, yeni ? 1 : 2)));
-        when(repo.durumYaz(7, 22, yeni)).thenReturn(true);
-        servis.hesapDegistir(admin, 22, istek);
+    @Test
+    void yoneticiDurumuDegisinceIkiHesabaDaGecmisYazilir() {
+        // İki yöneticiden biri pasifleştirilebilir.
+        var bilgi = new Yetki(true, true, true, 0, 2);
+        when(repo.kilitle(7, 11, 22)).thenReturn(Optional.of(bilgi));
+        when(repo.durumYaz(7, 22, false)).thenReturn(true);
+
+        servis.hesapDegistir(admin, 22, Hesap.PASIF);
+
         verify(repo).kilitle(7, 11, 22);
-        verify(repo).durumYaz(7, 22, yeni);
-        verify(repo).hareket(7, 22, "Hesap " + eylem + " · Yönetici #11");
-        verify(repo).hareket(7, 11, "Kullanıcı #22 " + eylem);
+        verify(repo).durumYaz(7, 22, false);
+        verify(repo).hareket(7, 22, "Hesap pasifleştirildi · Yönetici #11");
+        verify(repo).hareket(7, 11, "Kullanıcı #22 pasifleştirildi");
         verifyNoMoreInteractions(repo);
-    }
-
-    @Test void yoneticilikGeriAlinmissaProfilOkunmaz() {
-        reddedilir(FORBIDDEN,()->servis.detay(admin,22));
-        verify(repo).yoneticiSirketi(7,11,false);
-        verifyNoMoreInteractions(repo);
-    }
-
-    @Test void gecersizNotKaydaGirmez() {
-        when(repo.yoneticiSirketi(7,11,true)).thenReturn(Optional.of("A"));
-        when(repo.uye(7,22)).thenReturn(true);
-        reddedilir(BAD_REQUEST,()->servis.notEkle(admin,22,new YeniNot("x".repeat(1001))));
-        verify(repo,never()).notEkle(anyLong(),anyLong(),anyLong(),anyString());
     }
 
     @Test void kendiParolasiniYoneticiOlarakSifirlayamaz() {

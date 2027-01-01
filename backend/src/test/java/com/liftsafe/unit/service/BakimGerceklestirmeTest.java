@@ -9,19 +9,13 @@ import com.liftsafe.exception.AsansorApiException;
 import com.liftsafe.repository.*;
 import com.liftsafe.service.*;
 import com.liftsafe.service.BakimTamamlamaServisi.Onay;
-import com.liftsafe.service.BakimTaslakServisi.Alanlar;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import javax.imageio.ImageIO;
-import java.awt.image.BufferedImage;
-import java.io.ByteArrayOutputStream;
 import java.time.*;
 import java.util.*;
 
@@ -63,11 +57,6 @@ class BakimGerceklestirmeTest {
                 !kanitTuru.isEmpty(), kanitTuru.equals("foto"), kanitTuru.equals("pdf"), 0, 0);
     }
 
-    private void kontrol(String sonuc) {
-        gorev(DEVAM_EDIYOR);
-        when(repo.maddeler(1, 3, 4L)).thenReturn(List.of(madde(sonuc, "Kilit bozuk", false, "")));
-    }
-
     @Test
     void atananTeknisyenBirKezBaslatir() {
         gorev(PLANLANDI);
@@ -96,33 +85,16 @@ class BakimGerceklestirmeTest {
         verify(repo, never()).baslat(anyLong(), anyLong(), anyLong(), any());
     }
 
-    @ParameterizedTest
-    @EnumSource(value = Durum.class, names = {"TAMAMLANDI", "IPTAL_EDILDI", "GECIKTI"})
-    void kapaliVeyaGecikmisGoreviBaslatmaz(Durum durum) {
-        gorev(durum);
-        reddet(CONFLICT, () -> bakim.baslat(teknisyen, 3));
-    }
-
-    @ParameterizedTest
-    @EnumSource(value = KontrolSonucu.class, names = {"UYGUN", "UYGUN_DEGIL", "UYGULANAMAZ"})
-    void kontroluKaydederVeEskiSurumuReddeder(KontrolSonucu sonuc) {
+    @Test
+    void kontroluKaydederVeEskiSurumuReddeder() {
         gorev(DEVAM_EDIYOR);
-        String metin = sonuc == KontrolSonucu.UYGUN ? null : "🔧".repeat(1000);
-        var istek = new Degerlendirme(sonuc.name(), metin, 4L);
-        var kayit = madde(sonuc.name(), metin, true, "");
+        var sonuc = KontrolSonucu.UYGUN;
+        var istek = new Degerlendirme(sonuc.name(), null, 4L);
+        var kayit = madde(sonuc.name(), null, true, "");
         when(repo.maddeler(1, 3, 4L)).thenReturn(List.of(kayit));
-        when(repo.degerlendir(1, 3, 4, 2, an, sonuc, metin, 4L)).thenReturn(true, false);
+        when(repo.degerlendir(1, 3, 4, 2, an, sonuc, null, 4L)).thenReturn(true, false);
         assertEquals(kayit, bakim.degerlendir(teknisyen, 3, 4, istek));
         reddet(CONFLICT, () -> bakim.degerlendir(teknisyen, 3, 4, istek));
-    }
-
-    @ParameterizedTest
-    @CsvSource({"UYGUN_DEGIL,false,'  '", "UYGULANAMAZ,true,", "UYGULANAMAZ,false,Yok", "UYGUN,false,uzun"})
-    void gecersizAciklamaVeyaIzniReddeder(String sonuc, boolean izin, String metin) {
-        gorev(DEVAM_EDIYOR);
-        when(repo.maddeler(1, 3, 4L)).thenReturn(List.of(madde("DEGERLENDIRILMEDI", null, izin, "")));
-        var istek = new Degerlendirme(sonuc, "uzun".equals(metin) ? "a".repeat(1001) : metin, 5L);
-        reddet(BAD_REQUEST, () -> bakim.degerlendir(teknisyen, 3, 4, istek));
     }
 
     @Test
@@ -134,99 +106,6 @@ class BakimGerceklestirmeTest {
         verifyNoInteractions(db);
     }
 
-    @ParameterizedTest
-    @CsvSource({"false,Kilit,Bozuk,NORMAL", "true,' ',Bozuk,NORMAL", "true,Kilit,,NORMAL", "true,Kilit,Bozuk,", "true,Kilit,Bozuk,ACIL"})
-    void eksikBulguBilgileriniReddeder(boolean kimlik, String baslik, String metin, String oncelik) {
-        gorev(DEVAM_EDIYOR);
-        var p = new BakimBulguServisi.Istek(kimlik ? UUID.randomUUID() : null, 4, baslik, metin, oncelik, null);
-        reddet(BAD_REQUEST, () -> bulgu.olustur(teknisyen, 3, p));
-        verifyNoInteractions(bulgular);
-    }
-
-    @Test
-    void yalnizSorunluMaddeyeTekAcikBulguOlusturur() {
-        var id = UUID.randomUUID();
-        var p = new BakimBulguServisi.Istek(id, 4, " Kilit ", "Bozuk", "NORMAL", null);
-        kontrol("UYGUN");
-        reddet(CONFLICT, () -> bulgu.olustur(teknisyen, 3, p));
-        kontrol("UYGUN_DEGIL");
-        var liste = new ArrayList<BakimBulgu>();
-        when(bulgular.findBySirketIdAndBakimId(1L, 3L)).thenReturn(liste);
-        when(bulgular.save(any(BakimBulgu.class))).thenAnswer(i -> {
-            BakimBulgu b = i.getArgument(0);
-            ReflectionTestUtils.setField(b, "id", 8L);
-            liste.add(b);
-            return b;
-        });
-        var ilk = bulgu.olustur(teknisyen, 3, p);
-        assertEquals("ACIK", ilk.durum());
-        assertEquals("Kilit", ilk.baslik());
-        assertEquals("BLG-8", ilk.numara());
-        assertEquals(ilk, bulgu.olustur(teknisyen, 3, p));
-        var farkli = new BakimBulguServisi.Istek(id, 4, "Kilit", "Bozuk", "KRITIK", null);
-        reddet(CONFLICT, () -> bulgu.olustur(teknisyen, 3, farkli));
-        assertEquals(1, liste.size());
-        verify(repo, times(4)).gorevDurumu(1, 2, 3, true);
-        verify(repo, times(4)).maddeler(1, 3, 4L);
-        verify(repo).bulguGecmisi(eq(1L), eq(3L), eq(2L), eq(an), anyString());
-        verifyNoMoreInteractions(repo);
-    }
-
-    @ParameterizedTest
-    @CsvSource({"png,image/png", "jpg,image/jpeg", "pdf,application/pdf"})
-    void kanitiMaddeyeBaglar(String uzanti, String mime) throws Exception {
-        kontrol("UYGUN");
-        var cikti = new ByteArrayOutputStream();
-        if (uzanti.equals("pdf")) {
-            String govde = "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n";
-            int ikinci = govde.length();
-            govde += "2 0 obj\n<< /Type /Pages /Kids [] /Count 0 >>\nendobj\n";
-            String tablo = "xref\n0 3\n0000000000 65535 f \n0000000009 00000 n \n"
-                    + String.format(Locale.ROOT, "%010d 00000 n \n", ikinci);
-            cikti.write((govde + tablo + "trailer\n<< /Size 3 /Root 1 0 R >>\nstartxref\n"
-                    + govde.length() + "\n%%EOF").getBytes(java.nio.charset.StandardCharsets.US_ASCII));
-        } else {
-            ImageIO.write(new BufferedImage(2, 2, BufferedImage.TYPE_INT_RGB), uzanti, cikti);
-        }
-        String ad = "Kabin." + uzanti;
-        byte[] veri = cikti.toByteArray();
-        when(db.queryForObject(contains("insert into bakim_kanitlari"), eq(Long.class),
-                eq(1L), eq(3L), eq(4L), eq(2L), eq(ad), eq(mime), eq(veri), eq(an))).thenReturn(7L);
-        var dosya = new MockMultipartFile("dosya", ad, mime, veri);
-        assertEquals(new BakimKanitServisi.Islem(7, an), kanit.yukle(teknisyen, 3, 4, dosya, "Kapı"));
-    }
-
-    @Test
-    void hataliPdfYapisiVeBoyutAsimindaKanitYazmaz() {
-        kontrol("UYGUN");
-        var bozuk = new MockMultipartFile("d", "a.pdf", "application/pdf",
-                "%PDF-1.4\n1 0 obj endobj\nstartxref\n999\n%%EOF".getBytes());
-        reddet(UNSUPPORTED_MEDIA_TYPE, () -> kanit.yukle(teknisyen, 3, 4, bozuk, ""));
-        var buyuk = new MockMultipartFile("d", "a.pdf", "application/pdf", new byte[10 * 1024 * 1024 + 1]);
-        reddet(PAYLOAD_TOO_LARGE, () -> kanit.yukle(teknisyen, 3, 4, buyuk, ""));
-        verifyNoInteractions(db);
-    }
-
-    @Test
-    void eksikTaslagiSaklarEskiSurumleEzmez() {
-        gorev(DEVAM_EDIYOR);
-        when(taslaklar.saveAndFlush(any())).thenAnswer(i -> {
-            BakimTaslak t = i.getArgument(0);
-            ReflectionTestUtils.setField(t, "id", 6L);
-            when(taslaklar.findBySirketIdAndBakimId(1, 3)).thenReturn(Optional.of(t));
-            return t;
-        });
-        var alan = new Alanlar("Yağlama", "", "Ses", "", "", "");
-        var ilk = taslak.kaydet(teknisyen, 3, new BakimTaslakServisi.Istek(-1L, alan));
-        assertEquals(List.of("Genel bakım açıklaması"), ilk.eksikler());
-        var eski = new BakimTaslakServisi.Istek(-1L, new Alanlar("", "", "", "", "", ""));
-        reddet(CONFLICT, () -> taslak.kaydet(teknisyen, 3, eski));
-        assertEquals(alan, taslak.getir(teknisyen, 3).alanlar());
-        verify(repo, times(2)).gorevDurumu(1, 2, 3, true);
-        verify(repo).gorevDurumu(1, 2, 3, false);
-        verifyNoMoreInteractions(repo);
-    }
-
     private void liste(KontrolMaddesi madde, String oncelik) {
         gorev(DEVAM_EDIYOR);
         when(repo.maddeler(1, 3, null)).thenReturn(List.of(madde));
@@ -234,21 +113,6 @@ class BakimGerceklestirmeTest {
             var b = new BakimBulgu(1, 3, 4, 2, an, "Kilit", "Bozuk", oncelik);
             when(bulgular.findBySirketIdAndBakimId(1, 3)).thenReturn(List.of(b));
         }
-    }
-
-    @ParameterizedTest
-    @CsvSource({
-            "UYGUN_DEGIL,KRITIK,KRITIK_BULGU_TESPIT_EDILDI,0",
-            "UYGUN_DEGIL,,DUZELTICI_ISLEM_GEREKLI,0",
-            "UYGUN,NORMAL,DUZELTICI_ISLEM_GEREKLI,0",
-            "UYGUN,,SORUN_TESPIT_EDILMEDI,0",
-            "DEGERLENDIRILMEDI,,,1"
-    })
-    void kontrolVeBulguyaGoreOnerir(String sonuc, String oncelik, Sonuc beklenen, long eksik) {
-        liste(madde(sonuc, "Kontrol", false, ""), oncelik);
-        var oneri = taslak.oneri(teknisyen, 3);
-        assertEquals(beklenen, oneri.sonuc());
-        assertEquals(eksik, oneri.zorunluEksik());
     }
 
     private BakimTamamlamaServisi.Ozet ozet(KontrolMaddesi m, String oncelik, String genel) {
@@ -265,25 +129,6 @@ class BakimGerceklestirmeTest {
         when(db.queryForObject(anyString(), eq(String.class), eq(1L), eq(3L))).thenReturn("3:2:1");
         when(db.queryForObject(anyString(), eq(Integer.class), eq(1L), eq(3L))).thenReturn(1);
         return bitir.denetle(teknisyen, 3);
-    }
-
-    @ParameterizedTest
-    @CsvSource({
-            "DEGERLENDIRILMEDI,,,'',Tam,kontrol",
-            "UYGUN_DEGIL,' ',NORMAL,'',Tam,kontrol",
-            "UYGUN_DEGIL,Bozuk,,'',Tam,bulgu",
-            "UYGUN,,,foto,Tam,kanit",
-            "UYGUN,,,pdf,Tam,kanit",
-            "UYGUN,,,herhangi,Tam,kanit",
-            "UYGUN,,,'','',genel"
-    })
-    void eksigiBildirirVeTamamlamaz(String sonuc, String metin, String oncelik, String tur, String genel, String alan) {
-        var o = ozet(madde(sonuc, metin, false, tur), oncelik, genel);
-        assertTrue(o.eksikler().stream().anyMatch(e -> alan.equals(e.alan())
-                && Objects.equals(e.maddeId(), alan.equals("genel") ? null : 4L)));
-        var istek = new Onay(true, o.version(), o.oneri().sonuc());
-        reddet(CONFLICT, () -> bitir.tamamla(teknisyen, 3, istek));
-        verify(db, never()).update(anyString(), any(Object[].class));
     }
 
     @Test

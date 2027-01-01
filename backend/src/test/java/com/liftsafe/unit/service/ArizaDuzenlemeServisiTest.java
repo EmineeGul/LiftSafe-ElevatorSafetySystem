@@ -13,8 +13,6 @@ import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -43,17 +41,9 @@ class ArizaDuzenlemeServisiTest {
         when(yeni.oncelik()).thenReturn(ArizaOnceligi.NORMAL);
     }
 
-    @ParameterizedTest
-    @EnumSource(value=ArizaDurumu.class, names={"COZUMLENDI","IPTAL_EDILDI"})
-    void kapaliArizaDegistirilemez(ArizaDurumu durum) {
-        ariza.setDurum(durum);
-        reddet(CONFLICT);
-    }
-
     @Test
-    void bekleyenKayittaIslemVarsaAsansorDegistirilemez() {
-        when(yeni.asansorId()).thenReturn(5L);
-        when(depo.islemVar(2L,4L)).thenReturn(true);
+    void kapaliArizaDegistirilemez() {
+        ariza.setDurum(ArizaDurumu.COZUMLENDI);
         reddet(CONFLICT);
     }
 
@@ -61,12 +51,6 @@ class ArizaDuzenlemeServisiTest {
     void kritikOnceligeGecisGerekceIster() {
         when(yeni.oncelik()).thenReturn(ArizaOnceligi.KRITIK);
         when(yeni.oncelikGerekcesi()).thenReturn("  ");
-        reddet(BAD_REQUEST);
-    }
-
-    @Test
-    void yenidenAtamaIcinGenelGerekceYetmez() {
-        when(yeni.sorumluPersonelId()).thenReturn(8L);
         reddet(BAD_REQUEST);
     }
 

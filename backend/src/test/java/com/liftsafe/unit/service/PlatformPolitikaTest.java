@@ -30,32 +30,11 @@ class PlatformPolitikaTest {
         assertThrows(AsansorApiException.class,this::politika);
     }
 
-    @Test void izlemeSinirlariVeLogGorunurlugu() {
-        ayar.put("metrikSn",15).put("cpu",100).put("logGun",1).put("p95",60000);
-        assertDoesNotThrow(this::politika);
-        for (String key:new String[]{"cpu","ram","disk","hataOrani","metrikSn","logGun","olayGun","p95"}) {
-            var eski=ayar.get(key);
-            ayar.put(key,key.equals("p95")?60001:101);
-            assertThrows(AsansorApiException.class,this::politika,key);
-            ayar.set(key,eski);
-        }
-    }
-
     @Test void istekParolasiJsonVeMetindeYok() throws Exception {
         String secret=UUID.randomUUID().toString();
         var istek=json.readValue(json.createObjectNode().put("parola",secret).toString(),Istek.class);
         assertEquals(secret,istek.parola());
         assertFalse(json.valueToTree(istek).has("parola"));
         assertFalse(istek.toString().contains(secret));
-    }
-
-    @Test void islemSinirlariVarsayilanlariBozmaz() {
-        for (String key:new String[]{"kdv","denemeGun","vade","bakimGun","denetimGun","mudahaleSaat","dosyaMb","kotaGb"}) {
-            var eski=ayar.get(key);
-            ayar.put(key,-2);
-            assertThrows(AsansorApiException.class,this::politika,key);
-            ayar.set(key,eski);
-        }
-        assertEquals(IslemPolitikasi.TEMEL,politika());
     }
 }

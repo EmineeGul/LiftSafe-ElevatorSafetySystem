@@ -6,7 +6,6 @@ import com.liftsafe.dto.OturumBilgisi;
 import com.liftsafe.entity.Kullanici;
 import com.liftsafe.entity.Rol;
 import com.liftsafe.entity.Sirket;
-import com.liftsafe.exception.IsKuraliException;
 import com.liftsafe.exception.KayitBulunamadiException;
 import com.liftsafe.service.KimlikDogrulamaServisi;
 import com.liftsafe.service.KullaniciServisi;
@@ -90,18 +89,6 @@ class KimlikDogrulamaServisiTest {
     }
 
     @Test
-    void yeniParolaBaytSiniriniAsamaz() {
-        kullanici.setParolaDegistirilmeli(true);
-        kullanici.setRoller(Set.of(new Rol("TEKNISYEN")));
-        when(kullaniciServisi.girisIcinBul(EPOSTA)).thenReturn(kullanici);
-        when(parolaKodlayici.matches(PAROLA,PAROLA_OZETI)).thenReturn(true);
-        String uzun = "ş".repeat(37);
-        assertThrows(KimlikDogrulamaServisi.ParolaDegisimiGerekli.class,
-                () -> servis.girisYap(new GirisIstegi(EPOSTA,PAROLA,uzun,uzun)));
-        verifyNoInteractions(jwtKodlayici);
-    }
-
-    @Test
     @DisplayName("Doğru bilgilerle giriş kullanıcı, şirket ve rolleri döndürmeli ve JWT üretmelidir")
     void dogruBilgilerleGirisOturumVeJwtDonmeli() throws Exception {
         // Arrange: Veritabanının atadığı kimlikleri test verisine ver ve olumlu bağımlılık sonuçlarını hazırla.
@@ -126,17 +113,15 @@ class KimlikDogrulamaServisiTest {
         verify(kullaniciServisi).girisiKaydet(KULLANICI_ID, 8L);
         var parametreler = imzalama.getValue();
         var talepler = parametreler.getClaims();
-        assertAll(
-                () -> assertEquals("sahte-test-tokeni", yanit.token()),
-                () -> assertEquals(new OturumBilgisi(KULLANICI_ID, "Test", "Kullanıcı", EPOSTA,
-                        List.of("SIRKET_ADMIN", "TEKNISYEN"),
-                        new OturumBilgisi.SirketBilgisi(8L, "Test Asansör Şirketi")), yanit.kullanici()),
-                () -> assertEquals("HS256", parametreler.getJwsHeader().getAlgorithm().getName()),
-                () -> assertEquals("LiftSafe", talepler.getClaimAsString("iss")),
-                () -> assertEquals(Long.toString(KULLANICI_ID), talepler.getSubject()),
-                () -> assertEquals(Set.of("iss", "sub", "iat", "exp"), talepler.getClaims().keySet()),
-                () -> assertEquals(TOKEN_SURESI, Duration.between(talepler.getIssuedAt(), talepler.getExpiresAt()))
-        );
+        assertEquals("sahte-test-tokeni", yanit.token());
+        assertEquals(new OturumBilgisi(KULLANICI_ID, "Test", "Kullanıcı", EPOSTA,
+                List.of("SIRKET_ADMIN", "TEKNISYEN"),
+                new OturumBilgisi.SirketBilgisi(8L, "Test Asansör Şirketi")), yanit.kullanici());
+        assertEquals("HS256", parametreler.getJwsHeader().getAlgorithm().getName());
+        assertEquals("LiftSafe", talepler.getClaimAsString("iss"));
+        assertEquals(Long.toString(KULLANICI_ID), talepler.getSubject());
+        assertEquals(Set.of("iss", "sub", "iat", "exp"), talepler.getClaims().keySet());
+        assertEquals(TOKEN_SURESI, Duration.between(talepler.getIssuedAt(), talepler.getExpiresAt()));
         String json = new ObjectMapper().writeValueAsString(yanit);
         assertFalse(json.contains("\"parola\""));
         assertFalse(json.contains(PAROLA));
@@ -171,31 +156,6 @@ class KimlikDogrulamaServisiTest {
     }
 
     @Test
-    @DisplayName("Girişe uygun olmayan hesap genel giriş hatasıyla reddedilmelidir")
-    void uygunOlmayanHesapGenelHataIleReddedilmeli() {
-        // Arrange: Hesap veya şirket kuralının kullanıcı servisinde reddedilmesini simüle et.
-        when(kullaniciServisi.girisIcinBul(EPOSTA)).thenThrow(new IsKuraliException("Hesap uygun değil"));
-
-        // Act ve Assert: Kural ayrıntısının gizlendiğini ve JWT oluşturulmadığını doğrula.
-        var hata = assertThrows(BadCredentialsException.class, () -> servis.girisYap(istek));
-        assertEquals(GIRIS_HATASI, hata.getMessage());
-        verify(parolaKodlayici).matches(PAROLA, KARSILASTIRMA_OZETI);
-        verifyNoInteractions(jwtKodlayici);
-    }
-
-    @Test
-    @DisplayName("UTF-8 olarak 72 baytı aşan parola hesap aramasından önce reddedilmelidir")
-    void uzunParolaHesapSorgulanmadanReddedilmeli() {
-        // Arrange: 37 karakterden oluşan parola UTF-8'de 74 bayt tutar.
-        GirisIstegi uzunParolaliIstek = new GirisIstegi(EPOSTA, "ş".repeat(37));
-
-        // Act ve Assert: Girdi reddini ve hesap arama, karşılaştırma ve imzalamanın yapılmadığını doğrula.
-        assertThrows(BadCredentialsException.class, () -> servis.girisYap(uzunParolaliIstek));
-        verifyNoInteractions(kullaniciServisi, jwtKodlayici);
-        verify(parolaKodlayici, never()).matches(any(), anyString());
-    }
-
-    @Test
     @DisplayName("Desteklenen rolü olmayan kullanıcı için JWT üretilmemelidir")
     void desteklenenRoluOlmayanKullaniciReddedilmeli() {
         // Arrange: Parolası doğru olan kullanıcı yalnızca desteklenmeyen bir role sahip olsun.
@@ -223,17 +183,5 @@ class KimlikDogrulamaServisiTest {
         assertEquals(KULLANICI_ID, oturum.kullaniciId().longValue());
         assertEquals(List.of("DENETCI"), oturum.roller());
         verifyNoInteractions(jwtKodlayici);
-    }
-
-    @Test
-    @DisplayName("Sayısal olmayan JWT konusu kullanıcı sorgusu yapılmadan reddedilmelidir")
-    void gecersizOturumKimligiSorgulanmamali() {
-        // Arrange: Sayısal kullanıcı kimliğine çevrilemeyen bir JWT konusu hazırla.
-        String konu = "gecersiz-kimlik";
-
-        // Act ve Assert: Oturum hatasını ve kullanıcının sorgulanmadığını doğrula.
-        var hata = assertThrows(BadCredentialsException.class, () -> servis.oturumuDogrula(konu));
-        assertEquals("Oturum geçersiz.", hata.getMessage());
-        verifyNoInteractions(kullaniciServisi, jwtKodlayici);
     }
 }

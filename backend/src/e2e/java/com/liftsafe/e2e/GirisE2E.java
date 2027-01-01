@@ -44,7 +44,6 @@ abstract class E2EDestek {
         r.add("LIFTSAFE_JWT_SECRET", () -> secret);
     }
 
-
     @org.springframework.boot.test.web.server.LocalServerPort int port;
     static Process vite;
     static final String HOST = "B".equals(System.getenv("PDD_E2E_GROUP")) ? "127.0.0.2" : "127.0.0.1";
@@ -149,11 +148,11 @@ abstract class E2EDestek {
     Long tower() {
         return db.queryForObject("select id from asansorler where sirket_id=? and kod='KULE'",Long.class,company);
     }
-
 }
  
 class GirisE2E extends E2EDestek {
-    @Test void oturumSuresiDolar() throws Exception {
+    @Test
+    void oturumSuresiDolar() throws Exception {
         admin("");
         page.elevators();
         long key = tower();
@@ -166,7 +165,8 @@ class GirisE2E extends E2EDestek {
         page.noSession();
     }
 
-    @Test void teknisyenAsansorYonetemez() throws Exception {
+    @Test
+    void teknisyenAsansorYonetemez() throws Exception {
         prepareCompany();
         db.update("update kullanicilar set parola=? where eposta=?",passwordHash,tech);
         page.open("#/asansorler/"+tower()+"/duzenle");
@@ -175,7 +175,8 @@ class GirisE2E extends E2EDestek {
         assertTrue(browser.findElements(By.cssSelector("[data-testid=asansor-duzenleme-formu],[data-testid=menu-asansorler]")).isEmpty());
     }
 
-    @Test void pasifHesapReddedilir() throws Exception {
+    @Test
+    void pasifHesapReddedilir() throws Exception {
         assertEquals(1,db.update("update kullanicilar set aktif=false where id=?",id));
         page.open("");
         page.login(email,password);
@@ -183,7 +184,8 @@ class GirisE2E extends E2EDestek {
         page.noSession();
     }
 
-    @Test void yabanciSirketKaydiGizlenir() throws Exception {
+    @Test
+    void yabanciSirketKaydiGizlenir() throws Exception {
         prepareCompany();
         long foreign = tower();
         db.update("update asansorler set ad='Gizli Kule' where id=?",foreign);
@@ -197,7 +199,8 @@ class GirisE2E extends E2EDestek {
         assertFalse(page.css("body").getText().contains("Gizli Kule"));
     }
 
-    @Test void geciciParolaTekrarKullanilamaz() throws Exception {
+    @Test
+    void geciciParolaTekrarKullanilamaz() throws Exception {
         db.update("update kullanicilar set parola_degistirilmeli=true where id=?",id);
         page.open("");
         page.login(email,password);
@@ -209,7 +212,8 @@ class GirisE2E extends E2EDestek {
         assertEquals(name+" "+name,page.visible("oturum-kullanici").getText());
     }
 
-    @Test void asansorOlusturulur() throws Exception {
+    @Test
+    void asansorOlusturulur() throws Exception {
         admin("");
         page.newElevator("YENI",name);
         page.testId("asansor-kaydet-button").click();
@@ -217,19 +221,23 @@ class GirisE2E extends E2EDestek {
         page.elevatorTitle(name);
     }
 
-    @Test void asansorGuncellenir() throws Exception {
+    @Test
+    void asansorGuncellenir() throws Exception {
         admin("");
         page.elevators();
         page.testId("detay-"+tower()).click();
         page.testId("asansor-duzenle").click();
-        page.set(page.visible("asansor-adi"),name);
+        var ad = page.visible("asansor-adi");
+        ad.clear();
+        ad.sendKeys(name);
         page.clickReady("duzenleme-kaydet");
         page.testId("guncelleme-basarili");
         page.elevatorTitle(name);
         assertEquals(name,db.queryForObject("select ad from asansorler where id=?",String.class,tower()));
     }
 
-    @Test void mukerrerKodReddedilir() throws Exception {
+    @Test
+    void mukerrerKodReddedilir() throws Exception {
         admin("");
         page.newElevator("KULE",name);
         page.testId("asansor-kaydet-button").click();
@@ -237,7 +245,8 @@ class GirisE2E extends E2EDestek {
         assertEquals(List.of("KULE"),db.queryForList("select ad from asansorler where sirket_id=? and kod='KULE'",String.class,company));
     }
 
-    @Test void asansorArsivlenir() throws Exception {
+    @Test
+    void asansorArsivlenir() throws Exception {
         admin("");
         page.elevators();
         long key = tower();
@@ -250,65 +259,39 @@ class GirisE2E extends E2EDestek {
         assertTrue(page.testId("arsiv-"+key).getText().contains("KULE"));
     }
 
-    @Test void belgeYuklenir(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
-        admin("");
-        page.newElevator("BELGE",name);
-        var file = dir.resolve("tescil.png").toFile();
-        javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(32,32,1),"png",file);
-        page.firstOption("#belge-turu");
-        browser.findElement(By.id("belge-yukleme-input")).sendKeys(file.getAbsolutePath());
-        page.text(file.getName());
-        page.testId("asansor-kaydet-button").click();
-        page.css("[data-testid=asansor-satir-BELGE] a.asansor-kod").click();
-        page.testId("sekme-dosya").click();
-        page.text(file.getName());
+    @Test
+    void bosGirisAlanlariUyariVerir() {
+        page.open("");
+        var gonder = browser.findElement(By.id("giris-gonder"));
+        assertTrue(gonder.isEnabled());
+
+        gonder.click();
+
+        // Her uyarı kendi alanının altında görünmeli.
+        var eposta = page.visible("giris-eposta-hata");
+        var parola = page.visible("giris-parola-hata");
+        assertTrue(eposta.isDisplayed());
+        assertEquals("E-posta adresinizi girin.", eposta.getText());
+        assertEquals("Şifrenizi girin.", parola.getText());
     }
 
-    @Test void asansorFiltreleme() throws Exception {
+    @Test
+    void asansorFiltreleme() throws Exception {
         admin("");
         page.testId("menu-asansorler").click();
         page.testId("asansor-satir-BLOK");
         page.testId("asansor-satir-KULE");
+
         page.testId("asansor-arama").sendKeys("KULE");
         page.wait.until(ExpectedConditions.numberOfElementsToBe(By.cssSelector(".asansor-kod"),1));
+
         assertEquals("KULE",page.css(".asansor-kod").getText());
         page.testId("asansor-filtreleri-temizle").click();
         page.testId("asansor-satir-BLOK");
     }
 
-    @Test void bakimPlanlama() throws Exception {
-        admin("#/bakimlar/yeni");
-        page.css("[data-testid=bakim-asansor-secimi] button").click();
-        new Select(page.testId("bakim-turu-select")).selectByValue("PERIYODIK");
-        page.testId("bakim-basligi-input").sendKeys(name);
-        page.firstOption("[data-testid=bakim-kontrol-listesi-secimi]");
-        page.set(page.testId("bakim-planlanan-tarih"),java.time.LocalDate.now().plusDays(2).toString());
-        page.set(page.testId("bakim-baslangic-saati"),"10:00");
-        page.set(page.testId("bakim-bitis-saati"),"11:00");
-        page.css("[data-testid=bakim-personel-secimi] button").click();
-        page.css("[data-testid=bakim-musaitlik-durumu] .yp-ok");
-        page.testId("bakim-planla-button").click();
-        page.wait.until(ExpectedConditions.urlMatches(".*/#/bakimlar/[0-9]+$"));
-        page.wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//h2[text()='"+name+"']")));
-        assertEquals(name,db.queryForObject("select bakim_basligi from bakimlar where sirket_id=? and bakim_durumu='PLANLANDI'",String.class,company));
-    }
-
-    @Test void arizaOlusturma() throws Exception {
-        admin("#/arizalar/yeni");
-        page.firstOption("[name=asansor]");
-        page.firstOption("[name=tur]");
-        page.css("[name=baslik]").sendKeys(name);
-        page.set(page.css("[name=tespitGun]"),java.time.LocalDate.now().minusDays(1).toString());
-        page.set(page.css("[name=tespitSaat]"),"12:00");
-        page.css("[name=aciklama]").sendKeys("Kabin kapısı kapanmıyor");
-        page.css("[name=kaynak]").sendKeys("Telefon");
-        page.css("[name=oncelik][value=Normal]").click();
-        page.css("form button[type=submit]").click();
-        page.text("Arıza detayına git");
-        assertEquals(name,db.queryForObject("select baslik from arizalar where sirket_id=?",String.class,company));
-    }
-
-    @Test void kullaniciOlusturma() throws Exception {
+    @Test
+    void kullaniciOlusturma() throws Exception {
         admin("");
         page.testId("menu-kullanicilar").click();
         page.button("Yeni Kullanıcı Ekle");
@@ -322,44 +305,47 @@ class GirisE2E extends E2EDestek {
         assertEquals(1,db.queryForObject("select count(*) from kullanicilar where sirket_id=? and ad='Deniz' and soyad='Yalın'",Integer.class,company));
     }
 
-    @Test void kullaniciDetayi() throws Exception {
-        admin("");
-        page.testId("menu-kullanicilar").click();
-        page.wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//tr[contains(.,'"+tech+"')]//summary"))).click();
-        page.wait.until(ExpectedConditions.elementToBeClickable(
-                By.xpath("//details[@open and @class='ky-satir']//button[text()='Detay']"))).click();
-        page.css(".kd-ust");
-        page.text(tech);
-        page.text("Teknik Personel");
-    }
-
-    @Test void basariliGiris() throws Exception {
+    @Test
+    void basariliGiris() {
         page.open("");
-        page.login(email,password);
-        assertEquals(name+" "+name,page.visible("oturum-kullanici").getText());
+
+        browser.findElement(By.id("giris-eposta")).sendKeys(email);
+        browser.findElement(By.id("giris-parola")).sendKeys(password);
+        browser.findElement(By.id("giris-gonder")).click();
+
+        assertEquals(name + " " + name, page.visible("oturum-kullanici").getText());
     }
 
-    @Test void hataliGiris() throws Exception {
+    @Test
+    void hataliGiris() throws Exception {
         page.open("");
         page.login(email,UUID.randomUUID().toString());
         assertEquals("E-posta veya şifre hatalı.",page.visible("giris-istek-hatasi").getText());
         page.noSession();
     }
 
-    @Test void cikis() throws Exception {
+    @Test
+    void cikis() throws Exception {
         page.open("");
         page.login(email,password);
         page.logout();
         page.noSession();
     }
 
-    @Test void yetkisizErisim() throws Exception {
-        page.open("#/arizalar");
+    @Test
+    void yetkisizErisim() {
+        // Korunan adrese oturumsuz gidilince giriş formu açılır.
+        browser.get(BASE + "/#/arizalar");
+
+        assertTrue(page.visible("giris-formu").isDisplayed());
+        // Tarayıcıda oturum yokken API de erişimi reddetmeli.
+        assertEquals(401L, browser.executeAsyncScript(
+                "const done=arguments[0]; fetch('/api/arizalar').then(r=>done(r.status))"));
         page.noSession();
-        assertEquals(401L,browser.executeAsyncScript("const done=arguments[0]; fetch('/api/arizalar').then(r=>done(r.status))"));
     }
 
-    @Test void zorunluParola() throws Exception {
+    @Test
+    void zorunluParola() throws Exception {
         db.update("update kullanicilar set parola_degistirilmeli=true where eposta=?",email);
         page.open("");
         page.login(email,password);
@@ -443,7 +429,6 @@ class GirisPage {
             """,input,value);
     }
 
-
     GirisPage(ChromeDriver driver) {
         this.driver = driver;
         wait = new WebDriverWait(driver, Duration.ofSeconds(12), Duration.ofMillis(100));
@@ -461,16 +446,12 @@ class GirisPage {
     void login(String email,String password) throws Exception {
         visible("giris-eposta").sendKeys(email);
         visible("giris-parola").sendKeys(password);
-        submit();
+        visible("giris-gonder").click();
     }
 
     void change(String next) throws Exception {
         visible("yeniParola").sendKeys(next);
         visible("tekrar").sendKeys(next);
-        submit();
-    }
-
-    private void submit() throws Exception {
         visible("giris-gonder").click();
     }
 

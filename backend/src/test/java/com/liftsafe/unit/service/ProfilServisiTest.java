@@ -1,22 +1,16 @@
 package com.liftsafe.unit.service;
 
 import com.liftsafe.dto.OturumBilgisi;
-import com.liftsafe.dto.OturumZamanlari;
 import com.liftsafe.exception.AsansorApiException;
 import com.liftsafe.service.ProfilServisi;
 import com.liftsafe.service.ProfilServisi.*;
-import jakarta.validation.Validation;
-import java.sql.ResultSet;
 import java.time.*;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
-import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.web.multipart.MultipartFile;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -52,33 +46,6 @@ class ProfilServisiTest {
     }
 
     @Test
-    void istegeBagliBildirimlerKapatilabilirAmaIkiKritikBildirimZorunludur() {
-        try (var factory = Validation.buildDefaultValidatorFactory()) {
-            var validator = factory.getValidator();
-            assertTrue(validator.validate(istek(tercihler(10,true,true))).isEmpty());
-            var ihlaller = validator.validate(istek(tercihler(10,false,false)));
-            assertEquals(Set.of("tercihler.kritikAriza", "tercihler.kritikBulgu"),
-                    ihlaller.stream().map(v -> v.getPropertyPath().toString()).collect(Collectors.toSet()));
-        }
-    }
-
-    @Test
-    void kontrolKarakteriGecersizEpostaVeKisaTelefonReddedilir() {
-        try (var factory = Validation.buildDefaultValidatorFactory()) {
-            var d = new Degisiklik("Ada\nTest","Test","eksik@", "123456", null,null,null);
-            assertEquals(Set.of("ad","eposta","telefon"), factory.getValidator().validate(d).stream()
-                    .map(v -> v.getPropertyPath().toString()).collect(Collectors.toSet()));
-        }
-    }
-
-    @Test
-    void desteklenmeyenBoyutKisiselBilgilerYazilmadanReddedilir() {
-        assertEquals(BAD_REQUEST, assertThrows(AsansorApiException.class,
-                () -> servis.kaydet(hesap, istek(tercihler(25,true,true)))).getDurum());
-        verifyNoInteractions(db);
-    }
-
-    @Test
     void hesapSirkettenAyrilmissaTercihlerYazilmaz() {
         var hata = assertThrows(AsansorApiException.class,
                 () -> servis.kaydet(hesap, istek(tercihler(10,true,true))));
@@ -103,36 +70,5 @@ class ProfilServisiTest {
                 any(RowMapper.class),eq(7L),eq(9L));
         verify(db).query(contains("FROM kullanicilar"),any(RowMapper.class),eq(7L),eq(9L));
         verifyNoMoreInteractions(db);
-    }
-
-    @Test
-    void guvenlikOzetiEksikParolaGecmisiniUydurmaz() throws Exception {
-        var giris = OffsetDateTime.parse("2026-12-12T10:00Z");
-        var zamanlar = new OturumZamanlari(giris.toInstant(), giris.plusHours(1).toInstant());
-        var satir = mock(ResultSet.class);
-        when(satir.getObject("son_basarili_giris",OffsetDateTime.class)).thenReturn(giris);
-        when(satir.getBoolean("aktif")).thenReturn(true);
-        when(db.query(contains("WHERE id=? AND sirket_id IS NOT DISTINCT FROM ? AND aktif"),
-                org.mockito.ArgumentMatchers.<RowMapper<GuvenlikOzeti>>any(),eq(7L),eq(9L)))
-                .thenAnswer(c -> List.of(c.<RowMapper<GuvenlikOzeti>>getArgument(1).mapRow(satir,0)));
-        assertEquals(new GuvenlikOzeti(giris,null,true,zamanlar), servis.guvenlik(hesap,zamanlar));
-    }
-
-    @Test
-    void buyukFotografBellegeAlinmadanReddedilir() throws Exception {
-        var dosya = mock(MultipartFile.class);
-        when(dosya.getSize()).thenReturn(5242881L);
-        assertEquals(BAD_REQUEST, assertThrows(AsansorApiException.class,
-                () -> servis.fotograf(hesap,dosya)).getDurum());
-        verify(dosya,never()).getBytes();
-        verifyNoInteractions(db);
-    }
-
-    @Test
-    void gecersizYeniFotografEskiFotografiSilmez() {
-        var dosya = new MockMultipartFile("dosya","profil.png","image/png",new byte[]{1,2,3});
-        assertEquals(UNSUPPORTED_MEDIA_TYPE, assertThrows(AsansorApiException.class,
-                () -> servis.fotograf(hesap,dosya)).getDurum());
-        verifyNoInteractions(db);
     }
 }

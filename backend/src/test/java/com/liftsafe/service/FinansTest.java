@@ -41,12 +41,4 @@ class FinansTest {
             assertEquals(new BigDecimal("0.22"),x.get("kalan"));
         }
     }
-
-    @Test void yaklasanVadelerBugunuVeSonGunuIcerir() {
-        var liste=faturalar(-1,0,7,8,15,16,30,31);
-        for (var gun:List.of(7,15,30)) {
-            var sonuc=FinansListeServisi.alacaklar(liste,"yaklasan",son.minusMonths(5),son,gun);
-            assertEquals(liste.subList(1,gun==7?3:gun==15?5:7),sonuc);
-        }
-    }
 }

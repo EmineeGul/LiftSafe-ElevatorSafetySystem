@@ -1,15 +1,25 @@
 # LiftSafe – Asansör Güvenlik ve Bakım Uygunluk Denetim Sistemi
 
+[PDD-090-F1 · Yerel üretim ve Chrome komutları](docs/reports/090-F1-dashboard.md) · [Dashboard](backend/target/site/quality-dashboard/index.html) 215/215 · [JaCoCo](backend/target/site/jacoco/index.html) satır %65,45, dal %41,91.
+
+[PDD-090-C · Entegrasyon](docs/reports/090-C-integration.md) **60/60 geçti** · [PDD-090-D · Selenium](docs/reports/090-D-selenium.md) **FULL 30/30, FAST 18/18 geçti**. Güncel sayılar 125 birim, 60 entegrasyon, 30 Selenium ve ayrı 80 Python testidir. Birim ve Python bu aşamada çalıştırılmadı. Entegrasyon betiği testlerden sonra 118 alt sınırında hata verir. CI eşikleri final aşamasına bırakıldı.
+
+[PDD-090-B2 · Güncel YDG birim testleri](docs/reports/090-B2-unit.md) · **125/125 geçti** (451 → 125). Birim kapsamı satırda %40,60 → %24,31, dalda %33,03 → %15,37. FAST/FULL 488 ve panel 487 eşikleri karşılanmıyor. Alttaki ölçümler geçmiş koşulara aittir.
+
+[PDD-090-B · Birim testleri](docs/reports/090-B-unit.md) · **451/451 geçti** (önce 488). JaCoCo birim satır %40,60 ve dal %33,03 değişmedi. Mevcut FAST/FULL 488 ve panel 487 eşikleri karşılanmıyor. Eşik değerlendirmesi final aşamasına bırakıldı. Aşağıdaki CI sayıları önceki tabana aittir.
+
 ## Jenkins CI
 
 [#82 FULL SUCCESS](docs/reports/088-D-jenkins.md) · 738 test geçti · 5 dk 6,361 sn · #81’e göre %25,63 kısa. Otomatik dağıtım doğrulandı. Mutasyon uygun hedef bulunamadığı için atlandı. FAST süresi henüz Jenkins’te doğrulanmadı.
 
 GitHub push ve manuel varsayılan **FULL**. Jenkins’te *Build with Parameters → CI_MODE → FAST* seçimi yalnız manuel çalışır.
 
-| Mod | Unit / integration / Selenium / Python | AI ve dağıtım |
+| Önceki CI tabanı | Unit / integration / Selenium / Python | AI ve dağıtım |
 |---|---|---|
 | FAST | 488 / 128 / 18 / 72 | Değişiklik ve zorunlu senaryo analizi. Groq ve deploy kapalı. |
 | FULL | 488 / 128 / 50 / 72 | AI Agent, mutasyon, Quality Gate ve mevcut dağıtım koşulları korunur. |
+
+[PDD-090-A · Kaynak sayımı](docs/reports/090-A-test-analizi.md) · 488 birim, 128 entegrasyon, 50 Selenium ve ayrı 80 Python testi. Yukarıdaki 72 Python testi önceki CI kaydına aittir. Yeni çalıştırma yapılmadı.
 
 Yalnız kök README veya docs/prompts ve docs/reports altındaki doğrudan Markdown dosyalarını değiştiren push, son başarılı FULL girdileriyle eşleşirse DOCS olarak geçer. Belirsiz kapsam FULL çalıştırır. FAST ve DOCS kapsam karşılaştırmasına temel olmaz.
 
@@ -104,7 +114,7 @@ powershell.exe -NoProfile -File backend/integration.ps1 -C4
 python backend/quality.py
 ```
 
-`-C4` yalnız PlatformE2E sınıfındaki 10 testi çalıştırır. Denetim ve kullanıcı yönetimi için `-C3`, bakım ve arıza için `-C2`, 50 senaryonun tümü için `-E2E` kullanın. Her senaryo yeni bir Chrome oturumu ve rastgele hesap kullanır. Vite 5175 üzerinden API isteklerini Spring Boot'a (8085) iletir. PostgreSQL kümesi geçicidir. İkinci komut önceki XML sonuçlarını da içeren Quality Dashboard'u yeniler. [C1](docs/reports/057-C1-selenium.md) · [C2](docs/reports/057-C2-selenium.md) · [C3](docs/reports/057-C3-selenium.md) · [C4](docs/reports/057-C4-selenium.md)
+`-C4` yalnız PlatformE2E sınıfındaki 4 testi çalıştırır. Denetim ve kullanıcı yönetimi için `-C3`, bakım ve arıza için `-C2`, 30 senaryonun tümü için `-E2E` kullanın. Her senaryo yeni bir Chrome oturumu ve rastgele hesap kullanır. Vite 5175 üzerinden API isteklerini Spring Boot'a (8085) iletir. PostgreSQL kümesi geçicidir. İkinci komut önceki XML sonuçlarını da içeren Quality Dashboard'u yeniler. [C1](docs/reports/057-C1-selenium.md) · [C2](docs/reports/057-C2-selenium.md) · [C3](docs/reports/057-C3-selenium.md) · [C4](docs/reports/057-C4-selenium.md)
 
 ## PDD-059-F · Platform testleri
 
