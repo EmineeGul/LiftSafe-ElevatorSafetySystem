@@ -53,7 +53,7 @@ pipeline {
                     env.LIFTSAFE_OBSERVE = 'true'
                     def paths = [] as Set
                     def cursor = currentBuild
-                    while (cursor && (cursor.number == currentBuild.number || cursor.result != 'SUCCESS' || cursor.description in ['FAST','DOCS'])) {
+                    while (cursor && (cursor.number == currentBuild.number || cursor.result != 'SUCCESS' || (cursor.buildVariables.LS_CI_MODE ?: cursor.description) in ['FAST','DOCS'])) {
                         for (def changes in cursor.changeSets) {
                             for (def entry in changes.items) {
                                 for (def file in entry.affectedFiles) {
@@ -64,7 +64,7 @@ pipeline {
                         cursor = cursor.previousBuild
                     }
                     env.LIFTSAFE_BASELINE = cursor ? cursor.number.toString() : '0'
-                    env.LS_PREVIOUS = cursor?.description ?: ''
+                    env.LS_PREVIOUS = cursor?.buildVariables?.LS_FULL_SCOPE ?: cursor?.description ?: ''
                     writeFile file: 'ai-agent/reports/changes.txt', text: paths.join('\n'), encoding: 'UTF-8'
                 }
                 bat(label: 'Java sürümü', script: 'java -version')
@@ -84,9 +84,8 @@ if errorlevel 1 (
                         def scope = readFile('ai-agent/reports/scope.txt').trim()
                         if (env.LS_PUSH == 'true' && scope.startsWith('DOCS ')) {
                             env.LS_CI_MODE = 'DOCS'
-                            currentBuild.description = 'DOCS'
                         } else {
-                            currentBuild.description = scope.replace('DOCS ', 'FULL ')
+                            env.LS_FULL_SCOPE = scope.replace('DOCS ', 'FULL ')
                         }
                     }
                     echo "CI mode: $env.LS_CI_MODE"

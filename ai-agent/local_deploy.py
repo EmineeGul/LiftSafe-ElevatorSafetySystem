@@ -30,7 +30,9 @@ def compose(*args, timeout=150):
             reason = "compose_frontend_not_running"
         elif args == ("exec", "-T", "frontend", "sh", "/tmp/route", "active"):
             reason = "compose_active_route_failed"
-        raise Stop(reason)
+        failure = Stop(reason)
+        failure.exit_code = result.returncode
+        raise failure
     return result.stdout.decode().strip()
 
 
@@ -146,10 +148,16 @@ def rollout(base, config, path, item, report, save):
     require(VERSION.fullmatch(version) and sha(path.read_bytes()) == report["archive"], "archive_mismatch")
     report["site"] = SITE
     folder = base/"packages"/version
-    folder.mkdir(parents=True)
     site = base/"sites"/version
-    site.mkdir(parents=True)
     jar = folder/"app.jar"
+    compose.env = {k:v for k,v in os.environ.items() if not k.startswith(("DOCKER_", "COMPOSE_", "LS_"))}
+    compose.env.update(LS_JAR=jar.as_posix(), LS_SITES=site.parent.as_posix(),
+                       LS_ADMIN=secrets.token_urlsafe(48), LS_PASSWORD=config["password"],
+                       LS_KEY=config["jwt"], COMPOSE_DISABLE_ENV_FILE="1")
+    active = initial_route()
+    require(active.startswith("/sites/") and VERSION.fullmatch(active[7:]), "invalid_active")
+    folder.mkdir(parents=True)
+    site.mkdir(parents=True)
     with zipfile.ZipFile(path) as archive:
         jar.write_bytes(archive.read("backend/liftsafe.jar"))
         for name in archive.namelist():
@@ -159,40 +167,24 @@ def rollout(base, config, path, item, report, save):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(archive.read(name))
     require(sha(jar.read_bytes()) == item["backend"], "jar_mismatch")
-    compose.env = {k:v for k,v in os.environ.items() if not k.startswith(("DOCKER_", "COMPOSE_", "LS_"))}
-    compose.env.update(LS_JAR=jar.as_posix(), LS_SITES=site.parent.as_posix(),
-                       LS_ADMIN=secrets.token_urlsafe(48), LS_PASSWORD=config["password"],
-                       LS_KEY=config["jwt"], COMPOSE_DISABLE_ENV_FILE="1")
-    # Updates require an existing gateway and confirmed route.
-    if config.get("bootstrap") is True:
-        compose("up", "-d", "--wait", "--no-recreate", "db", "frontend")
-    active = initial_route()
-    old = None
-    if active:
-        require(active.startswith("/sites/") and VERSION.fullmatch(active[7:]), "invalid_active")
-        old = json.loads((base/"packages"/active[7:]/"manifest.json").read_text("utf8"))
-        require(old["version"] == active[7:] and old["migrations"] == item["migrations"]
-                and history(jar) == old["history"], "migration_review_required")
-        report["previous"] = old["version"]
-        probe(old, report.setdefault("preflight_checks", {}))
-        fingerprint = compose("exec", "-T", old["slot"], "sh", "-ec",
-                              'printf "%s:%s" "$LIFTSAFE_DB_PASSWORD" "$LIFTSAFE_JWT_SECRET" | sha256sum')
-        require(fingerprint.split()[0] == sha((config["password"]+":"+config["jwt"]).encode()),
-                "active_credentials_mismatch")
-        backup(version)
-        report["backup_verified"] = True
-    else:
-        require(config.get("bootstrap") is True and
-                sql("SELECT count(*) FROM pg_tables WHERE schemaname='public'") == "0", "bootstrap_blocked")
-        compose.env["LS_INIT"] = "true"
-    slot = "green" if old and old["slot"] == "blue" else "blue"
+    old = json.loads((base/"packages"/active[7:]/"manifest.json").read_text("utf8"))
+    require(old["version"] == active[7:] and old["migrations"] == item["migrations"]
+            and history(jar) == old["history"], "migration_review_required")
+    report["previous"] = old["version"]
+    probe(old, report.setdefault("preflight_checks", {}))
+    fingerprint = compose("exec", "-T", old["slot"], "sh", "-ec",
+                          'printf "%s:%s" "$LIFTSAFE_DB_PASSWORD" "$LIFTSAFE_JWT_SECRET" | sha256sum')
+    require(fingerprint.split()[0] == sha((config["password"]+":"+config["jwt"]).encode()),
+            "active_credentials_mismatch")
+    backup(version)
+    report["backup_verified"] = True
+    slot = "green" if old["slot"] == "blue" else "blue"
     report["slot"] = slot
     (site/(slot+".slot")).touch()
     try:
         compose("up", "-d", "--no-deps", "--wait", "--force-recreate", slot)
         item.update(slot=slot, history=history(jar))
-        if old:
-            require(item["history"] == old["history"], "history_changed")
+        require(item["history"] == old["history"], "history_changed")
         report["checks"]["flyway"] = True
         (folder/"manifest.json").write_text(json.dumps(item), "utf8")
         activate(item, old, report, save)
@@ -203,9 +195,8 @@ def rollout(base, config, path, item, report, save):
         except Exception:
             report["warning"] = "candidate_cleanup_unverified"
         raise
-    if old:
-        try:
-            compose("stop", old["slot"])
-        except Exception:
-            report["warning"] = "previous_slot_stop_failed"
+    try:
+        compose("stop", old["slot"])
+    except Exception:
+        report["warning"] = "previous_slot_stop_failed"
 

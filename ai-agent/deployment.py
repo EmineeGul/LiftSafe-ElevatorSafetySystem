@@ -223,6 +223,9 @@ def run(fallback=False):
             promote(Controller(config,release), path, manifest, report, save)
     except Stop as error:
         report["reason"] = str(error)
+        if hasattr(error, "exit_code"):
+            report["compose_exit_code"] = error.exit_code
+            print(f"Deploy: {error} (Compose exit={error.exit_code})", flush=True)
     except Exception as error:
         report["reason"] = type(error).__name__
     finally:

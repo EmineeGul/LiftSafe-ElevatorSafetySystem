@@ -42,6 +42,20 @@ class LocalTests(unittest.TestCase):
             local.route("active")
             self.assertEqual(run.call_args.kwargs["timeout"], 12)
 
+    @patch("local_deploy.subprocess.run")
+    def test_engine_failure_before_extraction(self, run):
+        run.return_value.returncode = 17
+        run.return_value.stderr = b"failed to connect to dockerDesktopLinuxEngine"
+        with tempfile.TemporaryDirectory() as tmp, patch.object(local.compose, "env", {}, create=True):
+            base = Path(tmp)
+            path = base/"package.zip"
+            path.write_bytes(b"unopened")
+            with self.assertRaisesRegex(d.Stop, "compose_engine_connection_failed") as failure:
+                local.rollout(base, dict(password="test", jwt="test"), path, self.item,
+                              dict(archive=d.sha(path.read_bytes())), Mock())
+            self.assertEqual(failure.exception.exit_code, 17)
+            self.assertEqual(list(base.iterdir()), [path])
+
     def setUp(self):
         self.old = dict(version="1-"+"a"*12, slot="blue")
         self.item = dict(version="2-"+"b"*12, slot="green", commit="b"*40,

@@ -1,5 +1,16 @@
 # PDD-075-E · Yerel dağıtım
 
+## PDD-091 · FULL öncesi
+
+Windows oturumunda Docker Desktop’ı elle başlatın. Jenkins LocalSystem hesabı kullanıcı oturumunu başlatmaz. Proje kökünde aşağıdaki iki komutun da 0 döndürdüğünü doğrulayın.
+
+```powershell
+docker --host npipe:////./pipe/dockerDesktopLinuxEngine info --format '{{.ServerVersion}}'
+docker --host npipe:////./pipe/dockerDesktopLinuxEngine exec liftsafe-release-frontend-1 sh /tmp/route active
+```
+
+Rota mevcut bir /sites/ sürümünü göstermeli. Motoru dağıtım bitene kadar açık tutun. Bağlantı hatasında birimleri silmeyin veya ilk kurulum yapmayın. Jenkins raporunda Compose hataları için compose_exit_code alanına bakın.
+
 [Jenkinsfile](../Jenkinsfile) içindeki Deploy aşaması yalnız LiftSafe-CI-CD işi ve origin/main için otomatik güncellemeye ayarlandı. Compose dosyasını tek başına başlatmayın. Hedef Windows üzerinde Docker Desktop Linux, proje adı liftsafe-release, yayın adresi http://127.0.0.1:8185. Yalnız Nginx port yayımlar. Java 17, PostgreSQL 17 ve Nginx imajları gerekir. Geliştirme DB ayarları kullanılmaz.
 
 ## PDD-075-G2 · Mevcut blue üzerinden güncelleme

@@ -6,6 +6,7 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 
 | PDD numarası | Başlık | Tarih | İlgili modül | Prompt dosyası | İlgili rapor | Durum |
 | --- | --- | --- | --- | --- | --- | --- |
+| PDD-091 | Jenkins final stabilizasyonu | 2027-01-02 | CI/CD | [Prompt](091-jenkins.md) | [Rapor](../reports/091-jenkins.md) | Python 82/82 · #83 sağlıklı · yeni FULL çalıştırılmadı |
 | PDD-091-A | Veritabanı sadeleştirme | 2027-01-02 | PostgreSQL | [Prompt](091-A-veritabani.md) | [Rapor](../reports/091-A-veritabani.md) | Yerel 59/59 · Docker BLOCKED |
 | PDD-090-F3 | Jenkins #86 | 2027-01-01 | CI/CD | [Prompt](090-F3-jenkins.md) | [Rapor](../reports/090-F3-jenkins.md) | Python 81 PASS · Java 215 XML PASS · FULL Gate BLOCKED |
 | PDD-090-F1 | Yerel Quality Dashboard | 2027-01-01 | JaCoCo | [Prompt](090-F1-dashboard.md) | [Rapor](../reports/090-F1-dashboard.md) | Chrome 215/215 · eşikler korunuyor |
