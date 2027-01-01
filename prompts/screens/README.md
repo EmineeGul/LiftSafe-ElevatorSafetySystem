@@ -2,9 +2,11 @@
 
 [GirisSayfasi](../../frontend/src/pages/GirisSayfasi.jsx) · [SirketAdminLayout](../../frontend/src/layouts/SirketAdminLayout.jsx) · [SuperAdminLayout](../../frontend/src/layouts/SuperAdminLayout.jsx)
 
+[Sayfa bazında özgün prompt bağlantıları](../README.md#ekranlar)
+
 BaslangicSayfasi için etkin bağlantı bulunamadı. Arşiv, asansör listesinin bir görünümüdür. Menü erişimi tek başına API yetkisi vermez.
 
-| Rol | Modül ve özgün kayıt | Sayfa veya bileşen | Test bağlamı |
+| Rol | Modül ve PDD ailesi | Sayfa veya bileşen | Test bağlamı |
 |---|---|---|---|
 | Giriş ve oturum | [Kimlik ve oturum](../modules/kimlik/base.md) · [PDD-008](../history/README.md#pdd-008) | [BaslangicSayfasi](../../frontend/src/pages/BaslangicSayfasi.jsx) · [GirisSayfasi](../../frontend/src/pages/GirisSayfasi.jsx) · [OturumDogrulamaSayfasi](../../frontend/src/pages/OturumDogrulamaSayfasi.jsx) | [KimlikDogrulamaServisiTest](../../backend/src/test/java/com/liftsafe/unit/service/KimlikDogrulamaServisiTest.java) |
 | SIRKET_ADMIN | [Şirket paneli](../modules/panel/base.md) · [PDD-011](../history/README.md#pdd-011) | [DashboardSayfasi](../../frontend/src/pages/DashboardSayfasi.jsx) | [LiftSafeIT](../../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) |
@@ -26,4 +28,8 @@ BaslangicSayfasi için etkin bağlantı bulunamadı. Arşiv, asansör listesinin
 
 [Dizin](../README.md) · [PDD-081](../history/README.md#pdd-081) · [Gereksinim ve test eşlemeleri](../traceability.md) · [#76 test raporu](../../docs/reports/081-B-final.md) · [#75 kanıtları](../../docs/reports/081-B-matris.md)
 
-Genel durum PARTIAL · 376 kayıtta 280 doğrulanmış, 50 kısmi, 46 eksik. Modül kabulü için satır kanıtını kontrol edin.
+[PDD-085](../../docs/reports/085-p0-denetimi.md) · PARTIAL · 325 doğrulanmış, 42 kısmi, 6 eksik. 3 tablo başlığı hariç.
+
+## PDD-084
+
+BaslangicSayfasi için [001](../history/README.md#pdd-001), OturumDogrulamaSayfasi için [009](../history/README.md#pdd-009) bağlam sağlar. İki özgün ekran isteği de MISSING. Giriş testleri prompt kökenini kanıtlamaz.

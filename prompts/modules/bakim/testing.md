@@ -18,3 +18,11 @@ Genel kabul PARTIAL. [PDD-081-B test raporu](../../../docs/reports/081-B-final.m
 - BakimPlanlamaServisiTest · `duzelticiBakimPlanlar`, `sirketKimligiGerekir`, `bitisikGorevleriAyirir`
 - BakimGerceklestirmeTest · `atananTeknisyenBirKezBaslatir`, `rolAtamaVeSirketSiniriniKorur`, `tamamlanmisBakimdaKontrolVeKanitDegismez`
 - BakimArizaE2E · `talimatliPlan`, `planDuzenle`, `personelCakismasi`
+
+## PDD-084
+
+[Modül matrisi](../../traceability.md#bakim) · [Kararlar](../../084-inceleme.md) · İncelenen 96 satır içinde açık kalan kayıt sayısı 12.
+
+## PDD-085
+
+[BR-08](../../../docs/reports/085-p0-denetimi.md#br-08) · Beş çakışma örneği ve bitişik zaman testi geçti. Açık kayıt sayısı 12’den 11’e indi.

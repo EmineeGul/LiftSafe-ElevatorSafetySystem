@@ -6,7 +6,7 @@ Dosyalar numara ve alt aşama sırasındadır. Arşivde bulunmayan numaralara i�
 
 [Dizin](../README.md) · [PDD-081](README.md#pdd-081) · [Gereksinim ve test eşlemeleri](../traceability.md) · [#76 test raporu](../../docs/reports/081-B-final.md) · [#75 kanıtları](../../docs/reports/081-B-matris.md)
 
-Genel durum PARTIAL · 376 kayıtta 280 doğrulanmış, 50 kısmi, 46 eksik. Modül kabulü için satır kanıtını kontrol edin.
+[PDD-085](../../docs/reports/085-p0-denetimi.md) · PARTIAL · 325 doğrulanmış, 42 kısmi, 6 eksik. 3 tablo başlığı hariç.
 
 ## PDD-001
 
@@ -493,3 +493,15 @@ Rapor ve ekler · [081-A-jenkins](../../docs/reports/081-A-jenkins.md) · [081-B
 Özgün kayıtlar · [082-pdd-hiyerarsisi](../../docs/prompts/082-pdd-hiyerarsisi.md)
 
 Rapor ve ekler · [082-pdd-hiyerarsisi](../../docs/reports/082-pdd-hiyerarsisi.md)
+
+## PDD-083
+
+[Özgün kayıt](../../docs/prompts/083-final-denetim.md) · [Rapor](../../docs/reports/083-final-denetim.md)
+
+## PDD-084
+
+[A/B özgün istek](../../docs/prompts/084-denetim.md) · [Rapor](../../docs/reports/084-denetim.md) · [96 karar](../084-inceleme.md)
+
+## PDD-085
+
+[Özgün istek](../../docs/prompts/085-p0-denetimi.md) · [Rapor](../../docs/reports/085-p0-denetimi.md)

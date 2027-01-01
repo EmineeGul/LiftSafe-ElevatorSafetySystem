@@ -1,6 +1,6 @@
 # Asansör ve arşiv · Kapsam
 
-[Gereksinimler](requirements.md) · [Yetki](authorization.md) · [İş kuralları](business-rules.md) · [Uygulama](implementation.md) · [Testler](testing.md)
+[Gereksinimler](requirements.md) · [Yetki](authz.md) · [İş kuralları](business-rules.md) · [Uygulama](implementation.md) · [Testler](testing.md)
 
 FR-03–06, FR-11–14, BR-02–06, DR-02–04 · [Uygulanan kural](business-rules.md)
 

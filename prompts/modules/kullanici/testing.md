@@ -16,3 +16,7 @@ Genel kabul PARTIAL. [PDD-081-B test raporu](../../../docs/reports/081-B-final.m
 
 - KullaniciYonetimiServisiTest · `teknisyenListeyiOkuyamazVeHesapDegistiremez`, `listeVeAktarimAyniSirketFiltreVeOtuzGunEsiginiKullanir`, `kendiHesabiniDegistiremez`
 - KullaniciEklemeServisiTest · `rolKaybiKaydiEngeller`, `parolaTekrariUyusmuyor`, `teknikAlanlarDenetciyeEklenemez`
+
+## PDD-084
+
+[Modül matrisi](../../traceability.md#kullanici) · [Kararlar](../../084-inceleme.md) · İncelenen 96 satır içinde açık kalan kayıt sayısı 4.

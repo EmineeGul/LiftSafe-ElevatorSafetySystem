@@ -1,34 +1,34 @@
 # Prompt → Gereksinim → Kod → Test → Sonuç
 
-[PDD-081-B özgün dökümü](../docs/reports/081-B-matris.md) esas alındı. Kimlik bağlantısı gereksinim belgesine gider. L numarası #75 anlık görüntüsüne aittir. Bölümdeki kod ve PDD ailesi konu bağlamıdır. Tarihsel köken belirsizse ilk ilgili aile gösterilir. İlk kanıtın yanında toplam sayı bulunur. Çizgi, ajan eşlemesi olmadığını gösterir. Son sütunda ajan durumu ile ayrı inceleme notu birlikte korunur. Üç No başlığı da sayıma dahildir.
+[PDD-084 incelemesi](084-inceleme.md) · [#75 özgün matris](../docs/reports/081-B-matris.md). L numaraları #75 kaynak satırlarıdır. İncelenen 96 satırda güncel karar, diğer kayıtlarda önceki ajan sonucu gösterilir. Eski kanıt sayıları yalnız ilk eşlemeye aittir.
 
 [Dizin](README.md) · [PDD-081](history/README.md#pdd-081) · [Gereksinim ve test eşlemeleri](traceability.md) · [#76 test raporu](../docs/reports/081-B-final.md) · [#75 kanıtları](../docs/reports/081-B-matris.md)
 
-Genel durum PARTIAL · 376 kayıtta 280 doğrulanmış, 50 kısmi, 46 eksik. Modül kabulü için satır kanıtını kontrol edin.
+**PARTIAL** · 376 kaynak satırı = 325 doğrulanmış + 42 kısmi + 6 eksik + 3 tablo başlığı. 373 gereksinimden 48’i açık.
 
 ## kimlik
 
 Kimlik ve oturum · [Uygulama](modules/kimlik/implementation.md) · [KimlikDogrulamaController](../backend/src/main/java/com/liftsafe/controller/KimlikDogrulamaController.java) · [OturumCikisController](../backend/src/main/java/com/liftsafe/controller/OturumCikisController.java) · [Testler](modules/kimlik/testing.md)
 
-| Prompt ailesi | Gereksinim | İlk kanıt · adet | Sonuç · inceleme |
+| Prompt ailesi | Gereksinim | Kanıt | Sonuç · inceleme |
 |---|---|---|---|
-| [PDD-005](history/README.md#pdd-005) | [BR-01](../docs/requirements/05-izlenebilirlik-matrisi.md) (L35) | — · 0 | Kısmi · Kısmi kanıt |
-| [PDD-002](history/README.md#pdd-002) | [DR-01](../docs/requirements/05-izlenebilirlik-matrisi.md) (L42) | — · 0 | Kısmi · Kısmi kanıt |
-| [PDD-006](history/README.md#pdd-006) | [FR-01](../docs/requirements/05-izlenebilirlik-matrisi.md) (L13) | — · 0 | Kısmi · Kısmi kanıt |
-| [PDD-008](history/README.md#pdd-008) | [NFR-01](../docs/requirements/05-izlenebilirlik-matrisi.md) (L28) | — · 0 | Kısmi · Kısmi kanıt |
-| [PDD-008](history/README.md#pdd-008) | [NFR-02](../docs/requirements/05-izlenebilirlik-matrisi.md) (L29) | — · 0 | Kısmi · Kısmi kanıt |
-| [PDD-008](history/README.md#pdd-008) | [V-Kimlik ve erişim](../LiftSafe%20Vizyon%20ve%20Kapsam%20Belgesi.md) (L19) | — · 0 | Kısmi · Kısmi kanıt |
+| [PDD-005](history/README.md#pdd-005) | [BR-01](../docs/requirements/05-izlenebilirlik-matrisi.md) (L35) | — · 0 | Kısmi · [Kanıt](084-inceleme.md#r2) P1 |
+| [PDD-002](history/README.md#pdd-002) | [DR-01](../docs/requirements/05-izlenebilirlik-matrisi.md) (L42) | — · 0 | Kısmi · [Kanıt](084-inceleme.md#r3) P1 |
+| [PDD-006](history/README.md#pdd-006) | [FR-01](../docs/requirements/05-izlenebilirlik-matrisi.md) (L13) | [KimlikDogrulamaServisiTest#dogruBilgilerleGirisOturumVeJwtDonmeli](../backend/src/test/java/com/liftsafe/unit/service/KimlikDogrulamaServisiTest.java) · [GirisE2E#basariliGiris](../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r5) |
+| [PDD-008](history/README.md#pdd-008) | [NFR-01](../docs/requirements/05-izlenebilirlik-matrisi.md) (L28) | — · 0 | Kısmi · [Kanıt](084-inceleme.md#r10) P1 |
+| [PDD-008](history/README.md#pdd-008) | [NFR-02](../docs/requirements/05-izlenebilirlik-matrisi.md) (L29) | — · 0 | Kısmi · [Kanıt](084-inceleme.md#r11) P1 |
+| [PDD-008](history/README.md#pdd-008) | [V-Kimlik ve erişim](../LiftSafe%20Vizyon%20ve%20Kapsam%20Belgesi.md) (L19) | — · 0 | Kısmi · [Kanıt](084-inceleme.md#r19) P1 |
 | [PDD-054](history/README.md#pdd-054) | [PDD-054-JWT, giriş, rol](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L184) | [LiftSafeIT#anonymous](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 6 | Doğrulanmış |
 | [PDD-057](history/README.md#pdd-057) | [PDD-057-A-Geçerli hesapla kullanıcı adını göster](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L218) | [GirisE2E#basariliGiris](../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) · 1 | Doğrulanmış |
 | [PDD-057](history/README.md#pdd-057) | [PDD-057-A-Oturumsuz arıza sayfasını engelle ve API için 401 döndür](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L221) | [GirisE2E#yetkisizErisim](../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) · 1 | Doğrulanmış |
 | [PDD-057](history/README.md#pdd-057) | [PDD-057-A-Yanlış parolayı reddet](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L219) | [GirisE2E#hataliGiris](../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) · 1 | Doğrulanmış |
 | [PDD-057](history/README.md#pdd-057) | [PDD-057-A-Çıkışta oturumu kapat](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L220) | [GirisE2E#cikis](../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) · 1 | Doğrulanmış |
 | [PDD-057](history/README.md#pdd-057) | [PDD-057-A-İlk parolayı değiştir, eskiyi reddet ve yeniyi kabul et](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L222) | [GirisE2E#zorunluParola](../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) · 1 | Doğrulanmış |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C1-11. JWT süresi bitince 401 ve giriş ekranı](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L230) | [GirisE2E#oturumSuresiDolar](../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) · 1 | Doğrulanmış · E2E eşlemesi eksik |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C1-12. Teknisyenin düzenleme bağlantısı](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L231) | [GirisE2E#teknisyenAsansorYonetemez](../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) · 1 | Doğrulanmış · E2E eşlemesi eksik |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C1-13. Pasif hesap reddi](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L232) | [GirisE2E#pasifHesapReddedilir](../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) · 1 | Doğrulanmış · E2E eşlemesi eksik |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C1-14. Başka şirkete ait detay için 404](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L233) | [GirisE2E#yabanciSirketKaydiGizlenir](../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) · 1 | Doğrulanmış · E2E eşlemesi eksik |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C1-15. Geçici parola tekrarının reddi ve değişim](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L234) | [GirisE2E#geciciParolaTekrarKullanilamaz](../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) · 1 | Doğrulanmış · E2E eşlemesi eksik |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C1-11. JWT süresi bitince 401 ve giriş ekranı](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L230) | [GirisE2E#oturumSuresiDolar](../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) · 1 | Doğrulanmış · C1 XML eşleşti |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C1-12. Teknisyenin düzenleme bağlantısı](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L231) | [GirisE2E#teknisyenAsansorYonetemez](../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) · 1 | Doğrulanmış · C1 XML eşleşti |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C1-13. Pasif hesap reddi](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L232) | [GirisE2E#pasifHesapReddedilir](../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) · 1 | Doğrulanmış · C1 XML eşleşti |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C1-14. Başka şirkete ait detay için 404](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L233) | [GirisE2E#yabanciSirketKaydiGizlenir](../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) · 1 | Doğrulanmış · C1 XML eşleşti |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C1-15. Geçici parola tekrarının reddi ve değişim](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L234) | [GirisE2E#geciciParolaTekrarKullanilamaz](../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) · 1 | Doğrulanmış · C1 XML eşleşti |
 | [PDD-013](history/README.md#pdd-013) | [U-GuvenlikYapilandirmasiTest.bozukJwtReddedilmeli](../docs/testing/02-unit-test-envanteri.md) (L12) | [GuvenlikYapilandirmasiTest#bozukJwtReddedilmeli](../backend/src/test/java/com/liftsafe/config/GuvenlikYapilandirmasiTest.java) · 1 | Doğrulanmış |
 | [PDD-013](history/README.md#pdd-013) | [U-GuvenlikYapilandirmasiTest.farkliAnahtarlaImzalanmisJwtReddedilmeli](../docs/testing/02-unit-test-envanteri.md) (L13) | [GuvenlikYapilandirmasiTest#farkliAnahtarlaImzalanmisJwtReddedilmeli](../backend/src/test/java/com/liftsafe/config/GuvenlikYapilandirmasiTest.java) · 1 | Doğrulanmış |
 | [PDD-013](history/README.md#pdd-013) | [U-GuvenlikYapilandirmasiTest.farkliYayimcininJwtDegeriReddedilmeli](../docs/testing/02-unit-test-envanteri.md) (L15) | [GuvenlikYapilandirmasiTest#farkliYayimcininJwtDegeriReddedilmeli](../backend/src/test/java/com/liftsafe/config/GuvenlikYapilandirmasiTest.java) · 1 | Doğrulanmış |
@@ -49,25 +49,25 @@ Kimlik ve oturum · [Uygulama](modules/kimlik/implementation.md) · [KimlikDogru
 
 Şirket paneli · [Uygulama](modules/panel/implementation.md) · [AsansorController](../backend/src/main/java/com/liftsafe/controller/AsansorController.java) · [Testler](modules/panel/testing.md)
 
-| Prompt ailesi | Gereksinim | İlk kanıt · adet | Sonuç · inceleme |
+| Prompt ailesi | Gereksinim | Kanıt | Sonuç · inceleme |
 |---|---|---|---|
-| [PDD-011](history/README.md#pdd-011) | [FR-02](../docs/requirements/05-izlenebilirlik-matrisi.md) (L14) | — · 0 | Eksik · İşlev sınırı |
+| [PDD-011](history/README.md#pdd-011) | [FR-02](../docs/requirements/05-izlenebilirlik-matrisi.md) (L14) | — · 0 | Eksik · [İşlev](084-inceleme.md#r39) P2 |
 
 ## asansor
 
 Asansör ve arşiv · [Uygulama](modules/asansor/implementation.md) · [AsansorController](../backend/src/main/java/com/liftsafe/controller/AsansorController.java) · [Testler](modules/asansor/testing.md)
 
-| Prompt ailesi | Gereksinim | İlk kanıt · adet | Sonuç · inceleme |
+| Prompt ailesi | Gereksinim | Kanıt | Sonuç · inceleme |
 |---|---|---|---|
-| [PDD-027](history/README.md#pdd-027) | [FR-12](../docs/requirements/05-izlenebilirlik-matrisi.md) (L25) | — · 0 | Kısmi · Kısmi kanıt |
-| [PDD-027](history/README.md#pdd-027) | [FR-13](../docs/requirements/05-izlenebilirlik-matrisi.md) (L26) | — · 0 | Kısmi · Kısmi kanıt |
+| [PDD-027](history/README.md#pdd-027) | [FR-12](../docs/requirements/05-izlenebilirlik-matrisi.md) (L25) | — · 0 | Kısmi · [Kanıt](084-inceleme.md#r7) P2 |
+| [PDD-027](history/README.md#pdd-027) | [FR-13](../docs/requirements/05-izlenebilirlik-matrisi.md) (L26) | — · 0 | Kısmi · [Kanıt](084-inceleme.md#r8) P1 |
 | [PDD-054](history/README.md#pdd-054) | [PDD-054-Asansör ve bakım](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L187) | [LiftSafeIT#assignedWork](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 5 | Doğrulanmış |
 | [PDD-057](history/README.md#pdd-057) | [PDD-057-B1-Asansörleri listele, koda göre filtrele ve filtreyi kaldır](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L249) | [GirisE2E#asansorFiltreleme](../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) · 1 | Doğrulanmış |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C1-16. Asansör oluşturma](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L235) | [GirisE2E#asansorOlusturulur](../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) · 1 | Doğrulanmış · E2E eşlemesi eksik |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C1-17. Asansör güncelleme](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L236) | [GirisE2E#asansorGuncellenir](../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) · 1 | Doğrulanmış · E2E eşlemesi eksik |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C1-18. Tekrarlanan kodun reddi](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L237) | [GirisE2E#mukerrerKodReddedilir](../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) · 1 | Doğrulanmış · E2E eşlemesi eksik |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C1-19. Arşiv listesine taşıma](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L238) | [GirisE2E#asansorArsivlenir](../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) · 1 | Doğrulanmış · E2E eşlemesi eksik |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C1-20. Teknik belge yükleme](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L239) | [GirisE2E#belgeYuklenir](../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) · 1 | Doğrulanmış · E2E eşlemesi eksik |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C1-16. Asansör oluşturma](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L235) | [GirisE2E#asansorOlusturulur](../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) · 1 | Doğrulanmış · C1 XML eşleşti |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C1-17. Asansör güncelleme](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L236) | [GirisE2E#asansorGuncellenir](../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) · 1 | Doğrulanmış · C1 XML eşleşti |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C1-18. Tekrarlanan kodun reddi](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L237) | [GirisE2E#mukerrerKodReddedilir](../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) · 1 | Doğrulanmış · C1 XML eşleşti |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C1-19. Arşiv listesine taşıma](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L238) | [GirisE2E#asansorArsivlenir](../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) · 1 | Doğrulanmış · C1 XML eşleşti |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C1-20. Teknik belge yükleme](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L239) | [GirisE2E#belgeYuklenir](../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) · 1 | Doğrulanmış · C1 XML eşleşti |
 | [PDD-012](history/README.md#pdd-012) | [U-AsansorArsivDosyaTest.eklerOkunabilir](../docs/testing/02-unit-test-envanteri.md) (L149) | [AsansorArsivDosyaTest#eklerOkunabilir](../backend/src/test/java/com/liftsafe/unit/service/AsansorArsivDosyaTest.java) · 2 | Doğrulanmış |
 | [PDD-012](history/README.md#pdd-012) | [U-AsansorArsivServisiTest.digerSirketKaydaErisemez](../docs/testing/02-unit-test-envanteri.md) (L183) | [AsansorArsivServisiTest#digerSirketKaydaErisemez](../backend/src/test/java/com/liftsafe/unit/service/AsansorArsivServisiTest.java) · 5 | Doğrulanmış |
 | [PDD-012](history/README.md#pdd-012) | [U-AsansorArsivServisiTest.yetkisizIslemReddedilir](../docs/testing/02-unit-test-envanteri.md) (L185) | [AsansorArsivServisiTest#yetkisizIslemReddedilir](../backend/src/test/java/com/liftsafe/unit/service/AsansorArsivServisiTest.java) · 6 | Doğrulanmış |
@@ -86,24 +86,24 @@ Asansör ve arşiv · [Uygulama](modules/asansor/implementation.md) · [AsansorC
 | [PDD-016](history/README.md#pdd-016) | [U-AsansorServisiTest.yabanciGecmisOkunamamali](../docs/testing/02-unit-test-envanteri.md) (L69) | [AsansorServisiTest#yabanciGecmisOkunamamali](../backend/src/test/java/com/liftsafe/unit/service/AsansorServisiTest.java) · 1 | Doğrulanmış |
 | [PDD-016](history/README.md#pdd-016) | [U-AsansorServisiTest.yetkisizIslemlerDepoyaUlasmamali](../docs/testing/02-unit-test-envanteri.md) (L81) | [AsansorServisiTest#yetkisizIslemlerDepoyaUlasmamali](../backend/src/test/java/com/liftsafe/unit/service/AsansorServisiTest.java) · 1 | Doğrulanmış |
 | [PDD-021](history/README.md#pdd-021) | [U-DosyaBicimiTest.guvenliEtiketOlusturulmali](../docs/testing/02-unit-test-envanteri.md) (L135) | [DosyaBicimiTest#guvenliEtiketOlusturulmali](../backend/src/test/java/com/liftsafe/service/DosyaBicimiTest.java) · 1 | Doğrulanmış |
-| [PDD-015](history/README.md#pdd-015) | [NFR-03](../docs/requirements/05-izlenebilirlik-matrisi.md) (L30) | — · 0 | Kısmi · Kısmi kanıt |
+| [PDD-015](history/README.md#pdd-015) | [NFR-03](../docs/requirements/05-izlenebilirlik-matrisi.md) (L30) | — · 0 | Kısmi · [Kanıt](084-inceleme.md#r28) P1 |
 | [PDD-012](history/README.md#pdd-012) | [U-AsansorArsivServisiTest.acikBakimArsiviEngeller](../docs/testing/02-unit-test-envanteri.md) (L214) | [AsansorArsivServisiTest#acikBakimArsiviEngeller](../backend/src/test/java/com/liftsafe/unit/service/AsansorArsivServisiTest.java) · 1 | Doğrulanmış |
-| [PDD-015](history/README.md#pdd-015) | [BR-02](../docs/requirements/05-izlenebilirlik-matrisi.md) (L36) | — · 0 | Kısmi · Kısmi kanıt |
-| [PDD-014](history/README.md#pdd-014) | [BR-03](../docs/requirements/05-izlenebilirlik-matrisi.md) (L37) | — · 0 | Kısmi · Kısmi kanıt |
-| [PDD-020](history/README.md#pdd-020) | [BR-04](../docs/requirements/05-izlenebilirlik-matrisi.md) (L38) | — · 0 | Kısmi · Kısmi kanıt |
-| [PDD-015](history/README.md#pdd-015) | [BR-05](../docs/requirements/05-izlenebilirlik-matrisi.md) (L39) | — · 0 | Kısmi · Kısmi kanıt |
-| [PDD-015](history/README.md#pdd-015) | [BR-06](../docs/requirements/05-izlenebilirlik-matrisi.md) (L41) | — · 0 | Kısmi · Kısmi kanıt |
-| [PDD-015](history/README.md#pdd-015) | [DR-02](../docs/requirements/05-izlenebilirlik-matrisi.md) (L43) | — · 0 | Kısmi · Kısmi kanıt |
-| [PDD-015](history/README.md#pdd-015) | [DR-03](../docs/requirements/05-izlenebilirlik-matrisi.md) (L44) | — · 0 | Kısmi · Kısmi kanıt |
-| [PDD-018](history/README.md#pdd-018) | [DR-04](../docs/requirements/05-izlenebilirlik-matrisi.md) (L46) | — · 0 | Kısmi · Kısmi kanıt |
-| [PDD-012](history/README.md#pdd-012) | [FR-03](../docs/requirements/05-izlenebilirlik-matrisi.md) (L15) | — · 0 | Kısmi · Kısmi kanıt |
-| [PDD-018](history/README.md#pdd-018) | [FR-04](../docs/requirements/05-izlenebilirlik-matrisi.md) (L16) | — · 0 | Kısmi · Kısmi kanıt |
-| [PDD-020](history/README.md#pdd-020) | [FR-05](../docs/requirements/05-izlenebilirlik-matrisi.md) (L17) | — · 0 | Kısmi · Kısmi kanıt |
-| [PDD-015](history/README.md#pdd-015) | [FR-06](../docs/requirements/05-izlenebilirlik-matrisi.md) (L18) | — · 0 | Kısmi · Kısmi kanıt |
-| [PDD-027](history/README.md#pdd-027) | [FR-11](../docs/requirements/05-izlenebilirlik-matrisi.md) (L24) | — · 0 | Kısmi · Kısmi kanıt |
-| [PDD-027](history/README.md#pdd-027) | [FR-14](../docs/requirements/05-izlenebilirlik-matrisi.md) (L27) | — · 0 | Kısmi · İşlev sınırı |
-| [PDD-012](history/README.md#pdd-012) | [V-Asansör yönetimi](../LiftSafe%20Vizyon%20ve%20Kapsam%20Belgesi.md) (L20) | — · 0 | Kısmi · Kısmi kanıt |
-| [PDD-012](history/README.md#pdd-012) | [V-Belge ve çıktı yönetimi](../LiftSafe%20Vizyon%20ve%20Kapsam%20Belgesi.md) (L25) | — · 0 | Kısmi · Kısmi kanıt |
+| [PDD-015](history/README.md#pdd-015) | [BR-02](../docs/requirements/05-izlenebilirlik-matrisi.md) (L36) | [AsansorServisiTest#normalizeKodSirketKapsamindaDenetlenmeli, ayniSirketteTekrarEdenKodReddedilmeli, baskaSirkettekiKodKabulEdilmeli](../backend/src/test/java/com/liftsafe/unit/service/AsansorServisiTest.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r31) |
+| [PDD-014](history/README.md#pdd-014) | [BR-03](../docs/requirements/05-izlenebilirlik-matrisi.md) (L37) | — · 0 | Kısmi · [Kanıt](084-inceleme.md#r32) P1 |
+| [PDD-020](history/README.md#pdd-020) | [BR-04](../docs/requirements/05-izlenebilirlik-matrisi.md) (L38) | [AsansorServisiTest#eskiSurumReddedilmeli, degisiklikYoksaIslemYazilmamali](../backend/src/test/java/com/liftsafe/unit/service/AsansorServisiTest.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r33) |
+| [PDD-015](history/README.md#pdd-015) | [BR-05](../docs/requirements/05-izlenebilirlik-matrisi.md) (L39) | — · 0 | Kısmi · [Test kapsamı](084-inceleme.md#r34) P1 |
+| [PDD-015](history/README.md#pdd-015) | [BR-06](../docs/requirements/05-izlenebilirlik-matrisi.md) (L41) | [AsansorServisiTest#yeniAsansorunUygunluguDegerlendirilmediOlmali](../backend/src/test/java/com/liftsafe/unit/service/AsansorServisiTest.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r35) |
+| [PDD-015](history/README.md#pdd-015) | [DR-02](../docs/requirements/05-izlenebilirlik-matrisi.md) (L43) | — · 0 | Kısmi · [Test kapsamı](084-inceleme.md#r36) P1 |
+| [PDD-015](history/README.md#pdd-015) | [DR-03](../docs/requirements/05-izlenebilirlik-matrisi.md) (L44) | — · 0 | Kısmi · [Test kapsamı](084-inceleme.md#r37) P1 |
+| [PDD-018](history/README.md#pdd-018) | [DR-04](../docs/requirements/05-izlenebilirlik-matrisi.md) (L46) | — · 0 | Kısmi · [Test kapsamı](084-inceleme.md#r38) P1 |
+| [PDD-012](history/README.md#pdd-012) | [FR-03](../docs/requirements/05-izlenebilirlik-matrisi.md) (L15) | — · 0 | Kısmi · [Kanıt](084-inceleme.md#r40) P1 |
+| [PDD-018](history/README.md#pdd-018) | [FR-04](../docs/requirements/05-izlenebilirlik-matrisi.md) (L16) | [AsansorServisiTest#detayKayitBilgileriniKorumali, gecmisFiltreleriVeSayfalamaAktarilmali, gecersizGecmisFiltresiReddedilmeli](../backend/src/test/java/com/liftsafe/unit/service/AsansorServisiTest.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r41) |
+| [PDD-020](history/README.md#pdd-020) | [FR-05](../docs/requirements/05-izlenebilirlik-matrisi.md) (L17) | [AsansorServisiTest#guncellemeKayitButunlugunuKorumali, teknisyenSecimiKimlikleYapilmali, ayniAdliTeknisyenDegisikligiKaydedilmeli](../backend/src/test/java/com/liftsafe/unit/service/AsansorServisiTest.java) · [GirisE2E#asansorGuncellenir](../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r42) |
+| [PDD-015](history/README.md#pdd-015) | [FR-06](../docs/requirements/05-izlenebilirlik-matrisi.md) (L18) | — · 0 | Kısmi · [Kanıt](084-inceleme.md#r43) P1 |
+| [PDD-027](history/README.md#pdd-027) | [FR-11](../docs/requirements/05-izlenebilirlik-matrisi.md) (L24) | — · 0 | Kısmi · [Kanıt](084-inceleme.md#r45) P1 |
+| [PDD-027](history/README.md#pdd-027) | [FR-14](../docs/requirements/05-izlenebilirlik-matrisi.md) (L27) | — · 0 | Kısmi · [İşlev incelemesi](084-inceleme.md#r46) P1 |
+| [PDD-012](history/README.md#pdd-012) | [V-Asansör yönetimi](../LiftSafe%20Vizyon%20ve%20Kapsam%20Belgesi.md) (L20) | — · 0 | Kısmi · [Kanıt](084-inceleme.md#r93) P1 |
+| [PDD-012](history/README.md#pdd-012) | [V-Belge ve çıktı yönetimi](../LiftSafe%20Vizyon%20ve%20Kapsam%20Belgesi.md) (L25) | — · 0 | Kısmi · [Kanıt](084-inceleme.md#r94) P2 |
 | [PDD-012](history/README.md#pdd-012) | [U-AsansorArsivDosyaTest.arsivdeYazmaEngellenir](../docs/testing/02-unit-test-envanteri.md) (L148) | [AsansorArsivDosyaTest#arsivdeYazmaEngellenir](../backend/src/test/java/com/liftsafe/unit/service/AsansorArsivDosyaTest.java) · 5 | Doğrulanmış |
 | [PDD-012](history/README.md#pdd-012) | [U-AsansorArsivIstegiTest.aciklamaSiniri](../docs/testing/02-unit-test-envanteri.md) (L155) | [AsansorArsivIstegiTest#aciklamaSiniri](../backend/src/test/java/com/liftsafe/unit/service/AsansorArsivIstegiTest.java) · 3 | Doğrulanmış |
 | [PDD-012](history/README.md#pdd-012) | [U-AsansorArsivIstegiTest.alanHatasi](../docs/testing/02-unit-test-envanteri.md) (L157) | [AsansorArsivIstegiTest#alanHatasi](../backend/src/test/java/com/liftsafe/unit/service/AsansorArsivIstegiTest.java) · 16 | Doğrulanmış |
@@ -182,12 +182,12 @@ Asansör ve arşiv · [Uygulama](modules/asansor/implementation.md) · [AsansorC
 
 Bakım · [Uygulama](modules/bakim/implementation.md) · [BakimBulguController](../backend/src/main/java/com/liftsafe/controller/BakimBulguController.java) · [BakimController](../backend/src/main/java/com/liftsafe/controller/BakimController.java) · [BakimKanitController](../backend/src/main/java/com/liftsafe/controller/BakimKanitController.java) · [BakimPlanlamaController](../backend/src/main/java/com/liftsafe/controller/BakimPlanlamaController.java) · [BakimTamamlamaController](../backend/src/main/java/com/liftsafe/controller/BakimTamamlamaController.java) · [BakimTaslakController](../backend/src/main/java/com/liftsafe/controller/BakimTaslakController.java) · [Testler](modules/bakim/testing.md)
 
-| Prompt ailesi | Gereksinim | İlk kanıt · adet | Sonuç · inceleme |
+| Prompt ailesi | Gereksinim | Kanıt | Sonuç · inceleme |
 |---|---|---|---|
-| [PDD-031](history/README.md#pdd-031) | [DR-06](../docs/requirements/05-izlenebilirlik-matrisi.md) (L12) | — · 0 | Kısmi · Kısmi kanıt |
-| [PDD-033](history/README.md#pdd-033) | [FR-17](../docs/requirements/05-izlenebilirlik-matrisi.md) (L9) | — · 0 | Kısmi · Kısmi kanıt |
-| [PDD-029](history/README.md#pdd-029) | [NFR-07](../docs/requirements/05-izlenebilirlik-matrisi.md) (L33) | — · 0 | Kısmi · Kısmi kanıt |
-| [PDD-031](history/README.md#pdd-031) | [NFR-08](../docs/requirements/05-izlenebilirlik-matrisi.md) (L10) | — · 0 | Kısmi · Kısmi kanıt |
+| [PDD-031](history/README.md#pdd-031) | [DR-06](../docs/requirements/05-izlenebilirlik-matrisi.md) (L12) | — · 0 | Kısmi · [Test kapsamı](084-inceleme.md#r4) P1 |
+| [PDD-033](history/README.md#pdd-033) | [FR-17](../docs/requirements/05-izlenebilirlik-matrisi.md) (L9) | — · 0 | Kısmi · [Kanıt](084-inceleme.md#r9) P1 |
+| [PDD-029](history/README.md#pdd-029) | [NFR-07](../docs/requirements/05-izlenebilirlik-matrisi.md) (L33) | — · 0 | Kısmi · [Kanıt](084-inceleme.md#r12) P1 |
+| [PDD-031](history/README.md#pdd-031) | [NFR-08](../docs/requirements/05-izlenebilirlik-matrisi.md) (L10) | — · 0 | Kısmi · [Test kapsamı](084-inceleme.md#r13) P1 |
 | [PDD-029](history/README.md#pdd-029) | [U-BakimGerceklestirmeTest.atananTeknisyenBirKezBaslatir](../docs/testing/02-unit-test-envanteri.md) (L252) | [BakimGerceklestirmeTest#atananTeknisyenBirKezBaslatir](../backend/src/test/java/com/liftsafe/unit/service/BakimGerceklestirmeTest.java) · 5 | Doğrulanmış |
 | [PDD-029](history/README.md#pdd-029) | [U-BakimGerceklestirmeTest.kontroluKaydederVeEskiSurumuReddeder](../docs/testing/02-unit-test-envanteri.md) (L253) | [BakimGerceklestirmeTest#gecersizAciklamaVeyaIzniReddeder](../backend/src/test/java/com/liftsafe/unit/service/BakimGerceklestirmeTest.java) · 8 | Doğrulanmış |
 | [PDD-029](history/README.md#pdd-029) | [U-BakimGuncellemeTest.yetkisizBelgeSilinemez](../docs/testing/02-unit-test-envanteri.md) (L263) | [BakimGuncellemeTest#baskaSirketinBakiminaErisemez](../backend/src/test/java/com/liftsafe/unit/service/BakimGuncellemeTest.java) · 7 | Doğrulanmış |
@@ -199,14 +199,14 @@ Bakım · [Uygulama](modules/bakim/implementation.md) · [BakimBulguController](
 | [PDD-029](history/README.md#pdd-029) | [U-BakimServisiTest.oturumKapsaminiKorur](../docs/testing/02-unit-test-envanteri.md) (L204) | [BakimServisiTest#oturumKapsaminiKorur](../backend/src/test/java/com/liftsafe/unit/service/BakimServisiTest.java) · 1 | Doğrulanmış |
 | [PDD-029](history/README.md#pdd-029) | [U-BakimServisiTest.sirketKapsamindaBulunmayanDetayVeBelgeyiGizler](../docs/testing/02-unit-test-envanteri.md) (L238) | [BakimServisiTest#sirketKapsamindaBulunmayanDetayVeBelgeyiGizler](../backend/src/test/java/com/liftsafe/unit/service/BakimServisiTest.java) · 1 | Doğrulanmış |
 | [PDD-029](history/README.md#pdd-029) | [U-BakimServisiTest.yetkisizErisimiReddeder](../docs/testing/02-unit-test-envanteri.md) (L206) | [BakimServisiTest#yetkisizErisimiReddeder](../backend/src/test/java/com/liftsafe/unit/service/BakimServisiTest.java) · 3 | Doğrulanmış |
-| [PDD-029](history/README.md#pdd-029) | [BR-07](../docs/requirements/05-izlenebilirlik-matrisi.md) (L40) | — · 0 | Kısmi · Kısmi kanıt |
-| [PDD-031](history/README.md#pdd-031) | [BR-08](../docs/requirements/05-izlenebilirlik-matrisi.md) (L11) | — · 0 | Kısmi · Kısmi kanıt |
-| [PDD-029](history/README.md#pdd-029) | [DR-05](../docs/requirements/05-izlenebilirlik-matrisi.md) (L45) | — · 0 | Eksik · Doğrudan eşleme açığı |
-| [PDD-011](history/README.md#pdd-011) | [FR-07](../docs/requirements/05-izlenebilirlik-matrisi.md) (L19) | — · 0 | Kısmi · Kısmi kanıt |
-| [PDD-029](history/README.md#pdd-029) | [FR-15](../docs/requirements/05-izlenebilirlik-matrisi.md) (L20) | — · 0 | Kısmi · Kısmi kanıt |
-| [PDD-031](history/README.md#pdd-031) | [FR-16](../docs/requirements/05-izlenebilirlik-matrisi.md) (L7) | — · 0 | Kısmi · Kısmi kanıt |
-| [PDD-037](history/README.md#pdd-037) | [FR-18](../docs/requirements/05-izlenebilirlik-matrisi.md) (L8) | — · 0 | Kısmi · Kısmi kanıt |
-| [PDD-029](history/README.md#pdd-029) | [V-Bakım yönetimi](../LiftSafe%20Vizyon%20ve%20Kapsam%20Belgesi.md) (L21) | — · 0 | Kısmi · Kısmi kanıt |
+| [PDD-029](history/README.md#pdd-029) | [BR-07](../docs/requirements/05-izlenebilirlik-matrisi.md) (L40) | — · 0 | Kısmi · [Kanıt](084-inceleme.md#r20) P1 |
+| [PDD-031](history/README.md#pdd-031) | [BR-08](../docs/requirements/05-izlenebilirlik-matrisi.md) (L11) | [BakimPlanlamaServisiTest#cakismayiReddeder, bitisikGorevleriAyirir](../backend/src/test/java/com/liftsafe/unit/service/BakimPlanlamaServisiTest.java) · 6 | Doğrulanmış · [PDD-085](../docs/reports/085-p0-denetimi.md#br-08) |
+| [PDD-029](history/README.md#pdd-029) | [DR-05](../docs/requirements/05-izlenebilirlik-matrisi.md) (L45) | — · 0 | Eksik · [Kanıt](084-inceleme.md#r22) P1 |
+| [PDD-011](history/README.md#pdd-011) | [FR-07](../docs/requirements/05-izlenebilirlik-matrisi.md) (L19) | — · 0 | Kısmi · [Kanıt](084-inceleme.md#r23) P1 |
+| [PDD-029](history/README.md#pdd-029) | [FR-15](../docs/requirements/05-izlenebilirlik-matrisi.md) (L20) | — · 0 | Kısmi · [Kanıt](084-inceleme.md#r25) P2 |
+| [PDD-031](history/README.md#pdd-031) | [FR-16](../docs/requirements/05-izlenebilirlik-matrisi.md) (L7) | — · 0 | Kısmi · [Kanıt](084-inceleme.md#r26) P1 |
+| [PDD-037](history/README.md#pdd-037) | [FR-18](../docs/requirements/05-izlenebilirlik-matrisi.md) (L8) | — · 0 | Kısmi · [Kanıt](084-inceleme.md#r27) P1 |
+| [PDD-029](history/README.md#pdd-029) | [V-Bakım yönetimi](../LiftSafe%20Vizyon%20ve%20Kapsam%20Belgesi.md) (L21) | — · 0 | Kısmi · [Kanıt](084-inceleme.md#r30) P2 |
 | [PDD-057](history/README.md#pdd-057) | [PDD-057-B1-Teknisyen ve şablon seçerek bakım planla](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L250) | [GirisE2E#bakimPlanlama](../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) · 1 | Doğrulanmış |
 | [PDD-029](history/README.md#pdd-029) | [U-BakimGerceklestirmeTest.eksigiBildirirVeTamamlamaz](../docs/testing/02-unit-test-envanteri.md) (L257) | [BakimGerceklestirmeTest#acikBulguylaBirKezTamamlarVeIstanbulTarihiniKullanir](../backend/src/test/java/com/liftsafe/unit/service/BakimGerceklestirmeTest.java) · 9 | Doğrulanmış |
 | [PDD-029](history/README.md#pdd-029) | [U-BakimGerceklestirmeTest.eksikBulguBilgileriniReddeder](../docs/testing/02-unit-test-envanteri.md) (L254) | [BakimGerceklestirmeTest#eksikBulguBilgileriniReddeder](../backend/src/test/java/com/liftsafe/unit/service/BakimGerceklestirmeTest.java) · 6 | Doğrulanmış |
@@ -239,19 +239,19 @@ Bakım · [Uygulama](modules/bakim/implementation.md) · [BakimBulguController](
 | [PDD-029](history/README.md#pdd-029) | [U-BakimRepositoryTest.yilGecisindeIlkAyiBulur](../docs/testing/02-unit-test-envanteri.md) (L212) | [BakimRepositoryTest#yilGecisindeIlkAyiBulur](../backend/src/test/java/com/liftsafe/unit/repository/BakimRepositoryTest.java) · 1 | Doğrulanmış |
 | [PDD-029](history/README.md#pdd-029) | [U-BakimServisiTest.gecersizGecmisFiltresiniSorgudanOnceReddeder](../docs/testing/02-unit-test-envanteri.md) (L240) | [BakimServisiTest#gecersizGecmisFiltresiniSorgudanOnceReddeder](../backend/src/test/java/com/liftsafe/unit/service/BakimServisiTest.java) · 6 | Doğrulanmış |
 | [PDD-029](history/README.md#pdd-029) | [U-BakimServisiTest.hataliFiltreyiReddeder](../docs/testing/02-unit-test-envanteri.md) (L207) | [BakimServisiTest#hataliFiltreyiReddeder](../backend/src/test/java/com/liftsafe/unit/service/BakimServisiTest.java) · 6 | Doğrulanmış |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C2-21](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L483) | — · 0 | Eksik · E2E eşlemesi eksik |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C2-22](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L484) | — · 0 | Eksik · E2E eşlemesi eksik |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C2-23](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L485) | — · 0 | Eksik · E2E eşlemesi eksik |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C2-24](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L486) | — · 0 | Eksik · E2E eşlemesi eksik |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C2-25](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L487) | — · 0 | Eksik · E2E eşlemesi eksik |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C2-21](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L483) | [BakimArizaE2E#talimatliPlan](../backend/src/e2e/java/com/liftsafe/e2e/BakimArizaE2E.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r55) |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C2-22](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L484) | [BakimArizaE2E#planDuzenle](../backend/src/e2e/java/com/liftsafe/e2e/BakimArizaE2E.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r56) |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C2-23](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L485) | [BakimArizaE2E#personelCakismasi](../backend/src/e2e/java/com/liftsafe/e2e/BakimArizaE2E.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r57) |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C2-24](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L486) | [BakimArizaE2E#bakimTamamla](../backend/src/e2e/java/com/liftsafe/e2e/BakimArizaE2E.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r58) |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C2-25](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L487) | [BakimArizaE2E#planGecmisi](../backend/src/e2e/java/com/liftsafe/e2e/BakimArizaE2E.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r59) |
 
 ## ariza
 
 Arıza ve müdahale · [Uygulama](modules/ariza/implementation.md) · [ArizaController](../backend/src/main/java/com/liftsafe/controller/ArizaController.java) · [ArizaKayitController](../backend/src/main/java/com/liftsafe/controller/ArizaKayitController.java) · [ArizaMudahaleController](../backend/src/main/java/com/liftsafe/controller/ArizaMudahaleController.java) · [Testler](modules/ariza/testing.md)
 
-| Prompt ailesi | Gereksinim | İlk kanıt · adet | Sonuç · inceleme |
+| Prompt ailesi | Gereksinim | Kanıt | Sonuç · inceleme |
 |---|---|---|---|
-| [PDD-040](history/README.md#pdd-040) | [AR-03](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L95) | [Pdd040ArizaTest#yetkisizIstekVeriyeErisemez](../backend/src/test/java/com/liftsafe/unit/service/Pdd040ArizaTest.java) · 4 | Kısmi · Kısmi kanıt |
+| [PDD-040](history/README.md#pdd-040) | [AR-03](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L95) | [Pdd040ArizaTest#aktarimFiltreleriVeSirayiKorurSayfaSiniriniKaldirir, yetkisizIstekVeriyeErisemez](../backend/src/test/java/com/liftsafe/unit/service/Pdd040ArizaTest.java) · [Pdd040ArizaAktarimiTest#csvRiskliAlaniMetneCevirir, excelFormulYerineMetinYazarAtamayaSureVermez](../backend/src/test/java/com/liftsafe/unit/service/Pdd040ArizaAktarimiTest.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r1) |
 | [PDD-040](history/README.md#pdd-040) | [AR-01](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L93) | [Pdd040ArizaTest#filtreSinirlari](../backend/src/test/java/com/liftsafe/unit/service/Pdd040ArizaTest.java) · 16 | Doğrulanmış |
 | [PDD-040](history/README.md#pdd-040) | [AR-02](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L94) | [Pdd040ArizaTest#acikSayisiSurelerVeEksikPolitikalar](../backend/src/test/java/com/liftsafe/unit/service/Pdd040ArizaTest.java) · 7 | Doğrulanmış |
 | [PDD-041](history/README.md#pdd-041) | [PDD-041-K](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L102) | [BakimGuncellemeTest#kendiKaydiniHaricTutupSureyiHesaplar](../backend/src/test/java/com/liftsafe/unit/service/BakimGuncellemeTest.java) · 2 | Doğrulanmış |
@@ -260,8 +260,8 @@ Arıza ve müdahale · [Uygulama](modules/ariza/implementation.md) · [ArizaCont
 | [PDD-039](history/README.md#pdd-039) | [U-Pdd042ArizaKaydiTest.arsivlenmisAsansorAktifKayitSorgusundanDonmezseYazilmaz](../docs/testing/02-unit-test-envanteri.md) (L282) | [Pdd042ArizaKaydiTest#arsivlenmisAsansorAktifKayitSorgusundanDonmezseYazilmaz](../backend/src/test/java/com/liftsafe/unit/service/Pdd042ArizaKaydiTest.java) · 1 | Doğrulanmış |
 | [PDD-039](history/README.md#pdd-039) | [U-Pdd042ArizaKaydiTest.bakimOturumSirketiVeSecilenAsansorlaEslesmeli](../docs/testing/02-unit-test-envanteri.md) (L283) | [Pdd042ArizaKaydiTest#bakimOturumSirketiVeSecilenAsansorlaEslesmeli](../backend/src/test/java/com/liftsafe/unit/service/Pdd042ArizaKaydiTest.java) · 1 | Doğrulanmış |
 | [PDD-039](history/README.md#pdd-039) | [U-Pdd042ArizaKaydiTest.belgeIcerigiSirketArizaVeDosyaKapsamindaAranir](../docs/testing/02-unit-test-envanteri.md) (L290) | [Pdd042ArizaKaydiTest#belgeIcerigiSirketArizaVeDosyaKapsamindaAranir](../backend/src/test/java/com/liftsafe/unit/service/Pdd042ArizaKaydiTest.java) · 1 | Doğrulanmış |
-| [PDD-011](history/README.md#pdd-011) | [FR-08](../docs/requirements/05-izlenebilirlik-matrisi.md) (L21) | — · 0 | Kısmi · Doğrudan eşleme açığı |
-| [PDD-039](history/README.md#pdd-039) | [V-Arıza yönetimi](../LiftSafe%20Vizyon%20ve%20Kapsam%20Belgesi.md) (L22) | — · 0 | Kısmi · Kısmi kanıt |
+| [PDD-011](history/README.md#pdd-011) | [FR-08](../docs/requirements/05-izlenebilirlik-matrisi.md) (L21) | — · 0 | Kısmi · [Kanıt](084-inceleme.md#r24) P1 |
+| [PDD-039](history/README.md#pdd-039) | [V-Arıza yönetimi](../LiftSafe%20Vizyon%20ve%20Kapsam%20Belgesi.md) (L22) | — · 0 | Kısmi · [Kanıt](084-inceleme.md#r29) P1 |
 | [PDD-040](history/README.md#pdd-040) | [AR-04](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L96) | [Pdd040ArizaTest#acikSayisiSurelerVeEksikPolitikalar](../backend/src/test/java/com/liftsafe/unit/service/Pdd040ArizaTest.java) · 4 | Doğrulanmış |
 | [PDD-045](history/README.md#pdd-045) | [PDD-045-G-edit](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L126) | [ArizaDuzenlemeServisiTest#kapaliArizaDegistirilemez](../backend/src/test/java/com/liftsafe/unit/service/ArizaDuzenlemeServisiTest.java) · 3 | Doğrulanmış |
 | [PDD-057](history/README.md#pdd-057) | [PDD-057-B1-Arıza oluştur ve kaydı doğrula](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L251) | [GirisE2E#arizaOlusturma](../backend/src/e2e/java/com/liftsafe/e2e/GirisE2E.java) · 1 | Doğrulanmış |
@@ -274,34 +274,34 @@ Arıza ve müdahale · [Uygulama](modules/ariza/implementation.md) · [ArizaCont
 | [PDD-039](history/README.md#pdd-039) | [U-Pdd042ArizaKaydiTest.pngIcerigiFarkliMimeIleBildirilemez](../docs/testing/02-unit-test-envanteri.md) (L289) | [Pdd042ArizaKaydiTest#pngIcerigiFarkliMimeIleBildirilemez](../backend/src/test/java/com/liftsafe/unit/service/Pdd042ArizaKaydiTest.java) · 1 | Doğrulanmış |
 | [PDD-039](history/README.md#pdd-039) | [U-Pdd042ArizaKaydiTest.teknisyenKayitAcamazVeBildirimDosyasiOkuyamaz](../docs/testing/02-unit-test-envanteri.md) (L281) | [Pdd042ArizaKaydiTest#teknisyenKayitAcamazVeBildirimDosyasiOkuyamaz](../backend/src/test/java/com/liftsafe/unit/service/Pdd042ArizaKaydiTest.java) · 1 | Doğrulanmış |
 | [PDD-039](history/README.md#pdd-039) | [U-Pdd042ArizaKaydiTest.zorunluAlanlarVePersonelsizBildirim](../docs/testing/02-unit-test-envanteri.md) (L279) | [Pdd042ArizaKaydiTest#zorunluAlanlarVePersonelsizBildirim](../backend/src/test/java/com/liftsafe/unit/service/Pdd042ArizaKaydiTest.java) · 1 | Doğrulanmış |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C2-26](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L488) | — · 0 | Eksik · E2E eşlemesi eksik |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C2-27](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L489) | — · 0 | Eksik · E2E eşlemesi eksik |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C2-28](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L490) | — · 0 | Eksik · E2E eşlemesi eksik |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C2-29](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L491) | — · 0 | Eksik · E2E eşlemesi eksik |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C2-30](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L492) | — · 0 | Eksik · E2E eşlemesi eksik |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C2-26](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L488) | [BakimArizaE2E#kritikAriza](../backend/src/e2e/java/com/liftsafe/e2e/BakimArizaE2E.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r60) |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C2-27](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L489) | [BakimArizaE2E#arizaDuzenle](../backend/src/e2e/java/com/liftsafe/e2e/BakimArizaE2E.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r61) |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C2-28](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L490) | [BakimArizaE2E#teknikBulgu](../backend/src/e2e/java/com/liftsafe/e2e/BakimArizaE2E.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r62) |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C2-29](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L491) | [BakimArizaE2E#acikKalir](../backend/src/e2e/java/com/liftsafe/e2e/BakimArizaE2E.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r63) |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C2-30](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L492) | [BakimArizaE2E#cozum](../backend/src/e2e/java/com/liftsafe/e2e/BakimArizaE2E.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r64) |
 
 ## denetim
 
 Güvenlik denetimleri · [Uygulama](modules/denetim/implementation.md) · [DenetimController](../backend/src/main/java/com/liftsafe/controller/DenetimController.java) · [DenetimPlanlamaController](../backend/src/main/java/com/liftsafe/controller/DenetimPlanlamaController.java) · [Testler](modules/denetim/testing.md)
 
-| Prompt ailesi | Gereksinim | İlk kanıt · adet | Sonuç · inceleme |
+| Prompt ailesi | Gereksinim | Kanıt | Sonuç · inceleme |
 |---|---|---|---|
-| [PDD-011](history/README.md#pdd-011) | [FR-09](../docs/requirements/05-izlenebilirlik-matrisi.md) (L22) | — · 0 | Kısmi · Kısmi kanıt |
-| [PDD-046](history/README.md#pdd-046) | [V-Güvenlik denetimleri](../LiftSafe%20Vizyon%20ve%20Kapsam%20Belgesi.md) (L23) | — · 0 | Kısmi · Kısmi kanıt |
+| [PDD-011](history/README.md#pdd-011) | [FR-09](../docs/requirements/05-izlenebilirlik-matrisi.md) (L22) | — · 0 | Kısmi · [Kanıt](084-inceleme.md#r6) P1 |
+| [PDD-046](history/README.md#pdd-046) | [V-Güvenlik denetimleri](../LiftSafe%20Vizyon%20ve%20Kapsam%20Belgesi.md) (L23) | — · 0 | Kısmi · [Kanıt](084-inceleme.md#r18) P1 |
 | [PDD-047](history/README.md#pdd-047) | [PDD-047-B-role](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L158) | [DenetimPlanlamaServisiTest#baskaSirketinAsansoruIcinBelgeOkunmaz](../backend/src/test/java/com/liftsafe/unit/service/DenetimPlanlamaServisiTest.java) · 2 | Doğrulanmış |
 | [PDD-054](history/README.md#pdd-054) | [PDD-054-Denetim ve kontrol listesi](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L189) | [LiftSafeIT#checklist](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 5 | Doğrulanmış |
-| [PDD-012](history/README.md#pdd-012) | [FR-10](../docs/requirements/05-izlenebilirlik-matrisi.md) (L23) | — · 0 | Eksik · İşlev doğrulanmalı |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C3-31](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L500) | — · 0 | Eksik · E2E eşlemesi eksik |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C3-32](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L501) | — · 0 | Eksik · E2E eşlemesi eksik |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C3-33](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L502) | — · 0 | Eksik · E2E eşlemesi eksik |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C3-34](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L503) | — · 0 | Eksik · E2E eşlemesi eksik |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C3-35](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L504) | — · 0 | Eksik · E2E eşlemesi eksik |
+| [PDD-012](history/README.md#pdd-012) | [FR-10](../docs/requirements/05-izlenebilirlik-matrisi.md) (L23) | — · 0 | Eksik · [İşlev incelemesi](084-inceleme.md#r44) P1 |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C3-31](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L500) | [DenetimKullaniciE2E#guvenlikPlani](../backend/src/e2e/java/com/liftsafe/e2e/DenetimKullaniciE2E.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r66) |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C3-32](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L501) | [DenetimKullaniciE2E#denetciUygunlugu](../backend/src/e2e/java/com/liftsafe/e2e/DenetimKullaniciE2E.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r67) |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C3-33](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L502) | [DenetimKullaniciE2E#bulguVeKontrolListesi](../backend/src/e2e/java/com/liftsafe/e2e/DenetimKullaniciE2E.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r68) |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C3-34](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L503) | [DenetimKullaniciE2E#kritikUyari](../backend/src/e2e/java/com/liftsafe/e2e/DenetimKullaniciE2E.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r69) |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C3-35](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L504) | [DenetimKullaniciE2E#tamamlananSonuc](../backend/src/e2e/java/com/liftsafe/e2e/DenetimKullaniciE2E.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r70) |
 
 ## profil
 
 Profil ve tercihler · [Uygulama](modules/profil/implementation.md) · [ProfilController](../backend/src/main/java/com/liftsafe/controller/ProfilController.java) · [Testler](modules/profil/testing.md)
 
-| Prompt ailesi | Gereksinim | İlk kanıt · adet | Sonuç · inceleme |
+| Prompt ailesi | Gereksinim | Kanıt | Sonuç · inceleme |
 |---|---|---|---|
 | [PDD-054](history/README.md#pdd-054) | [PDD-054-Profil ve ayarlar](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L186) | [LiftSafeIT#invalidEmail](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 4 | Doğrulanmış |
 
@@ -309,9 +309,9 @@ Profil ve tercihler · [Uygulama](modules/profil/implementation.md) · [ProfilCo
 
 Şirket kullanıcıları · [Uygulama](modules/kullanici/implementation.md) · [KullaniciYonetimiController](../backend/src/main/java/com/liftsafe/controller/KullaniciYonetimiController.java) · [Testler](modules/kullanici/testing.md)
 
-| Prompt ailesi | Gereksinim | İlk kanıt · adet | Sonuç · inceleme |
+| Prompt ailesi | Gereksinim | Kanıt | Sonuç · inceleme |
 |---|---|---|---|
-| [PDD-055](history/README.md#pdd-055) | [PDD-055-E · İlk giriş, pasif hesap](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L199) | [LiftSafeIT#disabled](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 2 | Kısmi · Kısmi kanıt |
+| [PDD-055](history/README.md#pdd-055) | [PDD-055-E · İlk giriş, pasif hesap](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L199) | [LiftSafeIT#firstLoginRequiresNewPassword, disabled](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r14) |
 | [PDD-054](history/README.md#pdd-054) | [PDD-054-Şirket ve kullanıcı yönetimi](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L185) | [LiftSafeIT#activeTask](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 5 | Doğrulanmış |
 | [PDD-055](history/README.md#pdd-055) | [PDD-055-B · Şirket, roller, BCrypt ve çakışmalar](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L197) | [LiftSafeIT#eszamanliKayitlar](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 5 | Doğrulanmış |
 | [PDD-056](history/README.md#pdd-056) | [PDD-056-B · Şirket izolasyonu ve istatistikler](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L207) | [LiftSafeIT#detaySirketVeRolSiniri](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 2 | Doğrulanmış |
@@ -330,33 +330,33 @@ Profil ve tercihler · [Uygulama](modules/profil/implementation.md) · [ProfilCo
 | [PDD-013](history/README.md#pdd-013) | [U-KullaniciServisiTest.pasifSirketeBagliKullaniciGirisYapamamali](../docs/testing/02-unit-test-envanteri.md) (L48) | [KullaniciServisiTest#pasifSirketeBagliKullaniciGirisYapamamali](../backend/src/test/java/com/liftsafe/unit/service/KullaniciServisiTest.java) · 1 | Doğrulanmış |
 | [PDD-013](history/README.md#pdd-013) | [U-KullaniciServisiTest.sirketsizSirketAdminGirisYapamamali](../docs/testing/02-unit-test-envanteri.md) (L50) | [KullaniciServisiTest#sirketsizSirketAdminGirisYapamamali](../backend/src/test/java/com/liftsafe/unit/service/KullaniciServisiTest.java) · 1 | Doğrulanmış |
 | [PDD-013](history/README.md#pdd-013) | [U-KullaniciServisiTest.sirketsizSuperAdminGirisYapabilmeli](../docs/testing/02-unit-test-envanteri.md) (L49) | [KullaniciServisiTest#sirketsizSuperAdminGirisYapabilmeli](../backend/src/test/java/com/liftsafe/unit/service/KullaniciServisiTest.java) · 1 | Doğrulanmış |
-| [PDD-055](history/README.md#pdd-055) | [PDD-055-A ve C · Stitch, responsive form ve ön izleme](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L196) | — · 0 | Eksik · Kanıt yok |
-| [PDD-055](history/README.md#pdd-055) | [PDD-055-D · Yükleme güvenliği](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L198) | [LiftSafeIT#belgeYoluTemizlenirVeTeknikPersonelleEslesir](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 3 | Kısmi · Kısmi kanıt |
-| [PDD-055](history/README.md#pdd-055) | [PDD-055-F · Veri koruma ve şema](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L200) | [LiftSafeIT#migrations](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 1 | Kısmi · Kısmi kanıt |
-| [PDD-056](history/README.md#pdd-056) | [PDD-056-A/C · Stitch, sekmeler, filtreler, bağlantılar](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L206) | — · 0 | Eksik · Kanıt yok |
-| [PDD-056](history/README.md#pdd-056) | [PDD-056-G · V25 ve veri koruma](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L210) | [LiftSafeIT#migrations](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 1 | Kısmi · Kısmi kanıt |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C3-36](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L505) | — · 0 | Eksik · E2E eşlemesi eksik |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C3-38](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L507) | — · 0 | Eksik · E2E eşlemesi eksik |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C3-39](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L508) | — · 0 | Eksik · E2E eşlemesi eksik |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C3-40](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L509) | — · 0 | Eksik · E2E eşlemesi eksik |
+| [PDD-055](history/README.md#pdd-055) | [PDD-055-A ve C · Stitch, responsive form ve ön izleme](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L196) | [Tarayıcı raporu](../docs/reports/055-F-dogrulama.md) | Kısmi · [Kanıt](084-inceleme.md#r50) P2 |
+| [PDD-055](history/README.md#pdd-055) | [PDD-055-D · Yükleme güvenliği](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L198) | [LiftSafeIT#sahteFotografReddedilir, belgeYoluTemizlenirVeTeknikPersonelleEslesir, farkliAdlaAyniBelgeKaydiEngeller](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · [KullaniciEklemeServisiTest#dosyaBoyutuOkumadanDogrulanir](../backend/src/test/java/com/liftsafe/unit/service/KullaniciEklemeServisiTest.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r51) |
+| [PDD-055](history/README.md#pdd-055) | [PDD-055-F · Veri koruma ve şema](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L200) | [LiftSafeIT#migrations](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 1 | Kısmi · [Kanıt](084-inceleme.md#r52) P1 |
+| [PDD-056](history/README.md#pdd-056) | [PDD-056-A/C · Stitch, sekmeler, filtreler, bağlantılar](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L206) | [Tarayıcı raporu](../docs/reports/056-G-kullanici-detay.md) | Kısmi · [Kanıt](084-inceleme.md#r53) P2 |
+| [PDD-056](history/README.md#pdd-056) | [PDD-056-G · V25 ve veri koruma](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L210) | [LiftSafeIT#migrations](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 1 | Kısmi · [Kanıt](084-inceleme.md#r54) P1 |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C3-36](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L505) | [DenetimKullaniciE2E#sirketHesapDurumu](../backend/src/e2e/java/com/liftsafe/e2e/DenetimKullaniciE2E.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r71) |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C3-38](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L507) | [DenetimKullaniciE2E#kotaSiniri](../backend/src/e2e/java/com/liftsafe/e2e/DenetimKullaniciE2E.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r73) |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C3-39](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L508) | [DenetimKullaniciE2E#rolVeYetki](../backend/src/e2e/java/com/liftsafe/e2e/DenetimKullaniciE2E.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r74) |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C3-40](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L509) | [DenetimKullaniciE2E#sonYoneticiAudit](../backend/src/e2e/java/com/liftsafe/e2e/DenetimKullaniciE2E.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r75) |
 
 ## platform
 
 Platform genel bakışı · [Uygulama](modules/platform/implementation.md) · [PlatformSirketController](../backend/src/main/java/com/liftsafe/controller/PlatformSirketController.java) · [Testler](modules/platform/testing.md)
 
-| Prompt ailesi | Gereksinim | İlk kanıt · adet | Sonuç · inceleme |
+| Prompt ailesi | Gereksinim | Kanıt | Sonuç · inceleme |
 |---|---|---|---|
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C4-41](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L517) | — · 0 | Eksik · E2E eşlemesi eksik |
-| [PDD-058](history/README.md#pdd-058) | [V-Platform yönetimi](../LiftSafe%20Vizyon%20ve%20Kapsam%20Belgesi.md) (L24) | — · 0 | Kısmi · Kısmi kanıt |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C4-41](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L517) | [PlatformE2E#genelBakis](../backend/src/e2e/java/com/liftsafe/e2e/PlatformE2E.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r77) |
+| [PDD-058](history/README.md#pdd-058) | [V-Platform yönetimi](../LiftSafe%20Vizyon%20ve%20Kapsam%20Belgesi.md) (L24) | — · 0 | Kısmi · [Kanıt](084-inceleme.md#r95) P1 |
 
 ## sirket
 
 Şirket yönetimi · [Uygulama](modules/sirket/implementation.md) · [PlatformSirketController](../backend/src/main/java/com/liftsafe/controller/PlatformSirketController.java) · [SirketIslemController](../backend/src/main/java/com/liftsafe/controller/SirketIslemController.java) · [YeniSirketController](../backend/src/main/java/com/liftsafe/controller/YeniSirketController.java) · [Testler](modules/sirket/testing.md)
 
-| Prompt ailesi | Gereksinim | İlk kanıt · adet | Sonuç · inceleme |
+| Prompt ailesi | Gereksinim | Kanıt | Sonuç · inceleme |
 |---|---|---|---|
-| [PDD-060](history/README.md#pdd-060) | [PDD-060-E-İlk giriş ve izolasyon](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L276) | — · 0 | Eksik · Kanıt yok |
-| [PDD-061](history/README.md#pdd-061) | [PDD-061-H-Chrome, yetki, yönetim ve responsive](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L291) | — · 0 | Eksik · Kanıt yok |
+| [PDD-060](history/README.md#pdd-060) | [PDD-060-E-İlk giriş ve izolasyon](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L276) | [060-G](../docs/reports/060-G-yeni-sirket.md) · browser060.log 409/200/200/200/404 | Doğrulanmış · [Eşleme](084-inceleme.md#r15) |
+| [PDD-061](history/README.md#pdd-061) | [PDD-061-H-Chrome, yetki, yönetim ve responsive](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L291) | [061-H](../docs/reports/061-H-sirket-detayi-dogrulama.md) · browser061.log role boundary, detail API, new admin, layout 1440/768/390 | Doğrulanmış · [Eşleme](084-inceleme.md#r16) |
 | [PDD-059](history/README.md#pdd-059) | [PDD-059-F-Durum geçişleri, sürüm, oturum ve audit](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L265) | [LiftSafeIT#durumGecmisiVeOturumIzolasyonu](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 1 | Doğrulanmış |
 | [PDD-059](history/README.md#pdd-059) | [PDD-059-F-Rol ve şirket sınırı](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L262) | [LiftSafeIT#kritikArizaVeKendiSirketiEngeli](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 3 | Doğrulanmış |
 | [PDD-060](history/README.md#pdd-060) | [PDD-060-E-Yetki, paket ve finans](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L273) | [LiftSafeIT#donemFinansVeDogrulanmamisOdeme](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 2 | Doğrulanmış |
@@ -365,14 +365,14 @@ Platform genel bakışı · [Uygulama](modules/platform/implementation.md) · [P
 | [PDD-061](history/README.md#pdd-061) | [PDD-061-H-Belge ve XLSX](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L290) | [LiftSafeIT#belgeIndirmeIzolasyonVeIcerikKoruma](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 2 | Doğrulanmış |
 | [PDD-061](history/README.md#pdd-061) | [PDD-061-H-Yetki, şirket ve KPI kapsamı](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L285) | [LiftSafeIT#detaySirketKapsamiVeKritikSayaclar](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 2 | Doğrulanmış |
 | [PDD-061](history/README.md#pdd-061) | [PDD-061-H-Yönetici, rol, oturum](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L288) | [LiftSafeIT#parolaSifirlamaOturumuGecersizKilar](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 3 | Doğrulanmış |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C4-42](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L518) | — · 0 | Eksik · E2E eşlemesi eksik |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C4-43](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L519) | — · 0 | Eksik · E2E eşlemesi eksik |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C4-44](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L520) | — · 0 | Eksik · E2E eşlemesi eksik |
-| [PDD-059](history/README.md#pdd-059) | [PDD-059-F-Gerekçe ve sütun doğrulama](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L261) | — · 0 | Kısmi · Kısmi kanıt |
-| [PDD-059](history/README.md#pdd-059) | [PDD-059-F-V26/V27 geçişi ve audit koruması](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L266) | [LiftSafeIT#migrations](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 1 | Kısmi · Kısmi kanıt |
-| [PDD-060](history/README.md#pdd-060) | [PDD-060-E-JSX ve mobil form](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L272) | — · 0 | Eksik · Kanıt yok |
-| [PDD-061](history/README.md#pdd-061) | [PDD-061-H-Stitch düzeni](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L292) | — · 0 | Eksik · Kanıt yok |
-| [PDD-061](history/README.md#pdd-061) | [PDD-061-H-V29 → V31, geçmiş koruması](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L284) | [LiftSafeIT#migrations](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 1 | Kısmi · Kısmi kanıt |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C4-42](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L518) | [PlatformE2E#sirketVeIlkYonetici](../backend/src/e2e/java/com/liftsafe/e2e/PlatformE2E.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r78) |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C4-43](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L519) | [PlatformE2E#detayKotalari](../backend/src/e2e/java/com/liftsafe/e2e/PlatformE2E.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r79) |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C4-44](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L520) | [PlatformE2E#askidaAudit](../backend/src/e2e/java/com/liftsafe/e2e/PlatformE2E.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r80) |
+| [PDD-059](history/README.md#pdd-059) | [PDD-059-F-Gerekçe ve sütun doğrulama](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L261) | [PlatformSirketTest#gecersizGerekceVeritabaninaUlasmaz, gecersizSutunTercihiKaydedilmez](../backend/src/test/java/com/liftsafe/unit/service/PlatformSirketTest.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r88) |
+| [PDD-059](history/README.md#pdd-059) | [PDD-059-F-V26/V27 geçişi ve audit koruması](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L266) | [LiftSafeIT#migrations](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 1 | Kısmi · [Kanıt](084-inceleme.md#r89) P1 |
+| [PDD-060](history/README.md#pdd-060) | [PDD-060-E-JSX ve mobil form](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L272) | [Tarayıcı raporu](../docs/reports/060-G-yeni-sirket.md) | Kısmi · [Kanıt](084-inceleme.md#r90) P2 |
+| [PDD-061](history/README.md#pdd-061) | [PDD-061-H-Stitch düzeni](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L292) | [Tarayıcı raporu](../docs/reports/061-H-sirket-detayi-dogrulama.md) | Kısmi · [Kanıt](084-inceleme.md#r91) P2 |
+| [PDD-061](history/README.md#pdd-061) | [PDD-061-H-V29 → V31, geçmiş koruması](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L284) | [LiftSafeIT#migrations](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 1 | Kısmi · [Kanıt](084-inceleme.md#r92) P1 |
 | [PDD-059](history/README.md#pdd-059) | [PDD-059-F-KPI girdileri, aylık büyüme ve kota eşikleri](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L263) | [LiftSafeIT#kotaEsikleriVeLimitsizSirket](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 2 | Doğrulanmış |
 | [PDD-059](history/README.md#pdd-059) | [PDD-059-F-Türkçe arama, durum filtresi, sıralama, ikinci sayfa ve CSV](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L264) | [LiftSafeIT#ikinciSayfaVeTamFiltreliCsv](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 1 | Doğrulanmış |
 | [PDD-060](history/README.md#pdd-060) | [PDD-060-E-Dosya, kota, abonelik ve rollback](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L275) | [LiftSafeIT#belgeKotaVeAbonelikAyniSirketeBaglanir](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 3 | Doğrulanmış |
@@ -383,13 +383,13 @@ Platform genel bakışı · [Uygulama](modules/platform/implementation.md) · [P
 
 Abonelik ve paket · [Uygulama](modules/abonelik/implementation.md) · [AbonelikController](../backend/src/main/java/com/liftsafe/controller/AbonelikController.java) · [Testler](modules/abonelik/testing.md)
 
-| Prompt ailesi | Gereksinim | İlk kanıt · adet | Sonuç · inceleme |
+| Prompt ailesi | Gereksinim | Kanıt | Sonuç · inceleme |
 |---|---|---|---|
-| [PDD-062](history/README.md#pdd-062) | [PDD-062-H-Servis yetkisi, V34 önkoşulu, tarih sınırı](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L300) | — · 0 | Kısmi · Kısmi kanıt |
+| [PDD-062](history/README.md#pdd-062) | [PDD-062-H-Servis yetkisi, V34 önkoşulu, tarih sınırı](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L300) | [AbonelikTest#yetkisizIsteklerVeritabaninaUlasmaz, eksikYonetimSemasiYazmayiEngeller, altiTakvimAyiSiniriVeTersAralik](../backend/src/test/java/com/liftsafe/unit/service/AbonelikTest.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r17) |
 | [PDD-062](history/README.md#pdd-062) | [PDD-062-H-HTTP yetkisi ve şirket kapsamı](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L301) | [LiftSafeIT#abonelikUclariSirketYoneticisineKapali](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 2 | Doğrulanmış |
 | [PDD-062](history/README.md#pdd-062) | [PDD-062-H-Talep, onay, uygulama, ret, izolasyon](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L308) | [LiftSafeIT#talepOnayiUygulamadanAyridir](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 2 | Doğrulanmış |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C4-45](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L521) | — · 0 | Eksik · E2E eşlemesi eksik |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C4-46](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L522) | — · 0 | Eksik · E2E eşlemesi eksik |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C4-45](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L521) | [PlatformE2E#paketFiyati](../backend/src/e2e/java/com/liftsafe/e2e/PlatformE2E.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r81) |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C4-46](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L522) | [PlatformE2E#abonelikKotasi](../backend/src/e2e/java/com/liftsafe/e2e/PlatformE2E.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r82) |
 | [PDD-062](history/README.md#pdd-062) | [PDD-062-H-Durum, ödeme bağımsızlığı ve audit](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L306) | [LiftSafeIT#askiAcmaVeIptalSirketIleOdemeyiDegistirmez](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 1 | Doğrulanmış |
 | [PDD-062](history/README.md#pdd-062) | [PDD-062-H-Dönem eşlemesi, eksik fiyat](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L304) | [LiftSafeIT#aylikDusurmeyiYillikFiyatTersineCeviremez](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 2 | Doğrulanmış |
 | [PDD-062](history/README.md#pdd-062) | [PDD-062-H-Kota ve mevcut kayıtlar](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L305) | [LiftSafeIT#kullanimAltinaDusurmeKayitSilmez](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 1 | Doğrulanmış |
@@ -402,13 +402,13 @@ Abonelik ve paket · [Uygulama](modules/abonelik/implementation.md) · [Abonelik
 
 Finans · [Uygulama](modules/finans/implementation.md) · [FinansController](../backend/src/main/java/com/liftsafe/controller/FinansController.java) · [Testler](modules/finans/testing.md)
 
-| Prompt ailesi | Gereksinim | İlk kanıt · adet | Sonuç · inceleme |
+| Prompt ailesi | Gereksinim | Kanıt | Sonuç · inceleme |
 |---|---|---|---|
 | [PDD-063](history/README.md#pdd-063) | [PDD-063-H-Dekont, ret, onay, şirket sınırı](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L323) | [FinansIT#dekontYuklemeRetVeSirketSiniri](../backend/src/test/java/com/liftsafe/integration/FinansIT.java) · 1 | Doğrulanmış |
 | [PDD-063](history/README.md#pdd-063) | [PDD-063-H-HTTP yetkisi, şirket ve belge izolasyonu](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L319) | [LiftSafeIT#finansYetkiVeBelgeIzolasyonu](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 1 | Doğrulanmış |
 | [PDD-063](history/README.md#pdd-063) | [PDD-063-H-Rol kontrolü](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L317) | [FinansTest#yetkisizFinansErisimiDbOncesindeKesilir](../backend/src/test/java/com/liftsafe/service/FinansTest.java) · 1 | Doğrulanmış |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C4-47](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L523) | — · 0 | Eksik · E2E eşlemesi eksik |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C4-48](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L524) | — · 0 | Eksik · E2E eşlemesi eksik |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C4-47](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L523) | [PlatformE2E#faturaVergisi](../backend/src/e2e/java/com/liftsafe/e2e/PlatformE2E.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r83) |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C4-48](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L524) | [PlatformE2E#odemeTekrari](../backend/src/e2e/java/com/liftsafe/e2e/PlatformE2E.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r84) |
 | [PDD-063](history/README.md#pdd-063) | [PDD-063-H-Boş şema ve V34 → V37 geçişi](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L322) | [FinansIT#v34TahsilatiKorunurVeGecisTekrarlanabilir](../backend/src/test/java/com/liftsafe/integration/FinansIT.java) · 2 | Doğrulanmış |
 | [PDD-063](history/README.md#pdd-063) | [PDD-063-H-Eşzamanlı ödeme](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L325) | [FinansIT#eszamanliTahsilattaBakiyeAsilamaz](../backend/src/test/java/com/liftsafe/integration/FinansIT.java) · 1 | Doğrulanmış |
 | [PDD-063](history/README.md#pdd-063) | [PDD-063-H-Fatura iptali, düzeltme ve geçmiş](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L327) | [FinansIT#duzeltmeVeIptalGecmisiKorur](../backend/src/test/java/com/liftsafe/integration/FinansIT.java) · 1 | Doğrulanmış |
@@ -422,7 +422,7 @@ Finans · [Uygulama](modules/finans/implementation.md) · [FinansController](../
 
 Sistem izleme · [Uygulama](modules/izleme/implementation.md) · [IzlemeDetayController](../backend/src/main/java/com/liftsafe/izleme/IzlemeDetayController.java) · [OperasyonController](../backend/src/main/java/com/liftsafe/izleme/OperasyonController.java) · [SistemIzlemeController](../backend/src/main/java/com/liftsafe/izleme/SistemIzlemeController.java) · [Testler](modules/izleme/testing.md)
 
-| Prompt ailesi | Gereksinim | İlk kanıt · adet | Sonuç · inceleme |
+| Prompt ailesi | Gereksinim | Kanıt | Sonuç · inceleme |
 |---|---|---|---|
 | [PDD-064](history/README.md#pdd-064) | [PDD-064-H-SUPER_ADMIN erişimi, kapalı Actuator, filtreler](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L336) | [LiftSafeIT#izlemeRolVeGizlilik](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 1 | Doğrulanmış |
 | [PDD-064](history/README.md#pdd-064) | [PDD-064-H-Şirket ayrımı ve güvenlik olayları](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L340) | [SistemIzlemeTest#guvenlikOlaylariVeMaskeleme](../backend/src/test/java/com/liftsafe/izleme/SistemIzlemeTest.java) · 2 | Doğrulanmış |
@@ -438,13 +438,13 @@ Sistem izleme · [Uygulama](modules/izleme/implementation.md) · [IzlemeDetayCon
 
 Sistem ayarları ve duyurular · [Uygulama](modules/ayarlar/implementation.md) · [PlatformAyarController](../backend/src/main/java/com/liftsafe/controller/PlatformAyarController.java) · [PlatformDuyuruController](../backend/src/main/java/com/liftsafe/controller/PlatformDuyuruController.java) · [Testler](modules/ayarlar/testing.md)
 
-| Prompt ailesi | Gereksinim | İlk kanıt · adet | Sonuç · inceleme |
+| Prompt ailesi | Gereksinim | Kanıt | Sonuç · inceleme |
 |---|---|---|---|
 | [PDD-065](history/README.md#pdd-065) | [PDD-065-H-Bakım modu, kritik kayıtlar ve şirket sınırı](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L362) | [LiftSafeIT#bakimModundaKritikKayitlarKorunur](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 1 | Doğrulanmış |
 | [PDD-065](history/README.md#pdd-065) | [PDD-065-H-Parola, JWT, kilit ve izolasyon](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L359) | [LiftSafeIT#hesapKilidiSuresiVeSirketIzolasyonu](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 2 | Doğrulanmış |
 | [PDD-065](history/README.md#pdd-065) | [PDD-065-H-Parolanın çıktıdan çıkarılması](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L356) | [PlatformPolitikaTest#istekParolasiJsonVeMetindeYok](../backend/src/test/java/com/liftsafe/unit/service/PlatformPolitikaTest.java) · 1 | Doğrulanmış |
 | [PDD-065](history/README.md#pdd-065) | [PDD-065-H-SUPER_ADMIN, zorunlu politikalar, onay ve tekrar doğrulama](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L357) | [LiftSafeIT#acikOnayVeYenidenDogrulama](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 2 | Doğrulanmış |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C4-49](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L525) | — · 0 | Eksik · E2E eşlemesi eksik |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C4-49](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L525) | [PlatformE2E#parolaPolitikasi](../backend/src/e2e/java/com/liftsafe/e2e/PlatformE2E.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r85) |
 | [PDD-065](history/README.md#pdd-065) | [PDD-065-H-Abonelik kataloğu ve finans](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L360) | [LiftSafeIT#faturaPolitikasi](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 2 | Doğrulanmış |
 | [PDD-065](history/README.md#pdd-065) | [PDD-065-H-Bakım aralığı ve geçersiz plan](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L354) | [PlatformPolitikaTest#planliBakimYalnizAraliktaEtkin](../backend/src/test/java/com/liftsafe/unit/service/PlatformPolitikaTest.java) · 1 | Doğrulanmış |
 | [PDD-065](history/README.md#pdd-065) | [PDD-065-H-Operasyon, bildirim ve yükleme](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L361) | [LiftSafeIT#bildirimVeDosyaPolitikasi](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 2 | Doğrulanmış |
@@ -455,7 +455,7 @@ Sistem ayarları ve duyurular · [Uygulama](modules/ayarlar/implementation.md) �
 
 Merkezi işlem geçmişi · [Uygulama](modules/gecmis/implementation.md) · [MerkeziDenetimController](../backend/src/main/java/com/liftsafe/controller/MerkeziDenetimController.java) · [Testler](modules/gecmis/testing.md)
 
-| Prompt ailesi | Gereksinim | İlk kanıt · adet | Sonuç · inceleme |
+| Prompt ailesi | Gereksinim | Kanıt | Sonuç · inceleme |
 |---|---|---|---|
 | [PDD-066](history/README.md#pdd-066) | [PDD-066-H-HTTP yetkisi, şirket izolasyonu, filtre ve KPI](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L374) | [LiftSafeIT#auditFiltreKpi](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 2 | Doğrulanmış |
 | [PDD-066](history/README.md#pdd-066) | [PDD-066-H-Okuma ve rapor yetkisi](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L372) | [MerkeziDenetimTest#aktarimYetkisi](../backend/src/test/java/com/liftsafe/unit/service/MerkeziDenetimTest.java) · 2 | Doğrulanmış |
@@ -464,20 +464,20 @@ Merkezi işlem geçmişi · [Uygulama](modules/gecmis/implementation.md) · [Mer
 | [PDD-066](history/README.md#pdd-066) | [PDD-066-H-Tarih, kaynak ve sıralama sınırı](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L373) | [MerkeziDenetimTest#gecersizKaynakVeSiralama](../backend/src/test/java/com/liftsafe/unit/service/MerkeziDenetimTest.java) · 2 | Doğrulanmış |
 | [PDD-066](history/README.md#pdd-066) | [PDD-066-H-V40–V42 ve SHA-256](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L377) | [LiftSafeIT#auditDegismisKayit](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 2 | Doğrulanmış |
 | [PDD-066](history/README.md#pdd-066) | [PDD-066-H-Yazma koruması, bağımsız hata kaydı](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L376) | [LiftSafeIT#auditRollback](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 2 | Doğrulanmış |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C4-50](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L526) | — · 0 | Eksik · E2E eşlemesi eksik |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C4-50](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L526) | [PlatformE2E#merkeziAudit](../backend/src/e2e/java/com/liftsafe/e2e/PlatformE2E.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r86) |
 
 ## platform-kullanici
 
 Platform kullanıcıları · [Uygulama](modules/platform-kullanici/implementation.md) · [PlatformKullaniciController](../backend/src/main/java/com/liftsafe/controller/PlatformKullaniciController.java) · [Testler](modules/platform-kullanici/testing.md)
 
-| Prompt ailesi | Gereksinim | İlk kanıt · adet | Sonuç · inceleme |
+| Prompt ailesi | Gereksinim | Kanıt | Sonuç · inceleme |
 |---|---|---|---|
 | [PDD-068](history/README.md#pdd-068) | [PDD-068-H-merkeziYetki068](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L427) | [LiftSafeIT#merkeziYetki068](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 1 | Doğrulanmış |
 | [PDD-068](history/README.md#pdd-068) | [PDD-068-H-rolOturumVeMuhur068](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L430) | [LiftSafeIT#rolOturumVeMuhur068](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 1 | Doğrulanmış |
 | [PDD-068](history/README.md#pdd-068) | [PDD-068-H-tekilSirketKaydi068](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L428) | [LiftSafeIT#tekilSirketKaydi068](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 1 | Doğrulanmış |
 | [PDD-068](history/README.md#pdd-068) | [PDD-068-H-yenidenDogrulama068](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L436) | [LiftSafeIT#yenidenDogrulama068](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 1 | Doğrulanmış |
 | [PDD-068](history/README.md#pdd-068) | [PDD-068-H-yetkiYukseltme068](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L433) | [LiftSafeIT#yetkiYukseltme068](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 1 | Doğrulanmış |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C3-37](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L506) | — · 0 | Eksik · E2E eşlemesi eksik |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C3-37](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L506) | [DenetimKullaniciE2E#merkeziFiltre](../backend/src/e2e/java/com/liftsafe/e2e/DenetimKullaniciE2E.java) | Doğrulanmış · [Eşleme](084-inceleme.md#r72) |
 | [PDD-068](history/README.md#pdd-068) | [PDD-068-H-aktifGorev068](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L434) | [LiftSafeIT#aktifGorev068](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 1 | Doğrulanmış |
 | [PDD-068](history/README.md#pdd-068) | [PDD-068-H-doluKota068](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L429) | [LiftSafeIT#doluKota068](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 1 | Doğrulanmış |
 | [PDD-068](history/README.md#pdd-068) | [PDD-068-H-eskiSurum068](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L435) | [LiftSafeIT#eskiSurum068](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 1 | Doğrulanmış |
@@ -489,14 +489,14 @@ Platform kullanıcıları · [Uygulama](modules/platform-kullanici/implementatio
 
 Ortak kontroller · [Jenkinsfile](../Jenkinsfile) · [pom](../backend/pom.xml) · [review_box](../ai-agent/review_box.py) · [AGENTS](../AGENTS.md)
 
-| Prompt ailesi | Gereksinim | İlk kanıt · adet | Sonuç · inceleme |
+| Prompt ailesi | Gereksinim | Kanıt | Sonuç · inceleme |
 |---|---|---|---|
-| [PDD-010](history/README.md#pdd-010) | [NFR-04](../docs/requirements/05-izlenebilirlik-matrisi.md) (L31) | — · 0 | Eksik · Doğrudan eşleme açığı |
-| [PDD-020](history/README.md#pdd-020) | [NFR-05](../docs/requirements/05-izlenebilirlik-matrisi.md) (L32) | — · 0 | Eksik · İşlev doğrulanmalı |
-| [PDD-007](history/README.md#pdd-007) | [NFR-06](../docs/requirements/05-izlenebilirlik-matrisi.md) (L34) | — · 0 | Eksik · İşlev doğrulanmalı |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C2-No](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L481) | — · 0 | Eksik · Tablo başlığı |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C3-No](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L498) | — · 0 | Eksik · Tablo başlığı |
-| [PDD-057](history/README.md#pdd-057) | [PDD-057-C4-No](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L515) | — · 0 | Eksik · Tablo başlığı |
-| [PDD-025](history/README.md#pdd-025) | [V-Yazılım doğrulama](../LiftSafe%20Vizyon%20ve%20Kapsam%20Belgesi.md) (L26) | — · 0 | Eksik · Doğrudan eşleme açığı |
+| [PDD-010](history/README.md#pdd-010) | [NFR-04](../docs/requirements/05-izlenebilirlik-matrisi.md) (L31) | — · 0 | Eksik · [İşlev](084-inceleme.md#r47) P1 |
+| [PDD-020](history/README.md#pdd-020) | [NFR-05](../docs/requirements/05-izlenebilirlik-matrisi.md) (L32) | — · 0 | Eksik · [Test kapsamı](084-inceleme.md#r48) P1 |
+| [PDD-007](history/README.md#pdd-007) | [NFR-06](../docs/requirements/05-izlenebilirlik-matrisi.md) (L34) | — · 0 | Eksik · [İşlev incelemesi](084-inceleme.md#r49) P1 |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C2-No](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L481) | — · 0 | Kapsam dışı · [Başlık](084-inceleme.md#r65) |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C3-No](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L498) | — · 0 | Kapsam dışı · [Başlık](084-inceleme.md#r76) |
+| [PDD-057](history/README.md#pdd-057) | [PDD-057-C4-No](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L515) | — · 0 | Kapsam dışı · [Başlık](084-inceleme.md#r87) |
+| [PDD-025](history/README.md#pdd-025) | [V-Yazılım doğrulama](../LiftSafe%20Vizyon%20ve%20Kapsam%20Belgesi.md) (L26) | [#77 JaCoCo](http://127.0.0.1:8080/job/LiftSafe-CI-CD/77/artifact/backend/target/site/jacoco/jacoco.xml) · [Kalite raporu](http://127.0.0.1:8080/job/LiftSafe-CI-CD/77/artifact/backend/target/site/quality-dashboard/index.html) · 42 XML / 666 test | Doğrulanmış · [Eşleme](084-inceleme.md#r96) |
 | [PDD-054](history/README.md#pdd-054) | [PDD-054-Flyway](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L190) | [LiftSafeIT#migrations](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 1 | Doğrulanmış |
 | [PDD-078](history/README.md#pdd-078) | [U-ReviewTest.mockitoBoundary](../docs/testing/02-unit-test-envanteri.md) (L298) | [ReviewTest#mockitoBoundary](../backend/src/test/java/com/liftsafe/service/ReviewTest.java) · 1 | Doğrulanmış |

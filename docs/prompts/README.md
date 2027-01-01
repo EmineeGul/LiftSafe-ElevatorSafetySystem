@@ -254,6 +254,9 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 | PDD-079 | Jenkins #73 | 2026-12-31 | CI/CD | [Prompt](079-jenkins.md) | [Rapor](../reports/079-jenkins.md) | Gate ve deploy PASS, SQLite BLOCKED |
 | PDD-080-A | Güvenilirlik | 2026-12-31 | CI/CD | [Prompt](080-A-jenkins.md) | [Rapor](../reports/080-A-jenkins.md) | SQLite, Gate ve rollback PASS, panel ayrıntıları FAIL |
 | PDD-081-E | Canlı demo hazırlığı | 2026-12-31 | CI/AI | [Prompt](081-E-demo.md) | [Rapor](../reports/081-E-demo.md) | #76 green · Final PARTIAL |
+| PDD-085 | Kritik eksik denetimi | 2027-01-01 | İzlenebilirlik | [Prompt](085-p0-denetimi.md) | [Rapor](../reports/085-p0-denetimi.md) | 107/107 · PARTIAL |
+| PDD-084-A/B | Açık gereksinim denetimi | 2027-01-01 | İzlenebilirlik | [Prompt](084-denetim.md) | [Rapor](../reports/084-denetim.md) | [96 karar](../../prompts/084-inceleme.md) · PARTIAL |
+| PDD-083 | Final teslim denetimi | 2027-01-01 | Dokümantasyon | [Prompt](083-final-denetim.md) | [Rapor](../reports/083-final-denetim.md) | PARTIAL |
 | PDD-082 | Konu ve modül dizini | 2026-12-31 | Dokümantasyon | [Prompt](082-pdd-hiyerarsisi.md) | [Rapor](../reports/082-pdd-hiyerarsisi.md) | [İzlenebilirlik](../../prompts/traceability.md) · PARTIAL |
 | PDD-081-D | Son push ve demo | 2026-12-31 | CI/AI | [Prompt](081-D-jenkins.md) | [Rapor](../reports/081-D-jenkins.md) | #76 SUCCESS · Final PARTIAL |
 | PDD-081-C | Docker ve canlı erişim | 2026-12-31 | CI/AI | [Prompt](081-C-docker.md) | [Rapor](../reports/081-C-docker.md) | #74 PASS · #75 FAIL · Final PARTIAL |

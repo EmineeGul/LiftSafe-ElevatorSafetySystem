@@ -1,6 +1,6 @@
 # Sistem izleme · Kapsam
 
-[Gereksinimler](requirements.md) · [Yetki](authorization.md) · [İş kuralları](business-rules.md) · [Uygulama](implementation.md) · [Testler](testing.md)
+[Gereksinimler](requirements.md) · [Yetki](authz.md) · [İş kuralları](business-rules.md) · [Uygulama](implementation.md) · [Testler](testing.md)
 
 Metrikler, veritabanı, CI ve operasyonlar · [Uygulanan kural](business-rules.md)
 

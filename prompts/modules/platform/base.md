@@ -1,6 +1,6 @@
 # Platform genel bakışı · Kapsam
 
-[Gereksinimler](requirements.md) · [Yetki](authorization.md) · [İş kuralları](business-rules.md) · [Uygulama](implementation.md) · [Testler](testing.md)
+[Gereksinimler](requirements.md) · [Yetki](authz.md) · [İş kuralları](business-rules.md) · [Uygulama](implementation.md) · [Testler](testing.md)
 
 V-Platform yönetimi · [Uygulanan kural](business-rules.md)
 

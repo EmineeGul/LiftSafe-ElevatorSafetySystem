@@ -1,6 +1,6 @@
 # Şirket yönetimi · Kapsam
 
-[Gereksinimler](requirements.md) · [Yetki](authorization.md) · [İş kuralları](business-rules.md) · [Uygulama](implementation.md) · [Testler](testing.md)
+[Gereksinimler](requirements.md) · [Yetki](authz.md) · [İş kuralları](business-rules.md) · [Uygulama](implementation.md) · [Testler](testing.md)
 
 Şirket oluşturma, detay, durum ve güvenlik · [Uygulanan kural](business-rules.md)
 

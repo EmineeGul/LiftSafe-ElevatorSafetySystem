@@ -1,6 +1,6 @@
 # Bakım · Kapsam
 
-[Gereksinimler](requirements.md) · [Yetki](authorization.md) · [İş kuralları](business-rules.md) · [Uygulama](implementation.md) · [Testler](testing.md)
+[Gereksinimler](requirements.md) · [Yetki](authz.md) · [İş kuralları](business-rules.md) · [Uygulama](implementation.md) · [Testler](testing.md)
 
 FR-07, FR-15–18, BR-07–08, DR-05–06 · [Uygulanan kural](business-rules.md)
 

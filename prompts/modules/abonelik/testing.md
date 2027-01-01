@@ -15,3 +15,7 @@ Genel kabul PARTIAL. [PDD-081-B test raporu](../../../docs/reports/081-B-final.m
 ## Kaynakta bulunan örnek senaryolar
 
 - AbonelikTest · `yetkisizIsteklerVeritabaninaUlasmaz`, `eksikYonetimSemasiYazmayiEngeller`, `altiTakvimAyiSiniriVeTersAralik`
+
+## PDD-084
+
+[Modül matrisi](../../traceability.md#abonelik) · [Kararlar](../../084-inceleme.md) · İncelenen 96 satır içinde açık kalan kayıt sayısı 0.

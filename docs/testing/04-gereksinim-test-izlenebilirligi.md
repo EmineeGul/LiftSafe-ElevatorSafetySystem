@@ -647,3 +647,11 @@ DR-01 → [ReviewTest.mockitoBoundary](../../backend/src/test/java/com/liftsafe/
 [PDD-081-B · Teslim kontrolü ve demo](../reports/081-B-final.md) · #75 FAILURE, Gate BLOCKED, Deploy atlandı. 081-B kontrolünde 8185 erişilemedi. [376 madde](../reports/081-B-matris.md) · 280 doğrulanmış, 50 kısmi, 46 eksik.
 
 [PDD-081-A · Final teknik raporu](../reports/081-A-jenkins.md) · #74 CI/CD PASS, 666/666, AI 5/5, blue o tarihte sağlıklı. Genel durum PARTIAL. 96 gereksinim kısmi veya eksik.
+
+## PDD-084 · Güncel değerlendirme
+
+[Satır kararları](../../prompts/084-inceleme.md) · [Güncel durum](../../prompts/traceability.md) · [Rapor](../reports/084-denetim.md). Yukarıdaki tarihsel satırlar korunmuştur. PDD-057-C2/C3/C4 No başlıkları gereksinim sayılmaz.
+
+## PDD-085
+
+[BR-08](../reports/085-p0-denetimi.md#br-08) · BakimPlanlamaServisiTest içinde 6/6 geçiş. Güncel durum doğrulanmış.

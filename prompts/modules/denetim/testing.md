@@ -17,3 +17,7 @@ Genel kabul PARTIAL. [PDD-081-B test raporu](../../../docs/reports/081-B-final.m
 - DenetimServisiTest · `yakinPlanlarBugunVeYedinciGunuIcerirIptalleriDislar`, `uyariSayisiTumunuKapsarIlkUcKritikSayisiVeTariheGoreSiralidir`, `tersTarihAraligiAktarimdaDaReddedilir`
 - DenetimPlanlamaServisiTest · `teknisyenPlanlamaKilidiBileAlamaz`, `baskaSirketinAsansoruIcinBelgeOkunmaz`, `takvimPersoneliReddederseGorevleriSorgulanmaz`
 - DenetimKullaniciE2E · `guvenlikPlani`, `denetciUygunlugu`, `bulguVeKontrolListesi`
+
+## PDD-084
+
+[Modül matrisi](../../traceability.md#denetim) · [Kararlar](../../084-inceleme.md) · İncelenen 96 satır içinde açık kalan kayıt sayısı 3.
