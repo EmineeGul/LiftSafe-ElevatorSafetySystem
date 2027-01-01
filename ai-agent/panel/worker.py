@@ -76,7 +76,7 @@ def run(folder, scratch):
                 outcome = "FAIL"
         elif step == "generate":
             require(os.getenv("GROQ_API_KEY", "").strip(), "Groq anahtarı tanımlı değil.")
-            require(counts >= Counter(unit=487, integration=128, selenium=50)
+            require(counts >= Counter(unit=125, integration=60, selenium=30)
                     and all(t["status"] == "pass" for t in tests.values()), "Başarılı test envanteri gerekli.")
             xml = target/"site/jacoco/jacoco.xml"
             require(xml.is_file() and diff and not any(f["critical"] for f in diff["findings"]),

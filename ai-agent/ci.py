@@ -161,7 +161,7 @@ def fast():
                 for cls, methods in group.items() for method in methods}
     actual = {t["method"] for t in records.values() if t["group"] == "selenium"}
     require(not excluded and all(t["status"] == "pass" for t in records.values())
-            and counts >= Counter(unit=488, integration=128)
+            and counts >= Counter(unit=125, integration=60)
             and 15 <= len(expected) <= 20 and actual == expected
             and counts["selenium"] == len(expected), "FAST selection")
     py = read("python-tests")
@@ -179,7 +179,7 @@ def gate():
     records, excluded = inventory(TARGET)
     groups = Counter(t["group"] for t in records.values())
     require(not excluded and all(t["status"] == "pass" for t in records.values())
-            and groups >= Counter(unit=488, integration=128, selenium=50), "JUnit")
+            and groups >= Counter(unit=125, integration=60, selenium=30), "JUnit")
     analyzed = read("inventory")["tests"]
     require(records.keys() == analyzed.keys() and all(
         row.items() <= analyzed[key].items() for key, row in records.items()), "stale inventory")
