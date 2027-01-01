@@ -1,0 +1,377 @@
+id,status_86,methods_only_in_83,unresolved,direct_86,count_mismatch
+AR-01,partial,Pdd040ArizaTest.filtreSinirlari Pdd040ArizaTest.gecersizSayfaVeyaSiralamaAktarimdaDaReddedilir Pdd040ArizaTest.varsayilanSayfalama,,1,False
+AR-02,missing,Pdd040ArizaTest.acikSayisiSurelerVeEksikPolitikalar Pdd040ArizaTest.istanbulYilBasindaBildirimVeCozumAyriSayilir Pdd040ArizaTest.seceneklerVeTurDagilimiOturumSirketiyleSinirli,,0,False
+AR-03,partial,,,1,False
+AR-04,missing,Pdd040ArizaTest.acikSayisiSurelerVeEksikPolitikalar Pdd040ArizaTest.atanmamisFiltresiPersonelBaglantisiOlmayanlariKapsar,,0,False
+BR-01,partial,,,0,False
+BR-02,partial,,,0,False
+BR-03,partial,,,0,False
+BR-04,partial,,,0,False
+BR-05,partial,,,0,False
+BR-06,partial,,,0,False
+BR-07,partial,,,0,False
+BR-08,partial,,,0,False
+DR-01,missing,,,0,False
+DR-02,partial,,,0,False
+DR-03,partial,,,0,False
+DR-04,partial,,,0,False
+DR-05,missing,,,0,False
+DR-06,missing,,,0,False
+FR-01,partial,,,0,False
+FR-02,missing,,,0,False
+FR-03,partial,,,0,False
+FR-04,partial,,,0,False
+FR-05,partial,,,0,False
+FR-06,partial,,,0,False
+FR-07,partial,,,0,False
+FR-08,partial,,,0,False
+FR-09,partial,,,0,False
+FR-10,missing,,,0,False
+FR-11,partial,,,0,False
+FR-12,partial,,,0,False
+FR-13,partial,,,0,False
+FR-14,partial,,,0,False
+FR-15,missing,,,0,False
+FR-16,missing,,,0,False
+FR-17,partial,,,0,False
+FR-18,partial,,,0,False
+NFR-01,partial,,,0,False
+NFR-02,partial,,,0,False
+NFR-03,partial,,,0,False
+NFR-04,missing,,,0,False
+NFR-05,missing,,,0,False
+NFR-06,missing,,,0,False
+NFR-07,partial,,,0,False
+NFR-08,partial,,,0,False
+PDD-041-K,missing,BakimGuncellemeTest.kendiKaydiniHaricTutupSureyiHesaplar BakimPlanlamaServisiTest.duzelticiBakimPlanlar,,0,False
+PDD-044-I-migration,verified,,,1,False
+PDD-045-G-edit,verified,,,2,False
+PDD-047-B-role,verified,,,2,False
+PDD-054-Arıza ve müdahale,missing,LiftSafeIT.draft LiftSafeIT.emptyAction LiftSafeIT.fault LiftSafeIT.foreignFault LiftSafeIT.staleAction,,0,False
+PDD-054-Asansör ve bakım,missing,LiftSafeIT.assignedWork LiftSafeIT.foreignLift LiftSafeIT.lift LiftSafeIT.startWork LiftSafeIT.unassigned,,0,False
+PDD-054-Denetim ve kontrol listesi,missing,LiftSafeIT.checklist LiftSafeIT.duplicateCategory LiftSafeIT.inactiveChecklist LiftSafeIT.obsoleteVersion LiftSafeIT.snapshot,,0,False
+PDD-054-Flyway,missing,LiftSafeIT.migrations,,0,False
+"PDD-054-JWT, giriş, rol",missing,LiftSafeIT.anonymous LiftSafeIT.corruptSignature LiftSafeIT.disabled LiftSafeIT.session LiftSafeIT.technicianCannotManageUsers LiftSafeIT.wrongPassword,,0,False
+PDD-054-Profil ve ayarlar,missing,LiftSafeIT.invalidEmail LiftSafeIT.mandatoryNotification LiftSafeIT.pageSize LiftSafeIT.profile,,0,False
+PDD-054-Şirket ve kullanıcı yönetimi,missing,LiftSafeIT.activeTask LiftSafeIT.companyUsers LiftSafeIT.disableIdleUser LiftSafeIT.foreignAccount LiftSafeIT.selfProtection,,0,False
+"PDD-055-A ve C · Stitch, responsive form ve ön izleme",missing,,,0,False
+"PDD-055-B · Şirket, roller, BCrypt ve çakışmalar",partial,LiftSafeIT.repeatedCreationReturnsSameUser,,4,False
+PDD-055-D · Yükleme güvenliği,partial,LiftSafeIT.belgeYoluTemizlenirVeTeknikPersonelleEslesir LiftSafeIT.farkliAdlaAyniBelgeKaydiEngeller LiftSafeIT.sahteFotografReddedilir,,0,False
+"PDD-055-E · İlk giriş, pasif hesap",partial,LiftSafeIT.disabled LiftSafeIT.firstLoginRequiresNewPassword,,0,False
+PDD-055-F · Veri koruma ve şema,partial,LiftSafeIT.migrations,,0,False
+"PDD-056-A/C · Stitch, sekmeler, filtreler, bağlantılar",missing,,,0,False
+PDD-056-B · Şirket izolasyonu ve istatistikler,partial,LiftSafeIT.istatistikKaynaklariTekilVeGecikmeAyrik,,1,False
+"PDD-056-D/E · Belge erişimi, notlar ve hareketler",partial,KullaniciYonetimiServisiTest.gecersizNotKaydaGirmez LiftSafeIT.notYazariVeGecmis,,1,False
+PDD-056-F · Yönetici sınırları ve hesap güvenliği,partial,KullaniciYonetimiServisiTest.yoneticilikGeriAlinmissaProfilOkunmaz LiftSafeIT.activeTask LiftSafeIT.disableIdleUser LiftSafeIT.foreignAccount LiftSafeIT.selfProtection LiftSafeIT.zorunluDegisimVeSifirlama,,1,False
+PDD-056-G · V25 ve veri koruma,partial,LiftSafeIT.migrations,,0,False
+PDD-057-A-Geçerli hesapla kullanıcı adını göster,verified,,,1,False
+PDD-057-A-Oturumsuz arıza sayfasını engelle ve API için 401 döndür,verified,,,1,False
+PDD-057-A-Yanlış parolayı reddet,verified,,,1,False
+PDD-057-A-Çıkışta oturumu kapat,verified,,,1,False
+"PDD-057-A-İlk parolayı değiştir, eskiyi reddet ve yeniyi kabul et",verified,,,1,False
+PDD-057-B1-Arıza oluştur ve kaydı doğrula,missing,GirisE2E.arizaOlusturma,,0,False
+"PDD-057-B1-Asansörleri listele, koda göre filtrele ve filtreyi kaldır",verified,,,1,False
+PDD-057-B1-Rol ve geçici parola ile kullanıcı oluştur,verified,,,1,False
+PDD-057-B1-Seçilen teknisyenin kimliğini detayda doğrula,missing,GirisE2E.kullaniciDetayi,,0,False
+PDD-057-B1-Teknisyen ve şablon seçerek bakım planla,missing,GirisE2E.bakimPlanlama,,0,False
+PDD-057-C1-11. JWT süresi bitince 401 ve giriş ekranı,verified,,,1,False
+PDD-057-C1-12. Teknisyenin düzenleme bağlantısı,verified,,,1,False
+PDD-057-C1-13. Pasif hesap reddi,verified,,,1,False
+PDD-057-C1-14. Başka şirkete ait detay için 404,verified,,,1,False
+PDD-057-C1-15. Geçici parola tekrarının reddi ve değişim,verified,,,1,False
+PDD-057-C1-16. Asansör oluşturma,verified,,,1,False
+PDD-057-C1-17. Asansör güncelleme,verified,,,1,False
+PDD-057-C1-18. Tekrarlanan kodun reddi,verified,,,1,False
+PDD-057-C1-19. Arşiv listesine taşıma,verified,,,1,False
+PDD-057-C1-20. Teknik belge yükleme,missing,GirisE2E.belgeYuklenir,,0,False
+PDD-057-C2-21,missing,,,0,False
+PDD-057-C2-22,missing,,,0,False
+PDD-057-C2-23,missing,,,0,False
+PDD-057-C2-24,missing,,,0,False
+PDD-057-C2-25,missing,,,0,False
+PDD-057-C2-26,missing,,,0,False
+PDD-057-C2-27,missing,,,0,False
+PDD-057-C2-28,missing,,,0,False
+PDD-057-C2-29,missing,,,0,False
+PDD-057-C2-30,missing,,,0,False
+PDD-057-C2-No,missing,,,0,False
+PDD-057-C3-31,missing,,,0,False
+PDD-057-C3-32,missing,,,0,False
+PDD-057-C3-33,missing,,,0,False
+PDD-057-C3-34,missing,,,0,False
+PDD-057-C3-35,missing,,,0,False
+PDD-057-C3-36,missing,,,0,False
+PDD-057-C3-37,missing,,,0,False
+PDD-057-C3-38,missing,,,0,False
+PDD-057-C3-39,missing,,,0,False
+PDD-057-C3-40,missing,,,0,False
+PDD-057-C3-No,missing,,,0,False
+PDD-057-C4-41,missing,,,0,False
+PDD-057-C4-42,missing,,,0,False
+PDD-057-C4-43,missing,,,0,False
+PDD-057-C4-44,missing,,,0,False
+PDD-057-C4-45,missing,,,0,False
+PDD-057-C4-46,missing,,,0,False
+PDD-057-C4-47,missing,,,0,False
+PDD-057-C4-48,missing,,,0,False
+PDD-057-C4-49,missing,,,0,False
+PDD-057-C4-50,missing,,,0,False
+PDD-057-C4-No,missing,,,0,False
+"PDD-059-F-Durum geçişleri, sürüm, oturum ve audit",verified,,,1,False
+PDD-059-F-Gerekçe ve sütun doğrulama,partial,,,0,False
+"PDD-059-F-KPI girdileri, aylık büyüme ve kota eşikleri",missing,LiftSafeIT.kotaEsikleriVeLimitsizSirket LiftSafeIT.platformKotaVeAylikDagilim,,0,False
+PDD-059-F-Rol ve şirket sınırı,partial,LiftSafeIT.teknikSirketKorunur,,2,False
+"PDD-059-F-Türkçe arama, durum filtresi, sıralama, ikinci sayfa ve CSV",missing,LiftSafeIT.ikinciSayfaVeTamFiltreliCsv,,0,False
+PDD-059-F-V26/V27 geçişi ve audit koruması,partial,LiftSafeIT.migrations,,0,False
+"PDD-060-E-Dosya, kota, abonelik ve rollback",verified,,,3,False
+PDD-060-E-JSX ve mobil form,missing,,,0,False
+"PDD-060-E-Yetki, paket ve finans",missing,LiftSafeIT.donemFinansVeDogrulanmamisOdeme LiftSafeIT.yeniSirketRolVePaketSiniri,,0,False
+"PDD-060-E-Yönetici, tekrar ve audit",missing,LiftSafeIT.yeniSirketTekrarKodParolaVeDenetim,,0,False
+PDD-060-E-İlk giriş ve izolasyon,missing,,,0,False
+PDD-061-H-Abonelik ve finans,missing,LiftSafeIT.abonelikKotaVeOdemeAyrimi LiftSafeIT.kismiTahsilatVadeSiniriVeFinansIzolasyonu,,0,False
+PDD-061-H-Belge ve XLSX,partial,LiftSafeIT.xlsxYalnizSeciliSirketOzeti,,1,False
+"PDD-061-H-Chrome, yetki, yönetim ve responsive",missing,,,0,False
+"PDD-061-H-Geçmiş, boş değer, İstanbul tarih sınırı",missing,LiftSafeIT.tamOnIkiAyVeIstanbulGunSiniri PlatformSirketTest.hataliDetayDonemiSorguCalistirmaz,,0,True
+PDD-061-H-Not gizliliği ve işlem sürümü,missing,LiftSafeIT.dahiliNotVeSurumCakismasi,,0,False
+PDD-061-H-Stitch düzeni,missing,,,0,False
+"PDD-061-H-V29 → V31, geçmiş koruması",partial,LiftSafeIT.migrations,,0,False
+"PDD-061-H-Yetki, şirket ve KPI kapsamı",partial,LiftSafeIT.detaySirketKapsamiVeKritikSayaclar,,1,False
+"PDD-061-H-Yönetici, rol, oturum",partial,LiftSafeIT.yoneticiEklePasiflestirVeEtkinlestir,,2,False
+"PDD-062-H-Durum, ödeme bağımsızlığı ve audit",missing,LiftSafeIT.askiAcmaVeIptalSirketIleOdemeyiDegistirmez,,0,False
+"PDD-062-H-Dönem eşlemesi, eksik fiyat",missing,LiftSafeIT.aylikDusurmeyiYillikFiyatTersineCeviremez LiftSafeIT.yillikYukseltmeAylikFiyataBakmaz,,0,False
+PDD-062-H-HTTP yetkisi ve şirket kapsamı,partial,LiftSafeIT.kendiSirketiVeTeknikKayitKorunur,,1,False
+PDD-062-H-Kota ve mevcut kayıtlar,verified,,,1,False
+"PDD-062-H-MRR, ARR, ortalama ve ücretsiz deneme",missing,LiftSafeIT.aylikYillikMatrahVeDenemeAyrimi,,0,False
+"PDD-062-H-Paket sürümü, fiyat koruması",missing,LiftSafeIT.katalogSurumuSozlesmeyiDegistirmez,,0,False
+"PDD-062-H-Servis yetkisi, V34 önkoşulu, tarih sınırı",partial,,,0,False
+"PDD-062-H-Talep, onay, uygulama, ret, izolasyon",partial,LiftSafeIT.talepOnayiUygulamadanAyridir,,1,False
+PDD-062-H-Uzatma ve yenileme,missing,LiftSafeIT.yenilemeVeUzatmaFiyatiKorur,,0,False
+"PDD-062-H-V31 → V34, eşzamanlı fiyat yazımı, geçmiş koruması",partial,LiftSafeIT.migrations,,1,False
+PDD-063-H-Boş şema ve V34 → V37 geçişi,missing,FinansIT.v34TahsilatiKorunurVeGecisTekrarlanabilir LiftSafeIT.migrations,,0,False
+"PDD-063-H-Dekont, ret, onay, şirket sınırı",verified,,,1,False
+PDD-063-H-Eşzamanlı ödeme,verified,,,1,False
+"PDD-063-H-Fatura iptali, düzeltme ve geçmiş",verified,,,1,False
+"PDD-063-H-HTTP yetkisi, şirket ve belge izolasyonu",verified,,,1,False
+"PDD-063-H-Kuruş hassasiyeti, yaşlandırma, 7/15/30 gün",partial,FinansTest.yaklasanVadelerBugunuVeSonGunuIcerir,,1,False
+"PDD-063-H-Kısmi, fazla ve mükerrer ödeme, denetim kaydı",verified,,,2,False
+"PDD-063-H-MRR/ARR, fatura, tahsilat, vadeler ve maskeleme",missing,LiftSafeIT.mrrFaturaVeTahsilatAyriKalir,,0,False
+PDD-063-H-Rol kontrolü,verified,,,1,False
+"PDD-063-H-Vergi, PDF fatura ve sekiz raporun 24 çıktısı",missing,LiftSafeIT.faturaMultipartVergiVePdf LiftSafeIT.sekizRaporUcBicimdeOkunur,,0,False
+"PDD-063-H-İade aşamaları, harici teyit ve üst sınır",partial,FinansIT.iadeOnayRetVeHariciTeyit,,1,False
+"PDD-064-H-Eksik ölçüm, durum kodları, modül ve yüzdelikler",missing,SistemIzlemeTest.apiGozlemiModulVeYuzdelikleriBirlestirir SistemIzlemeTest.eskiVeEksikOlcumSaglikliSayilmaz,,0,False
+"PDD-064-H-Harici bağlantılar, zaman aşımı, CI/CD durumları",missing,SistemIzlemeTest.baglantiHatasiVeZamanAsimiBasariSayilmaz SistemIzlemeTest.jenkinsBuildTestDeployVeTekilKosu SistemIzlemeTest.webhookTeslimiVeDepoAyriDogrulanir,,0,False
+"PDD-064-H-Log gizliliği, Audit ayrımı ve sayfalama",missing,SistemIzlemeTest.logMesajiVeAuditDisaridaKalir SistemIzlemeTest.teknikLogFiltreSayfaVeGruplama,,0,False
+"PDD-064-H-PostgreSQL kapasitesi, Flyway sürümü ve doğrulaması",missing,LiftSafeIT.izlemePostgresFlyway,,0,False
+"PDD-064-H-SUPER_ADMIN erişimi, kapalı Actuator, filtreler",verified,,,1,False
+PDD-064-H-Sağlık ve JVM,missing,LiftSafeIT.izlemeSaglikVeJvm,,0,False
+"PDD-064-H-Tekil uyarı, kesinti boşluğu ve yedekler",missing,SistemIzlemeTest.esikTekrariKesintiVeOlcumBosluklari SistemIzlemeTest.yedekButunlukVeGeriYuklemeBagimsiz,,0,False
+"PDD-064-H-XML, mükerrer sonuçlar ve kapsam",missing,SistemIzlemeTest.xmlSonSinifRaporuVeKapsam,,0,False
+PDD-064-H-Şirket ayrımı ve güvenlik olayları,verified,,,2,False
+PDD-065-H-Abonelik kataloğu ve finans,missing,LiftSafeIT.faturaPolitikasi LiftSafeIT.fiyatDegisimiPolitikasi,,0,False
+PDD-065-H-Bakım aralığı ve geçersiz plan,verified,,,1,False
+"PDD-065-H-Bakım modu, kritik kayıtlar ve şirket sınırı",missing,LiftSafeIT.bakimModundaKritikKayitlarKorunur,,0,False
+"PDD-065-H-Operasyon, bildirim ve yükleme",missing,LiftSafeIT.bildirimVeDosyaPolitikasi LiftSafeIT.denetimPlanlamaSiniri,,0,False
+"PDD-065-H-Parola, JWT, kilit ve izolasyon",verified,,,2,False
+PDD-065-H-Parolanın çıktıdan çıkarılması,verified,,,1,False
+"PDD-065-H-SUPER_ADMIN, zorunlu politikalar, onay ve tekrar doğrulama",partial,LiftSafeIT.acikOnayVeYenidenDogrulama,,1,False
+"PDD-065-H-V38/V39, sürüm, kalıcılık, izleme, varsayılanlar ve atomik audit",partial,LiftSafeIT.v38V39KalicilikSurumVeVarsayilanlar,,1,False
+PDD-065-H-İzleme ve iş kuralı sınırları,missing,PlatformPolitikaTest.islemSinirlariVarsayilanlariBozmaz PlatformPolitikaTest.izlemeSinirlariVeLogGorunurlugu,,0,False
+"PDD-066-H-CSV, Excel ve PDF içeriği, filtre, maskeleme, tekil kayıt ve 1.000 satır sınırı",missing,LiftSafeIT.auditBinSiniri LiftSafeIT.auditRapor,,0,True
+"PDD-066-H-Eski ve yeni değerler, maskeleme",missing,LiftSafeIT.auditDetayMaske,,0,False
+"PDD-066-H-HTTP yetkisi, şirket izolasyonu, filtre ve KPI",missing,LiftSafeIT.auditFiltreKpi LiftSafeIT.auditHttpYetki,,0,False
+PDD-066-H-Okuma ve rapor yetkisi,verified,,,2,False
+"PDD-066-H-Tarih, kaynak ve sıralama sınırı",missing,MerkeziDenetimTest.gecersizKaynakVeSiralama MerkeziDenetimTest.tarihSiniri,,0,False
+PDD-066-H-V40–V42 ve SHA-256,missing,LiftSafeIT.auditDegismisKayit LiftSafeIT.auditV40V42Muhru,,0,False
+"PDD-066-H-Yazma koruması, bağımsız hata kaydı",missing,LiftSafeIT.auditRollback LiftSafeIT.auditSaltOkunur,,0,False
+PDD-068-H-aktifGorev068,missing,LiftSafeIT.aktifGorev068,,0,False
+PDD-068-H-doluKota068,missing,LiftSafeIT.doluKota068,,0,False
+PDD-068-H-eskiSurum068,missing,LiftSafeIT.eskiSurum068,,0,False
+PDD-068-H-merkeziYetki068,missing,LiftSafeIT.merkeziYetki068,,0,False
+PDD-068-H-migrations,missing,LiftSafeIT.migrations,,0,False
+PDD-068-H-rolOturumVeMuhur068,missing,LiftSafeIT.rolOturumVeMuhur068,,0,False
+PDD-068-H-sonYonetici068,missing,LiftSafeIT.sonYonetici068,,0,False
+PDD-068-H-tekPlatformYoneticisi068,missing,LiftSafeIT.tekPlatformYoneticisi068,,0,False
+PDD-068-H-tekilSirketKaydi068,missing,LiftSafeIT.tekilSirketKaydi068,,0,False
+PDD-068-H-yenidenDogrulama068,missing,LiftSafeIT.yenidenDogrulama068,,0,False
+PDD-068-H-yetkiYukseltme068,missing,LiftSafeIT.yetkiYukseltme068,,0,False
+U-AsansorArsivDosyaTest.arsivdeYazmaEngellenir,verified,,,1,False
+U-AsansorArsivDosyaTest.eklerOkunabilir,missing,AsansorArsivDosyaTest.eklerOkunabilir,,0,False
+U-AsansorArsivIstegiTest.aciklamaSiniri,missing,AsansorArsivIstegiTest.aciklamaSiniri,,0,False
+U-AsansorArsivIstegiTest.alanHatasi,verified,,,1,False
+U-AsansorArsivIstegiTest.bilinmeyenNedenReddedilir,missing,AsansorArsivIstegiTest.bilinmeyenNedenReddedilir,,0,False
+U-AsansorArsivIstegiTest.silmeSinirlariGecerli,missing,AsansorArsivIstegiTest.silmeSinirlariGecerli,,0,False
+U-AsansorArsivPolitikasiTest.arsivDisiSilinemez,missing,AsansorArsivPolitikasiTest.arsivDisiSilinemez,,0,False
+U-AsansorArsivPolitikasiTest.gecersizSureReddedilir,missing,AsansorArsivPolitikasiTest.gecersizSureReddedilir,,0,False
+U-AsansorArsivPolitikasiTest.saklananTarihYeniAyaraUstundur,missing,AsansorArsivPolitikasiTest.saklananTarihYeniAyaraUstundur,,0,False
+U-AsansorArsivPolitikasiTest.silmeDogrulamasi,verified,,,2,False
+U-AsansorArsivPolitikasiTest.sureDolmadanSilinemez,verified,,,1,False
+U-AsansorArsivPolitikasiTest.sureSonundaSilinemez,missing,AsansorArsivPolitikasiTest.sureSonundaSilinemez,,0,False
+U-AsansorArsivPolitikasiTest.yapilandirilanGunEklenir,missing,AsansorArsivPolitikasiTest.yapilandirilanGunEklenir,,0,False
+U-AsansorArsivServisiTest.acikBakimArsiviEngeller,verified,,,1,False
+U-AsansorArsivServisiTest.arsivDisindanDonulemez,missing,AsansorArsivServisiTest.arsivDisindanDonulemez,,0,False
+U-AsansorArsivServisiTest.arsivdeDuzenlemeEngellenir,verified,,,1,False
+U-AsansorArsivServisiTest.arsivlemeBilgileriKorur,verified,,,1,False
+U-AsansorArsivServisiTest.depoHatasiIletilir,missing,AsansorArsivServisiTest.depoHatasiIletilir,,0,False
+U-AsansorArsivServisiTest.digerAciklamaGerektirir,missing,AsansorArsivServisiTest.digerAciklamaGerektirir,,0,False
+U-AsansorArsivServisiTest.digerSirketKaydaErisemez,verified,,,3,False
+U-AsansorArsivServisiTest.eskiSurumReddedilir,verified,,,1,False
+U-AsansorArsivServisiTest.geriYuklemeKimligiVeDurumuKorur,verified,,,1,False
+U-AsansorArsivServisiTest.kodSirketBazindaKorunur,missing,AsansorArsivServisiTest.kodSirketBazindaKorunur,,0,False
+U-AsansorArsivServisiTest.olmayanKayitReddedilir,missing,AsansorArsivServisiTest.olmayanKayitReddedilir,,0,False
+U-AsansorArsivServisiTest.tekrarArsivlenemez,missing,AsansorArsivServisiTest.tekrarArsivlenemez,,0,False
+U-AsansorArsivServisiTest.yetkisizIslemReddedilir,verified,,,3,False
+U-AsansorArsivSorguTest.arsivGecmisiOkunur,missing,AsansorArsivSorguTest.arsivGecmisiOkunur,,0,False
+U-AsansorArsivSorguTest.arsivKosullariVeSayfaAktarilir,missing,AsansorArsivSorguTest.arsivKosullariVeSayfaAktarilir,,0,False
+U-AsansorArsivSorguTest.bosArsivVarsayilanlari,verified,,,1,False
+U-AsansorArsivSorguTest.gecersizYilReddedilir,missing,AsansorArsivSorguTest.gecersizYilReddedilir,,0,False
+U-AsansorArsivSorguTest.operasyonArsiviDislar,missing,AsansorArsivSorguTest.operasyonArsiviDislar,,0,False
+U-AsansorArsivSorguTest.panelSayaclariAyriKalir,missing,AsansorArsivSorguTest.panelSayaclariAyriKalir,,0,False
+U-AsansorDosyaServisiTest.adetSiniriAsilmamali,missing,AsansorDosyaServisiTest.adetSiniriAsilmamali,,0,False
+U-AsansorDosyaServisiTest.anaFotografDegistirilmeli,missing,AsansorDosyaServisiTest.anaFotografDegistirilmeli,,0,False
+U-AsansorDosyaServisiTest.anaSecimiTekrarlanabilmeli,missing,AsansorDosyaServisiTest.anaSecimiTekrarlanabilmeli,,0,False
+U-AsansorDosyaServisiTest.ayniAdEskiIcerigiDegistirmemeli,missing,AsansorDosyaServisiTest.ayniAdEskiIcerigiDegistirmemeli,,0,False
+U-AsansorDosyaServisiTest.baskaSirketinDosyalariDegistirilememeli,verified,,,1,False
+U-AsansorDosyaServisiTest.belgeSilinmeli,verified,,,1,False
+U-AsansorDosyaServisiTest.belgeTuruDogrulanmali,missing,AsansorDosyaServisiTest.belgeTuruDogrulanmali,,0,False
+U-AsansorDosyaServisiTest.belgeYuklenmeli,verified,,,1,False
+U-AsansorDosyaServisiTest.bosVeyaSahteIcerikReddedilmeli,missing,AsansorDosyaServisiTest.bosVeyaSahteIcerikReddedilmeli,,0,False
+U-AsansorDosyaServisiTest.boyutAsimindaIcerikOkunmamali,missing,AsansorDosyaServisiTest.boyutAsimindaIcerikOkunmamali,,0,False
+U-AsansorDosyaServisiTest.dosyaListeleriKapsamliOlmali,missing,AsansorDosyaServisiTest.dosyaListeleriKapsamliOlmali,,0,False
+U-AsansorDosyaServisiTest.eslesmeyenDosyaDegistirilememeli,missing,AsansorDosyaServisiTest.eslesmeyenDosyaDegistirilememeli,,0,False
+U-AsansorDosyaServisiTest.fotografSiniriDahilOlmali,missing,AsansorDosyaServisiTest.fotografSiniriDahilOlmali,,0,False
+U-AsansorDosyaServisiTest.fotografYuklemeKurali,missing,AsansorDosyaServisiTest.fotografYuklemeKurali,,0,False
+U-AsansorDosyaServisiTest.iceriklerEksiksizDonmeli,missing,AsansorDosyaServisiTest.iceriklerEksiksizDonmeli,,0,False
+U-AsansorDosyaServisiTest.kayitHatasindaGecmisOlusmamali,missing,AsansorDosyaServisiTest.kayitHatasindaGecmisOlusmamali,,0,False
+U-AsansorDosyaServisiTest.okumaHatasiYonetilmeli,missing,AsansorDosyaServisiTest.okumaHatasiYonetilmeli,,0,False
+U-AsansorDosyaServisiTest.silinenAnaFotografinYerineIlkKalanSecilmeli,missing,AsansorDosyaServisiTest.silinenAnaFotografinYerineIlkKalanSecilmeli,,0,False
+U-AsansorDosyaServisiTest.silmeHatasindaGecmisYazilmamali,missing,AsansorDosyaServisiTest.silmeHatasindaGecmisYazilmamali,,0,False
+U-AsansorDosyaServisiTest.tekrarYuklemedeMevcutKayitDonmeli,missing,AsansorDosyaServisiTest.tekrarYuklemedeMevcutKayitDonmeli,,0,False
+U-AsansorDosyaServisiTest.yabanciIcerikOkunamamali,verified,,,2,False
+U-AsansorDosyaServisiTest.yeniAnaGerekmeyenSilme,missing,AsansorDosyaServisiTest.yeniAnaGerekmeyenSilme,,0,False
+U-AsansorDosyaServisiTest.yetkisizRolReddedilmeli,verified,,,1,False
+U-AsansorGuncellemeIstegiTest.ondalikSiniriKorunmali,missing,AsansorGuncellemeIstegiTest.ondalikSiniriKorunmali,,0,False
+U-AsansorGuncellemeIstegiTest.pozitifTamSayiGerekli,missing,AsansorGuncellemeIstegiTest.pozitifTamSayiGerekli,,0,False
+U-AsansorGuncellemeIstegiTest.surumEksikVeyaNegatifOlamaz,verified,,,1,False
+U-AsansorGuncellemeIstegiTest.teknikNotSiniriKorunmali,missing,AsansorGuncellemeIstegiTest.teknikNotSiniriKorunmali,,0,False
+U-AsansorGuncellemeIstegiTest.zorunluAlanDoluOlmali,verified,,,1,False
+U-AsansorServisiTest.ayniAdliTeknisyenDegisikligiKaydedilmeli,missing,AsansorServisiTest.ayniAdliTeknisyenDegisikligiKaydedilmeli,,0,False
+U-AsansorServisiTest.ayniSirketteTekrarEdenKodReddedilmeli,verified,,,1,False
+U-AsansorServisiTest.baskaSirketinAsansoruneErisilememeli,verified,,,1,False
+U-AsansorServisiTest.baskaSirkettekiKodKabulEdilmeli,missing,AsansorServisiTest.baskaSirkettekiKodKabulEdilmeli,,0,False
+U-AsansorServisiTest.bulunmayanAsansorHataUretmeli,missing,AsansorServisiTest.bulunmayanAsansorHataUretmeli,,0,False
+U-AsansorServisiTest.degisiklikYoksaIslemYazilmamali,missing,AsansorServisiTest.degisiklikYoksaIslemYazilmamali,,0,False
+U-AsansorServisiTest.detayKayitBilgileriniKorumali,missing,AsansorServisiTest.detayKayitBilgileriniKorumali,,0,False
+U-AsansorServisiTest.eskiPersonelAdiKorunmali,missing,AsansorServisiTest.eskiPersonelAdiKorunmali,,0,False
+U-AsansorServisiTest.eskiSurumReddedilmeli,verified,,,1,False
+U-AsansorServisiTest.farkliSirketlerdeAyniKodKullanilabilmeli,verified,,,1,False
+U-AsansorServisiTest.gecerliBilgilerleAsansorOlusturulmali,verified,,,1,False
+U-AsansorServisiTest.gecersizGecmisFiltresiReddedilmeli,missing,AsansorServisiTest.gecersizGecmisFiltresiReddedilmeli,,0,False
+U-AsansorServisiTest.gecersizTarihIliskileriReddedilmeli,missing,AsansorServisiTest.gecersizTarihIliskileriReddedilmeli,,0,False
+U-AsansorServisiTest.gecmisFiltreleriVeSayfalamaAktarilmali,missing,AsansorServisiTest.gecmisFiltreleriVeSayfalamaAktarilmali,,0,False
+U-AsansorServisiTest.gelecektekiUretimYiliReddedilmeli,missing,AsansorServisiTest.gelecektekiUretimYiliReddedilmeli,,0,False
+U-AsansorServisiTest.guncellemeKayitButunlugunuKorumali,verified,,,1,False
+U-AsansorServisiTest.guncellemedeGerceklesmisTarihlerEsasAlinmali,missing,AsansorServisiTest.guncellemedeGerceklesmisTarihlerEsasAlinmali,,0,False
+U-AsansorServisiTest.kapsamDisiKayitGuncellenememeli,verified,,,1,False
+U-AsansorServisiTest.normalizeKodSirketKapsamindaDenetlenmeli,missing,AsansorServisiTest.normalizeKodSirketKapsamindaDenetlenmeli,,0,False
+U-AsansorServisiTest.opsiyonelBilgilerTemizlenebilmeli,missing,AsansorServisiTest.opsiyonelBilgilerTemizlenebilmeli,,0,False
+U-AsansorServisiTest.sirketeAitAsansorlerListelenmeli,verified,,,1,False
+U-AsansorServisiTest.teknisyenSecimiKimlikleYapilmali,missing,AsansorServisiTest.teknisyenSecimiKimlikleYapilmali,,0,False
+U-AsansorServisiTest.uygunOlmayanPersonelReddedilmeli,missing,AsansorServisiTest.uygunOlmayanPersonelReddedilmeli,,0,False
+U-AsansorServisiTest.yabanciGecmisOkunamamali,missing,AsansorServisiTest.yabanciGecmisOkunamamali,,0,False
+U-AsansorServisiTest.yazmaCakismasindaGecmisYazilmamali,verified,,,1,False
+U-AsansorServisiTest.yazmaSonrasiBilgilerDonmeli,missing,AsansorServisiTest.yazmaSonrasiBilgilerDonmeli,,0,False
+U-AsansorServisiTest.yeniAsansorunUygunluguDegerlendirilmediOlmali,missing,AsansorServisiTest.yeniAsansorunUygunluguDegerlendirilmediOlmali,,0,False
+U-AsansorServisiTest.yetkisizIslemlerDepoyaUlasmamali,verified,,,1,False
+U-BakimGerceklestirmeTest.atananTeknisyenBirKezBaslatir,partial,BakimGerceklestirmeTest.kapaliVeyaGecikmisGoreviBaslatmaz,,2,True
+U-BakimGerceklestirmeTest.eksigiBildirirVeTamamlamaz,partial,BakimGerceklestirmeTest.eksigiBildirirVeTamamlamaz,,2,True
+U-BakimGerceklestirmeTest.eksikBulguBilgileriniReddeder,missing,BakimGerceklestirmeTest.eksikBulguBilgileriniReddeder BakimGerceklestirmeTest.yalnizSorunluMaddeyeTekAcikBulguOlusturur,,0,True
+U-BakimGerceklestirmeTest.eksikTaslagiSaklarEskiSurumleEzmez,missing,BakimGerceklestirmeTest.eksikTaslagiSaklarEskiSurumleEzmez BakimGerceklestirmeTest.kontrolVeBulguyaGoreOnerir,,0,True
+U-BakimGerceklestirmeTest.kanitiMaddeyeBaglar,missing,BakimGerceklestirmeTest.hataliPdfYapisiVeBoyutAsimindaKanitYazmaz BakimGerceklestirmeTest.kanitiMaddeyeBaglar,,0,True
+U-BakimGerceklestirmeTest.kontroluKaydederVeEskiSurumuReddeder,partial,BakimGerceklestirmeTest.gecersizAciklamaVeyaIzniReddeder,,2,True
+U-BakimGuncellemeTest.baskaBakiminBelgesiniKaldiramaz,missing,BakimGuncellemeTest.baskaBakiminBelgesiniKaldiramaz BakimGuncellemeTest.kategoriEksigiBozukPdfVeAdetAsiminiReddeder BakimGuncellemeTest.onayliSablonVeBelgeDegisikliginiYenidenOkuyupKaydeder,,0,True
+U-BakimGuncellemeTest.eskiSurumVeyaBasarisizKosulluYazmadaBelgeyeDokunmaz,verified,,,2,False
+U-BakimGuncellemeTest.gecersizYeniAraligiReddeder,missing,BakimGuncellemeTest.digerGorevleCakismayiReddeder BakimGuncellemeTest.gecersizYeniAraligiReddeder BakimGuncellemeTest.kendiKaydiniHaricTutupSureyiHesaplar BakimGuncellemeTest.uygunOlmayanTeknisyeniReddeder,,0,True
+U-BakimGuncellemeTest.sablonKosullariniDenetler,missing,BakimGuncellemeTest.gerekceZorunluluguVeSiniri BakimGuncellemeTest.sablonKosullariniDenetler BakimGuncellemeTest.uyumsuzSablondaGecmisYazmaz,,0,True
+U-BakimGuncellemeTest.yalnizDegisenBilgileriYazar,partial,BakimGuncellemeTest.normalizasyonSonrasiFarkYoksaYazmaz,,1,True
+U-BakimGuncellemeTest.yetkisizBelgeSilinemez,partial,,,3,True
+U-BakimPlanlamaServisiTest.belgeSinirlariniUygular,missing,BakimPlanlamaServisiTest.belgeSinirlariniUygular,,0,True
+U-BakimPlanlamaServisiTest.belgeyiBaglar,missing,BakimPlanlamaServisiTest.belgeyiBaglar,,0,True
+U-BakimPlanlamaServisiTest.bitisikGorevleriAyirir,missing,BakimPlanlamaServisiTest.bitisikGorevleriAyirir,,0,True
+U-BakimPlanlamaServisiTest.cakismayiReddeder,partial,,,2,True
+U-BakimPlanlamaServisiTest.duzelticiBakimPlanlar,missing,BakimPlanlamaServisiTest.duzelticiBakimPlanlar,,0,True
+U-BakimPlanlamaServisiTest.erisilemeyenKaynagiReddeder,missing,BakimPlanlamaServisiTest.erisilemeyenKaynagiReddeder,,0,True
+U-BakimPlanlamaServisiTest.gecersizBelgeyiReddeder,missing,BakimPlanlamaServisiTest.gecersizBelgeyiReddeder,,0,True
+U-BakimPlanlamaServisiTest.ilkAcikGoreviSorgular,missing,BakimPlanlamaServisiTest.ilkAcikGoreviSorgular,,0,True
+U-BakimPlanlamaServisiTest.sablonGerekir,missing,BakimPlanlamaServisiTest.sablonGerekir,,0,True
+U-BakimPlanlamaServisiTest.sirketKimligiGerekir,verified,,,1,False
+U-BakimPlanlamaServisiTest.tekrarYazmaz,verified,,,1,False
+U-BakimPlanlamaServisiTest.zamaniDogrular,partial,,,1,True
+U-BakimRepositoryTest.bakimKapsamDisindaysaGecmisSecenekleriniBileOkumaz,missing,BakimRepositoryTest.bakimKapsamDisindaysaGecmisSecenekleriniBileOkumaz,,0,True
+U-BakimRepositoryTest.belgeyiYalnizAyniSirketVeBakimIleEsler,verified,,,1,False
+U-BakimRepositoryTest.bosListeyiOlusturur,missing,BakimRepositoryTest.bosListeyiOlusturur,,0,True
+U-BakimRepositoryTest.bosOzetiTamamlar,missing,BakimRepositoryTest.bosOzetiTamamlar,,0,True
+U-BakimRepositoryTest.detayPlanKopyasiniVeKayitliSurecVerileriniSecer,missing,BakimRepositoryTest.detayPlanKopyasiniVeKayitliSurecVerileriniSecer,,0,True
+U-BakimRepositoryTest.durumlariToplar,missing,BakimRepositoryTest.durumlariToplar,,0,True
+U-BakimRepositoryTest.filtreleriVeSayfalariHesaplar,missing,BakimRepositoryTest.filtreleriVeSayfalariHesaplar,,0,True
+U-BakimRepositoryTest.gecmisIstanbulGununuVeFiltreleriSayimlaBirlikteUygular,missing,BakimRepositoryTest.gecmisIstanbulGununuVeFiltreleriSayimlaBirlikteUygular,,0,True
+U-BakimRepositoryTest.gecmisSecenekleriniAyirir,missing,BakimRepositoryTest.gecmisSecenekleriniAyirir,,0,True
+U-BakimRepositoryTest.yilGecisindeIlkAyiBulur,missing,BakimRepositoryTest.yilGecisindeIlkAyiBulur,,0,True
+U-BakimServisiTest.birlesikFiltreleriKabulEder,missing,BakimServisiTest.birlesikFiltreleriKabulEder,,0,True
+U-BakimServisiTest.bosGecmisiBulunamayanBakimdanAyirir,missing,BakimServisiTest.bosGecmisiBulunamayanBakimdanAyirir,,0,True
+U-BakimServisiTest.detayBelgeVeGecmisiYetkisizOkutmaz,partial,,,1,True
+U-BakimServisiTest.gecersizGecmisFiltresiniSorgudanOnceReddeder,missing,BakimServisiTest.gecersizGecmisFiltresiniSorgudanOnceReddeder,,0,True
+U-BakimServisiTest.hataliFiltreyiReddeder,missing,BakimServisiTest.hataliFiltreyiReddeder,,0,True
+U-BakimServisiTest.oturumKapsaminiKorur,verified,,,1,False
+U-BakimServisiTest.sirketKapsamindaBulunmayanDetayVeBelgeyiGizler,verified,,,1,False
+U-BakimServisiTest.yetkisizErisimiReddeder,missing,BakimServisiTest.yetkisizErisimiReddeder,,0,True
+U-DosyaBicimiTest.guvenliEtiketOlusturulmali,missing,DosyaBicimiTest.guvenliEtiketOlusturulmali,,0,False
+U-DosyaBicimiTest.kesilmisDosyalarReddedilmeli,missing,DosyaBicimiTest.kesilmisDosyalarReddedilmeli,,0,False
+U-DosyaBicimiTest.uyumsuzUzantiReddedilmeli,verified,,,1,False
+U-DosyaBicimiTest.webpBoyutuVeKapsamiDogrulanmali,missing,DosyaBicimiTest.webpBoyutuVeKapsamiDogrulanmali,,0,False
+U-GuvenlikYapilandirmasiTest.bozukJwtReddedilmeli,verified,,,1,False
+U-GuvenlikYapilandirmasiTest.farkliAnahtarlaImzalanmisJwtReddedilmeli,verified,,,1,False
+U-GuvenlikYapilandirmasiTest.farkliYayimcininJwtDegeriReddedilmeli,verified,,,1,False
+U-GuvenlikYapilandirmasiTest.gecerliJwtKabulEdilmeli,verified,,,1,False
+U-GuvenlikYapilandirmasiTest.kimlikAlaniOlmayanJwtReddedilmeli,verified,,,1,False
+U-GuvenlikYapilandirmasiTest.sonaErmeTarihiOlmayanJwtReddedilmeli,verified,,,1,False
+U-GuvenlikYapilandirmasiTest.suresiDolmusJwtReddedilmeli,verified,,,1,False
+U-KimlikDogrulamaServisiTest.desteklenenRoluOlmayanKullaniciReddedilmeli,verified,,,1,False
+U-KimlikDogrulamaServisiTest.dogruBilgilerleGirisOturumVeJwtDonmeli,verified,,,1,False
+U-KimlikDogrulamaServisiTest.gecersizOturumKimligiSorgulanmamali,missing,KimlikDogrulamaServisiTest.gecersizOturumKimligiSorgulanmamali,,0,False
+U-KimlikDogrulamaServisiTest.kayitsizKullaniciGenelHataIleReddedilmeli,verified,,,1,False
+U-KimlikDogrulamaServisiTest.oturumGuncelRollerdenOlusturulmali,verified,,,1,False
+U-KimlikDogrulamaServisiTest.uygunOlmayanHesapGenelHataIleReddedilmeli,missing,KimlikDogrulamaServisiTest.uygunOlmayanHesapGenelHataIleReddedilmeli,,0,False
+U-KimlikDogrulamaServisiTest.uzunParolaHesapSorgulanmadanReddedilmeli,missing,KimlikDogrulamaServisiTest.uzunParolaHesapSorgulanmadanReddedilmeli,,0,False
+U-KimlikDogrulamaServisiTest.yanlisParolaIleGirisReddedilmeli,verified,,,1,False
+U-KullaniciServisiTest.aktifHesapAktifOlarakDonmeli,missing,KullaniciServisiTest.aktifHesapAktifOlarakDonmeli,,0,False
+U-KullaniciServisiTest.aktifSirketKullanicisiEpostaIleBulunmali,missing,KullaniciServisiTest.aktifSirketKullanicisiEpostaIleBulunmali,,0,False
+U-KullaniciServisiTest.atanmamisRolBulunmamali,missing,KullaniciServisiTest.atanmamisRolBulunmamali,,0,False
+U-KullaniciServisiTest.atanmisRolBulunmali,missing,KullaniciServisiTest.atanmisRolBulunmali,,0,False
+U-KullaniciServisiTest.dogruSirketUyeligindeOlumluDonmeli,missing,KullaniciServisiTest.dogruSirketUyeligindeOlumluDonmeli,,0,False
+U-KullaniciServisiTest.farkliSirketeUyelikReddedilmeli,missing,KullaniciServisiTest.farkliSirketeUyelikReddedilmeli,,0,False
+U-KullaniciServisiTest.kayitsizEpostaBulunamamali,missing,KullaniciServisiTest.kayitsizEpostaBulunamamali,,0,False
+U-KullaniciServisiTest.pasifHesapGirisYapamamali,verified,,,1,False
+U-KullaniciServisiTest.pasifSirketeBagliKullaniciGirisYapamamali,verified,,,1,False
+U-KullaniciServisiTest.sirketsizSirketAdminGirisYapamamali,verified,,,1,False
+U-KullaniciServisiTest.sirketsizSuperAdminGirisYapabilmeli,verified,,,1,False
+U-Pdd042ArizaKaydiTest.arsivlenmisAsansorAktifKayitSorgusundanDonmezseYazilmaz,missing,Pdd042ArizaKaydiTest.arsivlenmisAsansorAktifKayitSorgusundanDonmezseYazilmaz,,0,True
+U-Pdd042ArizaKaydiTest.atamaMudahaleBaslatmazVeRiskBildirimiAsansoreYazilmaz,verified,,,1,False
+U-Pdd042ArizaKaydiTest.ayniIstekteKayitVeBelgelerTekrarYazilmaz,verified,,,1,False
+U-Pdd042ArizaKaydiTest.bakimOturumSirketiVeSecilenAsansorlaEslesmeli,verified,,,1,False
+U-Pdd042ArizaKaydiTest.belgeIcerigiSirketArizaVeDosyaKapsamindaAranir,verified,,,1,False
+U-Pdd042ArizaKaydiTest.birDakikalikCakismaBileKaydiEngeller,missing,Pdd042ArizaKaydiTest.birDakikalikCakismaBileKaydiEngeller,,0,True
+U-Pdd042ArizaKaydiTest.bosGerekceReddedilir,partial,,,1,True
+U-Pdd042ArizaKaydiTest.gelecektekiTespitVeGecmisPlanReddedilir,missing,Pdd042ArizaKaydiTest.gelecektekiTespitVeGecmisPlanReddedilir,,0,True
+U-Pdd042ArizaKaydiTest.onMbUstuDosyaOkunmadanReddedilir,missing,Pdd042ArizaKaydiTest.onMbUstuDosyaOkunmadanReddedilir,,0,True
+U-Pdd042ArizaKaydiTest.pngIcerigiFarkliMimeIleBildirilemez,missing,Pdd042ArizaKaydiTest.pngIcerigiFarkliMimeIleBildirilemez,,0,True
+U-Pdd042ArizaKaydiTest.teknisyenKayitAcamazVeBildirimDosyasiOkuyamaz,verified,,,1,False
+U-Pdd042ArizaKaydiTest.zorunluAlanlarVePersonelsizBildirim,missing,Pdd042ArizaKaydiTest.zorunluAlanlarVePersonelsizBildirim,,0,True
+U-ReviewTest.mockitoBoundary,missing,ReviewTest.mockitoBoundary,,0,False
+V-Arıza yönetimi,partial,,,0,False
+V-Asansör yönetimi,partial,,,0,False
+V-Bakım yönetimi,partial,,,0,False
+V-Belge ve çıktı yönetimi,partial,,,0,False
+V-Güvenlik denetimleri,partial,,,0,False
+V-Kimlik ve erişim,partial,,,0,False
+V-Platform yönetimi,partial,,,0,False
+V-Yazılım doğrulama,missing,,,0,False

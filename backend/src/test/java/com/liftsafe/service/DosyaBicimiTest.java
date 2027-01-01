@@ -19,5 +19,13 @@ class DosyaBicimiTest {
                 () -> DosyaBicimi.dogrula("rapor.jpg.bat", jpeg, false));
 
         assertEquals(HttpStatus.UNSUPPORTED_MEDIA_TYPE, hata.getDurum());
+         guvenliEtiketOlusturulmali();
+    }
+
+    private void guvenliEtiketOlusturulmali() {
+        assertEquals("rapor___1.pdf", DosyaBicimi.temizAd("../../klasor\\rapor:\r\n1.pdf"));
+        assertEquals("dosya", DosyaBicimi.temizAd("../"));
+        assertEquals("dosya", DosyaBicimi.temizAd(null));
+        assertEquals("a".repeat(251) + ".PDF", DosyaBicimi.temizAd("a".repeat(300) + ".PDF"));
     }
 }

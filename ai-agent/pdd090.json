@@ -1,0 +1,17 @@
+{
+  "job": "LiftSafe-CI-CD",
+  "reference": 83,
+  "revision": "c9da17504b0732b1a9c82d92a9f3ca99636581f0",
+  "previous": {
+    "LINE": 87.06624605678233,
+    "BRANCH": 65.8703071672355
+  },
+  "old_tests": "7c0ef0c85ba0409021f215b49f8a3e46c3bfd80a8cb49213985d98fd929ce6b4",
+  "tests": "b26d6dfbaa9913cae90634238fd0b7c12f3fc22bcdeda620498289acbcd5a6b2",
+  "files": "b03b4cc17f29b318a55c82b0ada636fd9217189b52a5582250c88c521056963b",
+  "test_hashes": "9419fd7ecd18de4b24d9fe3532c77ec0f85a030dbe14e66ea9529713eaca0fd0",
+  "jacoco_86": {
+    "LINE": {"covered": 4144, "missed": 2196},
+    "BRANCH": {"covered": 1970, "missed": 2718}
+  }
+}

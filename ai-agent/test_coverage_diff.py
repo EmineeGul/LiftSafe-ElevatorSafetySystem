@@ -108,3 +108,34 @@ class CoverageTests(unittest.TestCase):
             self.assertEqual([f["kind"] for f in report["findings"]], ["missing_test", "deleted_test"])
             self.assertIsNone(report["changed"]["rate"])
         self.assertEqual(self.db.execute("SELECT count(*) FROM coverage_findings").fetchone()[0], 2)
+
+    def test_pdd090_only_for_pinned_full_until_next_success(self):
+        import json
+        from coverage_diff import fingerprint, snapshot
+        now = snapshot(self.root/"target", self.xml, self.tests)
+        old_tests = self.tests + ["demo.ATest#retired"]
+        pin = dict(job="demo", reference=83, revision="old", previous=now["metrics"],
+                   old_tests=fingerprint(sorted(old_tests)),
+                   jacoco_86={k: dict(covered=2, missed=0) for k in ("LINE", "BRANCH")},
+                   **{k: fingerprint(now[k]) for k in ("tests", "files", "test_hashes")})
+        (self.root/"pdd090.json").write_text(json.dumps(pin))
+        with patch("coverage_diff.ROOT", self.root), patch.dict(os.environ, GIT_COMMIT="old", LS_CI_MODE="FULL"):
+            evaluate(self.db, self.root/"target", self.xml, old_tests, "demo", 83, 0, self.policy)
+            self.assertEqual(self.assess(86, 83)["status"], "BLOCKED")
+            original = self.src.read_bytes()
+            self.src.write_bytes(original + b"\n// changed")
+            self.assertEqual(self.assess(87, 83)["status"], "BLOCKED")
+            self.src.write_bytes(original)
+            with patch.dict(os.environ, LS_CI_MODE="FAST"):
+                self.assertEqual(self.assess(87, 83)["status"], "BLOCKED")
+            self.tests.pop()
+            self.assertEqual(self.assess(88, 83)["status"], "BLOCKED")
+            self.tests.append("demo.ATest#second")
+            self.xml.find("counter").set("missed", "1")
+            self.assertEqual(self.assess(89, 83)["status"], "BLOCKED")
+            self.xml.find("counter").set("missed", "0")
+            report = self.assess(90, 83)
+            self.assertEqual(report["measurement_counters"], pin["jacoco_86"])
+            self.assertEqual((report["status"], report["measurement_build"]), ("PASS", 86))
+            self.tests.pop()
+            self.assertEqual(self.assess(91, 90)["status"], "BLOCKED")

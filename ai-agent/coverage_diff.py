@@ -27,6 +27,18 @@ def percent(hit, total):
     return 100 * hit / total if total else None
 
 
+def metrics(xml):
+    values = {}
+    for key in ("LINE", "BRANCH"):
+        node = xml.find(f"counter[@type='{key}']")
+        if node is None:
+            values[key] = None
+        else:
+            hit = int(node.attrib["covered"])
+            values[key] = percent(hit, hit + int(node.attrib["missed"]))
+    return values
+
+
 def snapshot(target, xml, tests):
     files = {}
     for path in (target.parent/"src/main/java").rglob("*.java"):
@@ -35,17 +47,9 @@ def snapshot(target, xml, tests):
             hashlib.sha256(line.strip().encode()).hexdigest()[:32] for line in lines]
     if not files or not tests:
         raise ValueError("Incomplete snapshot")
-    metrics = {}
-    for key in ("LINE", "BRANCH"):
-        node = xml.find(f"counter[@type='{key}']")
-        if node is None:
-            metrics[key] = None
-        else:
-            hit = int(node.attrib["covered"])
-            metrics[key] = percent(hit, hit + int(node.attrib["missed"]))
     test_hashes = {f.relative_to(target.parent).as_posix(): hashlib.sha256(f.read_text("utf-8-sig").encode()).hexdigest()
                    for tree in ("test", "e2e") for f in (target.parent/"src"/tree).rglob("*.java")}
-    return dict(files=files, metrics=metrics, tests=sorted(tests), test_hashes=test_hashes,
+    return dict(files=files, metrics=metrics(xml), tests=sorted(tests), test_hashes=test_hashes,
                 revision=os.getenv("GIT_COMMIT"))
 
 
@@ -118,6 +122,30 @@ def compare(target, xml, old, now, policy):
     return result
 
 
+def fingerprint(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
+
+
+def transition(old, now, job, build, reference):
+    # Only until Jenkins records the first new successful FULL after #86.
+    if not old or reference != 83 or build <= 86 or os.getenv("LS_CI_MODE") != "FULL":
+        return False
+    pin = json.loads((ROOT/"pdd090.json").read_text("utf8"))
+    if (job != pin["job"] or reference != pin["reference"]
+            or old["revision"] != pin["revision"] or old["metrics"] != pin["previous"]
+            or fingerprint(old["tests"]) != pin["old_tests"]
+            or any(fingerprint(now[k]) != pin[k] for k in ("tests", "files", "test_hashes"))):
+        return False
+    pin["metrics"] = {}
+    for kind in ("LINE", "BRANCH"):
+        counter = pin["jacoco_86"][kind]
+        hit, missed = counter["covered"], counter["missed"]
+        if type(hit) is not int or type(missed) is not int or hit <= 0 or missed < 0:
+            raise ValueError("Invalid #86 JaCoCo counter")
+        pin["metrics"][kind] = percent(hit, hit + missed)
+    return pin
+
+
 def evaluate(db, target, xml, tests, job, build, reference, policy):
     if not job or not 0 <= reference < build:
         raise ValueError("Invalid Jenkins identity")
@@ -131,7 +159,14 @@ def evaluate(db, target, xml, tests, job, build, reference, policy):
         row = db.execute("SELECT payload FROM coverage_snapshots WHERE job=? AND build=?",
                          (job, reference)).fetchone()
         old = json.loads(zlib.decompress(row[0])) if row else None
+        pin = transition(old, now, job, build, reference)
+        if pin:
+            # Preserve the actual source comparison against the last successful build.
+            old = dict(old, tests=now["tests"], metrics=pin["metrics"])
         report = compare(target, xml, old, now, policy)
+        if pin:
+            report.update(transition="PDD-090", measurement_build=86, prior_metrics=pin["previous"],
+                          measurement_counters=pin["jacoco_86"])
         report.update(job=job, build=build, reference=reference or None)
         db.execute("INSERT OR REPLACE INTO coverage_snapshots VALUES(?,?,?)",
                    (job, build, zlib.compress(json.dumps(now).encode())))

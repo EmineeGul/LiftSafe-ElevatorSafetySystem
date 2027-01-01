@@ -19,6 +19,7 @@ from reporting import read
 from runner import KEYS, validate_batch
 
 TARGET = ROOT.parent / "backend/target"
+PYTHON_MIN = 81
 
 
 def require(ok, reason):
@@ -36,13 +37,16 @@ def coverage(*, check=False):
     require((path / "index.html").stat().st_size and {s.get("id") for s in root.findall("sessioninfo")} == {"unit", "integration", "selenium", "selenium-b"}
             and all((TARGET / f"jacoco{suffix}.exec").is_file() and (TARGET / f"jacoco{suffix}.exec").stat().st_size
                     for suffix in ("-unit", "-integration", "-selenium", "-selenium-b", ""))
-            and int(root.find("counter[@type='LINE']").get("covered")) > 0, "JaCoCo")
+            and all(int(root.find(f"counter[@type='{kind}']").get("covered")) > 0
+                    for kind in ("LINE", "BRANCH")), "JaCoCo")
     if check:
         diff = read("coverage-diff")
         require(diff["job"] == os.environ["JOB_NAME"]
                 and diff["build"] == int(os.environ["BUILD_NUMBER"])
                 and (diff["reference"] or 0) == int(os.environ["LIFTSAFE_BASELINE"])
                 and diff["limits"] == coverage_diff.limits()
+                and diff["current"] == coverage_diff.metrics(root)
+                and (diff["reference"] or diff["job"] != "LiftSafe-CI-CD")
                 and (diff["status"] == "PASS" if diff["reference"] else diff["status"] == "NO_BASELINE")
                 and not any(f["critical"] for f in diff["findings"]), "coverage regression")
     else:
@@ -57,7 +61,7 @@ def coverage(*, check=False):
 def tests():
     suite = unittest.defaultTestLoader.discover(str(ROOT))
     result = unittest.TextTestRunner().run(suite)
-    ok = result.wasSuccessful() and not result.skipped and result.testsRun >= 72
+    ok = result.wasSuccessful() and not result.skipped and result.testsRun >= PYTHON_MIN
     write("python-tests", dict(count=result.testsRun, passed=ok))
     require(ok, "Python tests")
 
@@ -162,10 +166,10 @@ def fast():
     actual = {t["method"] for t in records.values() if t["group"] == "selenium"}
     require(not excluded and all(t["status"] == "pass" for t in records.values())
             and counts >= Counter(unit=125, integration=60)
-            and 15 <= len(expected) <= 20 and actual == expected
+            and 18 <= len(expected) <= 20 and actual == expected
             and counts["selenium"] == len(expected), "FAST selection")
     py = read("python-tests")
-    require(py["passed"] and py["count"] >= 72, "Python")
+    require(py["passed"] is True and py["count"] >= PYTHON_MIN, "Python")
     gaps = read("gaps")["scenarios"]
     require(gaps and all(g["selected"] for g in gaps if g["mandatory"]), "analysis")
     write("fast", dict(status="PASS", counts=dict(counts), python=py["count"],
@@ -185,10 +189,10 @@ def gate():
         row.items() <= analyzed[key].items() for key, row in records.items()), "stale inventory")
     requirements = read("requirements")
     gaps = read("gaps")
-    require(len(requirements) >= 342 and set(requirements) == {g["id"] for g in gaps["scenarios"]},
+    require(len(requirements) >= 376 and set(requirements) == {g["id"] for g in gaps["scenarios"]},
             "requirements")
     py = read("python-tests")
-    require(py["passed"] is True and py["count"] >= 72, "Python")
+    require(py["passed"] is True and py["count"] >= PYTHON_MIN, "Python")
     require((REPORTS / "results.json").is_file(), "incomplete agent")
     report = read("results")
     require(report.get("gate") != "BLOCKED" and (REPORTS / "execution-results.json").is_file(),

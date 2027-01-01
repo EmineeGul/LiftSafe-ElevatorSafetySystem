@@ -6,6 +6,8 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 
 | PDD numarası | Başlık | Tarih | İlgili modül | Prompt dosyası | İlgili rapor | Durum |
 | --- | --- | --- | --- | --- | --- | --- |
+| PDD-091-A | Veritabanı sadeleştirme | 2027-01-02 | PostgreSQL | [Prompt](091-A-veritabani.md) | [Rapor](../reports/091-A-veritabani.md) | Yerel 59/59 · Docker BLOCKED |
+| PDD-090-F3 | Jenkins #86 | 2027-01-01 | CI/CD | [Prompt](090-F3-jenkins.md) | [Rapor](../reports/090-F3-jenkins.md) | Python 81 PASS · Java 215 XML PASS · FULL Gate BLOCKED |
 | PDD-090-F1 | Yerel Quality Dashboard | 2027-01-01 | JaCoCo | [Prompt](090-F1-dashboard.md) | [Rapor](../reports/090-F1-dashboard.md) | Chrome 215/215 · eşikler korunuyor |
 | PDD-090-D | YDG Selenium | 2027-01-01 | Selenium | [Ortak prompt](090-CD-testler.md) | [Rapor](../reports/090-D-selenium.md) | FULL 30/30 · FAST 18/18 geçti |
 | PDD-090-C | YDG Entegrasyon | 2027-01-01 | Entegrasyon | [Ortak prompt](090-CD-testler.md) | [Rapor](../reports/090-C-integration.md) | 60/60 geçti · betik eşiği 118 |

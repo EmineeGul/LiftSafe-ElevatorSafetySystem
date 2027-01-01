@@ -196,3 +196,7 @@ PDD-061-H **PARTIAL** · Satır kapsamı %75,48’den %76,22’ye yükseldi. V29
 ## PDD-089-A/B · Otomatik test PR’ları
 
 [Kurulum ve onay](ai-agent/README.md#pdd-089-ab) · [Doğrulama raporu](docs/reports/089-AB-pr.md). Canlı yayın varsayılan olarak kapalıdır.
+
+[PDD-090-F3 · Jenkins #86](docs/reports/090-F3-jenkins.md) · FULL 125 birim, 60 entegrasyon, 30 Selenium. FAST 18 Selenium ve dağıtım yok. Python alt sınırı 81. [Geçiş kaydı](ai-agent/pdd090.json) yalnızca #83 referanslı eşleşen FULL için #86 JaCoCo sayaçlarından oranları hesaplar. Geçişte `coverage-diff.json` bu sayaçları `measurement_counters` alanında gösterir. İlk başarılı FULL sonrasında normal karşılaştırma sürer.
+ [PDD-091-A · Veritabanı analizi](docs/reports/091-A-veritabani.md) — Mevcut 59 tablo için iki koşullu birleşmeyle 57 tablo önerildi. Şema değişmedi.
+

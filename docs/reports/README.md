@@ -1,5 +1,9 @@
 # Geliştirme raporları
 
+[PDD-091-A · 59 tablo ve sadeleştirme önerisi](091-A-veritabani.md)
+
+[PDD-090-F3 · Jenkins #86 doğrulaması](090-F3-jenkins.md)
+
 [PDD-090-F1 · Yerel dashboard ve CI eşik önerileri](090-F1-dashboard.md)
 
 [PDD-090-C · Entegrasyon](090-C-integration.md) · [PDD-090-D · Selenium](090-D-selenium.md)

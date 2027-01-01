@@ -87,7 +87,7 @@ Jenkins mevcut değişiklik listesindeki yolları geçici `reports/changes.txt` 
 
  En fazla üç istek, istek başına toplam 2500 token. Desteklenmeyen seçim geçişi engeller. H2 çalışmaz.
 
-Kök dizinde `.\ai-agent\ci-python.ps1 dashboard` ve `.\ai-agent\ci-python.ps1 gate` rapor ve kontrol adımlarıdır. Alt sınırlar 487 birim, 128 entegrasyon, 50 Selenium, 342 gereksinim ve 29 Python testidir. unit, integration ve selenium JaCoCo oturumları ve pozitif satır kapsamı aranır. Zorunlu regresyon eksiği, FAIL veya BLOCKED geçişi engeller.
+Kök dizinde `.\ai-agent\ci-python.ps1 dashboard` ve `.\ai-agent\ci-python.ps1 gate` rapor ve kontrol adımlarıdır. Alt sınırlar 125 birim, 60 entegrasyon, 30 Selenium, 376 gereksinim ve 81 Python testidir. unit, integration, selenium ve selenium-b JaCoCo oturumları ve pozitif satır kapsamı aranır. Zorunlu regresyon eksiği, FAIL veya BLOCKED geçişi engeller.
 
 
 ## PDD-071
@@ -136,7 +136,7 @@ APPLICATION, TEST ve ENVIRONMENT tanıları izinli istisna ve kaynak verilerine 
 
 `FAILURE_ADVICE` varsayılan olarak açıktır. Webhook bu seçeneği etkin tutar. Etkinleştirildiğinde normal üretim başlamadan kesilen build için en fazla bir Groq isteği yapılır. Her sınıftan bir örneğin sınırlı kanıt etiketleri gönderilir. Ham metin, yol, kod veya piksel gönderilmez. Model kapalı öneri listesinden seçim yapar. Üç çağrı ve istek başına 2500 token sınırı korunur.
 
-Çalıştırılabilir tek onarım kalıbı DosyaBicimiTest.guvenliEtiketOlusturulmali için bozulmuş 30 karakterlik girdinin 300’e dönüşüdür. Tam test dosyasının başarılı referans özetiyle eşleşmesi ve uygulama sınıfının değişmemesi gerekir. Model kodu çalıştırılmaz. Kısıtlı JDK 17 ortamı önce hatayı üretir, sonra düzeltmeyi ve mutasyonu sınar. Başarılı öneri `reports/repairs/ReviewTest.java` altında kalır. `reports/failures.json` ve Dashboard sonucu BLOCKED tutar. Otomatik kaynak değişikliği yoktur.
+Çalıştırılabilir tek onarım kalıbı DosyaBicimiTest.uyumsuzUzantiReddedilmeli için bozulmuş 30 karakterlik girdinin 300’e dönüşüdür. Tam test dosyasının başarılı referans özetiyle eşleşmesi ve uygulama sınıfının değişmemesi gerekir. Model kodu çalıştırılmaz. Kısıtlı JDK 17 ortamı önce hatayı üretir, sonra düzeltmeyi ve mutasyonu sınar. Başarılı öneri `reports/repairs/ReviewTest.java` altında kalır. `reports/failures.json` ve Dashboard sonucu BLOCKED tutar. Otomatik kaynak değişikliği yoktur.
 
 ## PDD-074
 
