@@ -1,5 +1,7 @@
 # Prompt → Gereksinim → Kod → Test → Sonuç
 
+[PDD-088-D](history/README.md#pdd-088-d) → [CI modları](../Jenkinsfile) → [#82 arşivi](http://127.0.0.1:8080/job/LiftSafe-CI-CD/82/artifact/) → [738 PASS · 306,361 sn · SQLite BLOCKED · Mutasyon SKIPPED](../docs/reports/088-D-jenkins.md)
+
 [PDD-088-C](history/README.md#pdd-088-c) → [Modlar](../Jenkinsfile) · [Kapsam](../ai-agent/ci_scope.py) → [Seçim](../ai-agent/selenium.json) → [İzolasyon](../backend/integration.ps1) → [Test sonuçları](../docs/reports/088-C-jenkins.md)
 
 [PDD-088-B](history/README.md#pdd-088-b) → İlk rota zaman aşımı → [initial_route](../ai-agent/local_deploy.py) → [test_system_engine](../ai-agent/test_local_deploy.py) → [22/22 PASS](../docs/reports/088-B-jenkins.md)

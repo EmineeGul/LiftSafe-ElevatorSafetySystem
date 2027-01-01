@@ -2,6 +2,8 @@
 
 ## Jenkins CI
 
+[#82 FULL SUCCESS](docs/reports/088-D-jenkins.md) · 738 test geçti · 5 dk 6,361 sn · #81’e göre %25,63 kısa. Otomatik dağıtım doğrulandı. Mutasyon uygun hedef bulunamadığı için atlandı. FAST süresi henüz Jenkins’te doğrulanmadı.
+
 GitHub push ve manuel varsayılan **FULL**. Jenkins’te *Build with Parameters → CI_MODE → FAST* seçimi yalnız manuel çalışır.
 
 | Mod | Unit / integration / Selenium / Python | AI ve dağıtım |

@@ -1,5 +1,7 @@
 # Geliştirme raporları
 
+[PDD-088-D · #82 FULL SUCCESS ve süre karşılaştırması](088-D-jenkins.md)
+
 [PDD-088-C · FAST ve FULL](088-C-jenkins.md)
 
 [PDD-088-B · Jenkins süreleri](088-B-jenkins.md)

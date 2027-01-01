@@ -15,3 +15,5 @@ Test ve kontrol kaynakları · [validate_jenkins](../../deploy/validate_jenkins.
 [PDD-088-B · #76–80 süreleri ve Docker](../history/README.md#pdd-088-b) · #80 PASS · 22/22
 
 [PDD-088-C · FAST ve FULL](../history/README.md#pdd-088-c) · 18/50 Selenium · İzole paralel gruplar
+
+[PDD-088-D · #73, #76, #81, #82 karşılaştırması](../../docs/reports/088-D-jenkins.md) · FULL 306,361 sn
