@@ -94,3 +94,5 @@ Her modülde kapsamdan gereksinimlere, yetkiye, iş kurallarına, kaynaklara ve 
 [PDD-085](../docs/reports/085-p0-denetimi.md) · PARTIAL · 325 doğrulanmış, 42 kısmi, 6 eksik. 3 tablo başlığı hariç.
 
 [PDD-088-A · Jenkins #79](history/README.md#pdd-088-a) · Gate PASS · Deploy BLOCKED
+
+[PDD-088-B · #76–80 süreleri ve Docker](history/README.md#pdd-088-b) · #80 PASS · 22/22

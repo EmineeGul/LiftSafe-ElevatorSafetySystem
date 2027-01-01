@@ -509,3 +509,7 @@ Rapor ve ekler · [082-pdd-hiyerarsisi](../../docs/reports/082-pdd-hiyerarsisi.m
 ## PDD-088-A
 
 [Özgün istek](../../docs/prompts/088-A-jenkins.md) · [Rapor](../../docs/reports/088-A-jenkins.md)
+
+## PDD-088-B
+
+[Özgün istek](../../docs/prompts/088-B-jenkins.md) · [Rapor](../../docs/reports/088-B-jenkins.md)

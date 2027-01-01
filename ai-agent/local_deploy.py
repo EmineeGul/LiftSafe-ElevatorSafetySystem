@@ -34,8 +34,16 @@ def compose(*args, timeout=150):
     return result.stdout.decode().strip()
 
 
-def route(*args):
-    return compose("exec", "-T", "frontend", "sh", "/tmp/route", *args, timeout=12)
+def route(*args, timeout=12):
+    return compose("exec", "-T", "frontend", "sh", "/tmp/route", *args, timeout=timeout)
+
+
+def initial_route():
+    # Bound only the read before activation. Rollback keeps its full timeout.
+    try:
+        return route("active", timeout=5)
+    except subprocess.TimeoutExpired:
+        raise Stop("compose_active_route_timeout") from None
 
 
 def sql(query):
@@ -158,7 +166,7 @@ def rollout(base, config, path, item, report, save):
     # Updates require an existing gateway and confirmed route.
     if config.get("bootstrap") is True:
         compose("up", "-d", "--wait", "--no-recreate", "db", "frontend")
-    active = route("active")
+    active = initial_route()
     old = None
     if active:
         require(active.startswith("/sites/") and VERSION.fullmatch(active[7:]), "invalid_active")

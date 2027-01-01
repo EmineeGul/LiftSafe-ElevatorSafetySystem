@@ -31,6 +31,16 @@ class LocalTests(unittest.TestCase):
                     local.route("active")
             with self.assertRaisesRegex(d.Stop, "^compose_exec$"):
                 local.sql("SELECT 1")
+            run.reset_mock()
+            run.side_effect = local.subprocess.TimeoutExpired("docker", 5)
+            with self.assertRaisesRegex(d.Stop, "^compose_active_route_timeout$"):
+                local.initial_route()
+            run.assert_called_once()
+            self.assertEqual(run.call_args.kwargs["timeout"], 5)
+            run.side_effect = None
+            run.return_value.returncode = 0
+            local.route("active")
+            self.assertEqual(run.call_args.kwargs["timeout"], 12)
 
     def setUp(self):
         self.old = dict(version="1-"+"a"*12, slot="blue")
