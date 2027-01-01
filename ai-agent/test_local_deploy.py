@@ -19,6 +19,18 @@ class LocalTests(unittest.TestCase):
             local.compose("config", "--quiet")
         self.assertEqual(run.call_args.args[0][:4],
                          ["docker", "--host", "npipe:////./pipe/dockerDesktopLinuxEngine", "compose"])
+        run.return_value.returncode = 1
+        with patch.object(local.compose, "env", {}, create=True):
+            for stderr, reason in (
+                (b"failed to connect to dockerDesktopLinuxEngine", "compose_engine_connection_failed"),
+                (b'service "frontend" is not running', "compose_frontend_not_running"),
+                (b"private detail", "compose_active_route_failed"),
+            ):
+                run.return_value.stderr = stderr
+                with self.assertRaisesRegex(d.Stop, "^" + reason + "$"):
+                    local.route("active")
+            with self.assertRaisesRegex(d.Stop, "^compose_exec$"):
+                local.sql("SELECT 1")
 
     def setUp(self):
         self.old = dict(version="1-"+"a"*12, slot="blue")

@@ -1,5 +1,7 @@
 # Prompt → Gereksinim → Kod → Test → Sonuç
 
+[PDD-088-A](history/README.md#pdd-088-a) → Compose hata ayrımı → [compose](../ai-agent/local_deploy.py) → [test_system_engine](../ai-agent/test_local_deploy.py) → [PASS · Deploy BLOCKED](../docs/reports/088-A-jenkins.md)
+
 [PDD-084 incelemesi](084-inceleme.md) · [#75 özgün matris](../docs/reports/081-B-matris.md). L numaraları #75 kaynak satırlarıdır. İncelenen 96 satırda güncel karar, diğer kayıtlarda önceki ajan sonucu gösterilir. Eski kanıt sayıları yalnız ilk eşlemeye aittir.
 
 [Dizin](README.md) · [PDD-081](history/README.md#pdd-081) · [Gereksinim ve test eşlemeleri](traceability.md) · [#76 test raporu](../docs/reports/081-B-final.md) · [#75 kanıtları](../docs/reports/081-B-matris.md)

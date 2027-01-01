@@ -20,7 +20,17 @@ def compose(*args, timeout=150):
     result = subprocess.run(["docker", "--host", ENGINE, "compose",
                              "-p", "liftsafe-release", "-f", str(SPEC), *args],
                             env=compose.env, capture_output=True, timeout=timeout)
-    require(result.returncode == 0, "compose_" + args[0])
+    if result.returncode:
+        # Never persist raw stderr, arguments or environment in Jenkins reports.
+        error = result.stderr.lower()
+        reason = "compose_" + args[0]
+        if b"dockerdesktoplinuxengine" in error and b"connect" in error:
+            reason = "compose_engine_connection_failed"
+        elif args[:3] == ("exec", "-T", "frontend") and b'is not running' in error:
+            reason = "compose_frontend_not_running"
+        elif args == ("exec", "-T", "frontend", "sh", "/tmp/route", "active"):
+            reason = "compose_active_route_failed"
+        raise Stop(reason)
     return result.stdout.decode().strip()
 
 

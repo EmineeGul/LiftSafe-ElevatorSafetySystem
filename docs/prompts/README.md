@@ -6,6 +6,7 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 
 | PDD numarası | Başlık | Tarih | İlgili modül | Prompt dosyası | İlgili rapor | Durum |
 | --- | --- | --- | --- | --- | --- | --- |
+| PDD-088-A | Jenkins #79 | 2027-01-01 | DevOps | [Prompt](088-A-jenkins.md) | [Rapor](../reports/088-A-jenkins.md) | Test PASS · Deploy BLOCKED |
 | PDD-001 | Proje Başlangıcı ve Katmanlı Mimari | 12.12.2026 | Proje altyapısı | [Prompt](001-proje-baslangici-ve-katmanli-mimari.md) | [Rapor](../reports/PDD-001-rapor-01.md) | Geçmiş geliştirme |
 | PDD-002 | PostgreSQL ve Flyway Altyapısı | 12.12.2026 | Veritabanı | [Prompt](002-postgresql-ve-flyway-altyapisi.md) | [Rapor](../reports/PDD-002-rapor-01.md) | Geçmiş geliştirme |
 | PDD-003 | Entity Katmanının Oluşturulması | 12.12.2026 | Entity | [Prompt](003-entity-katmani.md) | [Rapor](../reports/PDD-003-rapor-01.md) | Geçmiş geliştirme |

@@ -9,3 +9,5 @@ Test ve kontrol kaynakları · [validate_jenkins](../../deploy/validate_jenkins.
 [Dizin](../README.md) · [PDD-081](../history/README.md#pdd-081) · [Gereksinim ve test eşlemeleri](../traceability.md) · [#76 test raporu](../../docs/reports/081-B-final.md) · [#75 kanıtları](../../docs/reports/081-B-matris.md)
 
 [PDD-085](../../docs/reports/085-p0-denetimi.md) · PARTIAL · 325 doğrulanmış, 42 kısmi, 6 eksik. 3 tablo başlığı hariç.
+
+[PDD-088-A · Jenkins #79](../history/README.md#pdd-088-a) · Gate PASS · Deploy BLOCKED
