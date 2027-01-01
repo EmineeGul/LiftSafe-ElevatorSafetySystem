@@ -1,5 +1,9 @@
 # Geliştirme raporları
 
+[PDD-092-D · Selenium](092-D-selenium.md) · [PDD-092-E · AI Agent](092-E-agent.md)
+
+[PDD-092-A · Analiz](092-A-analiz.md) · [PDD-092-B · Uygunluk](092-B-uygunluk.md) · [PDD-092-C · Paketleme](092-C-paketleme.md)
+
 [PDD-091-A · 59 tablo ve sadeleştirme önerisi](091-A-veritabani.md)
 
 [PDD-090-F3 · Jenkins #86 doğrulaması](090-F3-jenkins.md)

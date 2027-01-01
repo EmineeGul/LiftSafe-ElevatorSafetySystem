@@ -1,6 +1,6 @@
 {
   "A": {
-    "GirisE2E": ["basariliGiris", "hataliGiris", "yetkisizErisim", "pasifHesapReddedilir", "zorunluParola", "yabanciSirketKaydiGizlenir", "teknisyenAsansorYonetemez", "asansorOlusturulur", "oturumSuresiDolar"]
+    "GirisE2E": ["basariliGiris", "hataliGiris", "yetkisizErisim", "pasifHesapReddedilir", "zorunluParola", "yabanciSirketKaydiGizlenir", "teknisyenAsansorYonetemez", "asansorOlusturulur", "oturumSuresiDolar", "uygunlukYoneticiOnayi"]
   },
   "B": {
     "BakimArizaE2E": ["bakimTamamla", "personelCakismasi", "kritikAriza"],

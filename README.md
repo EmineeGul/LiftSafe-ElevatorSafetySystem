@@ -51,7 +51,11 @@ Jenkins CI/CD entegrasyonu ve otomatik tetikleme için GitHub webhook’u yapıl
 
 ## PDD-067-I · Jenkins kalite kontrolleri
 
-[Jenkinsfile](Jenkinsfile) GitHub webhook’u ile çalışır. Checkout → Backend Package → Unit Test → Integration Test → Frontend Build → Selenium E2E → Coverage → AI Agent → Quality Dashboard → Quality Gate → Deploy. Başarısız veya eksik zorunlu kontrol yayın izni vermez.
+[Jenkinsfile](Jenkinsfile) FULL akışında ön derleme ve frontend derlemesi → birim testleri → entegrasyon ve Selenium → JaCoCo → JAR → AI Agent → Quality Dashboard → Quality Gate → Deploy sırasını izler. [PDD-092-C](docs/reports/092-C-paketleme.md)
+
+Şirket yöneticisi Asansör Detay → Uygunluk Değerlendirmesi sekmesinde bakım, denetim ve açık bulguları inceleyerek kararı onaylar. [PDD-092-B](docs/reports/092-B-uygunluk.md)
+
+Güncel CI alt sınırları 130 birim ve 60 entegrasyon testidir. [Selenium](docs/reports/092-D-selenium.md) FULL 34, FAST 19 senaryo içerir. [AI Agent ile üretilen onaylı test](docs/reports/092-E-agent.md) standart Surefire seçimine dahildir.
 
 [PDD-075-F2 · Dağıtım ön kontrolü](docs/reports/075-F2-on-kontrol.md) · [Jenkins doğrulaması ve Secret file kurulumu](deploy/README.md#pdd-075-f2--manuel-jenkins-adımları)
 

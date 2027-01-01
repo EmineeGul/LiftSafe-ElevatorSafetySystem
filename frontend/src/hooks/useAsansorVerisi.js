@@ -9,6 +9,7 @@ export default function useAsansorVerisi(api, id, tur, sorgu = null) {
     const kontrol = new AbortController()
     const { signal } = kontrol
     const istek = tur === 'detay' ? api.detay(id, signal)
+      : tur === 'uygunluk' ? api.uygunluk(id, signal)
       : tur === 'teknisyenler' ? api.teknisyenler(signal)
       : tur === 'gecmis' ? api.gecmis(id, sorgu, signal)
       : api.dosyalariListele(id, tur, signal)

@@ -69,6 +69,8 @@ export function asansorServisiOlustur(token, oturumuKapat) {
     guncelle: (id, body) => istek(`/${id}`, { method: 'PUT', body }),
     teknisyenler: (signal) => istek('/teknisyenler', { signal }),
     detay: (id, signal) => istek(`/${id}`, { signal }),
+    uygunluk: (id, signal) => istek(`/${id}/uygunluk`, { signal }),
+    uygunluguOnayla: (id, body) => istek(`/${id}/uygunluk`, { method: 'POST', body }),
     istatistikler: (signal) => istek('/istatistikler', { signal }),
     dosyaYukle,
     anaYap: (id, dosyaId) => istek(`/${id}/fotograflar/${dosyaId}/ana`, { method: 'PUT' }),

@@ -20,7 +20,7 @@ Geliştirildi, kaynakta uygulama bulunduğunu gösterir. Kısmen geliştirildi, 
 | FR-15 | Bakım listesi, filtreler, yaklaşan işler, sayaçlar ve altı aylık grafik | PDD-029 · [PDD-030](../reports/030-bakim-yonetimi-ve-listeleme-unit-testleri-raporu.md) | Geliştirildi |
 | FR-08 | Arıza yönetimi | PDD-011 | Planlandı |
 | FR-09 | Güvenlik denetimleri | PDD-011 · PDD-018 · [PDD-046-E](../reports/046-E-kapanis-raporu.md) | Listeleme CLOSED |
-| FR-10 | Uygunluk değerlendirmesi | PDD-012 · PDD-018 | Planlandı |
+| FR-10 | Uygunluk değerlendirmesi | PDD-012 · PDD-018 · PDD-092-B | Birim testleri geçti |
 | FR-11 | Şirket yöneticisi gerekçe ile arşivler. Kod korunur ve operasyon sayaçları arşivi dışlar. | [PDD-027](../prompts/027-asansor-arsivleme-geri-yukleme-ve-silme.md) · [PDD-028](../prompts/028-asansor-arsiv-yonetimi-unit-testleri.md) · [Test raporu](../reports/028-asansor-arsiv-yonetimi-unit-testleri-raporu.md) | Geliştirildi |
 | FR-12 | Arşivde arama, filtre, sıralama, sayfalama ve salt okunur dosya ve geçmiş erişimi | [PDD-027](../prompts/027-asansor-arsivleme-geri-yukleme-ve-silme.md) · [PDD-028](../prompts/028-asansor-arsiv-yonetimi-unit-testleri.md) · [Test raporu](../reports/028-asansor-arsiv-yonetimi-unit-testleri-raporu.md) | Geliştirildi |
 | FR-13 | Aynı kimlikle önceki duruma dönüş, geçmiş kaydı ve güvenlik uyarısı | [PDD-027](../prompts/027-asansor-arsivleme-geri-yukleme-ve-silme.md) · [PDD-028](../prompts/028-asansor-arsiv-yonetimi-unit-testleri.md) · [Test raporu](../reports/028-asansor-arsiv-yonetimi-unit-testleri-raporu.md) | Geliştirildi |
@@ -28,7 +28,7 @@ Geliştirildi, kaynakta uygulama bulunduğunu gösterir. Kısmen geliştirildi, 
 | NFR-01 | BCrypt ve süreli, imzalı JWT doğrulaması | PDD-008 · PDD-013 | Geliştirildi |
 | NFR-02 | Rol ve şirket kapsamı dışındaki erişimi engelleme | PDD-008 · PDD-015 · PDD-018 · PDD-021 | Geliştirildi |
 | NFR-03 | Dosya adı, içerik ve boyut denetimi | PDD-015 · PDD-018 · PDD-021 | Geliştirildi |
-| NFR-04 | Paketlemeden önce otomatik birim testi | PDD-010 · PDD-017 | Geliştirildi |
+| NFR-04 | Paketlemeden önce otomatik birim testi | PDD-010 · PDD-017 · PDD-092-C | Statik kontrol geçti |
 | NFR-05 | Eşzamanlı işlemlerde gerçek geri alma garantisi | PDD-020 · PDD-021 | Doğrulanmadı |
 | NFR-07 | Bakım sorgularında şirket izolasyonu, izinli sıralama ve sunucu sayfalaması | PDD-029 · [PDD-030](../reports/030-bakim-yonetimi-ve-listeleme-unit-testleri-raporu.md) | Geliştirildi |
 | NFR-06 | Sunucuların sahiplik ve kapanış denetimi | PDD-007 · PDD-019 | Kısmen geliştirildi |

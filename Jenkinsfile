@@ -97,19 +97,10 @@ if errorlevel 1 (
         stage('Build') {
             when { expression { env.LS_CI_MODE != 'DOCS' } }
             parallel {
-                stage('Backend Package') {
+                stage('Backend Compile') {
                     steps {
                         dir('backend') {
-                            // Compile once for all three Surefire runs.
-                            bat(label: 'Maven ile paketle', script: 'call mvn -B -DskipTests package')
-                            script {
-                                env.LIFTSAFE_PACKAGE_SHA256 = powershell(returnStdout: true, script: '''
-                                    $ErrorActionPreference = 'Stop'
-                                    $jars = @(Get-ChildItem -LiteralPath target -File -Filter '*.jar')
-                                    if ($jars.Count -ne 1) { throw 'Unexpected jar count' }
-                                    (Get-FileHash -LiteralPath $jars[0].FullName -Algorithm SHA256).Hash
-                                ''').trim()
-                            }
+                            bat 'call mvn -B test-compile'
                         }
                     }
                 }
@@ -139,7 +130,7 @@ call npm ci --include=dev
             when { expression { env.LS_CI_MODE != 'DOCS' } }
             steps {
                 dir('backend') {
-                    bat 'call mvn -B jacoco:prepare-agent surefire:test -Djacoco.destFile=target/jacoco-unit.exec -Djacoco.sessionId=unit -Djacoco.append=false'
+                    bat 'call mvn -B jacoco:prepare-agent surefire:test -DfailIfNoTests=true -Djacoco.destFile=target/jacoco-unit.exec -Djacoco.sessionId=unit -Djacoco.append=false'
                 }
             }
             post {
@@ -204,6 +195,28 @@ call npm ci --include=dev
                     bat 'call mvn -B jacoco:merge@combined jacoco:report'
                 }
                 bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 coverage'
+            }
+        }
+
+        stage('Backend Package') {
+            when { expression { env.LS_CI_MODE == 'FULL' } }
+            steps {
+                script {
+                    if (currentBuild.currentResult != 'SUCCESS') {
+                        error 'Package BLOCKED: tests or coverage'
+                    }
+                }
+                dir('backend') {
+                    bat(label: 'Maven ile paketle', script: 'call mvn -B -DskipTests package')
+                    script {
+                        env.LIFTSAFE_PACKAGE_SHA256 = powershell(returnStdout: true, script: '''
+                            $ErrorActionPreference = 'Stop'
+                            $jars = @(Get-ChildItem -LiteralPath target -File -Filter '*.jar')
+                            if ($jars.Count -ne 1) { throw 'Unexpected jar count' }
+                            (Get-FileHash -LiteralPath $jars[0].FullName -Algorithm SHA256).Hash
+                        ''').trim()
+                    }
+                }
             }
         }
 

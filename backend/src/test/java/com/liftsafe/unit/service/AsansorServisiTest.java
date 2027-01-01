@@ -317,6 +317,56 @@ class AsansorServisiTest {
         verify(entityManager, never()).persist(any());
     }
 
+    @Test
+    void uygunlukIcinTeknikKararGerekir() {
+        var kaynak = mock(AsansorRepository.Kanit.class);
+        mevcutKayit();
+        when(repository.uygunlukKaniti(SIRKET_ID, ASANSOR_ID)).thenReturn(kaynak);
+        when(kaynak.getSonuc()).thenReturn("SORUN_TESPIT_EDILMEDI");
+        assertEquals(Asansor.Uygunluk.DEGERLENDIRILMEDI, servis.degerlendir(oturum, ASANSOR_ID).karar());
+        when(kaynak.getTeknik()).thenReturn("UYGUN");
+        assertEquals(Asansor.Uygunluk.UYGUN, servis.degerlendir(oturum, ASANSOR_ID).karar());
+        when(kaynak.getSonuc()).thenReturn("DUZELTICI_ISLEM_GEREKLI");
+        assertEquals(Asansor.Uygunluk.KOSULLU, servis.degerlendir(oturum, ASANSOR_ID).karar());
+        when(kaynak.getKritik()).thenReturn(1L);
+        assertEquals(Asansor.Uygunluk.UYGUNSUZ, servis.degerlendir(oturum, ASANSOR_ID).karar());
+    }
+
+    @Test
+    void degisenKanitiReddederVeGuncelKarariGecmiseYazar() {
+        var a = mevcutKayit();
+        var kaynak = mock(AsansorRepository.Kanit.class);
+        when(repository.uygunlukKaniti(SIRKET_ID, ASANSOR_ID)).thenReturn(kaynak);
+        when(repository.yuklemeIcinKilitle(ASANSOR_ID, SIRKET_ID)).thenReturn(Optional.of(a));
+        when(kaynak.getTeknik()).thenReturn("UYGUN");
+        var eski = servis.degerlendir(oturum, ASANSOR_ID);
+        when(kaynak.getSonuc()).thenReturn("KRITIK_BULGU_TESPIT_EDILDI");
+        assertThrows(AsansorApiException.class, () -> servis.uygunluguOnayla(oturum, ASANSOR_ID, eski));
+        verifyNoInteractions(entityManager);
+        servis.uygunluguOnayla(oturum, ASANSOR_ID, servis.degerlendir(oturum, ASANSOR_ID));
+        assertEquals(Asansor.Uygunluk.UYGUNSUZ, a.getUygunluk());
+        verify(entityManager).persist(any(AsansorIslemi.class));
+    }
+
+    @Test
+    void eksikDenetimEskiKarariSilmez() {
+        var a = mevcutKayit();
+        ReflectionTestUtils.setField(a, "uygunluk", Asansor.Uygunluk.UYGUNSUZ);
+        when(repository.uygunlukKaniti(SIRKET_ID, ASANSOR_ID)).thenReturn(mock(AsansorRepository.Kanit.class));
+        when(repository.yuklemeIcinKilitle(ASANSOR_ID, SIRKET_ID)).thenReturn(Optional.of(a));
+        var onay = servis.degerlendir(oturum, ASANSOR_ID);
+        assertThrows(AsansorApiException.class, () -> servis.uygunluguOnayla(oturum, ASANSOR_ID, onay));
+        assertEquals(Asansor.Uygunluk.UYGUNSUZ, a.getUygunluk());
+        verifyNoInteractions(entityManager);
+    }
+
+    @Test
+    void yabanciAsansorunKanitiOkunmaz() {
+        assertThrows(AsansorApiException.class, () -> servis.degerlendir(oturum, ASANSOR_ID));
+        verify(repository).findByIdAndSirket_Id(ASANSOR_ID, SIRKET_ID);
+        verifyNoMoreInteractions(repository);
+    }
+
     private Asansor mevcutKayit() {
         var olusturan = new Kullanici("İlk", "Yönetici", "ilk@example.invalid", "test");
         ReflectionTestUtils.setField(olusturan, "id", 12L);

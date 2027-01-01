@@ -79,7 +79,12 @@ export default function AsansorDetaySayfasi({ id, api, bakimApi, geri, mesaj, gu
           ziyaret(eski => ({ ...eski, [kod]: true }))
         }} />
         {aktif === 'denetim' && <GuvenlikDenetimleri bilgiler={detay.veri.bilgiler} />}
-        {aktif === 'uygunluk' && <UygunlukDegerlendirmesi durum={detay.veri.asansor.uygunluk} />}
+        {aktif === 'uygunluk' && <UygunlukDegerlendirmesi key={id} durum={kayit.uygunluk}
+          {...{ api, id, arsiv, bekliyor, kilitle }} kaydedildi={() => {
+            bildir('Uygunluk kararı kaydedildi.')
+            detay.yenile()
+            yenile()
+          }} />}
         {aktif === 'dosya' && <FotografBelgelerSekmesi saltOkunur={Boolean(arsiv)} {...{ api, id, fotograflar, belgeler, resim, ac, degisti, bekliyor, kilitle }} />}
         {gelen.gecmis && <div hidden={aktif !== 'gecmis'}><IslemGecmisiSekmesi api={api} id={id} /></div>}
         {onizleme && <Onizleme dosya={onizleme} kapat={() => goster(null)} />}

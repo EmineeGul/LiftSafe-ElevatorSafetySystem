@@ -129,6 +129,27 @@ class BakimArizaE2E extends E2EDestek {
         page.css("form button[type=submit]").click();
         page.button("Kritik Arızayı Kaydet");
         page.text("Arıza detayına git");
+        long ariza = db.queryForObject("select id from arizalar where sirket_id=?",Long.class,company);
+        String adres = BASE + "/#/arizalar/" + ariza;
+        browser.get(adres);
+        page.css("nav[aria-label='Arıza detayları']");
+        browser.get(adres+"/duzenle");
+        page.text("Arıza Bilgilerini Düzenle");
+        page.css("textarea");
+        browser.get(adres+"/mudahale");
+        page.text("Bölümleri tek tek veya birlikte taslağa kaydedin.");
+        browser.get(adres+"/rapor");
+        page.text("Çözüm raporu yalnızca çözümlenen arızalar için kullanılabilir.");
+        db.update("""
+                update arizalar set durum='COZUMLENDI', mudahale_baslangici=now(), cozum_zamani=now(),
+                    cozum_aciklamasi='Kapı ayarı doğrulandı', guncelleyen_kullanici_id=?, guncelleme_tarihi=now()
+                where sirket_id=? and id=?
+                """,id,company,ariza);
+        browser.get(BASE + "/#/arizalar");
+        page.css(".bm.ariza");
+        browser.get(adres);
+        page.css("a[href$='/rapor']").click();
+        page.text("Kapı ayarı doğrulandı");
         one("arizalar where sirket_id=? and oncelik='KRITIK' and oncelik_gerekcesi='Kabin hareket riski'");
     }
 }

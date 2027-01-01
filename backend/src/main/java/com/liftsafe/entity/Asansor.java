@@ -294,6 +294,11 @@ public class Asansor {
 
     public Uygunluk getUygunluk() { return uygunluk; }
 
+    public void uygunluguKaydet(Uygunluk karar, Kullanici kim) {
+        uygunluk = karar;
+        guncelleyen = kim;
+    }
+
     public AsansorOlusturmaIstegi bilgileri() {
         return new AsansorOlusturmaIstegi(istekId,
                 kod, ad, marka, model, seriNumarasi, uretimYili, montajTarihi,

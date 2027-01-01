@@ -61,6 +61,37 @@ public class AsansorServisi {
         return a;
     }
 
+    public UygunlukKarari degerlendir(OturumBilgisi oturum, Long id) {
+        var sirket = sirketKimligi(oturum);
+        var a = asansorler.findByIdAndSirket_Id(id, sirket).orElseThrow(AsansorServisi::bulunamadi);
+        return karar(sirket, id, a);
+    }
+
+    private UygunlukKarari karar(Long sirket, Long id, Asansor a) {
+        var k = asansorler.uygunlukKaniti(sirket, id);
+        return new UygunlukKarari(a.getSurum(), k.getDenetim(), k.getTeknik(), k.getYeniden(),
+                k.getBakim(), k.getSonuc(), k.getAcik(), k.getKritik());
+    }
+
+    @Transactional
+    public void uygunluguOnayla(OturumBilgisi oturum, Long id, UygunlukKarari onay) {
+        var a = kilitle(oturum, id, onay.surum());
+        if (a.arsivde()) throw bulunamadi();
+        var veri = karar(sirketKimligi(oturum), id, a);
+        if (!veri.equals(onay))
+            throw new AsansorApiException(HttpStatus.CONFLICT, "Kayıtlar değişti. Değerlendirmeyi yenileyin.");
+        var sonuc = veri.karar();
+        if (sonuc == Asansor.Uygunluk.DEGERLENDIRILMEDI)
+            throw new AsansorApiException(HttpStatus.CONFLICT, "Teknik karar için yeterli kayıt yok.");
+        var kim = entityManager.getReference(Kullanici.class, oturum.kullaniciId());
+        String aciklama = "%s → %s · Denetim %s (%s) · Bakım %s (%s) · Açık %d · Kritik %d · Tekrar %s"
+                .formatted(a.getUygunluk(), sonuc, java.util.Objects.toString(veri.denetimNo(), "—"),
+                        java.util.Objects.toString(veri.teknikSonuc(), "—"), java.util.Objects.toString(veri.bakimNo(), "—"),
+                        java.util.Objects.toString(veri.bakimSonucu(), "—"), veri.acik(), veri.kritik(), veri.yeniden() ? "var" : "yok");
+        a.uygunluguKaydet(sonuc, kim);
+        entityManager.persist(new AsansorIslemi(a, kim, "Uygunluk kararı", aciklama));
+    }
+
     @Transactional
     public void arsivle(OturumBilgisi oturum, Long id, Arsiv.Istek istek) {
         var a = kilitle(oturum, id, istek.surum());

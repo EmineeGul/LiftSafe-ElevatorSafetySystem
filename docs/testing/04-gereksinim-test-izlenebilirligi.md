@@ -13,11 +13,11 @@
 | FR-07 | Doğrudan eşleme yok |
 | FR-08 | Doğrudan eşleme yok |
 | FR-09 | Doğrudan eşleme yok |
-| FR-10 | Doğrudan eşleme yok |
+| FR-10 | AsansorServisiTest, UygunlukKarariTest · Selenium GirisE2E.uygunlukYoneticiOnayi · PDD-092-B/D/E |
 | NFR-01 | GuvenlikYapilandirmasiTest |
 | NFR-02 | AsansorDosyaServisiTest, AsansorServisiTest, KimlikDogrulamaServisiTest, KullaniciServisiTest |
 | NFR-03 | AsansorDosyaServisiTest, DosyaBicimiTest |
-| NFR-04 | Doğrudan eşleme yok |
+| NFR-04 | Jenkinsfile statik kontrolü · PDD-092-C |
 | NFR-05 | Doğrudan eşleme yok |
 | NFR-06 | Doğrudan eşleme yok |
 | BR-01 | KimlikDogrulamaServisiTest, KullaniciServisiTest |

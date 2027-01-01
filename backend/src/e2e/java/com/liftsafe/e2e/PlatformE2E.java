@@ -9,6 +9,25 @@ import org.openqa.selenium.support.ui.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PlatformE2E extends E2EDestek {
+    @Test
+    void platformSayfalari() throws Exception {
+        enter("");
+        page.text("Platform Genel Bakış");
+        String adres = BASE + "/#/super-admin/";
+        browser.get(adres+"sirketler/LS-"+company);
+        page.text(firm);
+        browser.get(adres+"kullanicilar");
+        page.text("Yeni Kullanıcı Ekle");
+        page.css("a[href*='/kullanicilar/yeni']").click();
+        page.css("form.sa-kolon");
+        browser.get(adres+"sistem-izleme");
+        page.text("Genel sistem sağlığı");
+        browser.get(adres+"islem-gecmisi");
+        page.text("İşlem yoğunluğu");
+        browser.get(adres+"sistem-ayarlari");
+        page.text("Kritik işlemler");
+    }
+
     PlatformPage ui;
     String firm, tariff;
     long pack;

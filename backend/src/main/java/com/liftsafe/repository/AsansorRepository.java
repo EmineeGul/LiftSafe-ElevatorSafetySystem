@@ -17,6 +17,36 @@ public interface AsansorRepository extends JpaRepository<Asansor, Long>, JpaSpec
             """, nativeQuery = true)
     boolean acikBakimVar(Long sirket, Long id);
 
+    interface Kanit {
+        String getDenetim();
+        String getTeknik();
+        boolean getYeniden();
+        String getBakim();
+        String getSonuc();
+        long getAcik();
+        long getKritik();
+    }
+
+    @Query(value = """
+            with bulgular as (
+                select count(*) acik, count(*) filter (where b.kritik) kritik
+                from denetim_bulgulari b join guvenlik_denetimleri d
+                  on b.sirket_id=d.sirket_id and b.denetim_id=d.id
+                where d.sirket_id=:sirket and d.asansor_id=:id
+                  and d.durum<>'IPTAL_EDILDI' and b.kapanis_tarihi is null
+            )
+            select d.numara denetim, d.teknik_sonuc teknik, coalesce(d.yeniden_bekliyor,false) yeniden,
+                   b.bakim_numarasi bakim, b.bakim_sonucu sonuc, f.acik, f.kritik
+            from bulgular f
+            left join (select numara,teknik_sonuc,yeniden_bekliyor from guvenlik_denetimleri
+                       where sirket_id=:sirket and asansor_id=:id and durum='TAMAMLANDI'
+                       order by gerceklesen desc,id desc limit 1) d on true
+            left join (select bakim_numarasi,bakim_sonucu from bakimlar
+                       where sirket_id=:sirket and asansor_id=:id and bakim_durumu='TAMAMLANDI'
+                       order by tamamlanma_tarihi desc,id desc limit 1) b on true
+            """, nativeQuery = true)
+    Kanit uygunlukKaniti(Long sirket, Long id);
+
     @Query("""
             select new com.liftsafe.dto.AsansorGecmisYaniti$Satir(i.id, i.islemTarihi, i.islemTuru,
                 concat(i.kullanici.ad, ' ', i.kullanici.soyad), i.aciklama)

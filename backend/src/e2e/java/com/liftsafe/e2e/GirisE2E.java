@@ -152,6 +152,53 @@ abstract class E2EDestek {
  
 class GirisE2E extends E2EDestek {
     @Test
+    void denetciOturumOzeti() throws Exception {
+        prepareCompany();
+        db.update("update kullanici_rolleri set rol_id=(select id from roller where ad='DENETCI') where kullanici_id=?",id);
+        page.open("");
+        page.login(email,password);
+        assertEquals("DENETCI",page.visible("oturum-roller").getText());
+        assertEquals("Lift "+id,page.visible("oturum-sirket").getText());
+    }
+
+    @Test
+    void panelAyarlarVeKullaniciDetayi() throws Exception {
+        admin("");
+        page.testId("dashboard-sayfasi");
+        page.text("2 aktif · 0 arşivde");
+        page.testId("menu-ayarlar").click();
+        page.css("form.ayarlar");
+        page.testId("menu-kullanicilar").click();
+        page.css("details.ky-satir summary").click();
+        page.button("Detay");
+        page.css(".kd-ust");
+        page.text("Personel #");
+        browser.get(BASE + "/#/bakimlar");
+        page.testId("bakim-geciken-sekmesi");
+    }
+
+    @Test
+    void uygunlukYoneticiOnayi() throws Exception {
+        prepareCompany();
+        long key = tower();
+        db.update("""
+                insert into guvenlik_denetimleri(sirket_id,asansor_id,numara,tur,gerceklesen,durum,teknik_sonuc)
+                values (?,?,'D-92','Periyodik',current_date,'TAMAMLANDI','UYGUN_DEGIL')
+                """,company,key);
+        page.open("#/asansorler/"+key);
+        page.login(email,password);
+        page.button("Uygunluk Değerlendirmesi");
+        page.text("D-92");
+        page.text("Kullanıma Uygun Değil");
+        String sql = "select uygunluk from asansorler where sirket_id=? and id=?";
+        assertEquals("DEGERLENDIRILMEDI", db.queryForObject(sql,String.class,company,key));
+        page.button("Kararı onayla");
+        page.text("Uygunluk kararı kaydedildi.");
+        page.text("DEGERLENDIRILMEDI → UYGUNSUZ");
+        assertEquals("UYGUNSUZ", db.queryForObject(sql,String.class,company,key));
+    }
+
+    @Test
     void oturumSuresiDolar() throws Exception {
         admin("");
         page.elevators();

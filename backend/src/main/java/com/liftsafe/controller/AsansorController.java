@@ -31,6 +31,21 @@ public class AsansorController {
         return asansorler.arsiv(oturum, sorgu);
     }
 
+    public record Degerlendirme(UygunlukKarari kanit, String sonuc) {}
+
+    @GetMapping("/{id}/uygunluk")
+    public Degerlendirme degerlendir(@AuthenticationPrincipal OturumBilgisi oturum, @PathVariable Long id) {
+        var kanit = asansorler.degerlendir(oturum, id);
+        return new Degerlendirme(kanit, kanit.karar().name());
+    }
+
+    @PostMapping("/{id}/uygunluk")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void onayla(@AuthenticationPrincipal OturumBilgisi oturum, @PathVariable Long id,
+                       @RequestBody UygunlukKarari kanit) {
+        asansorler.uygunluguOnayla(oturum, id, kanit);
+    }
+
     @GetMapping("/{id}/silme-uygunlugu")
     public Arsiv.Uygunluk uygunluk(@AuthenticationPrincipal OturumBilgisi oturum, @PathVariable Long id) {
         return asansorler.silmeUygunlugu(oturum, id);

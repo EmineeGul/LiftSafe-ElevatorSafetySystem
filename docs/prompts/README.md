@@ -6,6 +6,11 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 
 | PDD numarası | Başlık | Tarih | İlgili modül | Prompt dosyası | İlgili rapor | Durum |
 | --- | --- | --- | --- | --- | --- | --- |
+| PDD-092-E | JaCoCo ve Groq | 2027-01-02 | AI Agent | [Prompt](092-DE-selenium-agent.md) | [Rapor](../reports/092-E-agent.md) | Onaylı test · 130/130 |
+| PDD-092-D | Selenium sayfa kapsamı | 2027-01-02 | E2E | [Prompt](092-DE-selenium-agent.md) | [Rapor](../reports/092-D-selenium.md) | FULL 34 · FAST 19 |
+| PDD-092-C | Paketleme sırası | 2027-01-02 | CI | [Prompt](092-BC-teslim.md) | [Rapor](../reports/092-C-paketleme.md) | Statik kontrol geçti |
+| PDD-092-B | Uygunluk kararı | 2027-01-02 | FR-10 | [Prompt](092-BC-teslim.md) | [Rapor](../reports/092-B-uygunluk.md) | 129/129 birim testi |
+| PDD-092-A | Teslim analizi | 2027-01-02 | Analiz | [Prompt](092-A-analiz.md) | [Rapor](../reports/092-A-analiz.md) | B/C öncesi inceleme ve #88 kanıtları |
 | PDD-091 | Jenkins final stabilizasyonu | 2027-01-02 | CI/CD | [Prompt](091-jenkins.md) | [Rapor](../reports/091-jenkins.md) | Python 82/82 · #83 sağlıklı · yeni FULL çalıştırılmadı |
 | PDD-091-A | Veritabanı sadeleştirme | 2027-01-02 | PostgreSQL | [Prompt](091-A-veritabani.md) | [Rapor](../reports/091-A-veritabani.md) | Yerel 59/59 · Docker BLOCKED |
 | PDD-090-F3 | Jenkins #86 | 2027-01-01 | CI/CD | [Prompt](090-F3-jenkins.md) | [Rapor](../reports/090-F3-jenkins.md) | Python 81 PASS · Java 215 XML PASS · FULL Gate BLOCKED |
