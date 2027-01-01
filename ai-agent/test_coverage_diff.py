@@ -35,7 +35,7 @@ class CoverageTests(unittest.TestCase):
         path = target/"site/jacoco"
         path.mkdir(parents=True)
         (path/"index.html").write_text("test")
-        for name in ("unit", "integration", "selenium"):
+        for name in ("unit", "integration", "selenium", "selenium-b"):
             ET.SubElement(self.xml, "sessioninfo", id=name)
             (target/f"jacoco-{name}.exec").write_bytes(b"fixture")
         (target/"jacoco.exec").write_bytes(b"fixture")
@@ -57,6 +57,9 @@ class CoverageTests(unittest.TestCase):
             with patch.dict(os.environ, BUILD_NUMBER="3"):
                 with self.assertRaises(SystemExit):
                     ci.coverage(check=True)
+            (target/"jacoco-selenium-b.exec").unlink()
+            with self.assertRaisesRegex(SystemExit, "JaCoCo"):
+                ci.coverage(check=True)
 
     def test_exact_success_only(self):
         self.assess(1, 0)

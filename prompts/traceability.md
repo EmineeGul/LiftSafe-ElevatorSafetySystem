@@ -1,5 +1,7 @@
 # Prompt → Gereksinim → Kod → Test → Sonuç
 
+[PDD-088-C](history/README.md#pdd-088-c) → [Modlar](../Jenkinsfile) · [Kapsam](../ai-agent/ci_scope.py) → [Seçim](../ai-agent/selenium.json) → [İzolasyon](../backend/integration.ps1) → [Test sonuçları](../docs/reports/088-C-jenkins.md)
+
 [PDD-088-B](history/README.md#pdd-088-b) → İlk rota zaman aşımı → [initial_route](../ai-agent/local_deploy.py) → [test_system_engine](../ai-agent/test_local_deploy.py) → [22/22 PASS](../docs/reports/088-B-jenkins.md)
 
 [PDD-088-A](history/README.md#pdd-088-a) → Compose hata ayrımı → [compose](../ai-agent/local_deploy.py) → [test_system_engine](../ai-agent/test_local_deploy.py) → [PASS · Deploy BLOCKED](../docs/reports/088-A-jenkins.md)

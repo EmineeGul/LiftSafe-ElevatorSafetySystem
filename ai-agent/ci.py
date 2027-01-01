@@ -3,6 +3,7 @@ from collections import Counter
 import json
 import os
 import sys
+import shutil
 import time
 import unittest
 from xml.etree import ElementTree as ET
@@ -32,9 +33,9 @@ def write(name, value):
 def coverage(*, check=False):
     path = TARGET / "site/jacoco"
     root = ET.parse(path / "jacoco.xml").getroot()
-    require((path / "index.html").stat().st_size and {s.get("id") for s in root.findall("sessioninfo")} == {"unit", "integration", "selenium"}
-            and all((TARGET / f"jacoco{suffix}.exec").stat().st_size
-                    for suffix in ("-unit", "-integration", "-selenium", ""))
+    require((path / "index.html").stat().st_size and {s.get("id") for s in root.findall("sessioninfo")} == {"unit", "integration", "selenium", "selenium-b"}
+            and all((TARGET / f"jacoco{suffix}.exec").is_file() and (TARGET / f"jacoco{suffix}.exec").stat().st_size
+                    for suffix in ("-unit", "-integration", "-selenium", "-selenium-b", ""))
             and int(root.find("counter[@type='LINE']").get("covered")) > 0, "JaCoCo")
     if check:
         diff = read("coverage-diff")
@@ -56,7 +57,7 @@ def coverage(*, check=False):
 def tests():
     suite = unittest.defaultTestLoader.discover(str(ROOT))
     result = unittest.TextTestRunner().run(suite)
-    ok = result.wasSuccessful() and not result.skipped and result.testsRun >= 29
+    ok = result.wasSuccessful() and not result.skipped and result.testsRun >= 72
     write("python-tests", dict(count=result.testsRun, passed=ok))
     require(ok, "Python tests")
 
@@ -134,13 +135,51 @@ def generate(review_tests=False):
         raise SystemExit("BLOCKED: Groq generation " + reason)
 
 
+def collect():
+    for group, session in (("A", "selenium"), ("B", "selenium-b")):
+        worker = TARGET / f"worker-{group}/target"
+        for pattern in ("surefire-reports/TEST-*.xml", "failure-screens/*.screen", f"jacoco-{session}.exec"):
+            for src in worker.glob(pattern):
+                dest = TARGET / src.relative_to(worker)
+                require(not dest.exists(), "duplicate shard output")
+                dest.parent.mkdir(exist_ok=True)
+                shutil.copyfile(src, dest)
+        if (worker/"e2e-vite.log").exists():
+            shutil.copyfile(worker/"e2e-vite.log", TARGET/f"e2e-vite-{group}.log")
+
+
+def fast():
+    require(os.environ.get("LS_CI_MODE") == "FAST", "mode")
+    for session in ("unit", "integration", "selenium", "selenium-b"):
+        path = TARGET / f"jacoco-{session}.exec"
+        require(path.is_file() and path.stat().st_size, "missing " + session)
+    require(not any(issues for _, issues in failures.records(TARGET)), "Failed or flaky JUnit case")
+    records, excluded = inventory(TARGET)
+    counts = Counter(t["group"] for t in records.values())
+    plan = json.loads((ROOT/"selenium.json").read_text("utf8"))
+    expected = {f"{cls}.{method}" for group in plan.values()
+                for cls, methods in group.items() for method in methods}
+    actual = {t["method"] for t in records.values() if t["group"] == "selenium"}
+    require(not excluded and all(t["status"] == "pass" for t in records.values())
+            and counts >= Counter(unit=488, integration=128)
+            and 15 <= len(expected) <= 20 and actual == expected
+            and counts["selenium"] == len(expected), "FAST selection")
+    py = read("python-tests")
+    require(py["passed"] and py["count"] >= 72, "Python")
+    gaps = read("gaps")["scenarios"]
+    require(gaps and all(g["selected"] for g in gaps if g["mandatory"]), "analysis")
+    write("fast", dict(status="PASS", counts=dict(counts), python=py["count"],
+                       selected=[g["id"] for g in gaps if g["selected"]], deploy=False))
+
+
 def gate():
+    require(os.environ.get("LS_CI_MODE", "FULL") == "FULL", "FULL only")
     require(not any(issues for _, issues in failures.records(TARGET)), "Failed or flaky JUnit case")
     coverage(check=True)
     records, excluded = inventory(TARGET)
     groups = Counter(t["group"] for t in records.values())
     require(not excluded and all(t["status"] == "pass" for t in records.values())
-            and groups >= Counter(unit=487, integration=128, selenium=50), "JUnit")
+            and groups >= Counter(unit=488, integration=128, selenium=50), "JUnit")
     analyzed = read("inventory")["tests"]
     require(records.keys() == analyzed.keys() and all(
         row.items() <= analyzed[key].items() for key, row in records.items()), "stale inventory")
@@ -149,7 +188,7 @@ def gate():
     require(len(requirements) >= 342 and set(requirements) == {g["id"] for g in gaps["scenarios"]},
             "requirements")
     py = read("python-tests")
-    require(py["passed"] is True and py["count"] >= 29, "Python")
+    require(py["passed"] is True and py["count"] >= 72, "Python")
     require((REPORTS / "results.json").is_file(), "incomplete agent")
     report = read("results")
     require(report.get("gate") != "BLOCKED" and (REPORTS / "execution-results.json").is_file(),
@@ -178,7 +217,7 @@ def gate():
 
 if __name__ == "__main__":
     enabled = os.getenv("REVIEW_TESTS", "").lower() == "true"
-    {"coverage": coverage, "tests": tests, "generate": lambda: generate(enabled),
+    {"fast": fast, "collect": collect, "coverage": coverage, "tests": tests, "generate": lambda: generate(enabled),
      "deploy": deployment.run, "deployFallback": lambda: deployment.run(fallback=True),
      "diagnose": failures.analyze, "advise": failures.advise, "repair": failures.repair,
      "verify": proposals.verify, "gate": gate}[sys.argv[1]]()

@@ -1,9 +1,10 @@
-param([switch]$E2E,[switch]$C2,[switch]$C3,[switch]$C4,[switch]$Coverage,[switch]$AiAgent,[switch]$DeferReport,[switch]$Regression67)
+param([switch]$E2E,[switch]$C2,[switch]$C3,[switch]$C4,[switch]$Coverage,[switch]$AiAgent,[switch]$DeferReport,[switch]$Regression67,[ValidateSet('A','B')][string]$Group)
 $ErrorActionPreference = 'Stop'
+if ($Group -and (!$Coverage -or !$E2E -or $AiAgent)) { throw 'Invalid shard' }
 if ($Regression67 -or $E2E -or $C2 -or $C3 -or $C4) {
     if ($Regression67 -and ($Coverage -or $E2E -or $C2 -or $C3 -or $C4 -or $AiAgent)) { throw 'Standalone regression only' }
     if ([Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners() |
-        Where-Object Port -in 8085,5175) { throw 'LiftSafe port occupied' }
+        Where-Object { $_.Port -in 8085,5175 -and (!$Group -or $_.Address.ToString() -ne $(if ($Group -eq 'B') {'127.0.0.1'} else {'127.0.0.2'})) }) { throw 'LiftSafe port occupied' }
     . "$PSScriptRoot\chrome-local.ps1"
 }
 $bin = if ($env:PG_BIN) { $env:PG_BIN } else { 'C:\Program Files\PostgreSQL\17\bin' }
@@ -15,7 +16,20 @@ function Invoke-Checked {
     & $exe @args
     if ($LASTEXITCODE -ne 0) { throw "$exe failed ($LASTEXITCODE)" }
 }
-Push-Location $PSScriptRoot
+$work = $PSScriptRoot
+$session = 'selenium'
+if ($Group) {
+    $env:PDD_E2E_GROUP = $Group
+    $env:PDD_FRONTEND = (Resolve-Path "$PSScriptRoot\..\frontend").Path
+    $work = Join-Path $PSScriptRoot "target\worker-$Group"
+    New-Item -ItemType Directory -Path $work | Out-Null
+    New-Item -ItemType Directory -Path "$work\target","$work\src" | Out-Null
+    Copy-Item "$PSScriptRoot\pom.xml" $work
+    Copy-Item "$PSScriptRoot\src\e2e" "$work\src" -Recurse
+    Copy-Item "$PSScriptRoot\target\classes" "$work\target" -Recurse
+    if ($Group -eq 'B') { $session = 'selenium-b' }
+}
+Push-Location $work
 try {
     New-Item -ItemType Directory -Path $root | Out-Null
     $env:PDD_IZOLE_PAROLA = [guid]::NewGuid().ToString('N')
@@ -35,13 +49,22 @@ try {
         & "$PSScriptRoot\..\ai-agent\isolated.ps1" -Workspace $root -PgBin $bin
         return
     }
-    if ($Regression67 -or $E2E -or $C2 -or $C3 -or $C4) {
+    if ($Group -and (!$Coverage -or !$E2E -or $AiAgent)) { throw 'Invalid shard' }
+if ($Regression67 -or $E2E -or $C2 -or $C3 -or $C4) {
         $suite = if ($Regression67) { "BakimArizaE2E#personelCakismasi+kritikAriza+planGecmisi" }
                  elseif ($C4) { "PlatformE2E" }
                  elseif ($C3) { "DenetimKullaniciE2E" }
                  elseif ($C2) { "BakimArizaE2E" }
                  else { "GirisE2E,BakimArizaE2E,DenetimKullaniciE2E,PlatformE2E" }
         $env:PDD_IZOLE_TEMP = $root
+        if ($Group) {
+            $plan = Get-Content "$PSScriptRoot\..\ai-agent\selenium.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+            $suite = ($plan.$Group.psobject.Properties | ForEach-Object {
+                if ($env:LS_CI_MODE -eq 'FAST') { $_.Name + '#' + ($_.Value -join '+') }
+                else { $_.Name }
+            }) -join ','
+            if (!$suite) { throw 'Empty Selenium selection' }
+        }
         if ($Coverage) {
             # SpringBootTest runs inside the Surefire fork.
             $observe = @()
@@ -49,7 +72,7 @@ try {
                 & "$PSScriptRoot\..\ai-agent\observe.ps1"
                 $observe = @('-Djunit.jupiter.extensions.autodetection.enabled=true')
             }
-            Invoke-Checked mvn.cmd -B -Pe2e @observe compiler:testCompile jacoco:prepare-agent surefire:test "-Dtest=$suite" '-Djacoco.sessionId=selenium' '-Djacoco.destFile=target/jacoco-selenium.exec' '-Djacoco.append=false'
+            Invoke-Checked mvn.cmd -B -Pe2e @observe compiler:testCompile jacoco:prepare-agent surefire:test "-Dtest=$suite" "-Djacoco.sessionId=$session" "-Djacoco.destFile=target/jacoco-$session.exec" '-Djacoco.append=false'
         } else {
             Invoke-Checked mvn.cmd test -B -Pe2e "-Dtest=$suite"
         }

@@ -2,6 +2,7 @@ pipeline {
     agent any
 
     parameters {
+        choice(name: 'CI_MODE', choices: ['FULL', 'FAST'], description: 'FAST: manual checks only, no deploy')
         booleanParam(name: 'FAILURE_ADVICE', defaultValue: true, description: 'Request Groq advice from diagnostic labels on early test failure')
         booleanParam(name: 'REVIEW_TESTS', defaultValue: true, description: 'Generate and validate one test for human review')
     }
@@ -30,6 +31,14 @@ pipeline {
                 script {
                     // A webhook can inherit the previous job defaults on its first run.
                     def push = !currentBuild.getBuildCauses('com.cloudbees.jenkins.GitHubPushCause').isEmpty()
+                    def manual = currentBuild.getBuildCauses('hudson.model.Cause$UserIdCause').size() == 1 &&
+                            currentBuild.getBuildCauses().size() == 1
+                    if (!push && !manual && params.CI_MODE == 'FAST') {
+                        error 'FAST requires a manual build'
+                    }
+                    env.LS_CI_MODE = (!push && manual && params.CI_MODE == 'FAST') ? 'FAST' : 'FULL'
+                    env.LS_PUSH = push.toString()
+                    currentBuild.description = env.LS_CI_MODE
                     env.REVIEW_TESTS = (push || params.REVIEW_TESTS).toString()
                     env.FAILURE_ADVICE = (push || params.FAILURE_ADVICE).toString()
                     def revision = checkout scm
@@ -44,17 +53,18 @@ pipeline {
                     env.LIFTSAFE_OBSERVE = 'true'
                     def paths = [] as Set
                     def cursor = currentBuild
-                    while (cursor && (cursor.number == currentBuild.number || cursor.result != 'SUCCESS')) {
+                    while (cursor && (cursor.number == currentBuild.number || cursor.result != 'SUCCESS' || cursor.description in ['FAST','DOCS'])) {
                         for (def changes in cursor.changeSets) {
                             for (def entry in changes.items) {
                                 for (def file in entry.affectedFiles) {
-                                    paths.add(file.path)
+                                    paths.add(file.path && !(file.path =~ /[\r\n]/) ? file.path : 'UNKNOWN')
                                 }
                             }
                         }
                         cursor = cursor.previousBuild
                     }
                     env.LIFTSAFE_BASELINE = cursor ? cursor.number.toString() : '0'
+                    env.LS_PREVIOUS = cursor?.description ?: ''
                     writeFile file: 'ai-agent/reports/changes.txt', text: paths.join('\n'), encoding: 'UTF-8'
                 }
                 bat(label: 'Java sürümü', script: 'java -version')
@@ -66,14 +76,27 @@ if errorlevel 1 (
 )
 ''')
                 bat(label: 'Maven sürümü', script: 'call mvn --version')
-                bat(label: 'Git sürümü', script: 'git --version')
                 bat(label: 'Node.js sürümü', script: 'node --version')
                 bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 check'
+                script {
+                    if (env.LS_CI_MODE == 'FULL') {
+                        bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 scope'
+                        def scope = readFile('ai-agent/reports/scope.txt').trim()
+                        if (env.LS_PUSH == 'true' && scope.startsWith('DOCS ')) {
+                            env.LS_CI_MODE = 'DOCS'
+                            currentBuild.description = 'DOCS'
+                        } else {
+                            currentBuild.description = scope.replace('DOCS ', 'FULL ')
+                        }
+                    }
+                    echo "CI mode: $env.LS_CI_MODE"
+                }
                 bat(label: 'NPM sürümü', script: 'call npm --version')
             }
         }
 
         stage('Build') {
+            when { expression { env.LS_CI_MODE != 'DOCS' } }
             parallel {
                 stage('Backend Package') {
                     steps {
@@ -114,6 +137,7 @@ call npm ci --include=dev
         }
 
         stage('Unit Test') {
+            when { expression { env.LS_CI_MODE != 'DOCS' } }
             steps {
                 dir('backend') {
                     bat 'call mvn -B jacoco:prepare-agent surefire:test -Djacoco.destFile=target/jacoco-unit.exec -Djacoco.sessionId=unit -Djacoco.append=false'
@@ -126,18 +150,8 @@ call npm ci --include=dev
             }
         }
 
-        stage('Integration Test') {
-            steps {
-                bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File backend/integration.ps1 -Coverage -DeferReport'
-            }
-            post {
-                always {
-                    junit 'backend/target/surefire-reports/TEST-*IT.xml'
-                }
-            }
-        }
-
-        stage('Selenium E2E') {
+        stage('Test preflight') {
+            when { expression { env.LS_CI_MODE != 'DOCS' } }
             steps {
                 powershell '''
                     $ErrorActionPreference = 'Stop'
@@ -145,16 +159,47 @@ call npm ci --include=dev
                     $listeners | Select-Object LocalPort,OwningProcess
                     if ($listeners.Count) { throw 'LiftSafe port occupied' }
                 '''
-                bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File backend/integration.ps1 -E2E -Coverage'
+            }
+        }
+
+        stage('Isolated tests') {
+            when { expression { env.LS_CI_MODE != 'DOCS' } }
+            parallel {
+                stage('Integration Test') {
+                    steps {
+                        bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File backend/integration.ps1 -Coverage -DeferReport'
+                    }
+                }
+                stage('Selenium A') {
+                    steps {
+                        bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File backend/integration.ps1 -E2E -Coverage -Group A'
+                    }
+                }
+                stage('Selenium B') {
+                    steps {
+                        bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File backend/integration.ps1 -E2E -Coverage -Group B'
+                    }
+                }
             }
             post {
                 always {
-                    junit 'backend/target/surefire-reports/TEST-*E2E.xml'
+                    bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 collect'
+                    junit 'backend/target/surefire-reports/TEST-*IT.xml,backend/target/surefire-reports/TEST-*E2E.xml'
                 }
             }
         }
 
+        stage('FAST analysis') {
+            when { expression { env.LS_CI_MODE == 'FAST' } }
+            steps {
+                bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 analysis'
+                bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 tests'
+                bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 fast'
+            }
+        }
+
         stage('Coverage') {
+            when { expression { env.LS_CI_MODE == 'FULL' } }
             steps {
                 dir('backend') {
                     bat 'call mvn -B jacoco:merge@combined jacoco:report'
@@ -164,6 +209,7 @@ call npm ci --include=dev
         }
 
         stage('AI Agent') {
+            when { expression { env.LS_CI_MODE == 'FULL' } }
             steps {
                 catchError(buildResult: 'FAILURE', stageResult: 'FAILURE', catchInterruptions: false) {
                     timeout(time: 5, unit: 'MINUTES') {
@@ -185,12 +231,14 @@ call npm ci --include=dev
         }
 
         stage('Quality Dashboard') {
+            when { expression { env.LS_CI_MODE == 'FULL' } }
             steps {
                 bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 dashboard'
             }
         }
 
         stage('Quality Gate') {
+            when { expression { env.LS_CI_MODE == 'FULL' } }
             steps {
                 bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 gate'
                 script {
@@ -203,6 +251,7 @@ call npm ci --include=dev
         }
 
         stage('Deploy') {
+            when { expression { env.LS_CI_MODE == 'FULL' } }
             environment {
                 LIFTSAFE_DEPLOY_ENABLED = 'true'
                 LIFTSAFE_DEPLOY_REF = 'origin/main'
@@ -238,6 +287,10 @@ call npm ci --include=dev
     post {
         always {
             script {
+                if (env.LS_CI_MODE != 'FULL') {
+                    echo "No release for $env.LS_CI_MODE"
+                    return
+                }
                 if (env.LIFTSAFE_OBSERVE == 'true' && fileExists('ai-agent/reports/changes.txt')) {
                     catchError(buildResult: 'FAILURE', catchInterruptions: false) {
                         bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 diagnose'
@@ -266,10 +319,10 @@ call npm ci --include=dev
                     bat returnStatus: true, script: 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 dashboard'
                 }
             }
-            archiveArtifacts artifacts: 'backend/target/surefire-reports/TEST-*.xml,backend/target/failsafe-reports/TEST-*.xml,backend/target/e2e-vite.log,backend/target/jacoco*.exec,backend/target/site/jacoco/**,backend/target/site/quality-dashboard/**,ai-agent/reports/*.html,ai-agent/reports/*.json,ai-agent/reports/review/*.java,ai-agent/reports/repairs/*.java,ai-agent/reports/releases/*.zip', allowEmptyArchive: true
+            archiveArtifacts artifacts: 'backend/target/surefire-reports/TEST-*.xml,backend/target/failsafe-reports/TEST-*.xml,backend/target/e2e-vite*.log,backend/target/jacoco*.exec,backend/target/site/jacoco/**,backend/target/site/quality-dashboard/**,ai-agent/reports/*.html,ai-agent/reports/*.json,ai-agent/reports/review/*.java,ai-agent/reports/repairs/*.java,ai-agent/reports/releases/*.zip', allowEmptyArchive: true
         }
         success {
-            echo 'LiftSafe CI kontrolleri geçti. Dağıtım sonucu için deployment.json dosyasına bakın.'
+            echo "LiftSafe CI PASS ($env.LS_CI_MODE)"
         }
         failure {
             echo 'LiftSafe CI başarısız. Hatanın ayrıntıları için başarısız aşamanın Jenkins konsol çıktısını inceleyin.'

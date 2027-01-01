@@ -1,5 +1,7 @@
 # Selenium
 
+[PDD-088-C](../../docs/reports/088-C-jenkins.md) · FAST 9+9 · FULL 20+30 · [Seçim](../../ai-agent/selenium.json)
+
 [PDD-057](../history/README.md#pdd-057) · C2–C4 senaryolarını ad ve numarayla eşleştir. Toplam geçişten bireysel sonuç çıkarma.
 
 Uygulama · [SirketAdminLayout](../../frontend/src/layouts/SirketAdminLayout.jsx) · [SuperAdminLayout](../../frontend/src/layouts/SuperAdminLayout.jsx)

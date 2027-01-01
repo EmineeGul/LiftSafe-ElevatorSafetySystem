@@ -18,7 +18,7 @@ class ReleaseTests(unittest.TestCase):
         self.reports = self.root/"reports"
         self.reports.mkdir()
         for item in (patch.object(d,"PROJECT",self.root), patch.object(d,"REPORTS",self.reports),
-                     patch.dict(os.environ,JOB_NAME="local",BUILD_NUMBER="7",GIT_COMMIT="b"*40,
+                     patch.dict(os.environ,LS_CI_MODE="FULL",JOB_NAME="local",BUILD_NUMBER="7",GIT_COMMIT="b"*40,
                                 LIFTSAFE_DEPLOY_ENABLED="false",LIFTSAFE_GATE_PASSED="true")):
             item.start()
             self.addCleanup(item.stop)
@@ -36,6 +36,11 @@ class ReleaseTests(unittest.TestCase):
         self.previous = dict(commit="a"*40,version="6-"+"a"*12,index="c"*64,backend="d"*64)
 
     def test_missing_target_never_connects(self):
+        for mode in ("FAST", "DOCS"):
+            with patch.dict(os.environ, LS_CI_MODE=mode):
+                for fallback in (False, True):
+                    with self.assertRaisesRegex(d.Stop, "full_only"):
+                        d.run(fallback)
         path, _ = d.package(self.root,self.release,self.reports/"releases")
         (self.reports/"quality-gate.json").write_text(json.dumps(
             dict(self.release,status="PASS",archive=d.sha(path.read_bytes()))))

@@ -96,3 +96,5 @@ Her modülde kapsamdan gereksinimlere, yetkiye, iş kurallarına, kaynaklara ve 
 [PDD-088-A · Jenkins #79](history/README.md#pdd-088-a) · Gate PASS · Deploy BLOCKED
 
 [PDD-088-B · #76–80 süreleri ve Docker](history/README.md#pdd-088-b) · #80 PASS · 22/22
+
+[PDD-088-C · FAST ve FULL](history/README.md#pdd-088-c) · 18/50 Selenium · İzole paralel gruplar

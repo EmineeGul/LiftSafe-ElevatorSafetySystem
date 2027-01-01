@@ -189,6 +189,7 @@ def save(report):
 
 
 def run(fallback=False):
+    require(os.getenv("LS_CI_MODE", "FULL") == "FULL", "full_only")
     start = time.monotonic()
     report = dict(status="BLOCKED", reason="gate_not_passed", checks={}, rollback="NOT_RUN")
     try:

@@ -6,6 +6,7 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 
 | PDD numarası | Başlık | Tarih | İlgili modül | Prompt dosyası | İlgili rapor | Durum |
 | --- | --- | --- | --- | --- | --- | --- |
+| PDD-088-C | FAST ve FULL | 2027-01-01 | CI | [Prompt](088-C-jenkins.md) | [Rapor](../reports/088-C-jenkins.md) | Yerel testler · Jenkins süreleri bekleniyor |
 | PDD-088-B | Jenkins süreleri | 2027-01-01 | DevOps | [Prompt](088-B-jenkins.md) | [Rapor](../reports/088-B-jenkins.md) | #80 PASS · 22/22 |
 | PDD-088-A | Jenkins #79 | 2027-01-01 | DevOps | [Prompt](088-A-jenkins.md) | [Rapor](../reports/088-A-jenkins.md) | Test PASS · Deploy BLOCKED |
 | PDD-001 | Proje Başlangıcı ve Katmanlı Mimari | 12.12.2026 | Proje altyapısı | [Prompt](001-proje-baslangici-ve-katmanli-mimari.md) | [Rapor](../reports/PDD-001-rapor-01.md) | Geçmiş geliştirme |

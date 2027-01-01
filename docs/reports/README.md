@@ -1,5 +1,7 @@
 # Geliştirme raporları
 
+[PDD-088-C · FAST ve FULL](088-C-jenkins.md)
+
 [PDD-088-B · Jenkins süreleri](088-B-jenkins.md)
 
 [PDD-088-A · Jenkins #79](088-A-jenkins.md)

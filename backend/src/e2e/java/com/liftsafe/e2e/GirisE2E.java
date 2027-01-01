@@ -28,6 +28,7 @@ abstract class E2EDestek {
     }
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry r) {
+        r.add("server.address", () -> HOST);
         int port = Integer.parseInt(System.getenv("PDD_IZOLE_PORT"));
         if (port < 10000) throw new IllegalArgumentException();
         String url = "jdbc:postgresql://127.0.0.1:" + port + "/pdd044_test";
@@ -46,13 +47,14 @@ abstract class E2EDestek {
 
     @org.springframework.boot.test.web.server.LocalServerPort int port;
     static Process vite;
-    static final String BASE = "http://127.0.0.1:5175";
+    static final String HOST = "B".equals(System.getenv("PDD_E2E_GROUP")) ? "127.0.0.2" : "127.0.0.1";
+    static final String BASE = "http://" + HOST + ":5175";
 
     void frontend() throws Exception {
         if (vite != null && vite.isAlive()) return;
         var log = new java.io.File("target/e2e-vite.log").getAbsoluteFile();
         vite = new ProcessBuilder("node","e2e.mjs",String.valueOf(port))
-                .directory(new java.io.File("../frontend")).redirectErrorStream(true).redirectOutput(log).start();
+                .directory(new java.io.File(System.getenv().getOrDefault("PDD_FRONTEND", "../frontend"))).redirectErrorStream(true).redirectOutput(log).start();
         for (var proc = vite.toHandle(); proc.parent().isPresent(); proc=proc.parent().orElseThrow()) {
             System.out.println("E2E pid="+proc.pid()+" parent="+proc.parent().orElseThrow().pid()
                     +" start="+proc.info().startInstant()+" command="+proc.info().command());

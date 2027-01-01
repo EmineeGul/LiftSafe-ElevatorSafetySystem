@@ -5,6 +5,7 @@ from pathlib import Path
 from unittest.mock import Mock
 
 from analysis import analyze, suggest
+from ci_scope import classify, fingerprint
 from inventory import inventory
 
 
@@ -38,6 +39,22 @@ class AnalysisTests(unittest.TestCase):
                          {"A": "partial", "B": "missing"})
 
     def test_selection(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            code = root/"Jenkinsfile"
+            code.write_text("one")
+            baseline = "FULL " + fingerprint(root)
+            (root/"README.md").write_text("docs")
+            current = fingerprint(root)
+            self.assertTrue(classify(["README.md", "docs/reports/088-C.md"], baseline, current))
+            for paths in ([], [""], ["README.md", "Jenkinsfile"], ["docs/prompts/../app.md"],
+                          ["docs/testing/04.md"], ["docs/reports/x.md\n"], ["docs/reports/x.md.exe"]):
+                self.assertFalse(classify(paths, baseline, current))
+            self.assertFalse(classify(["README.md"], "FAST", current))
+            code.write_text("two")
+            self.assertFalse(classify(["README.md"], baseline, fingerprint(root)))
+            code.unlink()
+            self.assertFalse(classify(["README.md"], baseline, fingerprint(root)))
         req = {k: dict(methods=[], expected=k) for k in
                ("PDD-041-K", "Bakim", "Denetim", "Ariza", "Yetki")}
         gaps = analyze(req, {}, ["src/Ariza.java"], ["Denetim"])
