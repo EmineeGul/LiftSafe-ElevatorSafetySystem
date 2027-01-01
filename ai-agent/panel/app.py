@@ -341,7 +341,11 @@ else:
         rows = c.history(c.HISTORY if db=="Ajan geçmişi" else c.DB)
         for title,data in rows.items():
             st.subheader(title)
-            table(data)
+            if title == "GitHub PR":
+                st.dataframe(data, hide_index=True, width="stretch",
+                             column_config={"GitHub": st.column_config.LinkColumn("GitHub")})
+            else:
+                table(data)
         if not rows:
             st.info("Görüntülenecek geçmiş yok.")
     except (sqlite3.Error, OSError):

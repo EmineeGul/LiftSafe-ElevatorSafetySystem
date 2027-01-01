@@ -181,3 +181,8 @@ PDD-061-H **PARTIAL** · Satır kapsamı %75,48’den %76,22’ye yükseldi. V29
 [PDD-081-B · Teslim kontrolü ve demo](docs/reports/081-B-final.md) · #75 FAILURE, Gate BLOCKED, Deploy atlandı. 081-B kontrolünde 8185 erişilemedi. [376 madde](docs/reports/081-B-matris.md) · 280 doğrulanmış, 50 kısmi, 46 eksik.
 
 [PDD-081-A · Final teknik raporu](docs/reports/081-A-jenkins.md) · #74 CI/CD PASS, 666/666, AI 5/5, blue o tarihte sağlıklı. Genel durum PARTIAL. 96 gereksinim kısmi veya eksik.
+
+
+## PDD-089-A/B · Otomatik test PR’ları
+
+[Kurulum ve onay](ai-agent/README.md#pdd-089-ab) · [Doğrulama raporu](docs/reports/089-AB-pr.md). Canlı yayın varsayılan olarak kapalıdır.

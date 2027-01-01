@@ -508,3 +508,9 @@ Ortak kontroller · [Jenkinsfile](../Jenkinsfile) · [pom](../backend/pom.xml) �
 | [PDD-025](history/README.md#pdd-025) | [V-Yazılım doğrulama](../LiftSafe%20Vizyon%20ve%20Kapsam%20Belgesi.md) (L26) | [#77 JaCoCo](http://127.0.0.1:8080/job/LiftSafe-CI-CD/77/artifact/backend/target/site/jacoco/jacoco.xml) · [Kalite raporu](http://127.0.0.1:8080/job/LiftSafe-CI-CD/77/artifact/backend/target/site/quality-dashboard/index.html) · 42 XML / 666 test | Doğrulanmış · [Eşleme](084-inceleme.md#r96) |
 | [PDD-054](history/README.md#pdd-054) | [PDD-054-Flyway](../docs/testing/04-gereksinim-test-izlenebilirligi.md) (L190) | [LiftSafeIT#migrations](../backend/src/test/java/com/liftsafe/integration/LiftSafeIT.java) · 1 | Doğrulanmış |
 | [PDD-078](history/README.md#pdd-078) | [U-ReviewTest.mockitoBoundary](../docs/testing/02-unit-test-envanteri.md) (L298) | [ReviewTest#mockitoBoundary](../backend/src/test/java/com/liftsafe/service/ReviewTest.java) · 1 | Doğrulanmış |
+
+
+[PDD-089-A · Eksik test PR](ai-agent/pull-requests.md) → [Yayıncı](../ai-agent/pull_requests.py) → [Testler](../ai-agent/test_pull_requests.py) → [Rapor](../docs/reports/089-AB-pr.md)
+
+
+[PDD-089-B · Test onarım PR](ai-agent/pull-requests.md) → [Yayıncı](../ai-agent/pull_requests.py) → [Testler](../ai-agent/test_pull_requests.py) → [Rapor](../docs/reports/089-AB-pr.md)

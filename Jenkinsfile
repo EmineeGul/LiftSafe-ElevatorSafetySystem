@@ -305,6 +305,18 @@ call npm ci --include=dev
                         }
                     }
                 }
+                // Trusted main-only job. Enable only after repository owner approval.
+                if (env.LS_PR_ENABLED == 'true' && env.LS_PR_REPO &&
+                        env.LIFTSAFE_OBSERVE == 'true' && env.GIT_BRANCH == 'origin/main' &&
+                        !env.CHANGE_ID && (!env.BRANCH_NAME || env.BRANCH_NAME == 'main') &&
+                        ((env.LIFTSAFE_GATE_PASSED == 'true' && fileExists('ai-agent/reports/review/ReviewTest.java')) ||
+                         fileExists('ai-agent/reports/repairs/ReviewTest.java'))) {
+                    catchError(buildResult: 'UNSTABLE', catchInterruptions: false) {
+                        withCredentials([string(credentialsId: 'liftsafe-test-pr', variable: 'LS_PR_TOKEN')]) {
+                            bat '@powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 publishPR'
+                        }
+                    }
+                }
                 if (!fileExists('ai-agent/reports/results.json')) {
                     writeFile file: 'ai-agent/reports/results.json', text: '{"gate":"BLOCKED","reason":"incomplete_agent"}'
                     if (!fileExists('ai-agent/reports/index.html')) {

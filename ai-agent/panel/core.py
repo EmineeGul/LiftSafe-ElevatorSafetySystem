@@ -102,6 +102,7 @@ def history(path):
     if not path.is_file():
         return {}
     queries = {
+        "GitHub PR": "SELECT build AS Jenkins, requirement AS Gereksinim, branch AS Dal, status AS Durum, proof AS Kanıt, url AS GitHub FROM agent_pr ORDER BY rowid DESC",
         "Çalışmalar": "SELECT at AS Tarih, duration_ms AS Milisaniye FROM runs ORDER BY at DESC",
         "Senaryolar": "SELECT requirement AS Gereksinim, rule AS Kural, status AS Sonuç FROM scenarios ORDER BY rowid DESC",
         "Kusurlar": "SELECT requirement AS Gereksinim, state AS Durum, hits AS Tekrar FROM defects ORDER BY last_seen DESC",

@@ -176,3 +176,6 @@ Her raporu `PDD-001-rapor-01.md` biçiminde adlandırın. Aynı PDD kaydına ait
 [PDD-068-G](../prompts/068-G-platform-kritik.md) · [Kritik hesap yönetimi](068-G-platform-kritik.md) · Derleme PASS
 
 [PDD-068-H](../prompts/068-H-platform-dogrulama.md) · [Kullanıcı yönetimi doğrulaması](068-H-platform-dogrulama.md) · 487 birim ve 128 entegrasyon geçti. 20 önceki Selenium sonucu korundu.
+
+
+[PDD-089-A/B · Otomatik test PR’ları](089-AB-pr.md)

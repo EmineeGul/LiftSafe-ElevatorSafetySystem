@@ -165,3 +165,13 @@ Kontrol kökeninde `/v1/liftsafe/` altında HTTP 200 ve JSON yanıtı beklenir. 
 Çevrimdışı kontrol için ai-agent dizininde `python -B -m unittest test_deployment` çalıştırın.
 
 [PDD-078-C](../docs/reports/078-C-panel.md) · Docker istemcisi hazırlanan girdileri geçici anonim birime kopyalar. Çalıştırıcı /input bağlantısının salt okunur olduğunu denetler. Canlı sınama için ai-agent dizininde `python -B -m unittest live_review_box` çalıştırılır.
+
+
+## PDD-089-A/B
+
+1. Yalnızca güvenilir origin/main işinde, ayrı Jenkins ajanında çalıştırın. PR ve ai/* dallarına credential vermeyin. Ana dalda zorunlu insan incelemesi ve durum kontrolleri tanımlayın. Botun korumaları atlamasına izin vermeyin.
+2. Yalnızca LiftSafe deposu için süreli fine-grained token kullanın. Contents ve Pull requests için Read and write, Metadata için Read yeterli olacak şekilde sınırlandırın. Jenkins’te ilgili iş klasöründe Secret text kimliğini `liftsafe-test-pr` olarak kaydedin. Değeri parametreye veya dosyaya koymayın.
+3. Güvenilir iş ortamında `LS_PR_REPO=owner/repo` ve çalışma alanı dışında kalıcı, panelin de okuyabildiği aynı `LIFTSAFE_AGENT_DB` yolunu ayarlayın. İlk gerçek PR için açık onay alıncaya dek `LS_PR_ENABLED` tanımsız kalsın. Onaydan sonra `true` yapıldığında sonraki uygun FULL çalışmaları otomatik yayın yapar. FAST yayın yapmaz.
+4. Panelde Bellek → Ajan geçmişi → GitHub PR tablosu son yayın sonucunu ve bağlantıyı gösterir. Sonraki kapanış ve merge durumları sorgulanmaz. Aynı depoda değişiklik veya ana dal revizyonu başına tek deneme vardır. reserved, failed veya unauthorized durumunda otomatik tekrar yoktur. Yeniden deneme öncesi uzak dalı, PR’ı ve SQLite kaydını birlikte inceleyin. Kısmi hatada dal kalabilir.
+
+[Doğrulama kapsamı ve sınırlamalar](../docs/reports/089-AB-pr.md)

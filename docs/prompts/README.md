@@ -6,6 +6,8 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 
 | PDD numarası | Başlık | Tarih | İlgili modül | Prompt dosyası | İlgili rapor | Durum |
 | --- | --- | --- | --- | --- | --- | --- |
+| PDD-089-A | Eksik test PR | 2027-01-01 | AI Agent | [Prompt](089-AB-pr.md) | [Rapor](../reports/089-AB-pr.md) | Yerel doğrulama · canlı yayın kapalı |
+| PDD-089-B | Test onarım PR | 2027-01-01 | AI Agent | [Prompt](089-AB-pr.md) | [Rapor](../reports/089-AB-pr.md) | Yerel doğrulama · canlı yayın kapalı |
 | PDD-088-D | #82 arşiv denetimi | 2027-01-01 | CI | [Prompt](088-D-jenkins.md) | [Rapor](../reports/088-D-jenkins.md) | FULL PASS · SQLite BLOCKED · Mutasyon SKIPPED |
 | PDD-088-C | FAST ve FULL | 2027-01-01 | CI | [Prompt](088-C-jenkins.md) | [Rapor](../reports/088-C-jenkins.md) | FULL #82 doğrulandı · FAST yerel |
 | PDD-088-B | Jenkins süreleri | 2027-01-01 | DevOps | [Prompt](088-B-jenkins.md) | [Rapor](../reports/088-B-jenkins.md) | #80 PASS · 22/22 |

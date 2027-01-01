@@ -100,3 +100,6 @@ Her modülde kapsamdan gereksinimlere, yetkiye, iş kurallarına, kaynaklara ve 
 [PDD-088-C · FAST ve FULL](history/README.md#pdd-088-c) · 18/50 Selenium · İzole paralel gruplar
 
 [PDD-088-D · #82 FULL SUCCESS](../docs/reports/088-D-jenkins.md) · 738 PASS · 306,361 sn
+
+
+[PDD-089-A/B · Test PR’ları](ai-agent/pull-requests.md)

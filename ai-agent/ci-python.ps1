@@ -1,4 +1,4 @@
-param([Parameter(Mandatory)][ValidateSet('check','scope','collect','fast','coverage','analysis','tests','generate','verify','diagnose','advise','repair','deploy','deployFallback','runner','dashboard','gate')][string]$Task)
+param([Parameter(Mandatory)][ValidateSet('check','scope','collect','fast','coverage','analysis','tests','generate','verify','diagnose','advise','repair','deploy','deployFallback','runner','dashboard','gate','publishPR')][string]$Task)
 $ErrorActionPreference = 'Stop'
 
 # Embedded Python has no venv and does not add the script directory to sys.path.
@@ -16,6 +16,7 @@ if ($Task -eq 'check') {
     & $python -I -B -X utf8 -c 'import sys,sqlite3,ssl,tomllib,unittest; print(sys.version); sys.exit(int(sys.version_info < (3,12)))'
 } else {
     $scriptFile = switch ($Task) {
+        'publishPR' { "$PSScriptRoot\pull_requests.py" }
         'scope'     { "$PSScriptRoot\ci_scope.py" }
         'dashboard' { "$PSScriptRoot\..\backend\quality.py" }
         'analysis'  { "$PSScriptRoot\analysis.py" }

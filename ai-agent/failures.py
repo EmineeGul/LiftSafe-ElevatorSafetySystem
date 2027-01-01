@@ -223,7 +223,8 @@ def advise():
     schema = dict(type="object",properties=props,required=list(props),additionalProperties=False)
     result = Groq(retry=False).generate("Choose the most evidence-supported action per example. "
         "restore_input restores the exact last successful fixture only. "+json.dumps(evidence,separators=(",",":")),schema)
-    report.update(calls=result["calls"],tokens=result["tokens"],advice_status=result["status"])
+    report.update(calls=result["calls"],tokens=result["tokens"],advice_status=result["status"],
+                  unknown_usage=result.get("unknown_usage", False))
     for category, row in groups.items():
         row["action"] = result.get("data",{}).get(category)
     publish(report)
@@ -250,6 +251,7 @@ def repair():
             dest.mkdir(exist_ok=True)
             with (dest/"ReviewTest.java").open("x",encoding="utf8") as file:
                 file.write(source)
+            row["repair_sha256"] = digest(source)
             row["repair"] = "REVIEW_ONLY"
         except (Blocked, OSError, TypeError, KeyError, subprocess.SubprocessError) as exc:
             row["repair"] = str(exc) if isinstance(exc,Blocked) else type(exc).__name__
