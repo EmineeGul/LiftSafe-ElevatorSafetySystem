@@ -1,12 +1,17 @@
 # LiftSafe – Asansör Güvenlik ve Bakım Uygunluk Denetim Sistemi
 
+**[Final teslim · PDD-096-A](docs/reports/096-A-final.md) · 02.01.2027 · PARTIAL**  
+[Jenkins #96](http://localhost:8080/job/LiftSafe-CI-CD/96/) SUCCESS · 464 JUnit + 82 Python = 546/546 · JaCoCo satır %72,00, dal %47,88 · AI 5/5 · Groq 669 token · Gate PASS · [Canlı sürüm](http://127.0.0.1:8185/release.json) 96-7c285bfa2ed2 · Flyway V44.
+
+## Önceki doğrulamalar
+
 [PDD-094-B · Yerel sonuçlar](docs/reports/094-B-agent.md) · 311 birim, 103 entegrasyon, 50 Selenium. Güncel XML toplamı 464/464. DosyaBicimiTest hedefli koşuda 2/2 geçti. Sınıf kapsamına bir satır ve bir dal eklendi. [169 kaydın sınıflandırması](docs/testing/094-B-siniflandirma.csv)
 
 [PDD-094-A · Jenkins #92](docs/reports/094-A-agent.md) **463/463 JUnit** (310 birim, 103 entegrasyon, 50 Selenium) ve **82/82 Python**. JaCoCo satır %71,99, dal %47,86. [Güncel envanter](docs/testing/094-A.csv) · [Quality Dashboard](backend/target/site/quality-dashboard/index.html)
 
 ## Jenkins CI
 
-[PDD-095-H · Public depo PR kontrolü](docs/reports/095-H-ci.md) — [LiftSafe PR 546](.github/workflows/pr-quality.yml) Windows hosted runner için hazırlandı. İlk gerçek koşu ve zorunlu kontrol ayarı bekleniyor. Main push sonrası canlı FULL ve Docker dağıtımı Jenkins'te kalır.
+[LiftSafe PR 546](.github/workflows/pr-quality.yml) main hedefli PR’larda çalışacak şekilde tanımlı. Actions #3 ve etkin ruleset bağımsız doğrulama bekliyor. Jenkins #96 push ile tetiklendi ve Docker dağıtımı başarılı oldu.
 
 [PDD-095-F · Zorunlu PR kurulumu](docs/reports/095-F-ci.md) — İzole ajan ve GitHub koruması doğrulanana kadar PR işi kapalıdır. Önceki ajan kurulumlarını kullanmayın.
 

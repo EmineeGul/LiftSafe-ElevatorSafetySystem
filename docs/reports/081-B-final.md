@@ -1,6 +1,10 @@
 # PDD-081-B · Final teslim ve demo · 31.12.2026
 
-## Güncel teslim ve demonstrasyon · PDD-081-E
+## Güncel teslim · 02.01.2027
+
+[PDD-096-A gereksinim tablosu ve negatif deney planı](096-A-final.md) · Jenkins #96 SUCCESS, 546/546, Quality Gate PASS, 8185 üzerinde 96-7c285bfa2ed2 doğrulandı. Genel sonuç PARTIAL.
+
+## Tarihsel kayıt · PDD-081-E
 
 **#76 SUCCESS · Genel PARTIAL** · [CI/CD](081-D-jenkins.md) · [Canlı kontrol](081-E-demo.md) · 280 doğrulanmış, 50 kısmi, 46 eksik.
 
