@@ -1,0 +1,63 @@
+id,scope,methods,evidence
+AR-03,direct,Pdd040ArizaTest.yetkisizIstekVeriyeErisemez Pdd040ArizaTest.aktarimFiltreleriVeSirayiKorurSayfaSiniriniKaldirir Pdd040ArizaAktarimiTest.csvRiskliAlaniMetneCevirir Pdd040ArizaAktarimiTest.excelFormulYerineMetinYazarAtamayaSureVermez,"Yetki, sıralama ve filtre parametreleri ile CSV ve Excel hücreleri"
+FR-01,direct,KimlikDogrulamaServisiTest.dogruBilgilerleGirisOturumVeJwtDonmeli GirisE2E.basariliGiris GirisE2E.hataliGiris GirisE2E.cikis,"E-posta ve parola, oturumdaki ad, hatalı parola ve çıkış"
+NFR-01,direct,LiftSafeIT.yeniParolaOzetlenerekSaklanir GuvenlikYapilandirmasiTest.gecerliJwtKabulEdilmeli GuvenlikYapilandirmasiTest.bozukJwtReddedilmeli GuvenlikYapilandirmasiTest.farkliAnahtarlaImzalanmisJwtReddedilmeli GuvenlikYapilandirmasiTest.suresiDolmusJwtReddedilmeli,"Spring BCrypt encoder.matches, HS256, imza ve süre"
+BR-06,direct,AsansorServisiTest.gecerliBilgilerleAsansorOlusturulmali,Yeni kayıt ve DTO için değerlendirilmedi
+BR-08,direct,BakimPlanlamaServisiTest.cakismayiReddeder BakimPlanlamaServisiTest.bitisikGorevYeniPlaniEngellemez BakimArizaE2E.personelCakismasi,"Asansör ve personel için 409, iki bitişik saat örneği ve gerçek atama"
+FR-02,partial,GirisE2E.panelAyarlarVeKullaniciDetayi,"Panelde aktif ve arşiv sayıları var, diğer istatistikler açık"
+FR-16,partial,BakimArizaE2E.personelCakismasi BakimArizaE2E.talimatliBakimPlanlanir,"Teknisyen ve saat var, referans belge zinciri açık"
+NFR-05,partial,FinansIT.auditTekrariTumYazimiGeriAlir FinansIT.eszamanliTahsilattaBakiyeAsilamaz,Geri alma ve yarış ayrı sınanıyor
+DR-01,partial,PlatformE2E.sirketVeIlkYonetici,"Şirket ile ilk yöneticinin rol bağı, diğer roller açık"
+FR-10,partial,UygunlukKarariTest.temizBakimOlumsuzDenetimiGecersizKilmaz UygunlukKarariTest.denetimVeBakimBulgulariKarariBelirler GirisE2E.uygunlukYoneticiOnayi,"Karar tablosu ve onay, tüm değişim akışları kanıtlanmadı"
+NFR-03,partial,DosyaBicimiTest.uyumsuzUzantiReddedilmeli DosyaBicimiTest.uzunDosyaAdindaAltiHarfliUzantiKorunmaz,"Ad ve içerik doğrulaması var, tüm boyut sınırları açık"
+PDD-054-Denetim ve kontrol listesi,partial,LiftSafeIT.denetimSablonuKopyalanir LiftSafeIT.denetimdeKapsamBosOlamaz LiftSafeIT.denetimdeCiftKategoriReddedilir,Şablon ve kategori doğrulamaları
+"PDD-054-JWT, giriş, rol",partial,LiftSafeIT.yanlisParolaOturumAcmaz LiftSafeIT.pasifHesapGirisYapamaz LiftSafeIT.teknisyenKullaniciYonetemez,"Giriş ve rol reddi, eski altı senaryonun tümü doğrulanmadı"
+PDD-054-Profil ve ayarlar,partial,LiftSafeIT.profilAdiGuncellenir LiftSafeIT.profilFotografiSilinir LiftSafeIT.profilParolaDondurmez,"Profil değişikliği ve parola gizliliği, ayarlar açık"
+PDD-054-Şirket ve kullanıcı yönetimi,partial,LiftSafeIT.listeSadeceKendiSirketiniGosterir LiftSafeIT.yoneticiKendiniPasifYapamaz LiftSafeIT.yabanciHesapBulunamaz,"Liste, öz koruma ve yabancı hesap"
+"PDD-055-B · Şirket, roller, BCrypt ve çakışmalar",partial,LiftSafeIT.yeniParolaOzetlenerekSaklanir LiftSafeIT.tekrarGonderimdeTekKullaniciOlusur,Parola özeti ve istek tekrarı
+"PDD-055-E · İlk giriş, pasif hesap",direct,LiftSafeIT.ilkGiristeParolaDegismeli LiftSafeIT.pasifHesapGirisYapamaz,İlk parola değişikliği ve pasif hesap reddi
+PDD-056-B · Şirket izolasyonu ve istatistikler,partial,LiftSafeIT.detaySirketVeRolSiniri,"Şirket sınırı var, istatistikler açık"
+"PDD-056-D/E · Belge erişimi, notlar ve hareketler",partial,LiftSafeIT.detaySirketVeRolSiniri,"Belge ve not reddi var, hareket geçmişi açık"
+"PDD-061-H-Yönetici, rol, oturum",partial,LiftSafeIT.sonYoneticiVeYabanciHesapKorunur,"Son yönetici korunuyor, tüm oturum koşulları açık"
+"PDD-062-H-Servis yetkisi, V34 önkoşulu, tarih sınırı",direct,AbonelikTest.yetkisizIsteklerVeritabaninaUlasmaz AbonelikTest.eksikYonetimSemasiYazmayiEngeller AbonelikTest.gecersizAbonelikDonemindeTrendOkunmaz,"Yetki reddi, paket_yonetim_audit önkoşulu ve dört geçersiz tarih örneği"
+"PDD-066-H-HTTP yetkisi, şirket izolasyonu, filtre ve KPI",partial,LiftSafeIT.denetimKayitlariYetkiIster,"Liste, detay ve rapor 403, filtre ve KPI açık"
+PDD-068-H-merkeziYetki068,direct,LiftSafeIT.merkeziYonetimYetkiIster,Şirket yöneticisi ve teknisyen için merkezi uçlar 403
+PDD-068-H-rolOturumVeMuhur068,direct,LiftSafeIT.rolDegisinceEskiOturumKapanir,"Eski JWT 401, aktör, gerekçe, rol farkı ve kontrol sonucu"
+PDD-068-H-yetkiYukseltme068,direct,LiftSafeIT.yetkiYukseltmeEngellenir,"SUPER_ADMIN isteği 409, teknisyen rolü değişmez"
+PDD-054-Arıza ve müdahale,partial,LiftSafeIT.yabanciArizayaMudahaleEdilemez LiftSafeIT.mudahaleTaslakKaydedilir,Müdahale ve şirket sınırı
+PDD-054-Asansör ve bakım,partial,LiftSafeIT.ayniSirketinAsansorKoduTekrarlanamaz LiftSafeIT.teknisyenBakimiBaslatir,Kod tekrarı ve teknisyen başlangıcı
+PDD-057-B1-Arıza oluştur ve kaydı doğrula,direct,BakimArizaE2E.normalArizaOnaysizKaydedilir,Arıza detay bağlantısı ve PostgreSQL NORMAL kayıt sayısı
+PDD-057-B1-Teknisyen ve şablon seçerek bakım planla,partial,BakimArizaE2E.personelCakismasi,"Personel kaydı doğrulanıyor, seçilen şablon kimliği açık"
+"PDD-066-H-Yazma koruması, bağımsız hata kaydı",partial,LiftSafeIT.denetimKaydiDegistirilemez,"Yazma koruması var, bağımsız hata kaydı açık"
+PDD-054-Flyway,partial,Pdd044MigrationIT.eskiBulguZamaniVeSirketSiniriKorunur,"Sürümlü Flyway geçişleri, genel şema kontrolü açık"
+PDD-055-D · Yükleme güvenliği,partial,LiftSafeIT.sahteResimSaklanmaz,"Sahte resim reddi, diğer dosya durumları açık"
+PDD-055-F · Veri koruma ve şema,partial,Pdd044MigrationIT.eskiBulguZamaniVeSirketSiniriKorunur,"V24 geçişi, geliştirme verisi sayımları açık"
+PDD-056-G · V25 ve veri koruma,partial,Pdd044MigrationIT.eskiBulguZamaniVeSirketSiniriKorunur,"V25 tekrarında sıfır geçiş, geliştirme kayıtları açık"
+PDD-057-B1-Seçilen teknisyenin kimliğini detayda doğrula,partial,GirisE2E.panelAyarlarVeKullaniciDetayi,"Personel detayı açılır, seçilen kimlik karşılaştırılmıyor"
+PDD-057-C1-20. Teknik belge yükleme,direct,GirisE2E.belgeYeniAsansoreBaglanir,"Tescil belgesi seçimi, yükleme ve veritabanı bağı"
+PDD-057-C2-21,partial,BakimArizaE2E.talimatliBakimPlanlanir,"Özel talimat kaydediliyor, PLANLANDI değeri sorgulanmıyor"
+PDD-057-C3-33,partial,DenetimKullaniciE2E.zorunluKontrolKategorisiKaldirilamaz DenetimKullaniciE2E.ekDenetimKategorisiPlanaYansir,"Kategori seçimi var, eski açık ve kapalı bulgu görünürlüğü açık"
+PDD-059-F-Gerekçe ve sütun doğrulama,partial,PlatformSirketTest.gecersizGerekceVeritabaninaUlasmaz,"Gerekçe reddi var, sütun sınaması açık"
+PDD-059-F-V26/V27 geçişi ve audit koruması,direct,Pdd044MigrationIT.eskiBulguZamaniVeSirketSiniriKorunur,"V26/V27 geçişi, durum audit güncelleme, silme ve truncate reddi"
+"PDD-061-H-V29 → V31, geçmiş koruması",direct,Pdd044MigrationIT.eskiBulguZamaniVeSirketSiniriKorunur,"V29 → V31, yönetim audit üzerinde üç yazma engeli"
+"PDD-062-H-V31 → V34, eşzamanlı fiyat yazımı, geçmiş koruması",direct,Pdd044MigrationIT.eskiSozlesmeKorunurVeAyniSurumuTekYazarDegistirir,"V31 → V34, eşzamanlı 200/409, baz bedel ve fiyat geçmişi"
+"PDD-063-H-İade aşamaları, harici teyit ve üst sınır",partial,FinansIT.iadeHariciTeyitBekler FinansIT.kismiVeTamIadeMukkerrerReferans,"Harici teyit ve mükerrer referans, tüm aşamalar açık"
+PDD-068-H-eskiSurum068,direct,LiftSafeIT.eskiSurumleKayitDegismez,Eski sürümlü pasifleştirme 409
+PDD-068-H-sonYonetici068,direct,DenetimKullaniciE2E.sonYoneticiAudit,"Son yönetici aktif, işlem engelleme kaydı mevcut"
+DR-06,partial,BakimRepositoryTest.belgeyiYalnizAyniSirketVeBakimIleEsler,"Şirket ve bakım belge bağı var, atomik plan kaydı açık"
+FR-15,partial,BakimServisiTest.oturumKapsaminiKorur,"Liste, özet ve yaklaşan işler çağrılıyor, filtreler ve altı aylık grafik açık"
+NFR-07,partial,BakimServisiTest.oturumKapsaminiKorur,"Şirket 42 ve varsayılan 1/10 sayfalama, izinli sıralama açık"
+NFR-02,partial,LiftSafeIT.detaySirketVeRolSiniri LiftSafeIT.teknisyenKullaniciYonetemez LiftSafeIT.yabanciAsansorBulunamaz,"Rol ve şirket reddi var, tüm uçlar kanıtlanmadı"
+FR-09,partial,DenetimKullaniciE2E.guvenlikPlani DenetimKullaniciE2E.kritikUyari,"Plan ve kritik uyarı, tüm güvenlik denetimleri açık"
+FR-08,partial,BakimArizaE2E.normalArizaOnaysizKaydedilir BakimArizaE2E.kritikAriza,"Normal ve kritik arıza, tüm yaşam döngüsü açık"
+FR-07,partial,BakimArizaE2E.bakimTamamla BakimArizaE2E.planDuzenle BakimArizaE2E.planGecmisi,"Güncelleme, geçmiş ve tamamlama, diğer bakım akışları açık"
+FR-06,partial,GirisE2E.belgeYeniAsansoreBaglanir LiftSafeIT.asansorBelgeleriSirketleSinirli,"Belge bağlantısı ve şirket sınırı, fotoğraf işlemleri açık"
+PDD-060-E-İlk giriş ve izolasyon,partial,PlatformE2E.sirketVeIlkYonetici,"İlk girişte değişim bayrağı var, oturum ve izolasyon açık"
+"PDD-065-H-Bakım modu, kritik kayıtlar ve şirket sınırı",partial,PlatformPolitikaTest.planliBakimYalnizAraliktaEtkin,"Modun etkinlik aralığı var, kritik kayıtlara etkisi açık"
+"PDD-059-F-KPI girdileri, aylık büyüme ve kota eşikleri",partial,SirketKotasiTest.sirketKotasiKayitTuruneGoreDenetlenir SirketKotasiTest.sinirsizSirketIcinSayimYapilmaz,"Kota sınırı var, aylık büyüme ve KPI açık"
+"PDD-060-E-Yönetici, tekrar ve audit",partial,PlatformE2E.sirketVeIlkYonetici LiftSafeIT.belgeKotaVeAbonelikAyniSirketeBaglanir,"İlk yönetici ve audit bağı var, aynı istek tekrarı açık"
+"PDD-062-H-Durum, ödeme bağımsızlığı ve audit",partial,LiftSafeIT.iptaldeYenilemeKapanir,"İptal ve yenileme durumu var, ödeme bağımsızlığı ve audit açık"
+"PDD-062-H-Paket sürümü, fiyat koruması",partial,Pdd044MigrationIT.eskiSozlesmeKorunurVeAyniSurumuTekYazarDegistirir,"Geçişte baz bedel ve fiyat sürümü var, mevcut sözleşmenin katalog değişimi sonrası bedeli açık"
+"PDD-063-H-MRR/ARR, fatura, tahsilat, vadeler ve maskeleme",partial,FinansTest.tahsilatVeVadeFaturaDurumunuBelirler FinansIT.vadeGunundeBorcGecikmez,"Fatura ve vade durumu var, MRR ve ARR açık"
+"PDD-065-H-Operasyon, bildirim ve yükleme",partial,PlatformPolitikaTest.yalnizSecilenBildirimKapanir,"Bildirim politikası var, yükleme ve operasyon sınırları açık"
+PDD-065-H-İzleme ve iş kuralı sınırları,partial,PlatformPolitikaTest.ayarSinirlariDahilDisiGecersiz,"Ayar sınır değerleri var, izleme akışının tamamı açık"

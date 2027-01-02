@@ -35,6 +35,13 @@ details details{margin-left:14px}pre{white-space:pre-wrap;overflow-wrap:anywhere
 <div class="split"><section><h2>Test grupları</h2><div id="groups"></div><small>Farklı çalıştırmaların XML sonuçları birleştirildi.</small></section>
 <section><div class="flex between"><h2>Kod kapsamı</h2><small id="stamp"></small></div><div class="rings" id="rings"></div><small>JaCoCo oturumu • Kapsanan / ölçülen • <span id="sessions"></span></small></section></div>
 <div id="notes" class="warn"></div>
+<section id="trace094" hidden>
+<h2>PDD-094-C · İzlenebilirlik incelemesi</h2>
+<small>2 Ocak 2027 · Yerel XML ve Jenkins #92 karşılaştırması. Sayılar incelenen kayıtları gösterir, test toplamına eklenmez.</small>
+<p id="trace-counts"></p>
+<details><summary>Kararları göster</summary>
+<table><thead><tr><th>Kayıt</th><th>Önce</th><th>Sonra</th><th>Kanıt ve açık koşul</th></tr></thead><tbody id="trace-rows"></tbody></table>
+</details></section>
 <section><nav id="tabs"></nav><div class="flex"><input type="search" id="query" aria-label="Ara"><select id="filter" aria-label="Filtre"></select><select id="sort" aria-label="Sıralama"></select></div>
 <div id="results"></div></section></main>
 <script>
@@ -44,6 +51,15 @@ const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replac
 const link=(url,title)=>url?'<a target="_blank" rel="noopener" href="'+esc(encodeURI(url))+'">'+title+'</a>':title;
 const colors=['#173c61','#008578','#c23e57','#aa670b','#3372b4'];
 const labels=['Güncel test','Başarılı','Başarısız','Atlanan'];
+if(data.trace094?.length){
+  const names={missing:'Eksik',partial:'Kısmi',verified:'Doğrulandı',header:'Tablo başlığı'};
+  const countAt=(i,key)=>data.trace094.filter(row=>row[i]===key).length;
+  el('trace-counts').textContent=Object.entries(names).map(([key,label])=>
+    label+' '+countAt(1,key)+' → '+countAt(2,key)).join(' · ');
+  put('trace-rows',data.trace094.map(([id,before,after,note])=>
+    '<tr>'+[id,names[before],names[after],note].map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join(''));
+  el('trace094').hidden=false;
+}
 const tests=data.suites.flatMap(s=>s.tests.map(([name,status,detail])=>({...s,name:s.name+'.'+name,status,detail})));
 const currentTests=tests.filter(t=>!t.old);
 const approved=currentTests.find(t=>t.name==='com.liftsafe.service.DosyaBicimiTest.uzunDosyaAdindaAltiHarfliUzantiKorunmaz');

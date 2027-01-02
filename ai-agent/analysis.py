@@ -111,8 +111,10 @@ def analyze(entries, tests, changes=(), regressions=()):
             indirect.update(index[cls])
         bad = [tid for tid in ids if tests[tid]["status"] != "pass"]
         count = req.get("executions")
+        mismatch = ((count is not None and count != len(ids)) or
+                    any(len(index[m]) != n for m, n in req.get("method_counts", {}).items()))
         complete = (ids and not req.get("mapping_incomplete") and not missing and not bad and not req.get("classes")
-                    and (count is None or len(ids) == count))
+                    and not mismatch)
         status = "verified" if complete else "partial" if ids or indirect else "missing"
         priority = req["priority"]
         impacted = module in touched or bool(set(areas(key+" "+req["expected"]+" "+" ".join(methods))) & touched)
@@ -123,7 +125,7 @@ def analyze(entries, tests, changes=(), regressions=()):
                  else "access" if re.search(CRITICAL.lower(), text) else "workflow")
         gaps.append(dict(id=key, module=module, priority=priority, status=status, topic=topic,
                          evidence=ids, indirect=sorted(indirect-set(ids)), missing_methods=missing,
-                         nonpassing=bad, count_mismatch=count is not None and count != len(ids),
+                         nonpassing=bad, count_mismatch=mismatch,
                          mandatory=mandatory, regression=key in regressions,
                          impacted=impacted, selected=selected))
     return sorted(gaps, key=lambda g: (not g["mandatory"], not g["impacted"], g["priority"],

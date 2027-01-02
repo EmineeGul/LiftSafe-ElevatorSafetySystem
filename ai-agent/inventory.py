@@ -1,4 +1,5 @@
 """Offline evidence collection. Never read XML properties or test output into reports."""
+import csv
 import re
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -96,6 +97,8 @@ def catalog():
                 parents=sorted(set(re.findall(RID, refs))), executions=count)
 
     section = ""
+    screens = {"PDD-057-C2": "BakimArizaE2E", "PDD-057-C3": "DenetimKullaniciE2E",
+               "PDD-057-C4": "PlatformE2E"}
     for source, line in lines(TRACE):
         if line.startswith("## "):
             match = re.search(r"PDD-(\d+)(?:-([A-Z]\d?))?", line)
@@ -106,6 +109,14 @@ def catalog():
         if not section or len(row) not in (2, 3) or row[0] == "Gereksinim" or row[0].startswith("-"):
             continue
         number = int(section[4:7])
+        if section in screens and len(row) == 3:
+            if row[0] == "No":
+                continue
+            key = section+"-"+row[0]
+            if not row[0].isdigit() or key in entries:
+                raise ValueError(key)
+            entries[key] = dict(source=source, expected=row[2], methods=[screens[section]+"."+row[1]])
+            continue
         if section == "PDD-068-H" and len(row) == 3:
             method = row[1].split()[0]
             if method.endswith("068") or method == "migrations":
@@ -181,6 +192,22 @@ def catalog():
             item["mapping_incomplete"] = True
         if "classes" in item:
             item["classes"] = [x for x in item["classes"] if x in classes]
+    # Reviewed links describe intent. Only analyze() can credit successful executions.
+    with (ROOT/"docs/testing/094-C-eslemeler.csv").open(encoding="utf-8-sig") as f:
+        seen = set()
+        for link in csv.DictReader(f):
+            key, scope = link["id"], link["scope"]
+            methods = link["methods"].split()
+            if (key in seen or scope not in {"direct", "partial"} or not methods
+                    or not set(methods) <= baseline.keys()):
+                raise ValueError(key)
+            seen.add(key)
+            item = entries[key]
+            item.update(methods=sorted(set(item["methods"] + methods)),
+                        mapping_incomplete=scope == "partial", evidence_note=link["evidence"])
+            if scope == "direct":
+                item.pop("classes", None)
+                item["method_counts"] = {m: baseline[m][2] for m in item["methods"]}
     for method, (source, group, count) in baseline.items():
         cls = method.split(".")[0]
         parents = [k for k, v in entries.items() if re.fullmatch(RID, k) and cls in v.get("classes", [])]

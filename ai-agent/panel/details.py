@@ -29,7 +29,9 @@ def explain(x,req,sources):
     if x["status"] == "verified":
         return "Doğrulandı","Eşlenen testlerin tamamı başarılı."
     why = []
-    if req.get("mapping_incomplete"):
+    if req.get("evidence_note"):
+        why.append(req["evidence_note"])
+    elif req.get("mapping_incomplete"):
         why.append("Geçmiş eşlemenin bir bölümü güncel envanterde yok. Kural için yeni kanıt gerekli.")
     absent = []
     for method in x["missing_methods"]:
@@ -43,7 +45,10 @@ def explain(x,req,sources):
     if x["nonpassing"]:
         why.append("Başarılı olmayan sonuçlar · "+", ".join(x["nonpassing"]))
     if x["count_mismatch"]:
-        why.append(f'Beklenen çalıştırma {req.get("executions")}, bulunan {len(x["evidence"])}.')
+        if req.get("method_counts"):
+            why.append("Metot bazında beklenen çalıştırmalar uyuşmuyor · " + str(req["method_counts"]))
+        else:
+            why.append(f'Beklenen çalıştırma {req.get("executions")}, bulunan {len(x["evidence"])}.')
     if req.get("classes") or not req.get("methods"):
         why.append("Sınıf veya modül ilişkisi tek başına yeterli değil. Doğrudan metot eşlemesi gerekli.")
     return ("Test kaynağı eksik" if absent else "Başarısız sonuç" if x["nonpassing"] else "Kanıt eksik")," ".join(why)

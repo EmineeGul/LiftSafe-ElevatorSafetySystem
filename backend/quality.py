@@ -3,6 +3,7 @@ from datetime import datetime
 from pathlib import Path
 from xml.etree import ElementTree as ET
 import json
+import csv
 import re
 
 base = Path(__file__).resolve().parent
@@ -115,6 +116,11 @@ if 'Selenium' not in groups and any(s['group'] == 'Selenium' for s in suites):
 data = dict(groups=groups, suites=suites, packages=packages, notes=notes, index=index, date=date(stamp),
             generated=date(datetime.now().timestamp()), counts=counters(root) if root is not None else [])
 output.parent.mkdir(parents=True, exist_ok=True)
+audit = base.parent / 'docs/testing/094-C-kararlar.csv'
+if audit.is_file():
+    with audit.open(encoding='utf-8-sig', newline='') as f:
+        data['trace094'] = [[row['Kimlik'], row['Önce'], row['Sonra'], row['Karar']]
+                            for row in csv.DictReader(f)]
 template = (base/'quality.html').read_text(encoding='utf8')
 output.write_text(template.replace('__DATA__', json.dumps(data).replace('<', r'\u003c')), encoding='utf8')
 print(output, len(packages), sum(len(s['tests']) for s in suites), notes)
