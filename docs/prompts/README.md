@@ -6,6 +6,7 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 
 | PDD numarası | Başlık | Tarih | İlgili modül | Prompt dosyası | İlgili rapor | Durum |
 | --- | --- | --- | --- | --- | --- | --- |
+| PDD-095-A | Korumalı main ve PR FULL | 2027-01-02 | CI/CD | [Prompt](095-A-ci.md) | [Rapor](../reports/095-A-ci.md) | Yerel doğrulama geçti · canlı kurulum bekliyor |
 | PDD-094-B | Onaylı DosyaBicimi testi | 2027-01-02 | AI Agent | [Prompt](094-B-agent.md) | [Rapor](../reports/094-B-agent.md) | Surefire 2/2 · +1 satır ve dal · SYSTEM erişimi sınırlı |
 | PDD-094-A | AI Agent kapsam ve final doğrulaması | 2027-01-02 | AI Agent | [Prompt](094-A-agent.md) | [Rapor](../reports/094-A-agent.md) | #92 SUCCESS · Docker geçti · Kalıcı ekleme onay bekliyor |
 | PDD-093-D | Selenium ekran ve işlem kapsamı | 2027-01-02 | E2E | [Prompt](093-D-selenium.md) | [Rapor](../reports/093-D-selenium.md) | FULL 50/50 · FAST 19/19 |

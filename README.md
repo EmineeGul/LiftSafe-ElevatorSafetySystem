@@ -6,14 +6,14 @@
 
 ## Jenkins CI
 
-GitHub push ve manuel varsayılan **FULL**. Jenkins’te *Build with Parameters → CI_MODE → FAST* seçimi yalnız manuel çalışır.
+[PDD-095-A · Kurulum ve doğrulama](docs/reports/095-A-ci.md) — Feature → PR → Jenkins FULL (546 test) → Quality Gate → insan onayı → main üzerinde yeniden FULL → deploy. Koruma ve tetikleyiciler manuel kurulum bekliyor. FAST yalnız manuel çalışır.
 
 | Test envanteri | Unit / integration / Selenium / Python | AI ve dağıtım |
 |---|---|---|
 | FAST | 311 / 103 / 19 / 82 | Değişiklik ve zorunlu senaryo analizi. Groq ve deploy kapalı. |
 | FULL | 311 / 103 / 50 / 82 | AI Agent, mutasyon, Quality Gate ve mevcut dağıtım koşulları korunur. |
 
-Yalnız kök README veya docs/prompts ve docs/reports altındaki doğrudan Markdown dosyalarını değiştiren push, son başarılı FULL girdileriyle eşleşirse DOCS olarak geçer. Belirsiz kapsam FULL çalıştırır. FAST ve DOCS kapsam karşılaştırmasına temel olmaz.
+PR ve main push için belge değişiklikleri de FULL çalışır. FAST ve DOCS zorunlu `jenkins/liftsafe-full` durumunu yazamaz.
 
 [Selenium grupları ve ölçüm](docs/reports/088-C-jenkins.md) · [Kritik seçim](ai-agent/selenium.json)
 
@@ -39,7 +39,7 @@ Yalnız kök README veya docs/prompts ve docs/reports altındaki doğrudan Markd
 
 LiftSafe, asansörlerin bakım kayıtları, arıza geçmişleri ve güvenlik kontrol listeleri üzerinden kullanım uygunluğunun değerlendirilmesini amaçlayan web tabanlı bir uygulamadır. Proje, yazılım test otomasyonu ve CI/CD süreçleri odaklı geliştirilecektir.
 
-Jenkins CI/CD entegrasyonu ve otomatik tetikleme için GitHub webhook’u yapılandırıldı.
+PDD-095-A geçişinde mevcut push webhook’una ayrı bir PR tetikleyicisi eklenmelidir.
 
 ## PDD-067-I · Jenkins kalite kontrolleri
 

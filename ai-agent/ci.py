@@ -183,7 +183,7 @@ def gate():
     records, excluded = inventory(TARGET)
     groups = Counter(t["group"] for t in records.values())
     require(not excluded and all(t["status"] == "pass" for t in records.values())
-            and groups >= Counter(unit=310, integration=103, selenium=34), "JUnit")
+            and groups >= Counter(unit=311, integration=103, selenium=50), "JUnit")
     analyzed = read("inventory")["tests"]
     require(records.keys() == analyzed.keys() and all(
         row.items() <= analyzed[key].items() for key, row in records.items()), "stale inventory")

@@ -1,3 +1,60 @@
+def github(path, payload = null) {
+    if (!(env.LS_PR_REPO ==~ /[A-Za-z0-9_-]+\/[A-Za-z0-9_.-]+/) ||
+            env.LS_PR_REPO.tokenize('/').last() in ['.', '..']) {
+        error 'Missing trusted repository'
+    }
+    def response = httpRequest authentication: 'liftsafe-status',
+        url: "https://api.github.com/repos/${env.LS_PR_REPO}/${path}",
+        httpMode: payload ? 'POST' : 'GET', contentType: 'APPLICATION_JSON',
+        requestBody: payload ?: '', validResponseCodes: payload ? '201' : '200',
+        timeout: 30, quiet: true, consoleLogResponseBody: false
+    if (!payload) { return readJSON(text: response.content, returnPojo: true) }
+}
+
+def notifyFull(state) {
+    if (!(env.LS_HEAD ==~ /[0-9a-f]{40}/) || env.LS_CI_MODE != 'FULL') {
+        error 'Invalid status scope'
+    }
+    github("statuses/${env.LS_HEAD}", writeJSON(returnText: true, json: [
+        context: 'jenkins/liftsafe-full', state: state, target_url: env.BUILD_URL,
+        description: "LiftSafe FULL #${env.BUILD_NUMBER}".toString()
+    ]))
+}
+
+def prCheckout() {
+    if (!(env.LS_NUMBER ==~ /[1-9][0-9]{0,9}/)) { error 'Invalid PR' }
+    def pr = github("pulls/${env.LS_NUMBER}")
+    if (pr.state != 'open' || pr.base.ref != 'main' ||
+            pr.head.repo?.full_name != env.LS_PR_REPO || !(pr.head.sha ==~ /[0-9a-f]{40}/)) {
+        error 'Untrusted PR'
+    }
+    env.CHANGE_ID = env.LS_NUMBER
+    env.LS_HEAD = pr.head.sha
+    notifyFull('pending')
+    timeout(time: 30, unit: 'MINUTES') {
+        input message: "Trusted for FULL with Groq? PR #${env.CHANGE_ID} @ ${env.LS_HEAD}",
+              submitter: 'liftsafe-reviewers'
+    }
+    def revision = checkout([$class: 'GitSCM', branches: [[name: env.LS_HEAD]],
+        extensions: [[$class: 'CloneOption', honorRefspec: true, noTags: true]],
+        userRemoteConfigs: [[credentialsId: 'liftsafe-read',
+            url: "https://github.com/${env.LS_PR_REPO}.git",
+            refspec: "+refs/pull/${env.CHANGE_ID}/head:refs/remotes/origin/pr"]]])
+    if (revision.GIT_COMMIT != env.LS_HEAD) { error 'PR SHA mismatch' }
+    return revision
+}
+
+def fullState(mode, result, gate, head, revision) {
+    return mode == 'FULL' && result == 'SUCCESS' && gate == 'true' &&
+        head == revision && (head ==~ /[0-9a-f]{40}/) ? 'success' : 'failure'
+}
+
+def mainPush() {
+    return env.JOB_NAME == 'LiftSafe-CI-CD' && env.LS_PUSH == 'true' &&
+        env.LS_CI_MODE == 'FULL' && env.GIT_BRANCH == 'origin/main' &&
+        !env.CHANGE_ID && !env.LS_HEAD && (!env.BRANCH_NAME || env.BRANCH_NAME == 'main')
+}
+
 pipeline {
     agent any
 
@@ -7,12 +64,11 @@ pipeline {
         booleanParam(name: 'REVIEW_TESTS', defaultValue: true, description: 'Generate and validate one test for human review')
     }
 
-    triggers {
-        githubPush()
-    }
+    // Configure distinct main and PR webhook triggers on the two jobs.
 
     options {
         skipDefaultCheckout()
+        disableRestartFromStage()
         disableConcurrentBuilds()
     }
 
@@ -29,19 +85,20 @@ pipeline {
                 dir('backend/target') { deleteDir() }
                 dir('ai-agent/reports') { deleteDir() }
                 script {
-                    // A webhook can inherit the previous job defaults on its first run.
+                    def isPR = env.JOB_NAME == 'LiftSafe-PR'
+                    if (isPR) { deleteDir() }
                     def push = !currentBuild.getBuildCauses('com.cloudbees.jenkins.GitHubPushCause').isEmpty()
                     def manual = currentBuild.getBuildCauses('hudson.model.Cause$UserIdCause').size() == 1 &&
                             currentBuild.getBuildCauses().size() == 1
                     if (!push && !manual && params.CI_MODE == 'FAST') {
                         error 'FAST requires a manual build'
                     }
-                    env.LS_CI_MODE = (!push && manual && params.CI_MODE == 'FAST') ? 'FAST' : 'FULL'
+                    env.LS_CI_MODE = (!isPR && !push && manual && params.CI_MODE == 'FAST') ? 'FAST' : 'FULL'
                     env.LS_PUSH = push.toString()
                     currentBuild.description = env.LS_CI_MODE
-                    env.REVIEW_TESTS = (push || params.REVIEW_TESTS).toString()
-                    env.FAILURE_ADVICE = (push || params.FAILURE_ADVICE).toString()
-                    def revision = checkout scm
+                    env.REVIEW_TESTS = (isPR || push || params.REVIEW_TESTS).toString()
+                    env.FAILURE_ADVICE = (isPR || push || params.FAILURE_ADVICE).toString()
+                    def revision = isPR ? prCheckout() : checkout(scm)
                     env.GIT_COMMIT = revision.GIT_COMMIT ?: ''
                     env.GIT_BRANCH = revision.GIT_BRANCH ?: ''
                     env.LIFTSAFE_GATE_PASSED = 'false'
@@ -82,7 +139,7 @@ if errorlevel 1 (
                     if (env.LS_CI_MODE == 'FULL') {
                         bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 scope'
                         def scope = readFile('ai-agent/reports/scope.txt').trim()
-                        if (env.LS_PUSH == 'true' && scope.startsWith('DOCS ')) {
+                        if (!env.CHANGE_ID && env.JOB_NAME != 'LiftSafe-CI-CD' && env.LS_PUSH == 'true' && scope.startsWith('DOCS ')) {
                             env.LS_CI_MODE = 'DOCS'
                         } else {
                             env.LS_FULL_SCOPE = scope.replace('DOCS ', 'FULL ')
@@ -252,6 +309,11 @@ call npm ci --include=dev
         stage('Quality Gate') {
             when { expression { env.LS_CI_MODE == 'FULL' } }
             steps {
+                bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 diagnose'
+                script {
+                    env.LS_DIAGNOSED = 'true'
+                    if (fileExists('ai-agent/reports/failures.json')) { error 'Test diagnosis BLOCKED' }
+                }
                 bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 gate'
                 script {
                     if (currentBuild.currentResult != 'SUCCESS') {
@@ -263,7 +325,7 @@ call npm ci --include=dev
         }
 
         stage('Deploy') {
-            when { expression { env.LS_CI_MODE == 'FULL' } }
+            when { expression { mainPush() } }
             environment {
                 LIFTSAFE_DEPLOY_ENABLED = 'true'
                 LIFTSAFE_DEPLOY_REF = 'origin/main'
@@ -272,6 +334,9 @@ call npm ci --include=dev
                 script {
                     if (currentBuild.currentResult != 'SUCCESS' || env.LIFTSAFE_GATE_PASSED != 'true') {
                         error 'Deploy BLOCKED: Quality Gate'
+                    }
+                    if (github('git/ref/heads/main').object.sha != env.GIT_COMMIT) {
+                        error 'Deploy BLOCKED: stale main'
                     }
                     def command = '@powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 deploy'
                     if (env.JOB_NAME == 'LiftSafe-CI-CD' &&
@@ -305,7 +370,9 @@ call npm ci --include=dev
                 }
                 if (env.LIFTSAFE_OBSERVE == 'true' && fileExists('ai-agent/reports/changes.txt')) {
                     catchError(buildResult: 'FAILURE', catchInterruptions: false) {
-                        bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 diagnose'
+                        if (env.LS_DIAGNOSED != 'true') {
+                            bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 diagnose'
+                        }
                         if (fileExists('ai-agent/reports/failures.json')) {
                             currentBuild.result = 'FAILURE'
                             if (env.FAILURE_ADVICE == 'true' && env.LIFTSAFE_GENERATION_STARTED != 'true') {
@@ -318,7 +385,7 @@ call npm ci --include=dev
                     }
                 }
                 // Trusted main-only job. Enable only after repository owner approval.
-                if (env.LS_PR_ENABLED == 'true' && env.LS_PR_REPO &&
+                if (mainPush() && env.LS_PR_ENABLED == 'true' && env.LS_PR_REPO &&
                         env.LIFTSAFE_OBSERVE == 'true' && env.GIT_BRANCH == 'origin/main' &&
                         !env.CHANGE_ID && (!env.BRANCH_NAME || env.BRANCH_NAME == 'main') &&
                         ((env.LIFTSAFE_GATE_PASSED == 'true' && fileExists('ai-agent/reports/review/ReviewTest.java')) ||
@@ -335,7 +402,7 @@ call npm ci --include=dev
                         writeFile file: 'ai-agent/reports/index.html', text: '<h1>AI Agent BLOCKED</h1><p>Incomplete execution</p>'
                     }
                 }
-                if (env.LIFTSAFE_OBSERVE == 'true' && fileExists('ai-agent/deployment.py') &&
+                if (mainPush() && env.LIFTSAFE_OBSERVE == 'true' && fileExists('ai-agent/deployment.py') &&
                         !fileExists('ai-agent/reports/deployment.json')) {
                     bat returnStatus: true, script: 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 deployFallback'
                 }
@@ -350,6 +417,14 @@ call npm ci --include=dev
         }
         failure {
             echo 'LiftSafe CI başarısız. Hatanın ayrıntıları için başarısız aşamanın Jenkins konsol çıktısını inceleyin.'
+        }
+        cleanup {
+            script {
+                if (env.JOB_NAME == 'LiftSafe-PR' && env.LS_HEAD && env.LS_CI_MODE == 'FULL') {
+                    notifyFull(fullState(env.LS_CI_MODE, currentBuild.currentResult,
+                        env.LIFTSAFE_GATE_PASSED, env.LS_HEAD, env.GIT_COMMIT))
+                }
+            }
         }
     }
 }
