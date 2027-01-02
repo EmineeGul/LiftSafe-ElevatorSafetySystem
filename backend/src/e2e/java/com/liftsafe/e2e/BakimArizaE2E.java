@@ -11,6 +11,55 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.time.*;
 
 class BakimArizaE2E extends E2EDestek {
+
+    @Test
+    void talimatliBakimPlanlanir() throws Exception {
+        plan();
+        page.css("textarea[aria-label='Özel Bakım Talimatları']").sendKeys("Kapı kilidini ölç");
+        submitPlan();
+
+        one("bakimlar where sirket_id=? and ozel_talimatlar='Kapı kilidini ölç'");
+    }
+
+    @Test
+    void bitisSaatiDegisinceTahminiSureGuncellenir() throws Exception {
+        plan();
+        var sure = browser.findElement(By.xpath("//label[contains(.,'Tahmini Süre')]/input"));
+        page.set(page.testId("bakim-bitis-saati"), "11:30");
+
+        assertEquals("1 sa 30 dk", sure.getDomProperty("value"));
+        assertFalse(sure.isEnabled());
+    }
+
+    @Test
+    void kritikOncelikGerekceGerektirir() throws Exception {
+        admin("#/arizalar/yeni");
+        var gerekce = page.css("textarea[name=gerekce]");
+        assertNull(gerekce.getDomAttribute("required"));
+
+        page.centeredClick(By.cssSelector("[name=oncelik][value=Kritik]"));
+
+        assertNotNull(gerekce.getDomAttribute("required"));
+        assertEquals("Kritik Arızayı İncele", page.css("form button[type=submit]").getText());
+    }
+
+    @Test
+    void normalArizaOnaysizKaydedilir() throws Exception {
+        admin("#/arizalar/yeni");
+        page.firstOption("[name=asansor]");
+        page.firstOption("[name=tur]");
+        page.css("[name=baslik]").sendKeys(name);
+        page.set(page.css("[name=tespitGun]"), LocalDate.now().minusDays(1).toString());
+        page.set(page.css("[name=tespitSaat]"), "12:00");
+        page.css("[name=aciklama]").sendKeys("Kabin lambası yanmıyor");
+        page.css("[name=kaynak]").sendKeys("Telefon");
+        page.css("[name=oncelik][value=Normal]").click();
+        page.css("form button[type=submit]").click();
+
+        page.text("Arıza detayına git");
+        one("arizalar where sirket_id=? and oncelik='NORMAL'");
+    }
+
     private final LocalDate day = LocalDate.now(ZoneId.of("Europe/Istanbul")).plusDays(2);
 
     void one(String sql) {

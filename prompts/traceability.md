@@ -1,5 +1,7 @@
 # Prompt → Gereksinim → Kod → Test → Sonuç
 
+[PDD-093-D](../docs/prompts/093-D-selenium.md) → [Sayfalar ve 16 ek test](../docs/reports/093-D-selenium.md) → FULL 50/50 · FAST 19/19 · 463 JUnit kaydı.
+
 [PDD-093-B/C](../docs/prompts/093-BC-integration-docker.md) → [43 ek entegrasyon testi, 103/103](../docs/reports/093-B-integration.md) → [CI eşikleri, Docker ve JaCoCo](../docs/reports/093-C-docker.md)
 
 [PDD-093-A](../docs/prompts/093-A-unit.md) → [İş kuralları, test sınıfları ve JaCoCo](../docs/reports/093-A-unit.md) → 310/310 geçti.

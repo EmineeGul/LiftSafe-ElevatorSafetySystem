@@ -1,5 +1,7 @@
 # Gereksinim ve test ilişkileri
 
+[PDD-093-D](../reports/093-D-selenium.md) ekranları Selenium testlerine bağlar. 34 mevcut senaryoya 16 işlem ve doğrulama testi eklendi.
+
 [PDD-093-B](../reports/093-B-integration.md) 43 ek entegrasyon metodunu gereksinimlere bağlar. [PDD-093-C](../reports/093-C-docker.md) eşikleri ve ölçüm kapsamını açıklar.
 
 [PDD-093-A](../reports/093-A-unit.md) alan doğrulama, kimlik, bakım, denetim, arşiv, finans ve kota gereksinimlerini test sınıflarıyla eşler.

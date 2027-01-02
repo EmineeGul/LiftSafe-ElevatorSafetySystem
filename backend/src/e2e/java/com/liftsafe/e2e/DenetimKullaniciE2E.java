@@ -9,6 +9,30 @@ import org.openqa.selenium.support.ui.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class DenetimKullaniciE2E extends E2EDestek {
+
+    @Test
+    void zorunluKontrolKategorisiKaldirilamaz() throws Exception {
+        inspection();
+        plan();
+
+        var kabin = page.css("input[aria-label='Kabin']");
+
+        assertTrue(kabin.isSelected());
+        assertFalse(kabin.isEnabled());
+    }
+
+    @Test
+    void ekDenetimKategorisiPlanaYansir() throws Exception {
+        inspection();
+        plan();
+        var fren = page.css("input[aria-label='Fren']");
+        assertFalse(fren.isSelected());
+        page.centeredClick(By.cssSelector("input[aria-label='Fren']"));
+        save();
+
+        count(1, "guvenlik_denetimleri where sirket_id=? and jsonb_array_length(sablon_kopyasi->'kategoriler')=2", company);
+    }
+
     final LocalDate day = LocalDate.now(ZoneId.of("Europe/Istanbul")).plusDays(3);
     final String users = "#/super-admin/kullanicilar";
     Long worker, manager;

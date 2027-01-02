@@ -76,6 +76,26 @@ if ($Regression67 -or $E2E -or $C2 -or $C3 -or $C4) {
         } else {
             Invoke-Checked mvn.cmd test -B -Pe2e "-Dtest=$suite"
         }
+        if ($E2E -and !$Regression67 -and !$C2 -and !$C3 -and !$C4) {
+            $minimum = 50
+            if ($Group) {
+                $minimum = if ($Group -eq 'A') { 29 } else { 21 }
+                if ($env:LS_CI_MODE -eq 'FAST') {
+                    $minimum = if ($Group -eq 'A') { 10 } else { 9 }
+                }
+            }
+            $count = 0
+            foreach ($selection in $suite.Split(',')) {
+                $name = $selection.Split('#')[0]
+                $xml = [xml](Get-Content "target/surefire-reports/TEST-com.liftsafe.e2e.$name.xml" -Raw -Encoding UTF8)
+                $result = $xml.testsuite
+                if (!$result -or [int]$result.skipped + [int]$result.errors + [int]$result.failures -ne 0) {
+                    throw "Incomplete Selenium suite: $name"
+                }
+                $count += [int]$result.tests
+            }
+            if ($count -lt $minimum) { throw "Only $count of $minimum Selenium tests ran" }
+        }
         return
     }
     if ($Coverage) {

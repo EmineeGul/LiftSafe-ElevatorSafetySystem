@@ -6,6 +6,7 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 
 | PDD numarası | Başlık | Tarih | İlgili modül | Prompt dosyası | İlgili rapor | Durum |
 | --- | --- | --- | --- | --- | --- | --- |
+| PDD-093-D | Selenium ekran ve işlem kapsamı | 2027-01-02 | E2E | [Prompt](093-D-selenium.md) | [Rapor](../reports/093-D-selenium.md) | FULL 50/50 · FAST 19/19 |
 | PDD-093-C | Docker ve kalite | 2027-01-02 | CI | [Prompt](093-BC-integration-docker.md) | [Rapor](../reports/093-C-docker.md) | Engine ve Compose erişimi, SYSTEM izinleri |
 | PDD-093-B | Entegrasyon | 2027-01-02 | PostgreSQL | [Prompt](093-BC-integration-docker.md) | [Rapor](../reports/093-B-integration.md) | 103/103 |
 | PDD-093-A | Birim testleri | 2027-01-02 | JUnit ve Mockito | [Prompt](093-A-unit.md) | [Rapor](../reports/093-A-unit.md) | 310/310 |

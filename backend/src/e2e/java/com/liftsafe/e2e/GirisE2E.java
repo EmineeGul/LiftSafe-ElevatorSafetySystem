@@ -151,6 +151,124 @@ abstract class E2EDestek {
 }
  
 class GirisE2E extends E2EDestek {
+
+    @Test
+    void gecersizEpostaDuzeltilinceUyariKalkar() {
+        page.open("");
+        WebDriver surucu = browser;
+        var alan = surucu.findElement(By.name("eposta"));
+        alan.sendKeys("eksik@");
+        surucu.findElement(By.name("parola")).sendKeys(password);
+        page.visible("giris-gonder").click();
+
+        assertEquals("Geçerli bir e-posta adresi girin.", page.visible("giris-eposta-hata").getText());
+        alan.clear();
+        alan.sendKeys(email);
+        assertTrue(surucu.findElements(By.id("giris-eposta-hata")).isEmpty());
+    }
+
+    @Test
+    void sifreGosterilipTekrarGizlenir() {
+        page.open("");
+        var alan = browser.findElement(By.name("parola"));
+        alan.sendKeys("Ornek");
+
+        browser.findElement(By.xpath("//button[@aria-label='Şifreyi göster']")).click();
+        assertEquals("text", alan.getDomProperty("type"));
+        browser.findElement(By.xpath("//button[@aria-label='Şifreyi gizle']")).click();
+
+        assertEquals("password", alan.getDomProperty("type"));
+        assertEquals("Ornek", alan.getDomProperty("value"));
+    }
+
+    @Test
+    void profilUnvaniKaydedilir() throws Exception {
+        admin("");
+        page.testId("menu-ayarlar").click();
+        var unvan = page.css("form.ayarlar input[name=unvan]");
+        unvan.sendKeys("Saha yöneticisi");
+        page.button("Değişiklikleri Kaydet");
+
+        page.text("Değişiklikler kaydedildi.");
+        assertEquals("Saha yöneticisi", db.queryForObject(
+                "select unvan from kullanicilar where id=?", String.class, id));
+    }
+
+    @Test
+    void profilDegisikligindenVazgecilir() throws Exception {
+        admin("");
+        page.testId("menu-ayarlar").click();
+        var ad = page.css("form.ayarlar input[name=ad]");
+        ad.clear();
+        ad.sendKeys("Geçici");
+        page.button("Vazgeç");
+
+        assertEquals(name, ad.getDomProperty("value"));
+        assertFalse(page.css("form.ayarlar button[type=submit]").isEnabled());
+    }
+
+    @Test
+    void kullaniciAramasiYalnizEslesenPersoneliGosterir() throws Exception {
+        admin("");
+        page.testId("menu-kullanicilar").click();
+        var satir = By.cssSelector("details.ky-satir");
+        page.wait.until(ExpectedConditions.numberOfElementsToBe(satir, 2));
+
+        page.css("input[aria-label='Kullanıcı ara']").sendKeys(tech);
+
+        var sonuc = page.wait.until(ExpectedConditions.numberOfElementsToBe(satir, 1));
+        assertEquals(1, sonuc.size());
+        page.text("Teknik Personel");
+    }
+
+    @Test
+    void bosAsansorFormuKaydedilmez() throws Exception {
+        admin("");
+        page.elevators();
+        page.testId("yeni-asansor-ekle").click();
+        page.testId("asansor-kaydet-button").click();
+
+        page.text("Asansör Kodu zorunludur.");
+        assertEquals("true", page.visible("asansor-kodu").getDomAttribute("aria-invalid"));
+        assertEquals(2, db.queryForObject("select count(*) from asansorler where sirket_id=?", Integer.class, company));
+    }
+
+    @Test
+    void sonucVermeyenAsansorAramasiListeyiBosaltir() throws Exception {
+        admin("");
+        page.elevators();
+        page.testId("asansor-arama").sendKeys("olmayan-kod");
+
+        page.text("Arama ve filtrelere uyan asansör bulunamadı.");
+        assertTrue(browser.findElements(By.cssSelector(".asansor-kod")).isEmpty());
+    }
+
+    @Test
+    void belgeYeniAsansoreBaglanir(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dizin) throws Exception {
+        var dosya = dizin.resolve("tescil.png").toFile();
+        javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(4, 4, 1), "png", dosya);
+        admin("");
+        page.newElevator("BELGE", name);
+        new Select(page.testId("belge-turu-select")).selectByVisibleText("Asansör Tescil Belgesi");
+        browser.findElement(By.id("belge-yukleme-input")).sendKeys(dosya.getAbsolutePath());
+        page.text("tescil.png");
+        page.testId("asansor-kaydet-button").click();
+
+        page.testId("asansor-satir-BELGE");
+        assertEquals(1, db.queryForObject("""
+                select count(*) from asansor_belgeleri b join asansorler a on a.id=b.asansor_id
+                where a.sirket_id=? and a.kod='BELGE'
+                """, Integer.class, company));
+    }
+
+    @Test
+    void sirketYoneticisiPlatformYonetimineGiremez() throws Exception {
+        admin("#/super-admin/sirketler");
+
+        assertTrue(page.testId("menu-asansorler").isDisplayed());
+        assertTrue(browser.findElements(By.cssSelector("input[aria-label='Şirket ara']")).isEmpty());
+    }
+
     @Test
     void denetciOturumOzeti() throws Exception {
         prepareCompany();

@@ -1,6 +1,6 @@
 # LiftSafe – Asansör Güvenlik ve Bakım Uygunluk Denetim Sistemi
 
-[PDD-093-B](docs/reports/093-B-integration.md) · **310 birim, 103 entegrasyon ve 82 Python testi geçti.** [Dashboard](backend/target/site/quality-dashboard/index.html) önceki 34 Selenium sonucuyla 447 JUnit kaydı gösterir. [JaCoCo](backend/target/site/jacoco/index.html) birim ve entegrasyon toplamında satır %56,68, dal %38,58. [Docker ve Jenkins kontrolü](docs/reports/093-C-docker.md)
+[PDD-093-D](docs/reports/093-D-selenium.md) · [Quality Dashboard](backend/target/site/quality-dashboard/index.html) **463/463 JUnit** (310 birim, 103 entegrasyon, 50 Selenium). [Birleşik JaCoCo](backend/target/site/jacoco/index.html) satır %71,98 ve dal %47,86. [Python ve Docker](docs/reports/093-C-docker.md) · 82/82 Python.
 
 Geçmiş ölçümler için [090-C](docs/reports/090-C-integration.md), [090-D](docs/reports/090-D-selenium.md) ve [090-F1](docs/reports/090-F1-dashboard.md) raporlarına bakın.
 
@@ -57,7 +57,7 @@ Jenkins CI/CD entegrasyonu ve otomatik tetikleme için GitHub webhook’u yapıl
 
 [PDD-093-A](docs/reports/093-A-unit.md) kapsamında 150 birim test metodu parametrelerle birlikte 310 başarılı çalıştırma üretti.
 
-Güncel CI alt sınırları 310 birim, 103 entegrasyon ve 82 Python testidir. [Selenium](docs/reports/092-D-selenium.md) FULL 34, FAST 19 senaryo içerir. [AI Agent ile üretilen onaylı test](docs/reports/092-E-agent.md) standart Surefire seçimine dahildir.
+Güncel CI alt sınırları 310 birim, 103 entegrasyon ve 82 Python testidir. [Selenium](docs/reports/093-D-selenium.md) FULL 50 (29+21), FAST 19 (10+9) alt sınırları [test betiğinde](backend/integration.ps1) uygulanır. [AI Agent ile üretilen onaylı test](docs/reports/092-E-agent.md) standart Surefire seçimine dahildir.
 
 [PDD-075-F2 · Dağıtım ön kontrolü](docs/reports/075-F2-on-kontrol.md) · [Jenkins doğrulaması ve Secret file kurulumu](deploy/README.md#pdd-075-f2--manuel-jenkins-adımları)
 

@@ -9,6 +9,21 @@ import org.openqa.selenium.support.ui.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PlatformE2E extends E2EDestek {
+
+    @Test
+    void sirketAskisiOnayOlmadanKaydedilemez() throws Exception {
+        enter("/sirketler");
+        ui.css("input[aria-label='Şirket ara']").sendKeys(firm);
+        ui.css(".sy-liste [aria-busy='false'] summary[aria-label='" + firm + " işlemleri']");
+        ui.menu(firm, "Askıya al");
+        ui.css("dialog[open] textarea").sendKeys("Sözleşme incelemesi");
+
+        var onay = ui.css("dialog[open] input[type=checkbox]");
+        assertFalse(onay.isSelected());
+        assertFalse(ui.css("dialog[open] button[type=submit]").isEnabled());
+        one("sirketler where id=? and aktif", company);
+    }
+
     @Test
     void platformSayfalari() throws Exception {
         enter("");
