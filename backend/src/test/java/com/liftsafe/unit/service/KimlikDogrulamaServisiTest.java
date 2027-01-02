@@ -184,4 +184,19 @@ class KimlikDogrulamaServisiTest {
         assertEquals(List.of("DENETCI"), oturum.roller());
         verifyNoInteractions(jwtKodlayici);
     }
+
+    static java.util.stream.Stream<GirisIstegi> gecersizGirisler() {
+        return java.util.stream.Stream.of(null, new GirisIstegi(null, PAROLA),
+                new GirisIstegi("  ", PAROLA), new GirisIstegi("a".repeat(255), PAROLA),
+                new GirisIstegi(EPOSTA, null), new GirisIstegi(EPOSTA, "  "),
+                new GirisIstegi(EPOSTA, "ş".repeat(37)));
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.MethodSource("gecersizGirisler")
+    void eksikVeyaFazlaUzunBilgiyleHesapAranmaz(GirisIstegi giris) {
+        assertThrows(BadCredentialsException.class, () -> servis.girisYap(giris));
+
+        verify(kullaniciServisi, never()).girisIcinBul(any());
+    }
 }

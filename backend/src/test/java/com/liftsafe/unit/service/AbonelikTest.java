@@ -30,4 +30,18 @@ class AbonelikTest {
         verify(db).queryForObject("select to_regclass('paket_yonetim_audit') is not null",Boolean.class);
         verifyNoMoreInteractions(db);
     }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+        "2024-02-29,2024-02-28", "2023-09-30,2024-03-01",
+        "9999-01-01,9999-01-01", "0000-01-01,0000-02-01"
+    })
+    void gecersizAbonelikDonemindeTrendOkunmaz(java.time.LocalDate ilk, java.time.LocalDate son) {
+        when(db.queryForObject(anyString(), eq(Boolean.class))).thenReturn(true);
+
+        var hata = assertThrows(AsansorApiException.class, () -> servis.panel(yetkili, ilk, son, true));
+
+        assertEquals(400, hata.getDurum().value());
+        verify(db, never()).queryForList(anyString(), any(Object[].class));
+    }
 }

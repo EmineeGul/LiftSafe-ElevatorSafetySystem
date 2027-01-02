@@ -55,6 +55,8 @@ Jenkins CI/CD entegrasyonu ve otomatik tetikleme için GitHub webhook’u yapıl
 
 Şirket yöneticisi Asansör Detay → Uygunluk Değerlendirmesi sekmesinde bakım, denetim ve açık bulguları inceleyerek kararı onaylar. [PDD-092-B](docs/reports/092-B-uygunluk.md)
 
+[PDD-093-A](docs/reports/093-A-unit.md) kapsamında 150 birim test metodu parametrelerle birlikte 310 başarılı çalıştırma üretti.
+
 Güncel CI alt sınırları 130 birim ve 60 entegrasyon testidir. [Selenium](docs/reports/092-D-selenium.md) FULL 34, FAST 19 senaryo içerir. [AI Agent ile üretilen onaylı test](docs/reports/092-E-agent.md) standart Surefire seçimine dahildir.
 
 [PDD-075-F2 · Dağıtım ön kontrolü](docs/reports/075-F2-on-kontrol.md) · [Jenkins doğrulaması ve Secret file kurulumu](deploy/README.md#pdd-075-f2--manuel-jenkins-adımları)

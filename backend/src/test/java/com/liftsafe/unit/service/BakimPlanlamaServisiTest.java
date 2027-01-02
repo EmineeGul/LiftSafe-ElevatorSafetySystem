@@ -109,4 +109,30 @@ class BakimPlanlamaServisiTest {
         verify(repo).kaydet(42, KIM, p, 75);
         verify(repo).gecmis(42, 91, KIM);
     }
+
+    @ParameterizedTest
+    @CsvSource({"09:59,11:00,baslangic", "10:00:01,11:00,baslangic",
+                "10:00,11:00:01,bitis", "11:00,11:00,bitis", "11:00,10:00,bitis"})
+    void gecersizSaattePlanVeGecmisYazilmaz(String bas, String son, String alan) {
+        kaynaklariAc(true);
+        var plan = istek(0, bas, son, 0);
+
+        reddet(plan, List.of(), alan);
+
+        yazilmadi();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"09:00,10:00", "11:15,12:00"})
+    void bitisikGorevYeniPlaniEngellemez(LocalTime bas, LocalTime son) {
+        kaynaklariAc(true);
+        var plan = istek();
+        when(repo.gorevler(42, BUGUN)).thenReturn(List.of(new Gorev(7L, 8L, bas, son)));
+        when(repo.kaydet(42, KIM, plan, 75)).thenReturn(Optional.of(PLAN));
+
+        var sonuc = servis.planla(ADMIN, plan, List.of());
+
+        assertEquals(PLAN, sonuc);
+        verify(repo, times(1)).gecmis(42, 91, KIM);
+    }
 }

@@ -98,4 +98,17 @@ class KullaniciYonetimiServisiTest {
         reddedilir(BAD_REQUEST,()->s.parolaIslemi(admin,22,"ş".repeat(37)));
         verifyNoInteractions(repo);
     }
+
+    @Test
+    void rolSahibiPasifHesapEtkinlestirilir() {
+        var bilgi = new Yetki(false, false, true, 0, 1);
+        when(repo.kilitle(7, 11, 22)).thenReturn(Optional.of(bilgi));
+        when(repo.durumYaz(7, 22, true)).thenReturn(true);
+
+        servis.hesapDegistir(admin, 22, Hesap.AKTIF);
+
+        verify(repo).durumYaz(7, 22, true);
+        verify(repo).hareket(7, 22, "Hesap etkinleştirildi · Yönetici #11");
+        verify(repo).hareket(7, 11, "Kullanıcı #22 etkinleştirildi");
+    }
 }

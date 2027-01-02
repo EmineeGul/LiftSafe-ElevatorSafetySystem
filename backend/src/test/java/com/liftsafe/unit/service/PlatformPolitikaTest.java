@@ -37,4 +37,48 @@ class PlatformPolitikaTest {
         assertFalse(json.valueToTree(istek).has("parola"));
         assertFalse(istek.toString().contains(secret));
     }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+        "denemeGun,-1,365", "ekGun,-1,365", "kdv,-1,100", "vade,-1,365",
+        "bakimGun,0,730", "denetimGun,0,730", "mudahaleSaat,0,720",
+        "dosyaMb,0,10", "kotaGb,0,100000", "cpu,0,100", "ram,0,100",
+        "disk,0,100", "hataOrani,0,100", "p95,0,60000", "logGun,1,7", "olayGun,1,7"
+    })
+    void ayarSinirlariDahilDisiGecersiz(String alan, int alt, int ust) {
+        ayar.put(alan, alt);
+        assertDoesNotThrow(() -> { politika(); });
+        ayar.put(alan, ust);
+        assertDoesNotThrow(() -> { politika(); });
+
+        ayar.put(alan, alt - 1);
+        assertThrows(AsansorApiException.class, this::politika);
+        ayar.put(alan, ust + 1);
+        assertThrows(AsansorApiException.class, this::politika);
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+        "onEk,LS-1234567,LS-12345678", "onEk,ABC,abc", "onEk,A-B,A/B",
+        "duyuru,GUNCELLEME,ACIK", "uzantilar,PDF_JPG_PNG,EXE"
+    })
+    void tanimsizPolitikaMetniReddedilir(String alan, String uygun, String hatali) {
+        ayar.put(alan, uygun);
+        politika();
+
+        ayar.put(alan, hatali);
+        assertThrows(AsansorApiException.class, this::politika);
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {
+        "yaklasanBakim", "gecikenBakim", "yeniAriza", "denetim", "uygunluk", "sistem"
+    })
+    void yalnizSecilenBildirimKapanir(String alan) {
+        ayar.put(alan, false);
+
+        var kapali = politika().kapaliBildirimler();
+
+        assertEquals(java.util.Set.of(alan), kapali);
+    }
 }

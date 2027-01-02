@@ -1,5 +1,7 @@
 ﻿# Unit Test envanteri
 
+[PDD-093-A ek envanteri](../reports/093-A-unit.md) 180 yeni çalıştırmanın sınıflara dağılımını gösterir.
+
 AsansorServisiTest için iki PDD sınıf düzeyinde gösterilir. İlk dokuz testin tarihsel metot eşlemesi doğrulanmadı. Her satır bir Java test metodudur. Parametreli metotların her girdisi ayrı çalışabilir. Beklentiler kaynak koddan alınmıştır. [Raporlanan çalıştırmalar](03-test-sonuclari.md) ayrı gösterilir.
 
 ## [GuvenlikYapilandirmasiTest](../../backend/src/test/java/com/liftsafe/config/GuvenlikYapilandirmasiTest.java)

@@ -41,4 +41,50 @@ class FinansTest {
             assertEquals(new BigDecimal("0.22"),x.get("kalan"));
         }
     }
+
+    private final OturumBilgisi yetkili = new OturumBilgisi(1L, "A", "B", "", List.of("SUPER_ADMIN"), null);
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+        "0,-1,10.05,Ödenmedi,Gecikti", "0,0,10.05,Ödenmedi,Bekliyor",
+        "0.06,1,9.99,Kısmi ödeme,Bekliyor", "10.04,-1,0.01,Kısmi ödeme,Gecikti",
+        "10.05,-1,0,Ödendi,Kapalı", "11,0,0,Ödendi,Kapalı"
+    })
+    void tahsilatVeVadeFaturaDurumunuBelirler(BigDecimal alinan, int gun, BigDecimal bakiye,
+                                             String durum, String vade) {
+        var db = mock(JdbcTemplate.class);
+        var servis = new FinansServisi(db, null);
+        var liste = faturalar(gun);
+        var fatura = liste.get(0);
+        fatura.remove("kalan");
+        fatura.remove("vadeDurumu");
+        fatura.put("tarih", java.sql.Date.valueOf(son));
+        fatura.put("tutar", new BigDecimal("10.05"));
+        fatura.put("alinan", alinan);
+        when(db.queryForObject(anyString(), eq(Boolean.class))).thenReturn(true);
+        when(db.queryForList(anyString(), any(Object[].class))).thenReturn(liste);
+
+        var sonuc = servis.oku(yetkili, null, son, son, 1, "faturalar");
+
+        assertEquals(liste, sonuc);
+        assertEquals(0, bakiye.compareTo((BigDecimal) fatura.get("kalan")));
+        assertEquals(durum, fatura.get("durum"));
+        assertEquals(vade, fatura.get("vadeDurumu"));
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+        "0,,2024-03-01", "7,,2024-03-01", "1,,9999-01-01", "1,,0001-01-01",
+        "1,2024-03-02,2024-03-01", "6,2023-09-30,2024-03-01"
+    })
+    void gecersizFinansDonemiSorgulanmaz(int ay, LocalDate ilk, LocalDate bitis) {
+        var db = mock(JdbcTemplate.class);
+        var servis = new FinansServisi(db, null);
+
+        var hata = assertThrows(com.liftsafe.exception.AsansorApiException.class,
+                () -> servis.oku(yetkili, null, ilk, bitis, ay, "odemeler"));
+
+        assertEquals(400, hata.getDurum().value());
+        verifyNoInteractions(db);
+    }
 }

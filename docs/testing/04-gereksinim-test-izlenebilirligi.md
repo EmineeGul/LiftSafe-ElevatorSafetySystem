@@ -1,5 +1,7 @@
 # Gereksinim ve test ilişkileri
 
+[PDD-093-A](../reports/093-A-unit.md) alan doğrulama, kimlik, bakım, denetim, arşiv, finans ve kota gereksinimlerini test sınıflarıyla eşler.
+
 [Gereksinim matrisi](../requirements/05-izlenebilirlik-matrisi.md) · [Metot ve PDD ayrıntıları](02-unit-test-envanteri.md). Eşlemeler mevcut test niyetini gösterir. Tam kapsam doğrulanmadı.
 
 | Kimlik | İlgili birim testleri |

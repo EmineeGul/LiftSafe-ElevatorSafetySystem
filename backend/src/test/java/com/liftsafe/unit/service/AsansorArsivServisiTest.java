@@ -197,4 +197,16 @@ class AsansorArsivServisiTest extends ArsivTestVerisi {
         verifyNoInteractions(em);
         return hata;
     }
+
+    @ParameterizedTest
+    @CsvSource({"AS-01,'   ',true", "AS-02,Taşınma,true", "AS-01,Taşınma,false"})
+    void eksikSilmeOnayiArsiviKorur(String kod, String neden, boolean onay) {
+        arsivHazirla(1);
+        kilitHazirla();
+        var istek = new Arsiv.Silme(3L, kod, neden, onay);
+
+        reddet(HttpStatus.BAD_REQUEST, () -> servis.kaliciSil(oturum, ID, istek));
+
+        assertTrue(kayit.arsivde());
+    }
 }
