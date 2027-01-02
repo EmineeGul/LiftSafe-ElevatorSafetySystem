@@ -21,20 +21,29 @@ def notifyFull(state) {
     ]))
 }
 
-def prCheckout() {
+def trustedHead() {
     if (!(env.LS_NUMBER ==~ /[1-9][0-9]{0,9}/)) { error 'Invalid PR' }
     def pr = github("pulls/${env.LS_NUMBER}")
-    if (pr.state != 'open' || pr.base.ref != 'main' ||
+    if (pr.state != 'open' || pr.draft != false || pr.base.ref != 'main' ||
             pr.head.repo?.full_name != env.LS_PR_REPO || !(pr.head.sha ==~ /[0-9a-f]{40}/)) {
         error 'Untrusted PR'
     }
+    return pr.head.sha
+}
+
+def prCheckout() {
+    if (env.JOB_NAME != 'LiftSafe-PR' || env.NODE_NAME == 'liftsafe-pr' ||
+            !(env.LS_PR_OWNER ==~ /[A-Za-z0-9_.@-]+/)) { error 'Invalid PR configuration' }
     env.CHANGE_ID = env.LS_NUMBER
-    env.LS_HEAD = pr.head.sha
+    env.LS_HEAD = trustedHead()
     notifyFull('pending')
     timeout(time: 30, unit: 'MINUTES') {
-        input message: "Trusted for FULL with Groq? PR #${env.CHANGE_ID} @ ${env.LS_HEAD}",
-              submitter: 'liftsafe-reviewers'
+        def approval = input message: "Trusted for FULL with Groq? PR #${env.CHANGE_ID} @ ${env.LS_HEAD}",
+              submitter: env.LS_PR_OWNER, submitterParameter: 'APPROVER'
+        def actor = approval instanceof Map ? approval.APPROVER : approval
+        if (actor != env.LS_PR_OWNER) { error 'Owner approval required' }
     }
+    if (trustedHead() != env.LS_HEAD) { error 'PR changed after approval' }
     def revision = checkout([$class: 'GitSCM', branches: [[name: env.LS_HEAD]],
         extensions: [[$class: 'CloneOption', honorRefspec: true, noTags: true]],
         userRemoteConfigs: [[credentialsId: 'liftsafe-read',
@@ -64,7 +73,10 @@ pipeline {
         booleanParam(name: 'REVIEW_TESTS', defaultValue: true, description: 'Generate and validate one test for human review')
     }
 
-    // Configure distinct main and PR webhook triggers on the two jobs.
+    // deploy/pr_pipeline.py replaces this block for the trusted PR job.
+    triggers {
+        githubPush()
+    }
 
     options {
         skipDefaultCheckout()
@@ -421,8 +433,13 @@ call npm ci --include=dev
         cleanup {
             script {
                 if (env.JOB_NAME == 'LiftSafe-PR' && env.LS_HEAD && env.LS_CI_MODE == 'FULL') {
-                    notifyFull(fullState(env.LS_CI_MODE, currentBuild.currentResult,
-                        env.LIFTSAFE_GATE_PASSED, env.LS_HEAD, env.GIT_COMMIT))
+                    def state = fullState(env.LS_CI_MODE, currentBuild.currentResult,
+                        env.LIFTSAFE_GATE_PASSED, env.LS_HEAD, env.GIT_COMMIT)
+                    if (state == 'success' && trustedHead() != env.LS_HEAD) {
+                        notifyFull('failure')
+                        error 'Superseded PR'
+                    }
+                    notifyFull(state)
                 }
             }
         }

@@ -1,17 +1,38 @@
 // Offline contract tests. Parse the actual Jenkinsfile without invoking pipeline().
-def ci = new GroovyShell().parse(new File('Jenkinsfile'))
+def source = args ? System.in.getText('UTF-8') : new File('Jenkinsfile').getText('UTF-8')
+def ci = new GroovyShell().parse(source)
+if (args) {
+    assert source.contains("agent { label 'isolated-pr-full' }")
+    ["stage('Deploy')", "liftsafe-deploy-config", "liftsafe-test-pr", "deployFallback", "publishPR"].each {
+        assert !source.contains(it)
+    }
+    assert source.contains("stage('Quality Gate')")
+    assert source.contains("LS_PR_REPO = 'EmineeGul/LiftSafe-ElevatorSafetySystem'")
+    assert !source.contains('githubPush()')
+    def filter = (source =~ /regexpFilterExpression: '([^']+)'/)[0][1]
+    def repo = 'EmineeGul/LiftSafe-ElevatorSafetySystem'
+    ['opened','reopened','synchronize','ready_for_review'].each {
+        assert "${repo} main ${it} 12" ==~ filter
+    }
+    ['main closed 12','main opened 0','dev opened 12','main push 12'].each {
+        assert !("${repo} ${it}" ==~ filter)
+    }
+    assert !('other/repo main opened 12' ==~ filter)
+} else {
+    assert source.contains('githubPush()') && !source.contains('GenericTrigger(')
+}
 def sha = 'a' * 40
-def env = [LS_PR_REPO:'org/repo', LS_NUMBER:'12', LS_CI_MODE:'FULL',
+def env = [LS_PR_OWNER:'owner', NODE_NAME:'fresh-worker', LS_PR_REPO:'org/repo', LS_NUMBER:'12', LS_CI_MODE:'FULL',
            JOB_NAME:'LiftSafe-PR', BUILD_NUMBER:'3', BUILD_URL:'https://ci.invalid/3/']
 ci.binding.env = env
 def calls = []
-def pr = [state:'open', base:[ref:'main'], head:[sha:sha, repo:[full_name:'org/repo']]]
+def pr = [state:'open', draft:false, base:[ref:'main'], head:[sha:sha, repo:[full_name:'org/repo']]]
 ci.binding.httpRequest = { options -> calls << options; [content:'stub'] }
 ci.binding.readJSON = { options -> pr }
 ci.binding.writeJSON = { options -> groovy.json.JsonOutput.toJson(options.json) }
 ci.binding.error = { msg -> throw new IllegalStateException(msg) }
 ci.binding.timeout = { options, body -> body() }
-ci.binding.input = { options -> assert options.message.contains(sha) }
+ci.binding.input = { options -> assert options.message.contains(sha); assert options.submitter == 'owner'; 'owner' }
 ci.binding.checkout = { options ->
     assert options.branches[0].name == sha
     assert options.userRemoteConfigs[0].refspec.startsWith('+refs/pull/12/head:')
@@ -36,8 +57,33 @@ assert ci.fullState('FULL','SUCCESS','true',sha,'b'*40) == 'failure'
     assert ci.fullState(it,'SUCCESS','true',sha,sha) == 'failure'
     try { ci.notifyFull('success'); assert false } catch (IllegalStateException expected) {}
 }
-assert calls.size() == 2
+assert calls.size() == 3
 env.LS_CI_MODE = 'FULL'
+['SUCCESS':'success','FAILURE':'failure','UNSTABLE':'failure','ABORTED':'failure'].each { result,state ->
+    ci.notifyFull(ci.fullState('FULL',result,'true',sha,sha))
+    def request = calls.last()
+    assert request.httpMode == 'POST' && request.validResponseCodes == '201'
+    assert request.authentication == 'liftsafe-status'
+    assert request.url == "https://api.github.com/repos/org/repo/statuses/${sha}"
+    def body = new groovy.json.JsonSlurper().parseText(request.requestBody)
+    assert body.state == state && body.context == 'jenkins/liftsafe-full'
+    assert !ci.mainPush()
+}
+ci.binding.checkout = { options -> assert false : 'unapproved checkout' }
+ci.binding.input = { options -> [APPROVER:'other'] }
+try { ci.prCheckout(); assert false } catch (IllegalStateException expected) {
+    assert expected.message == 'Owner approval required'
+}
+ci.binding.input = { options -> pr.head.sha = 'b'*40; 'owner' }
+try { ci.prCheckout(); assert false } catch (IllegalStateException expected) {
+    assert expected.message == 'PR changed after approval'
+}
+pr.head.sha = sha
+ci.binding.input = { options -> [APPROVER:'owner'] }
+ci.binding.checkout = { options -> [GIT_COMMIT:'b'*40] }
+try { ci.prCheckout(); assert false } catch (IllegalStateException expected) {
+    assert expected.message == 'PR SHA mismatch'
+}
 pr.head.repo.full_name = 'fork/repo'
 try { ci.prCheckout(); assert false } catch (IllegalStateException expected) {}
 env.clear()

@@ -6,6 +6,14 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 
 | PDD numarası | Başlık | Tarih | İlgili modül | Prompt dosyası | İlgili rapor | Durum |
 | --- | --- | --- | --- | --- | --- | --- |
+| PDD-095-H | Public depo PR kontrolü | 2027-01-02 | CI/CD | [Prompt](095-H-ci.md) | [Rapor](../reports/095-H-ci.md) | Yerel kontrol geçti · hosted koşu bekliyor |
+| PDD-095-G | Hosted runner değerlendirmesi | 2027-01-02 | CI/CD | [Prompt](095-G-ci.md) | [Rapor](../reports/095-G-ci.md) | 82 Python geçti · hosted FULL doğrulanmadı |
+| PDD-095-F | Zorunlu PR ve CI/CD | 2027-01-02 | CI/CD | [Prompt](095-F-ci.md) | [Rapor](../reports/095-F-ci.md) | Yerel kontroller geçti · canlı PR kapalı |
+| PDD-095-E | Inbound ajan sırrı | 2027-01-02 | CI/CD | [Prompt](095-E-ci.md) | [Rapor](../reports/095-E-ci.md) | PR kapalı · ajan iptali yönetici doğrulaması bekliyor |
+| PDD-095-D | İzole PR ajanı ve webhook | 2027-01-02 | CI/CD | [Prompt](095-D-ci.md) | [Rehber](../reports/095-D-ci.md) | PR işi devre dışı · ajan bekleniyor |
+| PDD-095-C | Jenkins yönetim betiği | 2027-01-02 | CI/CD | [Prompt](095-C-ci.md) | [Rapor](../reports/095-C-ci.md) | Derlendi · yönetici oturumu bekleniyor |
+| PDD-095-B | PR işi ve SHA kontrolü | 2027-01-02 | CI/CD | [Prompt](095-B-ci.md) | [Rapor](../reports/095-B-ci.md) | Yerel XML ve sözleşme testleri geçti · canlı kurulum bekliyor |
+| PDD-095-A1 | Jenkins tetikleme ve #94 | 2027-01-02 | CI/CD | [Prompt](095-A1-ci.md) | [Rapor](../reports/095-A1-ci.md) | Yerel kontrol geçti · canlı PR kurulumu bekliyor |
 | PDD-095-A | Korumalı main ve PR FULL | 2027-01-02 | CI/CD | [Prompt](095-A-ci.md) | [Rapor](../reports/095-A-ci.md) | Yerel doğrulama geçti · canlı kurulum bekliyor |
 | PDD-094-B | Onaylı DosyaBicimi testi | 2027-01-02 | AI Agent | [Prompt](094-B-agent.md) | [Rapor](../reports/094-B-agent.md) | Surefire 2/2 · +1 satır ve dal · SYSTEM erişimi sınırlı |
 | PDD-094-A | AI Agent kapsam ve final doğrulaması | 2027-01-02 | AI Agent | [Prompt](094-A-agent.md) | [Rapor](../reports/094-A-agent.md) | #92 SUCCESS · Docker geçti · Kalıcı ekleme onay bekliyor |

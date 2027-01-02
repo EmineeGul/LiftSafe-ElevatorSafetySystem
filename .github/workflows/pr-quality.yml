@@ -1,0 +1,67 @@
+name: LiftSafe PR
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: liftsafe-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: LiftSafe PR 546
+    runs-on: windows-2025
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: powershell
+    env:
+      LS_CI_MODE: FULL
+      VITE_LIFTSAFE_API_URL: /
+      LIFTSAFE_DEPLOY_ENABLED: 'false'
+      REVIEW_TESTS: 'false'
+      FAILURE_ADVICE: 'false'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Prepare isolated Windows tools
+        env:
+          LS_RUNNER_KIND: ${{ runner.environment }}
+        run: ./deploy/hosted_tools.ps1
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm.cmd ci --include=dev
+      - name: Build frontend
+        working-directory: frontend
+        run: npm.cmd run build
+      - name: Unit tests
+        working-directory: backend
+        run: mvn.cmd -B clean test-compile jacoco:prepare-agent surefire:test "-DfailIfNoTests=true" "-Djacoco.sessionId=unit" "-Djacoco.destFile=target/jacoco-unit.exec" "-Djacoco.append=false"
+      - name: Integration tests
+        run: ./backend/integration.ps1 -Coverage -DeferReport
+      - name: Selenium A
+        run: ./backend/integration.ps1 -E2E -Coverage -Group A
+      - name: Selenium B
+        run: ./backend/integration.ps1 -E2E -Coverage -Group B
+      - name: Collect Selenium reports
+        run: ./ai-agent/ci-python.ps1 collect
+      - name: Merge JaCoCo sessions
+        working-directory: backend
+        run: mvn.cmd -B jacoco:merge@combined jacoco:report
+      - name: AI infrastructure tests and mandatory PR gate
+        run: '& $env:LIFTSAFE_PYTHON -I -B -X utf8 deploy/hosted_gate.py'
+      - name: Publish JaCoCo HTML and XML
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: jacoco-${{ github.sha }}
+          path: backend/target/site/jacoco/
+          if-no-files-found: error
+          retention-days: 7

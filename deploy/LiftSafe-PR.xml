@@ -1,0 +1,414 @@
+<?xml version='1.0' encoding='utf-8'?>
+<flow-definition><description>LiftSafe-PR | FULL | main</description><definition class="org.jenkinsci.plugins.workflow.cps.CpsFlowDefinition"><script>def github(path, payload = null) {
+    if (!(env.LS_PR_REPO ==~ /[A-Za-z0-9_-]+\/[A-Za-z0-9_.-]+/) ||
+            env.LS_PR_REPO.tokenize('/').last() in ['.', '..']) {
+        error 'Missing trusted repository'
+    }
+    def response = httpRequest authentication: 'liftsafe-status',
+        url: "https://api.github.com/repos/${env.LS_PR_REPO}/${path}",
+        httpMode: payload ? 'POST' : 'GET', contentType: 'APPLICATION_JSON',
+        requestBody: payload ?: '', validResponseCodes: payload ? '201' : '200',
+        timeout: 30, quiet: true, consoleLogResponseBody: false
+    if (!payload) { return readJSON(text: response.content, returnPojo: true) }
+}
+
+def notifyFull(state) {
+    if (!(env.LS_HEAD ==~ /[0-9a-f]{40}/) || env.LS_CI_MODE != 'FULL') {
+        error 'Invalid status scope'
+    }
+    github("statuses/${env.LS_HEAD}", writeJSON(returnText: true, json: [
+        context: 'jenkins/liftsafe-full', state: state, target_url: env.BUILD_URL,
+        description: "LiftSafe FULL #${env.BUILD_NUMBER}".toString()
+    ]))
+}
+
+def trustedHead() {
+    if (!(env.LS_NUMBER ==~ /[1-9][0-9]{0,9}/)) { error 'Invalid PR' }
+    def pr = github("pulls/${env.LS_NUMBER}")
+    if (pr.state != 'open' || pr.draft != false || pr.base.ref != 'main' ||
+            pr.head.repo?.full_name != env.LS_PR_REPO || !(pr.head.sha ==~ /[0-9a-f]{40}/)) {
+        error 'Untrusted PR'
+    }
+    return pr.head.sha
+}
+
+def prCheckout() {
+    if (env.JOB_NAME != 'LiftSafe-PR' || env.NODE_NAME == 'liftsafe-pr' ||
+            !(env.LS_PR_OWNER ==~ /[A-Za-z0-9_.@-]+/)) { error 'Invalid PR configuration' }
+    env.CHANGE_ID = env.LS_NUMBER
+    env.LS_HEAD = trustedHead()
+    notifyFull('pending')
+    timeout(time: 30, unit: 'MINUTES') {
+        def approval = input message: "Trusted for FULL with Groq? PR #${env.CHANGE_ID} @ ${env.LS_HEAD}",
+              submitter: env.LS_PR_OWNER, submitterParameter: 'APPROVER'
+        def actor = approval instanceof Map ? approval.APPROVER : approval
+        if (actor != env.LS_PR_OWNER) { error 'Owner approval required' }
+    }
+    if (trustedHead() != env.LS_HEAD) { error 'PR changed after approval' }
+    def revision = checkout([$class: 'GitSCM', branches: [[name: env.LS_HEAD]],
+        extensions: [[$class: 'CloneOption', honorRefspec: true, noTags: true]],
+        userRemoteConfigs: [[credentialsId: 'liftsafe-read',
+            url: "https://github.com/${env.LS_PR_REPO}.git",
+            refspec: "+refs/pull/${env.CHANGE_ID}/head:refs/remotes/origin/pr"]]])
+    if (revision.GIT_COMMIT != env.LS_HEAD) { error 'PR SHA mismatch' }
+    return revision
+}
+
+def fullState(mode, result, gate, head, revision) {
+    return mode == 'FULL' &amp;&amp; result == 'SUCCESS' &amp;&amp; gate == 'true' &amp;&amp;
+        head == revision &amp;&amp; (head ==~ /[0-9a-f]{40}/) ? 'success' : 'failure'
+}
+
+def mainPush() {
+    return env.JOB_NAME == 'LiftSafe-CI-CD' &amp;&amp; env.LS_PUSH == 'true' &amp;&amp;
+        env.LS_CI_MODE == 'FULL' &amp;&amp; env.GIT_BRANCH == 'origin/main' &amp;&amp;
+        !env.CHANGE_ID &amp;&amp; !env.LS_HEAD &amp;&amp; (!env.BRANCH_NAME || env.BRANCH_NAME == 'main')
+}
+
+pipeline {
+    agent { label 'isolated-pr-full' }
+    environment {
+        LS_PR_OWNER = 'eminegul'
+        LS_PR_REPO = 'EmineeGul/LiftSafe-ElevatorSafetySystem'
+    }
+
+    parameters {
+        choice(name: 'CI_MODE', choices: ['FULL', 'FAST'], description: 'FAST: manual checks only, no deploy')
+        booleanParam(name: 'FAILURE_ADVICE', defaultValue: true, description: 'Request Groq advice from diagnostic labels on early test failure')
+        booleanParam(name: 'REVIEW_TESTS', defaultValue: true, description: 'Generate and validate one test for human review')
+    }
+
+    // deploy/pr_pipeline.py replaces this block for the trusted PR job.
+    triggers {
+        GenericTrigger(
+            genericVariables: [
+                [key: 'LS_NUMBER', value: '$.number'],
+                [key: 'LS_EVENT_ACTION', value: '$.action'],
+                [key: 'LS_BASE', value: '$.pull_request.base.ref'],
+                [key: 'LS_REPOSITORY', value: '$.repository.full_name']
+            ],
+            tokenCredentialId: 'liftsafe-pr-webhook',
+            printContributedVariables: false,
+            printPostContent: false,
+            regexpFilterText: '$LS_REPOSITORY $LS_BASE $LS_EVENT_ACTION $LS_NUMBER',
+            regexpFilterExpression: '^EmineeGul/LiftSafe-ElevatorSafetySystem main (opened|reopened|synchronize|ready_for_review) [1-9][0-9]{0,9}$'
+        )
+    }
+
+    options {
+        skipDefaultCheckout()
+        disableRestartFromStage()
+        disableConcurrentBuilds()
+    }
+
+    // Derleme araçlarını Jenkins Tools üzerinden seç.
+    tools {
+        jdk 'JDK17'
+        maven 'Maven3'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                // İşte tanımlı GitHub deposunu ve dalı kullan.
+                dir('backend/target') { deleteDir() }
+                dir('ai-agent/reports') { deleteDir() }
+                script {
+                    def isPR = env.JOB_NAME == 'LiftSafe-PR'
+                    if (isPR) { deleteDir() }
+                    def push = !currentBuild.getBuildCauses('com.cloudbees.jenkins.GitHubPushCause').isEmpty()
+                    def manual = currentBuild.getBuildCauses('hudson.model.Cause$UserIdCause').size() == 1 &amp;&amp;
+                            currentBuild.getBuildCauses().size() == 1
+                    if (!push &amp;&amp; !manual &amp;&amp; params.CI_MODE == 'FAST') {
+                        error 'FAST requires a manual build'
+                    }
+                    env.LS_CI_MODE = (!isPR &amp;&amp; !push &amp;&amp; manual &amp;&amp; params.CI_MODE == 'FAST') ? 'FAST' : 'FULL'
+                    env.LS_PUSH = push.toString()
+                    currentBuild.description = env.LS_CI_MODE
+                    env.REVIEW_TESTS = (isPR || push || params.REVIEW_TESTS).toString()
+                    env.FAILURE_ADVICE = (isPR || push || params.FAILURE_ADVICE).toString()
+                    def revision = isPR ? prCheckout() : checkout(scm)
+                    env.GIT_COMMIT = revision.GIT_COMMIT ?: ''
+                    env.GIT_BRANCH = revision.GIT_BRANCH ?: ''
+                    env.LIFTSAFE_GATE_PASSED = 'false'
+                }
+                // Checkout may restore tracked output files.
+                dir('backend/target') { deleteDir() }
+                dir('ai-agent/reports') { deleteDir() }
+                script {
+                    env.LIFTSAFE_OBSERVE = 'true'
+                    def paths = [] as Set
+                    def cursor = currentBuild
+                    while (cursor &amp;&amp; (cursor.number == currentBuild.number || cursor.result != 'SUCCESS' || (cursor.buildVariables.LS_CI_MODE ?: cursor.description) in ['FAST','DOCS'])) {
+                        for (def changes in cursor.changeSets) {
+                            for (def entry in changes.items) {
+                                for (def file in entry.affectedFiles) {
+                                    paths.add(file.path &amp;&amp; !(file.path =~ /[\r\n]/) ? file.path : 'UNKNOWN')
+                                }
+                            }
+                        }
+                        cursor = cursor.previousBuild
+                    }
+                    env.LIFTSAFE_BASELINE = cursor ? cursor.number.toString() : '0'
+                    env.LS_PREVIOUS = cursor?.buildVariables?.LS_FULL_SCOPE ?: cursor?.description ?: ''
+                    writeFile file: 'ai-agent/reports/changes.txt', text: paths.join('\n'), encoding: 'UTF-8'
+                }
+                bat(label: 'Java sürümü', script: 'java -version')
+                bat(label: 'Java 17 doğrulaması', script: '''@echo off
+java -XshowSettings:properties -version 2&gt;&amp;1 | findstr /R /C:"java.specification.version = 17$" &gt;nul
+if errorlevel 1 (
+    echo Java 17 gerekli. Jenkins Tools altindaki JDK17 ayarini kontrol edin.
+    exit /b 1
+)
+''')
+                bat(label: 'Maven sürümü', script: 'call mvn --version')
+                bat(label: 'Node.js sürümü', script: 'node --version')
+                bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 check'
+                script {
+                    if (env.LS_CI_MODE == 'FULL') {
+                        bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 scope'
+                        def scope = readFile('ai-agent/reports/scope.txt').trim()
+                        if (!env.CHANGE_ID &amp;&amp; env.JOB_NAME != 'LiftSafe-CI-CD' &amp;&amp; env.LS_PUSH == 'true' &amp;&amp; scope.startsWith('DOCS ')) {
+                            env.LS_CI_MODE = 'DOCS'
+                        } else {
+                            env.LS_FULL_SCOPE = scope.replace('DOCS ', 'FULL ')
+                        }
+                    }
+                    echo "CI mode: $env.LS_CI_MODE"
+                }
+                bat(label: 'NPM sürümü', script: 'call npm --version')
+            }
+        }
+
+        stage('Build') {
+            when { expression { env.LS_CI_MODE != 'DOCS' } }
+            parallel {
+                stage('Backend Compile') {
+                    steps {
+                        dir('backend') {
+                            bat 'call mvn -B test-compile'
+                        }
+                    }
+                }
+
+                stage('Frontend Build') {
+                    environment {
+                        VITE_LIFTSAFE_API_URL = '/'
+                    }
+                    steps {
+                        dir('frontend') {
+                            // Vite derlemesi için geliştirme bağımlılıklarını da yükle.
+                            bat(label: 'Kilit dosyasını denetle ve npm ci çalıştır', script: '''@echo off
+if not exist package-lock.json (
+    echo frontend/package-lock.json bulunamadi.
+    exit /b 1
+)
+call npm ci --include=dev
+''')
+                            bat(label: 'Vite ile üretim derlemesi', script: 'call npm run build')
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('Unit Test') {
+            when { expression { env.LS_CI_MODE != 'DOCS' } }
+            steps {
+                dir('backend') {
+                    bat 'call mvn -B jacoco:prepare-agent surefire:test -DfailIfNoTests=true -Djacoco.destFile=target/jacoco-unit.exec -Djacoco.sessionId=unit -Djacoco.append=false'
+                }
+            }
+            post {
+                always {
+                    junit 'backend/target/surefire-reports/TEST-*.xml'
+                }
+            }
+        }
+
+        stage('Test preflight') {
+            when { expression { env.LS_CI_MODE != 'DOCS' } }
+            steps {
+                powershell '''
+                    $ErrorActionPreference = 'Stop'
+                    $listeners = @(Get-NetTCPConnection -State Listen | Where-Object LocalPort -in 8085,5175)
+                    $listeners | Select-Object LocalPort,OwningProcess
+                    if ($listeners.Count) { throw 'LiftSafe port occupied' }
+                '''
+            }
+        }
+
+        stage('Isolated tests') {
+            when { expression { env.LS_CI_MODE != 'DOCS' } }
+            parallel {
+                stage('Integration Test') {
+                    steps {
+                        bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File backend/integration.ps1 -Coverage -DeferReport'
+                    }
+                }
+                stage('Selenium A') {
+                    steps {
+                        bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File backend/integration.ps1 -E2E -Coverage -Group A'
+                    }
+                }
+                stage('Selenium B') {
+                    steps {
+                        bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File backend/integration.ps1 -E2E -Coverage -Group B'
+                    }
+                }
+            }
+            post {
+                always {
+                    bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 collect'
+                    junit 'backend/target/surefire-reports/TEST-*IT.xml,backend/target/surefire-reports/TEST-*E2E.xml'
+                }
+            }
+        }
+
+        stage('FAST analysis') {
+            when { expression { env.LS_CI_MODE == 'FAST' } }
+            steps {
+                bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 analysis'
+                bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 tests'
+                bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 fast'
+            }
+        }
+
+        stage('Coverage') {
+            when { expression { env.LS_CI_MODE == 'FULL' } }
+            steps {
+                dir('backend') {
+                    bat 'call mvn -B jacoco:merge@combined jacoco:report'
+                }
+                bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 coverage'
+            }
+        }
+
+        stage('Backend Package') {
+            when { expression { env.LS_CI_MODE == 'FULL' } }
+            steps {
+                script {
+                    if (currentBuild.currentResult != 'SUCCESS') {
+                        error 'Package BLOCKED: tests or coverage'
+                    }
+                }
+                dir('backend') {
+                    bat(label: 'Maven ile paketle', script: 'call mvn -B -DskipTests package')
+                    script {
+                        env.LIFTSAFE_PACKAGE_SHA256 = powershell(returnStdout: true, script: '''
+                            $ErrorActionPreference = 'Stop'
+                            $jars = @(Get-ChildItem -LiteralPath target -File -Filter '*.jar')
+                            if ($jars.Count -ne 1) { throw 'Unexpected jar count' }
+                            (Get-FileHash -LiteralPath $jars[0].FullName -Algorithm SHA256).Hash
+                        ''').trim()
+                    }
+                }
+            }
+        }
+
+        stage('AI Agent') {
+            when { expression { env.LS_CI_MODE == 'FULL' } }
+            steps {
+                catchError(buildResult: 'FAILURE', stageResult: 'FAILURE', catchInterruptions: false) {
+                    timeout(time: 5, unit: 'MINUTES') {
+                        bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 analysis'
+                        bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 tests'
+                        script { env.LIFTSAFE_GENERATION_STARTED = 'true' }
+                        withCredentials([string(credentialsId: 'groq-api-key', variable: 'GROQ_API_KEY')]) {
+                            bat '@powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 generate'
+                        }
+                        script {
+                            if (env.REVIEW_TESTS == 'true') {
+                                bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 verify'
+                            }
+                        }
+                        bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File backend/integration.ps1 -AiAgent'
+                    }
+                }
+            }
+        }
+
+        stage('Quality Dashboard') {
+            when { expression { env.LS_CI_MODE == 'FULL' } }
+            steps {
+                bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 dashboard'
+            }
+        }
+
+        stage('Quality Gate') {
+            when { expression { env.LS_CI_MODE == 'FULL' } }
+            steps {
+                bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 diagnose'
+                script {
+                    env.LS_DIAGNOSED = 'true'
+                    if (fileExists('ai-agent/reports/failures.json')) { error 'Test diagnosis BLOCKED' }
+                }
+                bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 gate'
+                script {
+                    if (currentBuild.currentResult != 'SUCCESS') {
+                        error 'Mandatory stage failed'
+                    }
+                    env.LIFTSAFE_GATE_PASSED = 'true'
+                }
+            }
+        }
+
+    }
+
+    post {
+        always {
+            script {
+                if (env.LS_CI_MODE != 'FULL') {
+                    echo "No release for $env.LS_CI_MODE"
+                    return
+                }
+                if (env.LIFTSAFE_OBSERVE == 'true' &amp;&amp; fileExists('ai-agent/reports/changes.txt')) {
+                    catchError(buildResult: 'FAILURE', catchInterruptions: false) {
+                        if (env.LS_DIAGNOSED != 'true') {
+                            bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 diagnose'
+                        }
+                        if (fileExists('ai-agent/reports/failures.json')) {
+                            currentBuild.result = 'FAILURE'
+                            if (env.FAILURE_ADVICE == 'true' &amp;&amp; env.LIFTSAFE_GENERATION_STARTED != 'true') {
+                                withCredentials([string(credentialsId: 'groq-api-key', variable: 'GROQ_API_KEY')]) {
+                                    bat '@powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 advise'
+                                }
+                                bat 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 repair'
+                            }
+                        }
+                    }
+                }
+                if (!fileExists('ai-agent/reports/results.json')) {
+                    writeFile file: 'ai-agent/reports/results.json', text: '{"gate":"BLOCKED","reason":"incomplete_agent"}'
+                    if (!fileExists('ai-agent/reports/index.html')) {
+                        writeFile file: 'ai-agent/reports/index.html', text: '&lt;h1&gt;AI Agent BLOCKED&lt;/h1&gt;&lt;p&gt;Incomplete execution&lt;/p&gt;'
+                    }
+                }
+                if (fileExists('backend/quality.py') &amp;&amp; !fileExists('backend/target/site/quality-dashboard/index.html')) {
+                    bat returnStatus: true, script: 'powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 dashboard'
+                }
+            }
+            archiveArtifacts artifacts: 'backend/target/surefire-reports/TEST-*.xml,backend/target/failsafe-reports/TEST-*.xml,backend/target/e2e-vite*.log,backend/target/jacoco*.exec,backend/target/site/jacoco/**,backend/target/site/quality-dashboard/**,ai-agent/reports/*.html,ai-agent/reports/*.json,ai-agent/reports/review/*.java,ai-agent/reports/repairs/*.java,ai-agent/reports/releases/*.zip', allowEmptyArchive: true
+        }
+        success {
+            echo "LiftSafe CI PASS ($env.LS_CI_MODE)"
+        }
+        failure {
+            echo 'LiftSafe CI başarısız. Hatanın ayrıntıları için başarısız aşamanın Jenkins konsol çıktısını inceleyin.'
+        }
+        cleanup {
+            script {
+                if (env.JOB_NAME == 'LiftSafe-PR' &amp;&amp; env.LS_HEAD &amp;&amp; env.LS_CI_MODE == 'FULL') {
+                    def state = fullState(env.LS_CI_MODE, currentBuild.currentResult,
+                        env.LIFTSAFE_GATE_PASSED, env.LS_HEAD, env.GIT_COMMIT)
+                    if (state == 'success' &amp;&amp; trustedHead() != env.LS_HEAD) {
+                        notifyFull('failure')
+                        error 'Superseded PR'
+                    }
+                    notifyFull(state)
+                }
+            }
+        }
+    }
+}
+</script><sandbox>true</sandbox></definition><disabled>true</disabled></flow-definition>

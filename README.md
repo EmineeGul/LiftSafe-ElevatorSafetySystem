@@ -6,6 +6,12 @@
 
 ## Jenkins CI
 
+[PDD-095-H · Public depo PR kontrolü](docs/reports/095-H-ci.md) — [LiftSafe PR 546](.github/workflows/pr-quality.yml) Windows hosted runner için hazırlandı. İlk gerçek koşu ve zorunlu kontrol ayarı bekleniyor. Main push sonrası canlı FULL ve Docker dağıtımı Jenkins'te kalır.
+
+[PDD-095-F · Zorunlu PR kurulumu](docs/reports/095-F-ci.md) — İzole ajan ve GitHub koruması doğrulanana kadar PR işi kapalıdır. Önceki ajan kurulumlarını kullanmayın.
+
+[PDD-095-B · PR işi ve kurulum adımları](docs/reports/095-B-ci.md) · [Devre dışı Jenkins iş tanımı](deploy/LiftSafe-PR.xml)
+
 [PDD-095-A · Kurulum ve doğrulama](docs/reports/095-A-ci.md) — Feature → PR → Jenkins FULL (546 test) → Quality Gate → insan onayı → main üzerinde yeniden FULL → deploy. Koruma ve tetikleyiciler manuel kurulum bekliyor. FAST yalnız manuel çalışır.
 
 | Test envanteri | Unit / integration / Selenium / Python | AI ve dağıtım |
