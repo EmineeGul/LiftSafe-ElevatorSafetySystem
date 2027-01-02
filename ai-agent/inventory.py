@@ -158,4 +158,36 @@ def catalog():
           "DenetimPlanlamaServisiTest.baskaSirketinAsansoruIcinBelgeOkunmaz"], "FR-09")]:
         source = next(s for s, line in lines(TRACE) if line.startswith(fragment))
         entries[key] = dict(source=source, expected=expected, methods=methods, parents=[parent])
+    # Fixed baseline, independent of the run being assessed.
+    baseline = {}
+    for source, row in lines("docs/testing/094-A.csv"):
+        if row.startswith("Grup,"):
+            continue
+        group, method, count = row.split(",")
+        if method in baseline or int(count) < 1:
+            raise ValueError(row)
+        baseline[method] = (source, group, int(count))
+    classes = {name.split(".")[0] for name in baseline}
+    previous = {}
+    for key, item in list(entries.items()):
+        if key.startswith("U-"):
+            if len(item["methods"]) == 1:
+                previous[key] = item
+            del entries[key]
+            continue
+        methods = item["methods"]
+        item["methods"] = [m for m in methods if m in baseline]
+        if len(methods) != len(item["methods"]):
+            item["mapping_incomplete"] = True
+        if "classes" in item:
+            item["classes"] = [x for x in item["classes"] if x in classes]
+    for method, (source, group, count) in baseline.items():
+        cls = method.split(".")[0]
+        parents = [k for k, v in entries.items() if re.fullmatch(RID, k) and cls in v.get("classes", [])]
+        if method == "GirisE2E.uygunlukYoneticiOnayi":
+            parents.append("FR-10")
+        prefix = {"unit": "U-", "integration": "IT-", "selenium": "E2E-"}[group]
+        old = previous.get(prefix+method, {})
+        entries[prefix+method] = dict(source=source, expected=old.get("expected", method), methods=[method],
+                                      parents=sorted(set(parents + old.get("parents", []))), executions=count)
     return entries

@@ -29,6 +29,9 @@ details details{margin-left:14px}pre{white-space:pre-wrap;overflow-wrap:anywhere
 <header><div class="wrap"><div class="flex between"><div class="brand"><svg viewBox="0 0 32 36" fill="none" stroke="#67e2cc" stroke-width="2.5"><path d="M2 3H30V22Q30 28 16 34Q2 28 2 22Z M10 23V10M5 15L10 10L15 15M22 10V23M17 18L22 23L27 18"/></svg>Lift<span>Safe</span></div><div class="flex"><a href="../../../../ai-agent/reports/index.html">AI Agent raporu ↗</a><div id="original"></div></div></div>
 <h1>Test ve Kod Kalitesi</h1><small id="generated"></small></div></header>
 <main><div class="grid" id="cards"></div>
+<section id="approved-test" hidden><h2>NFR-03 · DosyaBicimiTest</h2>
+<p id="approved-result"></p>
+<small>PDD-094-B · Hedefli sınıf ölçümü 14/36 → 15/36 satır, 11/77 → 12/77 dal. Birleşik JaCoCo raporu ayrı bir çalıştırmaya aittir.</small></section>
 <div class="split"><section><h2>Test grupları</h2><div id="groups"></div><small>Farklı çalıştırmaların XML sonuçları birleştirildi.</small></section>
 <section><div class="flex between"><h2>Kod kapsamı</h2><small id="stamp"></small></div><div class="rings" id="rings"></div><small>JaCoCo oturumu • Kapsanan / ölçülen • <span id="sessions"></span></small></section></div>
 <div id="notes" class="warn"></div>
@@ -43,6 +46,11 @@ const colors=['#173c61','#008578','#c23e57','#aa670b','#3372b4'];
 const labels=['Güncel test','Başarılı','Başarısız','Atlanan'];
 const tests=data.suites.flatMap(s=>s.tests.map(([name,status,detail])=>({...s,name:s.name+'.'+name,status,detail})));
 const currentTests=tests.filter(t=>!t.old);
+const approved=currentTests.find(t=>t.name==='com.liftsafe.service.DosyaBicimiTest.uzunDosyaAdindaAltiHarfliUzantiKorunmaz');
+if(approved){
+  el('approved-test').hidden=false;
+  el('approved-result').textContent='Onaylanan test · '+approved.name+' · '+labels[approved.status];
+}
 const total=currentTests.length, count=i=>currentTests.filter(t=>t.status===i).length;
 put('original',data.index?link(data.index,'JaCoCo raporu ↗'):'');
 put('generated','Oluşturulma '+data.generated+' · Yerel zaman · Arşiv görünümü');

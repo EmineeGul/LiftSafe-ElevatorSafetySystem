@@ -1,5 +1,9 @@
 ﻿# Unit Test envanteri
 
+[PDD-094-B](../reports/094-B-agent.md) · DosyaBicimiTest.uzunDosyaAdindaAltiHarfliUzantiKorunmaz · NFR-03 · 151 birim metodu, 311 çalıştırma.
+
+[PDD-094-A · Güncel envanter](../testing/094-A.csv) · [FR-10 ve NFR-03 kanıtları](../reports/094-A-agent.md). Aşağıdaki geçmiş PDD kayıtları dönemlerine aittir.
+
 [PDD-093-A ek envanteri](../reports/093-A-unit.md) 180 yeni çalıştırmanın sınıflara dağılımını gösterir.
 
 AsansorServisiTest için iki PDD sınıf düzeyinde gösterilir. İlk dokuz testin tarihsel metot eşlemesi doğrulanmadı. Her satır bir Java test metodudur. Parametreli metotların her girdisi ayrı çalışabilir. Beklentiler kaynak koddan alınmıştır. [Raporlanan çalıştırmalar](03-test-sonuclari.md) ayrı gösterilir.

@@ -1,25 +1,17 @@
 # LiftSafe – Asansör Güvenlik ve Bakım Uygunluk Denetim Sistemi
 
-[PDD-093-D](docs/reports/093-D-selenium.md) · [Quality Dashboard](backend/target/site/quality-dashboard/index.html) **463/463 JUnit** (310 birim, 103 entegrasyon, 50 Selenium). [Birleşik JaCoCo](backend/target/site/jacoco/index.html) satır %71,98 ve dal %47,86. [Python ve Docker](docs/reports/093-C-docker.md) · 82/82 Python.
+[PDD-094-B · Yerel sonuçlar](docs/reports/094-B-agent.md) · 311 birim, 103 entegrasyon, 50 Selenium. Güncel XML toplamı 464/464. DosyaBicimiTest hedefli koşuda 2/2 geçti. Sınıf kapsamına bir satır ve bir dal eklendi. [169 kaydın sınıflandırması](docs/testing/094-B-siniflandirma.csv)
 
-Geçmiş ölçümler için [090-C](docs/reports/090-C-integration.md), [090-D](docs/reports/090-D-selenium.md) ve [090-F1](docs/reports/090-F1-dashboard.md) raporlarına bakın.
-
-[PDD-090-B2 · Geçmiş birim testi seçimi](docs/reports/090-B2-unit.md) · 125/125 geçti.
-
-[PDD-090-B · Birim testleri](docs/reports/090-B-unit.md) · **451/451 geçti** (önce 488). JaCoCo birim satır %40,60 ve dal %33,03 değişmedi. Mevcut FAST/FULL 488 ve panel 487 eşikleri karşılanmıyor. Eşik değerlendirmesi final aşamasına bırakıldı. Aşağıdaki CI sayıları önceki tabana aittir.
+[PDD-094-A · Jenkins #92](docs/reports/094-A-agent.md) **463/463 JUnit** (310 birim, 103 entegrasyon, 50 Selenium) ve **82/82 Python**. JaCoCo satır %71,99, dal %47,86. [Güncel envanter](docs/testing/094-A.csv) · [Quality Dashboard](backend/target/site/quality-dashboard/index.html)
 
 ## Jenkins CI
 
-[#82 FULL SUCCESS](docs/reports/088-D-jenkins.md) · 738 test geçti · 5 dk 6,361 sn · #81’e göre %25,63 kısa. Otomatik dağıtım doğrulandı. Mutasyon uygun hedef bulunamadığı için atlandı. FAST süresi henüz Jenkins’te doğrulanmadı.
-
 GitHub push ve manuel varsayılan **FULL**. Jenkins’te *Build with Parameters → CI_MODE → FAST* seçimi yalnız manuel çalışır.
 
-| Önceki CI tabanı | Unit / integration / Selenium / Python | AI ve dağıtım |
+| Test envanteri | Unit / integration / Selenium / Python | AI ve dağıtım |
 |---|---|---|
-| FAST | 488 / 128 / 18 / 72 | Değişiklik ve zorunlu senaryo analizi. Groq ve deploy kapalı. |
-| FULL | 488 / 128 / 50 / 72 | AI Agent, mutasyon, Quality Gate ve mevcut dağıtım koşulları korunur. |
-
-[PDD-090-A · Kaynak sayımı](docs/reports/090-A-test-analizi.md) · 488 birim, 128 entegrasyon, 50 Selenium ve ayrı 80 Python testi. Yukarıdaki 72 Python testi önceki CI kaydına aittir. Yeni çalıştırma yapılmadı.
+| FAST | 311 / 103 / 19 / 82 | Değişiklik ve zorunlu senaryo analizi. Groq ve deploy kapalı. |
+| FULL | 311 / 103 / 50 / 82 | AI Agent, mutasyon, Quality Gate ve mevcut dağıtım koşulları korunur. |
 
 Yalnız kök README veya docs/prompts ve docs/reports altındaki doğrudan Markdown dosyalarını değiştiren push, son başarılı FULL girdileriyle eşleşirse DOCS olarak geçer. Belirsiz kapsam FULL çalıştırır. FAST ve DOCS kapsam karşılaştırmasına temel olmaz.
 

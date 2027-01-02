@@ -1,5 +1,6 @@
 """One bounded Java proposal per build. Model text never reaches javac."""
 import hashlib
+from pathlib import Path
 import json
 import os
 import re
@@ -14,6 +15,7 @@ from review_box import check
 
 # requirement, production file, affected method, equivalent-test signal, safe input vocabulary
 RULES = {
+    "junitLongSuffix": ("NFR-03", "DosyaBicimi", "temizAd", r'temizAd\([^;]*\.[a-zA-Z]{6,}"', ["abcdef", "qwerty"]),
     "junit": ("NFR-03", "DosyaBicimi", "temizAd", r'temizAd\([^;]*\.([a-zA-Z]{5})"', ["abcde", "qwert"]),
     "mockito": ("DR-01", "RolServisi", "rolMevcutMu", r'\brolMevcutMu\s*\(', ["TEKNISYEN", "SIRKET_ADMIN"]),
     "integration": ("NFR-03", "DosyaBicimi", "dogrula", r'dogrula\([^;]*\.pdf"[^;]*true\s*\)', ["proof", "report"]),
@@ -24,6 +26,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 """
 BODIES = {
+    "junitLongSuffix": 'assertEquals("x".repeat(255), DosyaBicimi.temizAd("x".repeat(256) + ".VALUE"));',
     "junit": 'assertEquals("x".repeat(249) + ".VALUE", DosyaBicimi.temizAd("x".repeat(256) + ".VALUE"));',
     "mockito": '''var roles = mock(RolRepository.class);
 when(roles.existsByAd("VALUE")).thenReturn(true);
@@ -35,6 +38,7 @@ assertEquals(415, error.getDurum().value());''',
 assertEquals(".jpg,.jpeg,.png,.pdf", input.getDomAttribute("accept"));''',
 }
 IMPORTS = {
+    "junitLongSuffix": "",
     "junit": "",
     "mockito": "import static org.mockito.Mockito.*;\nimport com.liftsafe.repository.RolRepository;\n",
     "integration": "import org.springframework.mock.web.MockMultipartFile;\nimport com.liftsafe.exception.AsansorApiException;\n",
@@ -73,6 +77,15 @@ def candidates(gaps, diff, xml, backend):
               for p in (backend/"src"/tree).rglob("*.java")]
     ranked = []
     for kind, (req, cls, method, pattern, _) in RULES.items():
+        if kind == "junitLongSuffix":
+            if os.getenv("JOB_NAME") != "LiftSafe-Panel":
+                continue
+            source = Path(__file__).resolve().parents[1]/"backend/src/main/java/com/liftsafe/service/DosyaBicimi.java"
+            lines = xml.findall("./package[@name='com/liftsafe/service']/sourcefile[@name='DosyaBicimi.java']/line")
+            missed = {int(x.get("nr")) for x in lines if x.get("ci") == "0"}
+            if not source.exists() or not any(i in missed and "temiz.substring(0, 255);" in line
+                    for i, line in enumerate(source.read_text("utf8").splitlines(), 1)):
+                continue
         g = info.get(req, {})
         reasons = []
         score = 0
@@ -120,7 +133,7 @@ def history(db):
                                          (os.environ["JOB_NAME"],))}
 
 
-def propose(client, gaps, diff, target=None):
+def propose(client, gaps, diff, target=None, *, archived=()):
     backend = ROOT.parent/"backend"
     xml = ET.parse(backend/"target/site/jacoco/jacoco.xml").getroot()
     ranked = candidates(gaps, diff, xml, backend)
@@ -128,18 +141,21 @@ def propose(client, gaps, diff, target=None):
         known = history(db)
     if target is not None:
         ranked = [row for row in ranked if row["requirement"] == target]
-    pick = next((c for c in ranked if fingerprint(c["kind"]) not in known), None)
+    pick = next((c for c in ranked if c["kind"] not in archived and fingerprint(c["kind"]) not in known), None)
     if not pick:
         return dict(status="skipped", reason="no_unique_target")
     if client.calls >= 3:
         return dict(pick, status="rejected", reason="call_budget", generated=0)
     kind = pick["kind"]
-    choices = {"junit": ["249", "250"], "mockito": ["assertTrue", "assertFalse"],
+    choices = {"junitLongSuffix": ["248", "255"], "junit": ["249", "250"], "mockito": ["assertTrue", "assertFalse"],
                "integration": ["400", "415"], "selenium": ["getDomAttribute", "getText"]}
     schema = dict(type="object", required=["value", "expected"], additionalProperties=False,
                   properties=dict(value=dict(type="string", enum=RULES[kind][-1]),
                                   expected=dict(type="string", enum=choices[kind])))
     tasks = {
+        "junitLongSuffix": ("A filename has 256 x characters then a dot and six letters (value). "
+                            "Keep the suffix only if at most six characters including the dot. "
+                            "Otherwise take the first 255 characters. How many x remain (expected)?", "255"),
         "junit": ("The filename is truncated to 255 chars preserving its extension. "
                   "Calculate EXPECTED, the number of remaining stem characters.", "249"),
         "mockito": ("The repository returns true. Use assertTrue or assertFalse for EXPECTED "

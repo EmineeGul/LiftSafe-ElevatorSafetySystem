@@ -16,6 +16,7 @@ class PanelTests(unittest.TestCase):
         self.assertEqual(d.explain(gap,{}, {})[0],"Test kaynağı eksik")
         self.assertEqual(d.explain(gap,{}, {"Example":["void check()"]})[0],"Kanıt eksik")
         gap["missing_methods"] = []
+        self.assertIn("envanter", d.explain(gap, {"mapping_incomplete": True}, {})[1])
         self.assertEqual(d.explain(gap,{}, {})[0],"Kanıt eksik")
 
     def test_install(self):

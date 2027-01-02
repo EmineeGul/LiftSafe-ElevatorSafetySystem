@@ -1,5 +1,7 @@
 # İzlenebilirlik matrisi
 
+[PDD-094-A · Güncel envanter](../testing/094-A.csv) · [FR-10 ve NFR-03 kanıtları](../reports/094-A-agent.md). Aşağıdaki geçmiş PDD kayıtları dönemlerine aittir.
+
 Geliştirildi, kaynakta uygulama bulunduğunu gösterir. Kısmen geliştirildi, paneldeki tüm verilerin canlı kaynağı veya süreç kurallarının uygulanması doğrulanamadığında kullanılır. Planlı modüllerde PDD referansları yalnızca bağlamdır. DR satırları [veri sözlüğüne](../database/03-veri-sozlugu.md) dayanır.
 
 | Kimlik | Kapsam | [PDD indeksi](../prompts/README.md) | Durum |

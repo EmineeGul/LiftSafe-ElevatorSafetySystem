@@ -1,5 +1,9 @@
 # LiftSafe AI Agent
 
+[PDD-094-B](../docs/reports/094-B-agent.md) · #92 altındaki yerel 1798878748598787000 kaydı, onaylı assertion ve kalıcı DosyaBicimiTest metodunu gösterir. Yerel envanter 464 çalıştırmadır.
+
+[PDD-094-A](../docs/reports/094-A-agent.md) · #92 envanteri 310 birim, 103 entegrasyon, 50 Selenium ve 82 Python. Panel üretimde 50 Selenium arar. FULL Gate alt sınırı 34 olarak korundu. [Sabit metot listesi](../docs/testing/094-A.csv) doğrulanmış sonuçlarla güncellenir.
+
 ## Türkçe kontrol paneli
 
 Proje kökünde `.\ai-agent\panel.cmd` ile [yerel paneli](http://localhost:8501) başlatın. İlk çalıştırma Streamlit’i ayrı bir sanal ortama kurar. Jenkins arşivini seçip **Ajanı çalıştır → Çevrimdışı analiz** ile başlayın. Manuel üretim için başlatmadan önce GROQ_API_KEY ortam değişkeni sağlanmalı ve panelden çağrı onaylanmalıdır. [İşletim ve doğrulama](../docs/reports/078-A-panel.md).

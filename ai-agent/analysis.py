@@ -111,7 +111,7 @@ def analyze(entries, tests, changes=(), regressions=()):
             indirect.update(index[cls])
         bad = [tid for tid in ids if tests[tid]["status"] != "pass"]
         count = req.get("executions")
-        complete = (ids and not missing and not bad and not req.get("classes")
+        complete = (ids and not req.get("mapping_incomplete") and not missing and not bad and not req.get("classes")
                     and (count is None or len(ids) == count))
         status = "verified" if complete else "partial" if ids or indirect else "missing"
         priority = req["priority"]

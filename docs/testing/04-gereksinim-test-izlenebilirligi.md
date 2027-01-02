@@ -1,5 +1,9 @@
 # Gereksinim ve test ilişkileri
 
+[PDD-094-B](../reports/094-B-agent.md) · DosyaBicimiTest.uzunDosyaAdindaAltiHarfliUzantiKorunmaz · NFR-03 · 151 birim metodu, 311 çalıştırma.
+
+[PDD-094-A · Güncel envanter](../testing/094-A.csv) · [FR-10 ve NFR-03 kanıtları](../reports/094-A-agent.md). Aşağıdaki geçmiş PDD kayıtları dönemlerine aittir.
+
 [PDD-093-D](../reports/093-D-selenium.md) ekranları Selenium testlerine bağlar. 34 mevcut senaryoya 16 işlem ve doğrulama testi eklendi.
 
 [PDD-093-B](../reports/093-B-integration.md) 43 ek entegrasyon metodunu gereksinimlere bağlar. [PDD-093-C](../reports/093-C-docker.md) eşikleri ve ölçüm kapsamını açıklar.
@@ -16,9 +20,9 @@
 | FR-04 | AsansorServisiTest |
 | FR-05 | AsansorServisiTest |
 | FR-06 | AsansorDosyaServisiTest |
-| FR-07 | Doğrudan eşleme yok |
-| FR-08 | Doğrudan eşleme yok |
-| FR-09 | Doğrudan eşleme yok |
+| FR-07 | BakimServisiTest, BakimPlanlamaServisiTest, BakimGerceklestirmeTest |
+| FR-08 | Pdd042ArizaKaydiTest, ArizaDuzenlemeServisiTest |
+| FR-09 | DenetimPlanlamaServisiTest, DenetimServisiTest |
 | FR-10 | AsansorServisiTest, UygunlukKarariTest · Selenium GirisE2E.uygunlukYoneticiOnayi · PDD-092-B/D/E |
 | NFR-01 | GuvenlikYapilandirmasiTest |
 | NFR-02 | AsansorDosyaServisiTest, AsansorServisiTest, KimlikDogrulamaServisiTest, KullaniciServisiTest |

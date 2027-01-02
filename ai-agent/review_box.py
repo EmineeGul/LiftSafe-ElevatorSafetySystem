@@ -178,6 +178,8 @@ def check(kind, source, *, broken=None):
             files = ["service/DosyaBicimi", "exception/AsansorApiException"]
             before, after = (("sonEk <= 6", "sonEk < 6") if kind == "junit" else
                              ("!fotograf && pdf(b)", "pdf(b)"))
+        if kind == "junitLongSuffix":
+            before, after = "sonEk <= 6", "sonEk <= 7"
         if kind == "repair":
             before, after = "temiz.length() > 255", "temiz.length() > 355"
         for file in files:

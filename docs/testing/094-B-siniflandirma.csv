@@ -1,0 +1,170 @@
+﻿Kimlik,Durum,Sınıf,Eski eşleme eksik,Doğrudan,Dolaylı,Beklenen adet,Kaynak
+AR-01,partial,Kısmi doğrudan kanıt,1,1,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L103
+AR-03,partial,Kısmi doğrudan kanıt,0,1,2,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L105
+BR-01,partial,Yalnız dolaylı kanıt,0,0,18,,docs/requirements/05-izlenebilirlik-matrisi.md#L37
+DR-01,missing,Eşleme kanıtı yok,0,0,0,,docs/requirements/05-izlenebilirlik-matrisi.md#L44
+DR-06,missing,Eşleme kanıtı yok,0,0,0,,docs/requirements/05-izlenebilirlik-matrisi.md#L14
+FR-01,partial,Yalnız dolaylı kanıt,0,0,18,,docs/requirements/05-izlenebilirlik-matrisi.md#L15
+FR-09,partial,Yalnız dolaylı kanıt,0,0,5,,docs/requirements/05-izlenebilirlik-matrisi.md#L24
+FR-12,partial,Yalnız dolaylı kanıt,0,0,17,,docs/requirements/05-izlenebilirlik-matrisi.md#L27
+FR-13,partial,Yalnız dolaylı kanıt,0,0,15,,docs/requirements/05-izlenebilirlik-matrisi.md#L28
+FR-17,partial,Yalnız dolaylı kanıt,0,0,3,,docs/requirements/05-izlenebilirlik-matrisi.md#L11
+NFR-01,partial,Yalnız dolaylı kanıt,0,0,7,,docs/requirements/05-izlenebilirlik-matrisi.md#L30
+NFR-02,partial,Yalnız dolaylı kanıt,0,0,39,,docs/requirements/05-izlenebilirlik-matrisi.md#L31
+NFR-07,partial,Yalnız dolaylı kanıt,0,0,1,,docs/requirements/05-izlenebilirlik-matrisi.md#L35
+NFR-08,partial,Yalnız dolaylı kanıt,0,0,2,,docs/requirements/05-izlenebilirlik-matrisi.md#L12
+PDD-041-K,missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L112
+PDD-054-Denetim ve kontrol listesi,missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L199
+"PDD-054-JWT, giriş, rol",missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L194
+PDD-054-Profil ve ayarlar,missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L196
+PDD-054-Şirket ve kullanıcı yönetimi,missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L195
+"PDD-055-B · Şirket, roller, BCrypt ve çakışmalar",partial,Kısmi doğrudan kanıt,1,4,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L207
+"PDD-055-E · İlk giriş, pasif hesap",partial,Yalnız dolaylı kanıt,1,0,14,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L209
+PDD-056-B · Şirket izolasyonu ve istatistikler,partial,Kısmi doğrudan kanıt,1,1,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L217
+"PDD-056-D/E · Belge erişimi, notlar ve hareketler",partial,Kısmi doğrudan kanıt,1,1,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L218
+PDD-056-F · Yönetici sınırları ve hesap güvenliği,partial,Kısmi doğrudan kanıt,1,1,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L219
+PDD-059-F-Rol ve şirket sınırı,partial,Kısmi doğrudan kanıt,1,2,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L272
+"PDD-060-E-Yetki, paket ve finans",missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L283
+PDD-060-E-İlk giriş ve izolasyon,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L286
+PDD-061-H-Belge ve XLSX,partial,Kısmi doğrudan kanıt,1,1,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L300
+"PDD-061-H-Chrome, yetki, yönetim ve responsive",missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L301
+"PDD-061-H-Yetki, şirket ve KPI kapsamı",partial,Kısmi doğrudan kanıt,1,1,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L295
+"PDD-061-H-Yönetici, rol, oturum",partial,Kısmi doğrudan kanıt,1,2,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L298
+PDD-062-H-HTTP yetkisi ve şirket kapsamı,partial,Kısmi doğrudan kanıt,1,1,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L311
+"PDD-062-H-Servis yetkisi, V34 önkoşulu, tarih sınırı",partial,Yalnız dolaylı kanıt,0,0,6,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L310
+"PDD-062-H-Talep, onay, uygulama, ret, izolasyon",partial,Kısmi doğrudan kanıt,1,1,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L318
+"PDD-065-H-Bakım modu, kritik kayıtlar ve şirket sınırı",missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L372
+"PDD-065-H-SUPER_ADMIN, zorunlu politikalar, onay ve tekrar doğrulama",partial,Kısmi doğrudan kanıt,1,1,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L367
+"PDD-066-H-HTTP yetkisi, şirket izolasyonu, filtre ve KPI",missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L384
+PDD-068-H-merkeziYetki068,missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L437
+PDD-068-H-rolOturumVeMuhur068,missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L440
+PDD-068-H-tekilSirketKaydi068,missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L438
+PDD-068-H-yenidenDogrulama068,missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L446
+PDD-068-H-yetkiYukseltme068,missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L443
+V-Güvenlik denetimleri,partial,Yalnız dolaylı kanıt,0,0,65,,LiftSafe Vizyon ve Kapsam Belgesi.md#L23
+V-Kimlik ve erişim,partial,Yalnız dolaylı kanıt,0,0,124,,LiftSafe Vizyon ve Kapsam Belgesi.md#L19
+AR-02,missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L104
+AR-04,missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L106
+BR-07,partial,Yalnız dolaylı kanıt,0,0,2,,docs/requirements/05-izlenebilirlik-matrisi.md#L42
+BR-08,partial,Yalnız dolaylı kanıt,0,0,3,,docs/requirements/05-izlenebilirlik-matrisi.md#L13
+DR-05,missing,Eşleme kanıtı yok,0,0,0,,docs/requirements/05-izlenebilirlik-matrisi.md#L47
+FR-07,partial,Yalnız dolaylı kanıt,0,0,21,,docs/requirements/05-izlenebilirlik-matrisi.md#L21
+FR-08,partial,Yalnız dolaylı kanıt,0,0,12,,docs/requirements/05-izlenebilirlik-matrisi.md#L23
+FR-15,missing,Eşleme kanıtı yok,0,0,0,,docs/requirements/05-izlenebilirlik-matrisi.md#L22
+FR-16,missing,Eşleme kanıtı yok,0,0,0,,docs/requirements/05-izlenebilirlik-matrisi.md#L9
+FR-18,partial,Yalnız dolaylı kanıt,0,0,2,,docs/requirements/05-izlenebilirlik-matrisi.md#L10
+NFR-03,partial,Yalnız dolaylı kanıt,0,0,9,,docs/requirements/05-izlenebilirlik-matrisi.md#L32
+PDD-054-Arıza ve müdahale,missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L198
+PDD-054-Asansör ve bakım,missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L197
+PDD-057-B1-Arıza oluştur ve kaydı doğrula,missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L261
+PDD-057-B1-Teknisyen ve şablon seçerek bakım planla,missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L260
+"PDD-066-H-CSV, Excel ve PDF içeriği, filtre, maskeleme, tekil kayıt ve 1.000 satır sınırı",missing,Adet uyuşmazlığı,1,0,0,4,docs/testing/04-gereksinim-test-izlenebilirligi.md#L388
+"PDD-066-H-Eski ve yeni değerler, maskeleme",missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L385
+"PDD-066-H-Tarih, kaynak ve sıralama sınırı",missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L383
+PDD-066-H-V40–V42 ve SHA-256,missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L387
+"PDD-066-H-Yazma koruması, bağımsız hata kaydı",missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L386
+V-Arıza yönetimi,partial,Yalnız dolaylı kanıt,0,0,52,,LiftSafe Vizyon ve Kapsam Belgesi.md#L22
+V-Bakım yönetimi,partial,Yalnız dolaylı kanıt,0,0,46,,LiftSafe Vizyon ve Kapsam Belgesi.md#L21
+BR-02,partial,Yalnız dolaylı kanıt,0,0,14,,docs/requirements/05-izlenebilirlik-matrisi.md#L38
+BR-03,partial,Yalnız dolaylı kanıt,0,0,16,,docs/requirements/05-izlenebilirlik-matrisi.md#L39
+BR-04,partial,Yalnız dolaylı kanıt,0,0,16,,docs/requirements/05-izlenebilirlik-matrisi.md#L40
+BR-05,partial,Yalnız dolaylı kanıt,0,0,7,,docs/requirements/05-izlenebilirlik-matrisi.md#L41
+BR-06,partial,Yalnız dolaylı kanıt,0,0,14,,docs/requirements/05-izlenebilirlik-matrisi.md#L43
+DR-02,partial,Yalnız dolaylı kanıt,0,0,7,,docs/requirements/05-izlenebilirlik-matrisi.md#L45
+DR-03,partial,Yalnız dolaylı kanıt,0,0,7,,docs/requirements/05-izlenebilirlik-matrisi.md#L46
+DR-04,partial,Yalnız dolaylı kanıt,0,0,14,,docs/requirements/05-izlenebilirlik-matrisi.md#L48
+FR-02,missing,Eşleme kanıtı yok,0,0,0,,docs/requirements/05-izlenebilirlik-matrisi.md#L16
+FR-03,partial,Yalnız dolaylı kanıt,0,0,14,,docs/requirements/05-izlenebilirlik-matrisi.md#L17
+FR-04,partial,Yalnız dolaylı kanıt,0,0,14,,docs/requirements/05-izlenebilirlik-matrisi.md#L18
+FR-05,partial,Yalnız dolaylı kanıt,0,0,14,,docs/requirements/05-izlenebilirlik-matrisi.md#L19
+FR-06,partial,Yalnız dolaylı kanıt,0,0,7,,docs/requirements/05-izlenebilirlik-matrisi.md#L20
+FR-10,partial,Yalnız dolaylı kanıt,0,0,28,,docs/requirements/05-izlenebilirlik-matrisi.md#L25
+FR-11,partial,Yalnız dolaylı kanıt,0,0,16,,docs/requirements/05-izlenebilirlik-matrisi.md#L26
+FR-14,partial,Yalnız dolaylı kanıt,0,0,19,,docs/requirements/05-izlenebilirlik-matrisi.md#L29
+NFR-04,missing,Eşleme kanıtı yok,0,0,0,,docs/requirements/05-izlenebilirlik-matrisi.md#L33
+NFR-05,missing,Eşleme kanıtı yok,0,0,0,,docs/requirements/05-izlenebilirlik-matrisi.md#L34
+NFR-06,missing,Eşleme kanıtı yok,0,0,0,,docs/requirements/05-izlenebilirlik-matrisi.md#L36
+PDD-054-Flyway,missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L200
+"PDD-055-A ve C · Stitch, responsive form ve ön izleme",missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L206
+PDD-055-D · Yükleme güvenliği,partial,Yalnız dolaylı kanıt,1,0,2,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L208
+PDD-055-F · Veri koruma ve şema,partial,Yalnız dolaylı kanıt,1,0,2,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L210
+"PDD-056-A/C · Stitch, sekmeler, filtreler, bağlantılar",missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L216
+PDD-056-G · V25 ve veri koruma,partial,Yalnız dolaylı kanıt,1,0,2,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L220
+PDD-057-B1-Seçilen teknisyenin kimliğini detayda doğrula,missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L263
+PDD-057-C1-20. Teknik belge yükleme,missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L249
+PDD-057-C2-21,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L493
+PDD-057-C2-22,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L494
+PDD-057-C2-23,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L495
+PDD-057-C2-24,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L496
+PDD-057-C2-25,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L497
+PDD-057-C2-26,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L498
+PDD-057-C2-27,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L499
+PDD-057-C2-28,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L500
+PDD-057-C2-29,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L501
+PDD-057-C2-30,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L502
+PDD-057-C2-No,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L491
+PDD-057-C3-31,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L510
+PDD-057-C3-32,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L511
+PDD-057-C3-33,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L512
+PDD-057-C3-34,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L513
+PDD-057-C3-35,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L514
+PDD-057-C3-36,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L515
+PDD-057-C3-37,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L516
+PDD-057-C3-38,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L517
+PDD-057-C3-39,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L518
+PDD-057-C3-40,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L519
+PDD-057-C3-No,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L508
+PDD-057-C4-41,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L527
+PDD-057-C4-42,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L528
+PDD-057-C4-43,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L529
+PDD-057-C4-44,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L530
+PDD-057-C4-45,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L531
+PDD-057-C4-46,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L532
+PDD-057-C4-47,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L533
+PDD-057-C4-48,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L534
+PDD-057-C4-49,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L535
+PDD-057-C4-50,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L536
+PDD-057-C4-No,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L525
+PDD-059-F-Gerekçe ve sütun doğrulama,partial,Yalnız dolaylı kanıt,0,0,1,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L271
+"PDD-059-F-KPI girdileri, aylık büyüme ve kota eşikleri",missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L273
+"PDD-059-F-Türkçe arama, durum filtresi, sıralama, ikinci sayfa ve CSV",missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L274
+PDD-059-F-V26/V27 geçişi ve audit koruması,partial,Yalnız dolaylı kanıt,1,0,2,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L276
+PDD-060-E-JSX ve mobil form,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L282
+"PDD-060-E-Yönetici, tekrar ve audit",missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L284
+PDD-061-H-Abonelik ve finans,missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L299
+"PDD-061-H-Geçmiş, boş değer, İstanbul tarih sınırı",missing,Adet uyuşmazlığı,1,0,0,4,docs/testing/04-gereksinim-test-izlenebilirligi.md#L296
+PDD-061-H-Not gizliliği ve işlem sürümü,missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L297
+PDD-061-H-Stitch düzeni,missing,Eşleme kanıtı yok,0,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L302
+"PDD-061-H-V29 → V31, geçmiş koruması",partial,Yalnız dolaylı kanıt,1,0,2,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L294
+"PDD-062-H-Durum, ödeme bağımsızlığı ve audit",missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L316
+"PDD-062-H-Dönem eşlemesi, eksik fiyat",missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L314
+"PDD-062-H-MRR, ARR, ortalama ve ücretsiz deneme",missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L312
+"PDD-062-H-Paket sürümü, fiyat koruması",missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L313
+PDD-062-H-Uzatma ve yenileme,missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L317
+"PDD-062-H-V31 → V34, eşzamanlı fiyat yazımı, geçmiş koruması",partial,Kısmi doğrudan kanıt,1,1,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L319
+PDD-063-H-Boş şema ve V34 → V37 geçişi,missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L332
+"PDD-063-H-Kuruş hassasiyeti, yaşlandırma, 7/15/30 gün",partial,Kısmi doğrudan kanıt,1,1,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L328
+"PDD-063-H-MRR/ARR, fatura, tahsilat, vadeler ve maskeleme",missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L330
+"PDD-063-H-Vergi, PDF fatura ve sekiz raporun 24 çıktısı",missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L331
+"PDD-063-H-İade aşamaları, harici teyit ve üst sınır",partial,Kısmi doğrudan kanıt,1,1,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L336
+"PDD-064-H-Eksik ölçüm, durum kodları, modül ve yüzdelikler",missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L349
+"PDD-064-H-Harici bağlantılar, zaman aşımı, CI/CD durumları",missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L354
+"PDD-064-H-Log gizliliği, Audit ayrımı ve sayfalama",missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L351
+"PDD-064-H-PostgreSQL kapasitesi, Flyway sürümü ve doğrulaması",missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L347
+PDD-064-H-Sağlık ve JVM,missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L348
+"PDD-064-H-Tekil uyarı, kesinti boşluğu ve yedekler",missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L352
+"PDD-064-H-XML, mükerrer sonuçlar ve kapsam",missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L353
+PDD-065-H-Abonelik kataloğu ve finans,missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L370
+"PDD-065-H-Operasyon, bildirim ve yükleme",missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L371
+"PDD-065-H-V38/V39, sürüm, kalıcılık, izleme, varsayılanlar ve atomik audit",partial,Kısmi doğrudan kanıt,1,1,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L368
+PDD-065-H-İzleme ve iş kuralı sınırları,missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L365
+PDD-068-H-aktifGorev068,missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L444
+PDD-068-H-doluKota068,missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L439
+PDD-068-H-eskiSurum068,missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L445
+PDD-068-H-migrations,missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L447
+PDD-068-H-sonYonetici068,missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L441
+PDD-068-H-tekPlatformYoneticisi068,missing,Eşleme kanıtı yok,1,0,0,,docs/testing/04-gereksinim-test-izlenebilirligi.md#L442
+V-Asansör yönetimi,partial,Yalnız dolaylı kanıt,0,0,78,,LiftSafe Vizyon ve Kapsam Belgesi.md#L20
+V-Belge ve çıktı yönetimi,partial,Yalnız dolaylı kanıt,0,0,16,,LiftSafe Vizyon ve Kapsam Belgesi.md#L25
+V-Platform yönetimi,partial,Yalnız dolaylı kanıt,0,0,168,,LiftSafe Vizyon ve Kapsam Belgesi.md#L24
+V-Yazılım doğrulama,missing,Eşleme kanıtı yok,0,0,0,,LiftSafe Vizyon ve Kapsam Belgesi.md#L26

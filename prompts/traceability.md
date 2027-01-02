@@ -1,5 +1,9 @@
 # Prompt → Gereksinim → Kod → Test → Sonuç
 
+[PDD-094-B](../docs/prompts/094-B-agent.md) → NFR-03 → DosyaBicimi.temizAd → DosyaBicimiTest.uzunDosyaAdindaAltiHarfliUzantiKorunmaz → [Surefire 2/2 ve JaCoCo katkısı](../docs/reports/094-B-agent.md).
+
+[PDD-094-A](../docs/prompts/094-A-agent.md) → FR-10, NFR-03 → [463 çalıştırma](../docs/testing/094-A.csv) → [#89–92, Docker ve panel kanıtı](../docs/reports/094-A-agent.md)
+
 [PDD-093-D](../docs/prompts/093-D-selenium.md) → [Sayfalar ve 16 ek test](../docs/reports/093-D-selenium.md) → FULL 50/50 · FAST 19/19 · 463 JUnit kaydı.
 
 [PDD-093-B/C](../docs/prompts/093-BC-integration-docker.md) → [43 ek entegrasyon testi, 103/103](../docs/reports/093-B-integration.md) → [CI eşikleri, Docker ve JaCoCo](../docs/reports/093-C-docker.md)

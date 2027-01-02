@@ -11,6 +11,11 @@ import static org.junit.jupiter.api.Assertions.*;
 class DosyaBicimiTest {
 
     @Test
+    void uzunDosyaAdindaAltiHarfliUzantiKorunmaz() {
+        assertEquals("x".repeat(255), DosyaBicimi.temizAd("x".repeat(256) + ".abcdef"));
+    }
+
+    @Test
     void uyumsuzUzantiReddedilmeli() {
         // Son uzantı çalıştırılabilir dosyayı gösteriyor.
         byte[] jpeg = {-1, -40, -1, 0, -1, -39};

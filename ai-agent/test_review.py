@@ -40,6 +40,12 @@ class ReviewTests(unittest.TestCase):
         file.parent.mkdir(parents=True)
         file.write_text('assertEquals("a.abcde", DosyaBicimi.temizAd("a.abcde"));')
         self.assertEqual(order(), ["mockito"])
+        with patch.dict(os.environ, JOB_NAME="LiftSafe-Panel"):
+            self.assertNotIn("junitLongSuffix", order())  # No missed truncation line.
+        body = p.BODIES["junitLongSuffix"].replace("VALUE", "abcdef")
+        self.assertIn("repeat(255)", p.render("junitLongSuffix", body))
+        with self.assertRaises(Blocked):
+            p.render("junitLongSuffix", body.replace("255", "248"))
 
     def test_target_no_fallback(self):
         client = unittest.mock.Mock(calls=0)

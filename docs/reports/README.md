@@ -1,5 +1,9 @@
 # Geliştirme raporları
 
+[PDD-094-B · DosyaBicimiTest ve 169 kaydın sınıflandırması](094-B-agent.md)
+
+[PDD-094-A · Jenkins #92 ve AI Agent](094-A-agent.md)
+
 [PDD-092-D · Selenium](092-D-selenium.md) · [PDD-092-E · AI Agent](092-E-agent.md)
 
 [PDD-092-A · Analiz](092-A-analiz.md) · [PDD-092-B · Uygunluk](092-B-uygunluk.md) · [PDD-092-C · Paketleme](092-C-paketleme.md)

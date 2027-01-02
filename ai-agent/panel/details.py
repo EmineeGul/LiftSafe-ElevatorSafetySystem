@@ -29,6 +29,8 @@ def explain(x,req,sources):
     if x["status"] == "verified":
         return "Doğrulandı","Eşlenen testlerin tamamı başarılı."
     why = []
+    if req.get("mapping_incomplete"):
+        why.append("Geçmiş eşlemenin bir bölümü güncel envanterde yok. Kural için yeni kanıt gerekli.")
     absent = []
     for method in x["missing_methods"]:
         cls,_,name = method.rpartition(".")
@@ -70,9 +72,21 @@ def approved_source(folder,item):
         return None
 
 
+def recorded_test(folder, item):
+    if (item.get("sha256") != "34faea1cbea04c3eda9a52310c3eadd9559c6abf22f0e90397f39aacf6e5837b"
+            or folder.name != "1798878748598787000" or not approved_source(folder, item)):
+        return None
+    path = c.AGENT.parent/"backend/src/test/java/com/liftsafe/service/DosyaBicimiTest.java"
+    method = "uzunDosyaAdindaAltiHarfliUzantiKorunmaz"
+    assertion = p.BODIES["junitLongSuffix"].replace("VALUE", "abcdef")
+    pattern = r"@Test\s+void\s+" + method + r"\s*\(\s*\)\s*\{\s*" + re.escape(assertion) + r"\s*\}"
+    if path.is_file() and re.search(pattern, path.read_text("utf8")):
+        return path.stem + "." + method
+
+
 def install(folder,item,source):
     dest = c.AGENT.parent/"backend/src/test/java/com/liftsafe/service/ReviewTest.java"
-    if (not source or folder.parent != c.RUNS or not folder.name.isdecimal()
+    if (not source or folder.parent != c.RUNS or not folder.name.isdecimal() or recorded_test(folder, item)
             or c.read(folder,"state").get("status") != "PASS" or c.read(folder,"proposals") != item
             or approved_source(folder,item) != source or dest.resolve() != dest or c.busy()):
         raise ValueError

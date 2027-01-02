@@ -76,7 +76,7 @@ def run(folder, scratch):
                 outcome = "FAIL"
         elif step == "generate":
             require(os.getenv("GROQ_API_KEY", "").strip(), "Groq anahtarı tanımlı değil.")
-            require(counts >= Counter(unit=310, integration=103, selenium=34)
+            require(counts >= Counter(unit=310, integration=103, selenium=50)
                     and all(t["status"] == "pass" for t in tests.values()), "Başarılı test envanteri gerekli.")
             xml = target/"site/jacoco/jacoco.xml"
             require(xml.is_file() and diff and not any(f["critical"] for f in diff["findings"]),
@@ -90,7 +90,12 @@ def run(folder, scratch):
                     require(target_id in entries and any(rule[0] == target_id for rule in proposals.RULES.values()),
                             "Desteklenmeyen gereksinim.")
                     client = ci.Groq()
-                    item = proposals.propose(client, {"scenarios": gaps}, diff, target_id)
+                    archived = set()
+                    for build in archives():
+                        prior_item = read(BUILDS/str(build)/"archive/ai-agent/reports", "proposals")
+                        if prior_item.get("status") == "accepted":
+                            archived.add(prior_item.get("kind"))
+                    item = proposals.propose(client, {"scenarios": gaps}, diff, target_id, archived=archived)
                     write(folder, "scenarios", dict(scenarios=[], calls=client.calls, tokens=client.tokens,
                                                     unknown_usage=client.unknown))
                     if item["status"] != "pending":

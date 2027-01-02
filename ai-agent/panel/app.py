@@ -14,7 +14,7 @@ import core as c
 import evidence
 sys.path.append(str(c.AGENT))
 import proposals
-from details import explain, test_sources, module_name, result_name, approved_source, install
+from details import explain, test_sources, module_name, result_name, approved_source, install, recorded_test
 supported = {rule[0] for rule in proposals.RULES.values()}
 
 st.set_page_config(page_title="LiftSafe · Ajan merkezi", page_icon="◈", layout="wide")
@@ -139,7 +139,7 @@ counts = gaps.get("counts", {})
 scenarios = batch.get("scenarios", [])
 observed = {r["id"]:r for r in report.get("results", [])}
 status = state.get("status") or report.get("gate","—")
-usage = batch or errors or report
+usage = report if "calls" in report else batch or errors or report
 tokens = usage.get("tokens")
 if tokens is None:
     tokens = report.get("known_tokens")
@@ -160,6 +160,11 @@ if state.get("reason"):
 
 
 def tests():
+    if saved := recorded_test(folder, proposal):
+        st.success("PDD-094-B · Kullanıcı onayı alındı · Kalıcı kayıt doğrulandı")
+        st.write("Groq üretimi · PDD-094-A · Docker testi geçti · Mutasyon yakalandı")
+        st.code(saved)
+        st.caption("Onay belgesi · docs/prompts/094-B-agent.md · Hedefli Surefire 2/2 · JaCoCo +1 satır ve +1 dal")
     table([{"Test":s["id"],"Gereksinim":s["requirement"],"İşlem":s["action"],"Kural":s["rule"],
             "Beklenen":s["expected"],"Sonuç":observed.get(s["id"],{}).get("status","Çalıştırılmadı"),
             "Süre (ms)":observed.get(s["id"],{}).get("elapsed_ms")} for s in scenarios],
@@ -202,12 +207,24 @@ if page==pages[0]:
     cols[1].metric("JUnit testi", sum(inv["counts"].values()) if inv.get("counts") else "—")
     cols[2].metric("İşlem süresi" if state else "Jenkins süresi", f"{duration:.1f} sn" if duration is not None else "—")
     cols[3].metric("Bilinen token" if partial else "Token", tokens if tokens is not None else "—")
+    source_dir = c.BUILDS/str(build)/"archive/ai-agent/reports"
+    py = c.read(source_dir, "python-tests")
+    coverage = c.read(source_dir, "results").get("coverage", {}).get("current", {})
+    groups = inv.get("counts") or c.read(source_dir, "inventory").get("counts", {})
+    st.caption(f"Kaynak #{build} · Birim {groups.get('unit','—')} · Entegrasyon {groups.get('integration','—')} "
+               f"· Selenium {groups.get('selenium','—')} · Python {py.get('count','—')} "
+               + ("PASS" if py.get("passed") else "FAIL" if py else ""))
+    if all(isinstance(coverage.get(k), (float,int)) for k in ("LINE","BRANCH")):
+        st.caption(f"JaCoCo #{build} · Satır %{coverage['LINE']:.2f} · Dal %{coverage['BRANCH']:.2f}")
+    else:
+        st.caption("Bu arşivde JaCoCo özeti yok.")
     left,right = st.columns([1.25,1])
     with left, st.container(border=True):
         st.subheader("Gereksinim kapsamı")
         total = sum(counts.values())
         if total:
-            st.markdown(f'**{counts.get("verified",0)} / {total}** gereksinim doğrulandı')
+            st.markdown(f'**{counts.get("verified",0)} / {total}** izlenebilirlik kaydı doğrulandı')
+            st.caption("Metot kayıtları dahildir. Eksik eşleme tek başına test açığı göstermez.")
             bar = ""
             for k,color in zip(("verified","partial","missing"),("#55dfbf","#8a9cff","#ffb566")):
                 bar += f'<i style="background:{color};width:{100*counts.get(k,0)/total}%"></i>'
@@ -301,7 +318,7 @@ elif page==pages[4]:
         tests()
         if choice != "archive" and state.get("status") == "PASS" and proposal.get("status") == "accepted":
             source = approved_source(folder,proposal)
-            if source:
+            if source and not recorded_test(folder, proposal):
                 st.code(source,language="java")
                 consent = st.checkbox("Bu testi backend test kaynaklarına eklemeyi onaylıyorum",key="add"+choice+proposal["sha256"])
                 if st.button("Test dosyasını ekle",disabled=blocked or not consent):
@@ -311,7 +328,7 @@ elif page==pages[4]:
                         st.success("ReviewTest.java eklendi.")
                     except (OSError,ValueError):
                         st.error("Kayıt değişti, Jenkins meşgul veya hedef mevcut. Yazma durduruldu.")
-            else:
+            elif not source:
                 st.warning("Test bütünlüğü doğrulanamadı.")
     else:
         st.caption("Bu kayıtta mutasyon raporu yok.")
@@ -335,7 +352,7 @@ elif page==pages[5]:
 elif page==pages[7]:
     evidence.history(numbers)
 else:
-    st.caption("Salt okunur · Her tabloda en fazla 100 kayıt")
+    st.caption("Yerel SQLite geçmişi · Jenkins arşivinden bağımsız · Her tabloda en fazla 100 kayıt")
     db = st.radio("Bellek", ["Ajan geçmişi","Panel geçmişi"], horizontal=True)
     try:
         rows = c.history(c.HISTORY if db=="Ajan geçmişi" else c.DB)
