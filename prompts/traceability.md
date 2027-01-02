@@ -1,5 +1,7 @@
 # Prompt → Gereksinim → Kod → Test → Sonuç
 
+[PDD-093-B/C](../docs/prompts/093-BC-integration-docker.md) → [43 ek entegrasyon testi, 103/103](../docs/reports/093-B-integration.md) → [CI eşikleri, Docker ve JaCoCo](../docs/reports/093-C-docker.md)
+
 [PDD-093-A](../docs/prompts/093-A-unit.md) → [İş kuralları, test sınıfları ve JaCoCo](../docs/reports/093-A-unit.md) → 310/310 geçti.
 
 [PDD-090-F1](history/README.md#pdd-090-f1) → [Üretim](../backend/quality_090f1.py) → [Chrome 215/215](../docs/reports/090-F1-dashboard.md)

@@ -19,7 +19,7 @@ from reporting import read
 from runner import KEYS, validate_batch
 
 TARGET = ROOT.parent / "backend/target"
-PYTHON_MIN = 81
+PYTHON_MIN = 82
 
 
 def require(ok, reason):
@@ -165,7 +165,7 @@ def fast():
                 for cls, methods in group.items() for method in methods}
     actual = {t["method"] for t in records.values() if t["group"] == "selenium"}
     require(not excluded and all(t["status"] == "pass" for t in records.values())
-            and counts >= Counter(unit=130, integration=60)
+            and counts >= Counter(unit=310, integration=103)
             and 19 <= len(expected) <= 20 and actual == expected
             and counts["selenium"] == len(expected), "FAST selection")
     py = read("python-tests")
@@ -183,7 +183,7 @@ def gate():
     records, excluded = inventory(TARGET)
     groups = Counter(t["group"] for t in records.values())
     require(not excluded and all(t["status"] == "pass" for t in records.values())
-            and groups >= Counter(unit=130, integration=60, selenium=34), "JUnit")
+            and groups >= Counter(unit=310, integration=103, selenium=34), "JUnit")
     analyzed = read("inventory")["tests"]
     require(records.keys() == analyzed.keys() and all(
         row.items() <= analyzed[key].items() for key, row in records.items()), "stale inventory")

@@ -6,6 +6,8 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 
 | PDD numarası | Başlık | Tarih | İlgili modül | Prompt dosyası | İlgili rapor | Durum |
 | --- | --- | --- | --- | --- | --- | --- |
+| PDD-093-C | Docker ve kalite | 2027-01-02 | CI | [Prompt](093-BC-integration-docker.md) | [Rapor](../reports/093-C-docker.md) | Engine ve Compose erişimi, SYSTEM izinleri |
+| PDD-093-B | Entegrasyon | 2027-01-02 | PostgreSQL | [Prompt](093-BC-integration-docker.md) | [Rapor](../reports/093-B-integration.md) | 103/103 |
 | PDD-093-A | Birim testleri | 2027-01-02 | JUnit ve Mockito | [Prompt](093-A-unit.md) | [Rapor](../reports/093-A-unit.md) | 310/310 |
 | PDD-092-E | JaCoCo ve Groq | 2027-01-02 | AI Agent | [Prompt](092-DE-selenium-agent.md) | [Rapor](../reports/092-E-agent.md) | Onaylı test · 130/130 |
 | PDD-092-D | Selenium sayfa kapsamı | 2027-01-02 | E2E | [Prompt](092-DE-selenium-agent.md) | [Rapor](../reports/092-D-selenium.md) | FULL 34 · FAST 19 |

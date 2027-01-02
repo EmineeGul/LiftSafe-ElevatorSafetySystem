@@ -110,6 +110,8 @@ else:
         notes.append('JaCoCo HTML ve XML farklı zamanlarda üretildi.')
 sessions = {s.get('id') for s in root.findall('sessioninfo')} if root is not None else set()
 groups = [label for key, label in [('unit', 'Birim'), ('integration', 'Entegrasyon'), ('selenium', 'Selenium')] if key in sessions]
+if 'Selenium' not in groups and any(s['group'] == 'Selenium' for s in suites):
+    notes.append('Selenium sonuçları XML raporlarından alındı. Bu JaCoCo ölçümünde Selenium oturumu yok.')
 data = dict(groups=groups, suites=suites, packages=packages, notes=notes, index=index, date=date(stamp),
             generated=date(datetime.now().timestamp()), counts=counters(root) if root is not None else [])
 output.parent.mkdir(parents=True, exist_ok=True)

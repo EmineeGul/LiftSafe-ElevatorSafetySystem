@@ -213,4 +213,47 @@ class FinansIT {
             assertEquals(1,db.queryForObject("select count(*) from sirket_tahsilat where sirket_id=?",Integer.class,id));
         } finally { pool.shutdownNow(); }
     }
+
+    @Test
+    void sifirTutarliOdemeAlinmaz() {
+        assertThrows(DataIntegrityViolationException.class, () -> odeme("A", "0"));
+        tutar("geciken", "100.01");
+    }
+
+    @Test
+    void kurustanKucukOdemeAlinmaz() {
+        assertThrows(DataIntegrityViolationException.class, () -> odeme("A", "0.001"));
+        tutar("tahsilat", "0");
+    }
+
+    @Test
+    void onaysizOdemeIadeEdilemez() {
+        long n = odeme("A", "10");
+        assertThrows(AsansorApiException.class, () -> talep(n, "5"));
+    }
+
+    @Test
+    void iadeHariciTeyitBekler() {
+        long n = dogrula();
+        long t = isle(n, "20");
+        assertThrows(AsansorApiException.class, () -> uygula(tamam(n, t, "X", false)));
+        tutar("tahsilat", "100.01");
+    }
+
+    @Test
+    void vadeGunundeBorcGecikmez() {
+        db.update("""
+            insert into sirket_fatura(sirket_id,numara,donem,tarih,vade,tutar)
+            values(?,'G','IT',?,?,100.01)
+            """, id, today, today);
+        tutar("geciken", "100.01");
+        tutar("bekleyen", "100.01");
+    }
+
+    @Test
+    void onayliOdemeIkinciKezDogrulanmaz() {
+        long n = dogrula();
+        assertThrows(AsansorApiException.class, () -> uygula(istek("DOGRULA", "odeme", n, "dekontVar", false)));
+        tutar("tahsilat", "100.01");
+    }
 }

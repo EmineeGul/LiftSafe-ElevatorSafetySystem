@@ -879,4 +879,244 @@ class LiftSafeIT {
             and kategori='Finans' and islem='İşlem başarısız' and sonuc='Başarısız'
             """));
     }
+
+    private void asansorEkle(String token, String kod, UUID id, int durum) throws Exception {
+        var veri = Map.of("istekId", id, "kod", kod, "ad", "Kabin", "marka", "M",
+                "model", "X", "bina", "Konut", "adres", "Merkez");
+        call(post("/api/asansorler"), token, mapper.writeValueAsString(veri), durum);
+    }
+
+    private String abonelikDurumu() {
+        return value("select abonelik_durumu from platform_sirket_profili where sirket_id=3");
+    }
+
+    @Test
+    void yanlisParolaOturumAcmaz() throws Exception {
+        login("a", PASS + "x", 401);
+    }
+
+    @Test
+    void kayitsizAdresOturumAcmaz() throws Exception {
+        login("yok", PASS, 401);
+    }
+
+    @Test
+    void profilParolaDondurmez() throws Exception {
+        var profil = mapper.readTree(read("profil"));
+        assertEquals("a@example.org", profil.required("eposta").asText());
+        assertNull(profil.get("parola"));
+    }
+
+    @Test
+    void guvenlikOzetiOturumIster() throws Exception {
+        call(get("/api/profil/guvenlik"), null, null, 401);
+    }
+
+    @Test
+    void profilBosAdlaDegismez() throws Exception {
+        call(put("/api/profil"), admin, PROFILE.replace("Deniz", "  "), 400);
+        assertEquals("a", value("select ad from kullanicilar where id=1"));
+    }
+
+    @Test
+    void profilMetinleriKirpilir() throws Exception {
+        call(put("/api/profil"), admin, PROFILE.replace("Deniz", "  Deniz  "), 200);
+        assertEquals("Deniz", value("select ad from kullanicilar where id=1"));
+    }
+
+    @Test
+    void sahteResimSaklanmaz() throws Exception {
+        var dosya = multipart("/api/profil/fotograf").file("dosya", new byte[]{1, 2});
+        call(dosya, admin, null, 415);
+        assertNull(value("select profil_fotografi from kullanicilar where id=1"));
+    }
+
+    @Test
+    void pasifHesabinEskiOturumunaProfilDonmez() throws Exception {
+        String token = login("u", PASS, 200);
+        disable(4, 204);
+        call(get("/api/profil"), token, null, 404);
+    }
+
+    @Test
+    void hesapYenidenEtkinlesir() throws Exception {
+        disable(4, 204);
+        call(patch(USERS + "/4/hesap"), admin, "{\"hesap\":\"AKTIF\"}", 204);
+        assertNotNull(login("u", PASS, 200));
+    }
+
+    @Test
+    void aktifHesapTekrarAcilamaz() throws Exception {
+        call(patch(USERS + "/4/hesap"), admin, "{\"hesap\":\"AKTIF\"}", 409);
+    }
+
+    @Test
+    void teknisyenHesapKapatamaz() throws Exception {
+        call(patch(USERS + "/4/hesap"), login("t", PASS, 200), "{\"hesap\":\"PASIF\"}", 403);
+        assertTrue(db.queryForObject("select aktif from kullanicilar where id=4", Boolean.class));
+    }
+
+    @Test
+    void rolsuzKullaniciOlusmaz() throws Exception {
+        String veri = yeni(UUID.randomUUID(), "DENETCI").replace("[\"DENETCI\"]", "[]");
+        call(post(USERS), admin, veri, 400);
+        assertEquals("4", value("select count(*) from kullanicilar"));
+    }
+
+    @Test
+    void uyusmayanParolaKaydiEngeller() throws Exception {
+        var veri = mapper.readTree(yeni(UUID.randomUUID(), "TEKNISYEN"));
+        ((com.fasterxml.jackson.databind.node.ObjectNode) veri).put("parolaTekrari", "");
+        call(post(USERS), admin, veri.toString(), 400);
+        assertEquals("4", value("select count(*) from kullanicilar"));
+    }
+
+    @Test
+    void yeniParolaOzetlenerekSaklanir() throws Exception {
+        String veri = yeni(UUID.randomUUID(), "TEKNISYEN");
+        call(post(USERS), admin, veri, 201);
+        String ozet = value("select parola from kullanicilar where id>4");
+        assertTrue(encoder.matches(PASS, ozet));
+    }
+
+    @Test
+    void ayniSirketinAsansorKoduTekrarlanamaz() throws Exception {
+        asansorEkle(admin, "A", UUID.randomUUID(), 409);
+        assertEquals("2", value("select count(*) from asansorler"));
+    }
+
+    @Test
+    void farkliSirketlerdeAyniKodKullanilir() throws Exception {
+        asansorEkle(admin, "B", UUID.randomUUID(), 201);
+        assertEquals("2", value("select count(*) from asansorler where kod='B'"));
+    }
+
+    @Test
+    void asansorIstegiTekrarindaTekKayitOlusur() throws Exception {
+        var id = UUID.randomUUID();
+        asansorEkle(admin, "C", id, 201);
+        asansorEkle(admin, "C", id, 201);
+        assertEquals("1", value("select count(*) from asansorler where kod='C'"));
+    }
+
+    @Test
+    void teknisyenAsansorEkleyemez() throws Exception {
+        asansorEkle(login("t", PASS, 200), "C", UUID.randomUUID(), 403);
+    }
+
+    @Test
+    void bosKodlaAsansorEklenmez() throws Exception {
+        asansorEkle(admin, "  ", UUID.randomUUID(), 400);
+    }
+
+    @Test
+    void asansorBelgeleriSirketleSinirli() throws Exception {
+        call(get("/api/asansorler/2/belgeler"), admin, null, 404);
+    }
+
+    @Test
+    void arsivDisindakiAsansorSilinemez() throws Exception {
+        var karar = mapper.readTree(read("asansorler/1/silme-uygunlugu"));
+        assertFalse(karar.required("uygun").asBoolean());
+    }
+
+    @Test
+    void baskaSirketBakimiBaslatamaz() throws Exception {
+        call(post("/api/bakimlar/1/baslat"), login("b", PASS, 200), null, 403);
+        assertEquals("PLANLANDI", value("select bakim_durumu from bakimlar"));
+    }
+
+    @Test
+    void denetimdeEskiSablonReddedilir() throws Exception {
+        plan(2, "[\"K\"]", 400);
+    }
+
+    @Test
+    void denetimdeCiftKategoriReddedilir() throws Exception {
+        plan(1, "[\"K\",\"K\"]", 400);
+    }
+
+    @Test
+    void denetimdeBilinmeyenKategoriReddedilir() throws Exception {
+        plan(1, "[\"X\"]", 400);
+    }
+
+    @Test
+    void denetimdeKapsamBosOlamaz() throws Exception {
+        plan(1, "[]", 400);
+    }
+
+    @Test
+    void pasifSablonlaPlanYapilamaz() throws Exception {
+        db.update("update denetim_sablonlari set aktif=false where id=1");
+        plan(1, "[\"K\"]", 400);
+    }
+
+    @Test
+    void yabanciArizayaMudahaleEdilemez() throws Exception {
+        call(post(ACTION), login("b", PASS, 200), "{\"surum\":0}", 404);
+        assertEquals("0", value("select count(*) from ariza_mudahaleleri"));
+    }
+
+    @Test
+    void mudahaleSurumuNegatifOlamaz() throws Exception {
+        call(post(ACTION), admin, "{\"surum\":-1}", 400);
+    }
+
+    @Test
+    void gelecektekiMudahaleKaydedilmez() throws Exception {
+        String veri = mapper.writeValueAsString(Map.of("surum", 0, "islem", Map.of(
+                "islemZamani", OffsetDateTime.now().plusDays(1), "aciklama", "Kapı", "sonucNotu", "Açıldı")));
+        call(post(ACTION), admin, veri, 400);
+        assertEquals("0", value("select count(*) from ariza_mudahaleleri"));
+    }
+
+    @Test
+    void olmayanPaketBulunamaz() throws Exception {
+        call(get(PK + "/999999"), platformToken(), null, 404);
+    }
+
+    @Test
+    void olmayanAbonelikBulunamaz() throws Exception {
+        call(get(AB + "/ABN-999999"), platformToken(), null, 404);
+    }
+
+    @Test
+    void altiAyiAsanAbonelikRaporuReddedilir() throws Exception {
+        call(get(AB + "/panel?baslangic=2025-01-31&bitis=2025-07-01"), platformToken(), null, 400);
+    }
+
+    @Test
+    void abonelikAskiyaAlinir() throws Exception {
+        String jwt = kur062();
+        yaz062(jwt, sozlesme(jwt), "ASKI", Map.of(), 200);
+        assertEquals("ASKIDA", abonelikDurumu());
+    }
+
+    @Test
+    void askidakiAbonelikAciliyor() throws Exception {
+        String jwt = kur062();
+        yaz062(jwt, sozlesme(jwt), "ASKI", Map.of(), 200);
+        yaz062(jwt, sozlesme(jwt), "AC", Map.of(), 200);
+        assertEquals("AKTIF", abonelikDurumu());
+    }
+
+    @Test
+    void iptaldeYenilemeKapanir() throws Exception {
+        String jwt = kur062();
+        yaz062(jwt, sozlesme(jwt), "IPTAL", Map.of(), 200);
+        assertEquals("IPTAL", abonelikDurumu());
+        assertEquals("false", value("select ayarlar->>'yenile' from sirket_yapilandirma where sirket_id=3"));
+    }
+
+    @Test
+    void eskiAbonelikSurumuyleIptalEdilemez() throws Exception {
+        String jwt = kur062();
+        yaz062(jwt, sozlesme(jwt), "ASKI", Map.of(), 200);
+        // Tek transaction içinde xmin değişmediği için eski istemci sürümünü açıkça ver.
+        var eski = (com.fasterxml.jackson.databind.node.ObjectNode) sozlesme(jwt);
+        eski.put("rev", "1-1");
+        yaz062(jwt, eski, "IPTAL", Map.of(), 409);
+        assertEquals("ASKIDA", abonelikDurumu());
+    }
 }

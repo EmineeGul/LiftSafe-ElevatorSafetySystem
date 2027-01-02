@@ -87,7 +87,7 @@ Jenkins mevcut değişiklik listesindeki yolları geçici `reports/changes.txt` 
 
  En fazla üç istek, istek başına toplam 2500 token. Desteklenmeyen seçim geçişi engeller. H2 çalışmaz.
 
-Kök dizinde `.\ai-agent\ci-python.ps1 dashboard` ve `.\ai-agent\ci-python.ps1 gate` rapor ve kontrol adımlarıdır. FULL alt sınırları 130 birim, 60 entegrasyon, 34 Selenium, 376 gereksinim ve 81 Python testidir. FAST aynı birim ve entegrasyon alt sınırlarını, [selenium.json](selenium.json) içindeki 19 yöntemin tam eşleşmesini arar. unit, integration, selenium ve selenium-b JaCoCo oturumları ve pozitif satır kapsamı aranır. Zorunlu regresyon eksiği, FAIL veya BLOCKED geçişi engeller.
+Kök dizinde `.\ai-agent\ci-python.ps1 dashboard` ve `.\ai-agent\ci-python.ps1 gate` rapor ve kontrol adımlarıdır. FULL alt sınırları 310 birim, 103 entegrasyon, 34 Selenium, 376 gereksinim ve 82 Python testidir. FAST aynı birim ve entegrasyon alt sınırlarını, [selenium.json](selenium.json) içindeki 19 yöntemin tam eşleşmesini arar. unit, integration, selenium ve selenium-b JaCoCo oturumları ve pozitif satır kapsamı aranır. Zorunlu regresyon eksiği, FAIL veya BLOCKED geçişi engeller.
 
 
 ## PDD-071

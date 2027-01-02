@@ -1,10 +1,10 @@
 # LiftSafe – Asansör Güvenlik ve Bakım Uygunluk Denetim Sistemi
 
-[PDD-090-F1 · Yerel üretim ve Chrome komutları](docs/reports/090-F1-dashboard.md) · [Dashboard](backend/target/site/quality-dashboard/index.html) 215/215 · [JaCoCo](backend/target/site/jacoco/index.html) satır %65,45, dal %41,91.
+[PDD-093-B](docs/reports/093-B-integration.md) · **310 birim, 103 entegrasyon ve 82 Python testi geçti.** [Dashboard](backend/target/site/quality-dashboard/index.html) önceki 34 Selenium sonucuyla 447 JUnit kaydı gösterir. [JaCoCo](backend/target/site/jacoco/index.html) birim ve entegrasyon toplamında satır %56,68, dal %38,58. [Docker ve Jenkins kontrolü](docs/reports/093-C-docker.md)
 
-[PDD-090-C · Entegrasyon](docs/reports/090-C-integration.md) **60/60 geçti** · [PDD-090-D · Selenium](docs/reports/090-D-selenium.md) **FULL 30/30, FAST 18/18 geçti**. Güncel sayılar 125 birim, 60 entegrasyon, 30 Selenium ve ayrı 80 Python testidir. Birim ve Python bu aşamada çalıştırılmadı. Entegrasyon betiği testlerden sonra 118 alt sınırında hata verir. CI eşikleri final aşamasına bırakıldı.
+Geçmiş ölçümler için [090-C](docs/reports/090-C-integration.md), [090-D](docs/reports/090-D-selenium.md) ve [090-F1](docs/reports/090-F1-dashboard.md) raporlarına bakın.
 
-[PDD-090-B2 · Güncel YDG birim testleri](docs/reports/090-B2-unit.md) · **125/125 geçti** (451 → 125). Birim kapsamı satırda %40,60 → %24,31, dalda %33,03 → %15,37. FAST/FULL 488 ve panel 487 eşikleri karşılanmıyor. Alttaki ölçümler geçmiş koşulara aittir.
+[PDD-090-B2 · Geçmiş birim testi seçimi](docs/reports/090-B2-unit.md) · 125/125 geçti.
 
 [PDD-090-B · Birim testleri](docs/reports/090-B-unit.md) · **451/451 geçti** (önce 488). JaCoCo birim satır %40,60 ve dal %33,03 değişmedi. Mevcut FAST/FULL 488 ve panel 487 eşikleri karşılanmıyor. Eşik değerlendirmesi final aşamasına bırakıldı. Aşağıdaki CI sayıları önceki tabana aittir.
 
@@ -57,7 +57,7 @@ Jenkins CI/CD entegrasyonu ve otomatik tetikleme için GitHub webhook’u yapıl
 
 [PDD-093-A](docs/reports/093-A-unit.md) kapsamında 150 birim test metodu parametrelerle birlikte 310 başarılı çalıştırma üretti.
 
-Güncel CI alt sınırları 130 birim ve 60 entegrasyon testidir. [Selenium](docs/reports/092-D-selenium.md) FULL 34, FAST 19 senaryo içerir. [AI Agent ile üretilen onaylı test](docs/reports/092-E-agent.md) standart Surefire seçimine dahildir.
+Güncel CI alt sınırları 310 birim, 103 entegrasyon ve 82 Python testidir. [Selenium](docs/reports/092-D-selenium.md) FULL 34, FAST 19 senaryo içerir. [AI Agent ile üretilen onaylı test](docs/reports/092-E-agent.md) standart Surefire seçimine dahildir.
 
 [PDD-075-F2 · Dağıtım ön kontrolü](docs/reports/075-F2-on-kontrol.md) · [Jenkins doğrulaması ve Secret file kurulumu](deploy/README.md#pdd-075-f2--manuel-jenkins-adımları)
 
