@@ -89,9 +89,38 @@ try { ci.prCheckout(); assert false } catch (IllegalStateException expected) {}
 env.clear()
 env.putAll([JOB_NAME:'LiftSafe-CI-CD', LS_PUSH:'true', LS_CI_MODE:'FULL', GIT_BRANCH:'origin/main'])
 assert ci.mainPush()
+def repoName = 'EmineeGul/LiftSafe-ElevatorSafetySystem'
+env.putAll([LS_CHECKOUT_URL:"https://github.com/${repoName}.git".toString(), GIT_COMMIT:sha])
+def head = [ref:'refs/heads/main', object:[type:'commit', sha:sha]]
+ci.binding.readJSON = { options -> head }
+ci.verifyMainRevision()
+assert calls.last().url == "https://api.github.com/repos/${repoName}/git/ref/heads/main"
+assert calls.last().httpMode == 'GET' && calls.last().validResponseCodes == '200'
+assert !calls.last().containsKey('authentication')
+def blocked = {
+    try { ci.verifyMainRevision(); assert false } catch (IllegalStateException expected) {
+        assert expected.message.startsWith('Deploy BLOCKED:')
+    }
+}
+head.object.sha = 'b'*40
+blocked()
+head.object.sha = sha
+head.ref = 'refs/heads/other'
+blocked()
+head.ref = 'refs/heads/main'
+head.object.type = 'tag'
+blocked()
+head.object.type = 'commit'
+def before = calls.size()
+[LS_CHECKOUT_URL:'https://github.com/fork/repo.git', LS_PR_REPO:'other/repo', GIT_COMMIT:''].each { k,v ->
+    ci.binding.env = env + [(k):v]
+    blocked()
+}
 [CHANGE_ID:'12', LS_PUSH:'false', GIT_BRANCH:'origin/feature', JOB_NAME:'LiftSafe-PR',
  LS_CI_MODE:'FAST', BRANCH_NAME:'feature'].each { k,v ->
     ci.binding.env = env + [(k):v]
     assert !ci.mainPush()
+    blocked()
 }
+assert calls.size() == before
 println 'PR contract PASS'
