@@ -5,7 +5,8 @@ from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
 
 from agent import Groq, Blocked
-from generator import RULES, SCHEMA, FIELDS, REPORTS, complete, generate, review, select, prompt
+from analysis_fixture import write_inputs
+from generator import RULES, SCHEMA, FIELDS, complete, generate, review, select, prompt
 
 
 class GeneratorTests(unittest.TestCase):
@@ -25,8 +26,7 @@ class GeneratorTests(unittest.TestCase):
         for reply, expected in ((respond, 5), (TimeoutError(), 3)):
             with TemporaryDirectory() as temp:
                 folder = Path(temp)
-                for file in ("requirements.json", "inventory.json", "gaps.json"):
-                    (folder/file).write_bytes((REPORTS/file).read_bytes())
+                write_inputs(self, folder)
                 # Historical completion has a fixed slot order, independent of current change impact.
                 from runner import KEYS
                 gaps = json.loads((folder/"gaps.json").read_text("utf8"))
@@ -104,8 +104,7 @@ class GeneratorTests(unittest.TestCase):
 
         with TemporaryDirectory() as temp:
             folder = Path(temp)
-            for name in ("requirements.json", "inventory.json", "gaps.json"):
-                (folder/name).write_bytes((REPORTS/name).read_bytes())
+            write_inputs(self, folder)
             summary = generate(Groq(fake), folder)
             self.assertEqual(summary["accepted"], 5)
             self.assertEqual(summary["application"], "NOT_RUN")

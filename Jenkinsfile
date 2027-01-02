@@ -1,3 +1,21 @@
+def verifyMainRevision() {
+    final String repo = 'EmineeGul/LiftSafe-ElevatorSafetySystem'
+    if (!mainPush() || env.LS_CHECKOUT_URL != "https://github.com/${repo}.git" ||
+            (env.LS_PR_REPO && env.LS_PR_REPO != repo) ||
+            !(env.GIT_COMMIT ==~ /[0-9a-f]{40}/)) {
+        error 'Deploy BLOCKED: untrusted checkout'
+    }
+    // Public read only. Never pass the PR status writer to the deploy check.
+    def response = httpRequest url: "https://api.github.com/repos/${repo}/git/ref/heads/main",
+        httpMode: 'GET', validResponseCodes: '200', timeout: 30,
+        quiet: true, consoleLogResponseBody: false
+    def head = readJSON(text: response.content, returnPojo: true)
+    if (head.ref != 'refs/heads/main' || head.object?.type != 'commit' ||
+            head.object?.sha != env.GIT_COMMIT) {
+        error 'Deploy BLOCKED: stale or invalid main'
+    }
+}
+
 def github(path, payload = null) {
     if (!(env.LS_PR_REPO ==~ /[A-Za-z0-9_-]+\/[A-Za-z0-9_.-]+/) ||
             env.LS_PR_REPO.tokenize('/').last() in ['.', '..']) {
@@ -111,6 +129,7 @@ pipeline {
                     env.REVIEW_TESTS = (isPR || push || params.REVIEW_TESTS).toString()
                     env.FAILURE_ADVICE = (isPR || push || params.FAILURE_ADVICE).toString()
                     def revision = isPR ? prCheckout() : checkout(scm)
+                    env.LS_CHECKOUT_URL = revision.GIT_URL ?: ''
                     env.GIT_COMMIT = revision.GIT_COMMIT ?: ''
                     env.GIT_BRANCH = revision.GIT_BRANCH ?: ''
                     env.LIFTSAFE_GATE_PASSED = 'false'
@@ -347,9 +366,7 @@ call npm ci --include=dev
                     if (currentBuild.currentResult != 'SUCCESS' || env.LIFTSAFE_GATE_PASSED != 'true') {
                         error 'Deploy BLOCKED: Quality Gate'
                     }
-                    if (github('git/ref/heads/main').object.sha != env.GIT_COMMIT) {
-                        error 'Deploy BLOCKED: stale main'
-                    }
+                    verifyMainRevision()
                     def command = '@powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ai-agent/ci-python.ps1 deploy'
                     if (env.JOB_NAME == 'LiftSafe-CI-CD' &&
                             env.LIFTSAFE_DEPLOY_ENABLED == 'true' && env.LIFTSAFE_DEPLOY_REF &&

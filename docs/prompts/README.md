@@ -6,6 +6,8 @@ Yalnızca doğrulanmış bilgileri girin. İlgili tüm [raporları](../reports/R
 
 | PDD numarası | Başlık | Tarih | İlgili modül | Prompt dosyası | İlgili rapor | Durum |
 | --- | --- | --- | --- | --- | --- | --- |
+| PDD-095-J | Temiz ortam Python testleri | 2027-01-02 | CI/CD | [Prompt](095-J-ci.md) | [Rapor](../reports/095-J-ci.md) | Rapor dizini olmadan 82/82 |
+| PDD-095-I | Jenkins #95 deploy | 2027-01-02 | CI/CD | [Prompt](095-I-ci.md) | [Rapor](../reports/095-I-ci.md) | 2 Groovy ve 18 Python testi geçti · canlı deploy bekliyor |
 | PDD-095-H | Public depo PR kontrolü | 2027-01-02 | CI/CD | [Prompt](095-H-ci.md) | [Rapor](../reports/095-H-ci.md) | Yerel kontrol geçti · hosted koşu bekliyor |
 | PDD-095-G | Hosted runner değerlendirmesi | 2027-01-02 | CI/CD | [Prompt](095-G-ci.md) | [Rapor](../reports/095-G-ci.md) | 82 Python geçti · hosted FULL doğrulanmadı |
 | PDD-095-F | Zorunlu PR ve CI/CD | 2027-01-02 | CI/CD | [Prompt](095-F-ci.md) | [Rapor](../reports/095-F-ci.md) | Yerel kontroller geçti · canlı PR kapalı |

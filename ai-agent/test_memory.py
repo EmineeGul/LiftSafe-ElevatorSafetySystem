@@ -5,6 +5,7 @@ from unittest.mock import Mock, patch
 
 import memory
 import reporting
+from analysis_fixture import analysis_inputs
 from generator import select
 
 
@@ -86,19 +87,19 @@ class HistoryTests(unittest.TestCase):
                 memory.location()
 
     def test_critical_selection(self):
-        gaps = reporting.read("gaps")
+        inputs = analysis_inputs(self)
+        gaps = inputs["gaps"]
         for g in gaps["scenarios"]:
             if g["id"] == "AR-03":
                 g.update(regression=True, status="verified", selected=False)
-        self.assertIn("AR-03", select(reporting.read("requirements"),
-                                       reporting.read("inventory"), gaps))
+        self.assertIn("AR-03", select(inputs["requirements"], inputs["inventory"], gaps))
 
     def sample_report(self):
         from test_runner import sample_cases
         cases = sample_cases()
         results = [dict(id=c["id"], requirement=c["requirement"], expected=c["expected"],
                         actual=c["expected"], status="PASS", evidence={"http": 200}) for c in cases]
-        inputs = {"gaps": reporting.read("gaps"), "rejected": {"rejected": []},
+        inputs = {"gaps": analysis_inputs(self)["gaps"], "rejected": {"rejected": []},
                   "scenarios": dict(generation="GENERATED", scenarios=cases),
                   "execution-results": dict(at="2099-01-01", status="PASS", results=results)}
         with patch.object(reporting, "read", side_effect=inputs.__getitem__), \
